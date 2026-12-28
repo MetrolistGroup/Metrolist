@@ -466,6 +466,16 @@ class LibraryViewModel(
                 .collect { markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS)) }
         }
         scope.launch {
+            snapshotFlow {
+                Triple(
+                    Settings.shared.listenBrainzEnabled,
+                    Settings.shared.listenBrainzUsername,
+                    Settings.shared.listenBrainzToken,
+                )
+            }.drop(1)
+                .collect { markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS)) }
+        }
+        scope.launch {
             snapshotFlow { Settings.shared.albumFilter to Settings.shared.artistFilter }
                 .drop(1)
                 .collect { markLocalDirty(emptySet()) }

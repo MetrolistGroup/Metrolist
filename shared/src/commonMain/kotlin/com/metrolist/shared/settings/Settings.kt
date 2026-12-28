@@ -909,6 +909,7 @@ class Settings(
     var listenBrainzEnabled by preference(false)
     var listenBrainzUseNowPlaying by preference(true)
     var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
+    var listenBrainzWeeklyExplorationSource by preference("")
     var sonosphereToken by preference(SonosphereTokenKey, "")
     var sonosphereUsername by preference(SonosphereUsernameKey, "")
     var sonosphereEnabled by preference(SonosphereEnabledKey, false)

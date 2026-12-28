@@ -32,30 +32,38 @@ private const val LOG_TAG = "WeeklyExploration"
 
 private val syncMutex = Mutex()
 private var lastCheckMs = 0L
+private var lastCheckKey = ""
 private val searchLimits = SearchLimits()
 
 /**
  * Refreshes the local Weekly Exploration playlist from the playlist ListenBrainz generates for the
- * connected account. Runs at most once an hour, only when ListenBrainz moved the playlist forward, and
- * never blocks the library load that triggers it; failures keep the previous playlist.
+ * connected account. Runs at most once an hour per account, only when ListenBrainz moved the playlist
+ * forward, and never blocks the library load that triggers it; failures keep the previous playlist.
+ * The mutex also serializes cleanup, so a disconnect cannot delete the row while a refresh writes it.
  */
 suspend fun MusicDatabase.refreshWeeklyExplorationPlaylist(
     repository: YouTubeRepository,
     httpClient: HttpClient,
     nowMs: Long = Clock.System.now().toEpochMilliseconds(),
 ) {
-    val settings = Settings.shared
-    val token = settings.listenBrainzToken
-    val username = settings.listenBrainzUsername
-    if (!settings.listenBrainzEnabled || token.isBlank() || username.isBlank()) {
-        deleteWeeklyExplorationPlaylist()
-        return
-    }
     if (!syncMutex.tryLock()) return
     try {
+        val settings = Settings.shared
+        val token = settings.listenBrainzToken
+        val username = settings.listenBrainzUsername
+        val apiRoot = ListenBrainz.normalizeApiRoot(settings.listenBrainzApiUrl) ?: ListenBrainz.DEFAULT_API_ROOT
+        if (!settings.listenBrainzEnabled || token.isBlank() || username.isBlank()) {
+            deleteWeeklyExplorationPlaylist()
+            return
+        }
+        val checkKey = "$apiRoot|$username"
+        if (checkKey != lastCheckKey) {
+            lastCheckKey = checkKey
+            lastCheckMs = 0L
+        }
         if (nowMs - lastCheckMs < CHECK_INTERVAL_MS) return
         lastCheckMs = nowMs
-        syncWeeklyExplorationPlaylist(repository, httpClient, token, username, nowMs)
+        syncWeeklyExplorationPlaylist(repository, httpClient, token, username, apiRoot, nowMs)
     } finally {
         syncMutex.unlock()
     }
@@ -66,10 +74,11 @@ private suspend fun MusicDatabase.syncWeeklyExplorationPlaylist(
     httpClient: HttpClient,
     token: String,
     username: String,
+    apiRoot: String,
     nowMs: Long,
 ) {
     val refs =
-        ListenBrainz.createdForPlaylists(httpClient, token, username).getOrElse { error ->
+        ListenBrainz.createdForPlaylists(httpClient, token, username, apiRoot).getOrElse { error ->
             Logger.w(LOG_TAG, "Could not list ListenBrainz playlists", error)
             return
         }
@@ -79,28 +88,46 @@ private suspend fun MusicDatabase.syncWeeklyExplorationPlaylist(
         deleteWeeklyExplorationPlaylist()
         return
     }
-    val modifiedAt = exploration.lastModifiedAt?.let(::parseListenBrainzInstant)
+    val modifiedMs = exploration.lastModifiedAt?.let(::parseListenBrainzInstant)?.toEpochMilliseconds()
+    val sourceKey = "$apiRoot|$username|${exploration.mbid}"
     val existing = dao().findPlaylistEntity(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
+    val storedMs = existing?.lastUpdateTime?.toInstant(TimeZone.UTC)?.toEpochMilliseconds()
     val unchanged =
-        existing != null && modifiedAt != null && existing.lastUpdateTime?.toInstant(TimeZone.UTC)?.let { it >= modifiedAt } == true
+        existing != null &&
+            Settings.shared.listenBrainzWeeklyExplorationSource == sourceKey &&
+            modifiedMs != null && storedMs != null && storedMs >= modifiedMs
     if (unchanged) return
     val matched =
-        runCatchingCancellable { matchExplorationTracks(repository, httpClient, token, exploration.mbid) }.getOrElse { error ->
+        runCatchingCancellable { matchExplorationTracks(repository, httpClient, token, apiRoot, exploration.mbid) }.getOrElse { error ->
             Logger.w(LOG_TAG, "Could not refresh Weekly Exploration", error)
             return
         }
     if (matched.isEmpty()) return
-    writeWeeklyExplorationPlaylist(matched, modifiedAt, existing, nowMs)
-    PlaylistChanges.notifyChanged(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
+    val settings = Settings.shared
+    val currentApiRoot = ListenBrainz.normalizeApiRoot(settings.listenBrainzApiUrl) ?: ListenBrainz.DEFAULT_API_ROOT
+    if (!settings.listenBrainzEnabled ||
+        settings.listenBrainzToken != token ||
+        settings.listenBrainzUsername != username ||
+        currentApiRoot != apiRoot
+    ) {
+        return
+    }
+    runCatchingCancellable {
+        writeWeeklyExplorationPlaylist(matched, modifiedMs, sourceKey, existing, nowMs)
+        PlaylistChanges.notifyChanged(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
+    }.onFailure { error ->
+        Logger.w(LOG_TAG, "Could not save Weekly Exploration", error)
+    }
 }
 
 private suspend fun matchExplorationTracks(
     repository: YouTubeRepository,
     httpClient: HttpClient,
     token: String,
+    apiRoot: String,
     mbid: String,
 ): List<SongItem> {
-    val tracks = ListenBrainz.playlistTracks(httpClient, token, mbid).getOrThrow()
+    val tracks = ListenBrainz.playlistTracks(httpClient, token, mbid, apiRoot).getOrThrow()
     val limiter = searchLimits.forImport { }
     return tracks.mapNotNull { track ->
         val source =
@@ -128,7 +155,8 @@ private suspend fun matchExplorationTracks(
 
 private suspend fun MusicDatabase.writeWeeklyExplorationPlaylist(
     songs: List<SongItem>,
-    modifiedAt: Instant?,
+    modifiedMs: Long?,
+    sourceKey: String,
     existing: PlaylistEntity?,
     nowMs: Long,
 ) {
@@ -142,7 +170,7 @@ private suspend fun MusicDatabase.writeWeeklyExplorationPlaylist(
                 name = getString(Res.string.weekly_exploration_playlist),
                 browseId = null,
                 createdAt = existing?.createdAt ?: now,
-                lastUpdateTime = modifiedAt?.toLocalDateTime(TimeZone.UTC) ?: now,
+                lastUpdateTime = modifiedMs?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC) } ?: now,
                 isEditable = false,
                 bookmarkedAt = existing?.bookmarkedAt ?: now,
                 isLocal = true,
@@ -157,14 +185,19 @@ private suspend fun MusicDatabase.writeWeeklyExplorationPlaylist(
         val withThumbnail = dao.withThumbnail(entity)
         if (withThumbnail != entity) dao.upsert(withThumbnail)
     }
+    Settings.shared.listenBrainzWeeklyExplorationSource = sourceKey
 }
 
 private suspend fun MusicDatabase.deleteWeeklyExplorationPlaylist() {
     val id = PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID
     val dao = dao()
-    if (dao.findPlaylistEntity(id) != null) {
-        withDatabaseTransaction { dao.deletePlaylistById(id) }
+    if (dao.findPlaylistEntity(id) == null) return
+    withDatabaseTransaction { dao.deletePlaylistById(id) }
+    if (Settings.shared.listenBrainzWeeklyExplorationSource.isNotEmpty()) {
+        Settings.shared.listenBrainzWeeklyExplorationSource = ""
     }
+    lastCheckMs = 0L
+    PlaylistChanges.notifyChanged(id)
 }
 
 private fun parseListenBrainzInstant(value: String): Instant? = runCatching { Instant.parse(value) }.getOrNull()
