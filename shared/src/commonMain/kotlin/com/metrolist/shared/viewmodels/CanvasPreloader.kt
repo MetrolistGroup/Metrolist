@@ -71,9 +71,7 @@ internal class CanvasPreloader<T>(
         id: String,
         value: T,
     ) {
-        if (id != currentId) return
-        stale.remove(id)
-        ready.value = ready.value + (id to value)
+        if (id == currentId) ready.value = ready.value + (id to value)
     }
 
     fun forget(id: String) {
