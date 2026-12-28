@@ -928,6 +928,50 @@
           "com.metrolist.desktop.ui.components.GdkCursor$Gdk"
         ]
       }
+    },
+    {
+      "type": "sun.awt.X11.XInputMethod",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "getCurrentParentWindow",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.awt.X11InputMethod",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "dispatchComposedText",
+          "parameterTypes": [
+            "java.lang.String",
+            "int[]",
+            "int",
+            "int",
+            "int",
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.awt.X11InputMethodBase",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "dispatchCommittedText",
+          "parameterTypes": [
+            "java.lang.String",
+            "long"
+          ]
+        },
+        {
+          "name": "flushText",
+          "parameterTypes": []
+        }
+      ]
     }
   ],
   "resources": [
