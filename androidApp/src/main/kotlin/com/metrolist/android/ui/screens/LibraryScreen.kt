@@ -185,6 +185,7 @@ fun LibraryScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToAutoPlaylist: ((String) -> Unit)? = null,
     onNavigateToPlaylistImport: () -> Unit = {},
+    onNavigateToConcerts: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: LibraryViewModel = koinViewModel(),
@@ -517,6 +518,7 @@ fun LibraryScreen(
                 }
             } else {
                 LibraryContent(
+                    onOpenConcerts = onNavigateToConcerts,
                     presentation = viewModel.shared.presentation,
                     text = libraryContentText(),
                     items = uiState.items,

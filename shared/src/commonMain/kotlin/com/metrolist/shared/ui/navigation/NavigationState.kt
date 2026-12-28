@@ -78,6 +78,7 @@ internal val navigationSavedStateConfiguration =
                     subclass(Screen.ListenTogetherBlockedUsers::class, Screen.ListenTogetherBlockedUsers.serializer())
                     subclass(Screen.ListenTogetherLogs::class, Screen.ListenTogetherLogs.serializer())
                     subclass(Screen.History::class, Screen.History.serializer())
+                    subclass(Screen.Concerts::class, Screen.Concerts.serializer())
                     subclass(Screen.AndroidAuto::class, Screen.AndroidAuto.serializer())
                     subclass(Screen.Storage::class, Screen.Storage.serializer())
                     subclass(Screen.BackupRestore::class, Screen.BackupRestore.serializer())

@@ -6326,4 +6326,20 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="concerts">Concerts</string>
+    <string name="concerts_api_key">Ticketmaster API key</string>
+    <string name="concerts_cancelled">Cancelled</string>
+    <string name="concerts_city">City (optional)</string>
+    <string name="concerts_country_code">Two-letter country code</string>
+    <string name="concerts_date_unknown">Date to be announced</string>
+    <string name="concerts_edit">Location: %1$s</string>
+    <string name="concerts_empty">No upcoming concerts found for your subscribed artists</string>
+    <string name="concerts_get_key">Get a free API key</string>
+    <string name="concerts_invalid_key">Ticketmaster rejected the API key</string>
+    <string name="concerts_load_failed">Couldn't load concerts</string>
+    <string name="concerts_no_artists">Subscribe to artists to see their concerts here</string>
+    <string name="concerts_postponed">Postponed</string>
+    <string name="concerts_rescheduled">Rescheduled</string>
+    <string name="concerts_setup_description">Concerts come from Ticketmaster and need your own free API key. The names of your subscribed artists are sent to Ticketmaster to search for them.</string>
+    <string name="concerts_source">Event data from Ticketmaster. Coverage varies by country.</string>
 </resources>

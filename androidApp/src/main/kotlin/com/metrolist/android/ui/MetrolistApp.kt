@@ -331,6 +331,7 @@ import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.concerts.ConcertsScreen
 import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -2730,6 +2731,7 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+                onNavigateToConcerts = { navigator.navigate(Screen.Concerts) },
                 onNavigateToAutoPlaylist = { type ->
                     // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                     navigator.navigate(Screen.Library)
@@ -2760,6 +2762,13 @@ fun getEntryProvider(
         }
         entry<Screen.History>(metadata = navTabMetadata) {
             HistoryScreen(onNavigateBack = { navigator.goBack() })
+        }
+        entry<Screen.Concerts>(metadata = navTabMetadata) {
+            ConcertsScreen(
+                database = koinInject(),
+                onNavigateBack = { navigator.goBack() },
+                bottomInset = LocalMiniPlayerBottomInset.current,
+            )
         }
 
         entry<Screen.Login>(metadata = navTabMetadata) {

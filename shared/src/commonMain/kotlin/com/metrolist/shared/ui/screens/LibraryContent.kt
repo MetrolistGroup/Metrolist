@@ -36,6 +36,7 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -85,6 +86,7 @@ import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.constants.gridTileColumns
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.concerts
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_library
@@ -290,6 +292,7 @@ fun LibraryContent(
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
     downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
+    onOpenConcerts: (() -> Unit)? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -615,6 +618,15 @@ fun LibraryContent(
                                 onFilterChange = onFilterChange,
                                 onGridViewChange = onGridViewChange,
                             )
+                        }
+                        if (onOpenConcerts != null && effectiveFilter == LibraryFilter.ARTISTS) {
+                            item(key = "library_concerts", contentType = "action", span = { GridItemSpan(maxLineSpan) }) {
+                                Row {
+                                    FilledTonalButton(onClick = onOpenConcerts, shapes = ButtonDefaults.shapes()) {
+                                        Text(stringResource(Res.string.concerts))
+                                    }
+                                }
+                            }
                         }
                         if (onSearchQueryChange != null) {
                             item(key = "library_search", contentType = "search", span = { GridItemSpan(maxLineSpan) }) {

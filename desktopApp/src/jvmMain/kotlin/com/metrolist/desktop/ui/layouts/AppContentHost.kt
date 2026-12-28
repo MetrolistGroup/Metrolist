@@ -80,6 +80,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
+import com.metrolist.shared.ui.concerts.ConcertsScreen
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherBlockedUsersScreen
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
@@ -95,6 +96,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -250,6 +252,14 @@ fun AppContentHost(
                             }
                         }
                     }
+                }
+
+                Screen.Concerts -> {
+                    ConcertsScreen(
+                        database = koinInject(),
+                        onNavigateBack = { navigator.goBack() },
+                        bottomInset = 100.dp,
+                    )
                 }
 
                 Screen.History -> {

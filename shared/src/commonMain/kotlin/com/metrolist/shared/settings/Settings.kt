@@ -904,6 +904,10 @@ class Settings(
     var lastFmArtistCacheJson by preference(LastFmArtistCacheJsonKey, "{}")
     var lastFmPhotoCacheJson by preference(LastFmPhotoCacheJsonKey, "{}")
 
+    var ticketmasterApiKey by preference("")
+    var concertsCountry by preference("")
+    var concertsCity by preference("")
+
     var listenBrainzToken by preference("")
     var listenBrainzUsername by preference("")
     var listenBrainzEnabled by preference(false)
