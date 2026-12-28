@@ -162,7 +162,8 @@ interface SongDao {
     fun downloadedWidgetSong(): Flow<List<WidgetSong>>
 
     @Query(
-        "SELECT songId FROM event WHERE timestamp > 0 GROUP BY songId ORDER BY SUM(CASE WHEN playTimeKnown THEN playTime ELSE 0 END) DESC LIMIT 1",
+        "SELECT songId FROM event WHERE timestamp > 0 GROUP BY songId " +
+            "ORDER BY SUM(CASE WHEN playTimeKnown THEN playTime ELSE 0 END) DESC, COUNT(*) DESC, MAX(timestamp) DESC, songId LIMIT 1",
     )
     fun topWidgetSongId(): Flow<String?>
 
@@ -279,14 +280,15 @@ interface SongDao {
         """
         SELECT song.*, plays.songCountListened, plays.timeListened
         FROM (SELECT songId, COUNT(*) AS songCountListened,
-                     SUM(CASE WHEN playTimeKnown = 1 THEN playTime ELSE 0 END) AS timeListened
+                     SUM(CASE WHEN playTimeKnown = 1 THEN playTime ELSE 0 END) AS timeListened,
+                     MAX(timestamp) AS lastPlayedAt
               FROM event
               WHERE timestamp > :fromTimeStamp AND timestamp <= :toTimeStamp
               GROUP BY songId
-              ORDER BY timeListened DESC
+              ORDER BY timeListened DESC, songCountListened DESC, lastPlayedAt DESC, songId
               LIMIT :limit OFFSET :offset) plays
         JOIN song ON song.id = plays.songId
-        ORDER BY plays.timeListened DESC
+        ORDER BY plays.timeListened DESC, plays.songCountListened DESC, plays.lastPlayedAt DESC, plays.songId
     """,
     )
     fun mostPlayedSongs(

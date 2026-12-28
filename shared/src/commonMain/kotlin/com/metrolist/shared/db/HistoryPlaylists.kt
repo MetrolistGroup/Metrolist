@@ -96,11 +96,7 @@ private suspend fun MusicDatabase.topHistorySongIds(
 ): List<String> {
     val since = nowMs - period.windowMs
     return historySongStatistics(since, nowMs)
-        .sortedWith(
-            compareByDescending<HistoryStatGroup> { it.playCount }
-                .thenByDescending { it.playTimeMs }
-                .thenByDescending { it.lastPlayedAt },
-        ).take(HISTORY_PLAYLIST_TRACK_LIMIT)
+        .take(HISTORY_PLAYLIST_TRACK_LIMIT)
         .map { it.songId }
 }
 
