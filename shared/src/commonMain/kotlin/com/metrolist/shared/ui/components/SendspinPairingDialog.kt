@@ -182,8 +182,7 @@ private fun ShowCodeDialog(prompt: SendspinPrompt.ShowCode) {
                 TextButton(
                     onClick = {
                         scope.launch {
-                            clipboard.setText(prompt.token)
-                            isCopied = true
+                            isCopied = clipboard.setText(prompt.token)
                         }
                     },
                 ) { Text(stringResource(if (isCopied) Res.string.copied else Res.string.copy)) }

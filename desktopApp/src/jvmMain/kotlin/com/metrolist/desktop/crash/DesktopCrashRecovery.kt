@@ -5,6 +5,7 @@ import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.utils.saveDesktopFile
+import com.metrolist.desktop.window.DesktopClipboard
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.crash.CrashReport
 import com.metrolist.shared.crash.FatalCrashHandler
@@ -23,6 +24,7 @@ import com.metrolist.shared.generated.resources.crash_updates_action
 import com.metrolist.shared.generated.resources.crash_updates_checking
 import com.metrolist.shared.generated.resources.crash_updates_error
 import com.metrolist.shared.generated.resources.crash_updates_no_updates
+import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.openUrl
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +41,6 @@ import java.awt.GraphicsEnvironment
 import java.awt.HeadlessException
 import java.awt.Toolkit
 import java.awt.Window
-import java.awt.datatransfer.StringSelection
 import java.io.File
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicBoolean
@@ -262,7 +263,9 @@ object DesktopCrashRecovery {
     }
 
     private fun copy(report: String) {
-        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(report), null)
+        shareScope.launch(Dispatchers.Main) {
+            if (!DesktopClipboard.setText(report)) Toolkit.getDefaultToolkit().beep()
+        }
     }
 
     fun share(report: String) {

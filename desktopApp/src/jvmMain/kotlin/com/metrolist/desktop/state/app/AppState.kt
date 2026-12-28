@@ -8,8 +8,6 @@ package com.metrolist.desktop.state.app
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import com.metrolist.desktop.state.content.SearchState
 import com.metrolist.desktop.update.DesktopUpdateManager
@@ -17,10 +15,12 @@ import com.metrolist.desktop.update.GitHubDesktopRelease
 import com.metrolist.desktop.update.desktopUpdateCheckIsDue
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.WaylandScale
+import com.metrolist.desktop.window.DesktopClipboard
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.clipboard_copy_failed
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.could_not_download_update_manager
 import com.metrolist.shared.generated.resources.update_failed
@@ -29,6 +29,7 @@ import com.metrolist.shared.generated.resources.updates_title
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.update.UPDATE_CHANNEL_NIGHTLY
 import com.metrolist.shared.update.UPDATE_CHANNEL_STABLE
 import com.metrolist.shared.utils.OsUtil
@@ -44,8 +45,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
 import kotlin.time.Duration.Companion.hours
 
 object AppState {
@@ -68,6 +67,9 @@ object AppState {
         }
 
     init {
+        DesktopClipboard.onCopyFailed = {
+            val _ = scope.launch { showCopyFailure() }
+        }
         // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
         scope.launch {
             while (true) {
@@ -150,30 +152,24 @@ object AppState {
         if (activeClipboard === clipboard) activeClipboard = null
     }
 
-    @OptIn(ExperimentalComposeUiApi::class)
     fun copyToClipboard(
         text: String,
         onCopied: () -> Unit = {},
     ) {
-        val composeClipboard = activeClipboard
-        if (WaylandScale.isNativeWaylandActive() && composeClipboard != null) {
-            scope.launch {
-                val _ =
-                    runCatching {
-                        composeClipboard.setClipEntry(ClipEntry(StringSelection(text)))
-                        onCopied()
-                        snackbarHostState.showSnackbar(getString(Res.string.copied))
-                    }
+        // Native Wayland has no AWT clipboard, so only the window can reach the system one.
+        val clipboard = if (WaylandScale.isNativeWaylandActive()) activeClipboard else DesktopClipboard
+        scope.launch {
+            if (clipboard == null) {
+                showCopyFailure()
+            } else if (clipboard.setText(text)) {
+                onCopied()
+                snackbarHostState.showSnackbar(getString(Res.string.copied))
             }
-            return
         }
-        try {
-            val sel = StringSelection(text)
-            Toolkit.getDefaultToolkit().systemClipboard.setContents(sel, sel)
-            onCopied()
-            scope.launch { snackbarHostState.showSnackbar(getString(Res.string.copied)) }
-        } catch (_: Exception) {
-        }
+    }
+
+    private suspend fun showCopyFailure() {
+        snackbarHostState.showSnackbar(getString(Res.string.clipboard_copy_failed))
     }
 
     fun shareLink(
