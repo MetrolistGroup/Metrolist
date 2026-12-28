@@ -73,6 +73,10 @@ object MusicRecognitionService : KoinComponent {
     val isInternalAudio: StateFlow<Boolean> = _isInternalAudio.asStateFlow()
     private val _pendingLaunchStart = MutableStateFlow(false)
     val pendingLaunchStart: StateFlow<Boolean> = _pendingLaunchStart.asStateFlow()
+
+    // Kept in memory only, so a screen restored after process death or from the back stack does not start listening.
+    private val _pendingScreenStart = MutableStateFlow(false)
+    val pendingScreenStart: StateFlow<Boolean> = _pendingScreenStart.asStateFlow()
     private val database: MusicDatabase by inject()
     private val mutex = Mutex()
     private val applicationScope: CoroutineScope by inject()
@@ -98,10 +102,19 @@ object MusicRecognitionService : KoinComponent {
         _pendingLaunchStart.value = false
     }
 
+    fun requestScreenStart() {
+        _pendingScreenStart.value = true
+    }
+
+    fun consumeScreenStart() {
+        _pendingScreenStart.value = false
+    }
+
     fun reset() {
         cancelRequested = true
         activeSession = Any()
         _pendingLaunchStart.value = false
+        _pendingScreenStart.value = false
         _isInternalAudio.value = false
         _status.value = RecognitionStatus.Ready
     }

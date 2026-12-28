@@ -127,8 +127,6 @@ object LyricsRomanizer {
     fun stripAccents(text: String): String = rules.stripAccents(text)
 
     fun isPurelyLatinScript(text: String): Boolean = rules.isPurelyLatinScript(text)
-
-    fun romanizeKana(text: String): String = rules.romanizeKana(text)
 }
 
 internal fun createGlyphmindDictionaries(

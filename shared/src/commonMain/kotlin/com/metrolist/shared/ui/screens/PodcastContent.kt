@@ -160,8 +160,6 @@ fun PodcastContent(
     onShare: (EpisodeItem) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    currentEpisodeId: String? = null,
-    isPlaying: Boolean = false,
     onChannelClick: ((String) -> Unit)? = null,
     detailsInDialog: Boolean = false,
     onLoadMore: (() -> Unit)? = null,
@@ -261,7 +259,11 @@ fun PodcastContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(stringResource(Res.string.unable_to_load_podcast), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        error ?: stringResource(Res.string.unable_to_load_podcast),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
                 }
@@ -269,6 +271,7 @@ fun PodcastContent(
 
             else -> {
                 DragScrollableColumn(
+                    desktopScrollbar = true,
                     state = listState,
                     modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
                     contentPadding =
@@ -317,8 +320,6 @@ fun PodcastContent(
                             episode = episode,
                             isFirst = index == 0,
                             isLast = index == episodes.lastIndex,
-                            isActive = episode.id == currentEpisodeId,
-                            isPlaying = isPlaying,
                             onClick = { onEpisodeClick(episode) },
                             onToggleSaved = { onToggleEpisodeSaved(episode) },
                             onTogglePlayed = { played -> onToggleEpisodePlayed(episode, played) },
@@ -534,8 +535,6 @@ private fun EpisodeRow(
     episode: EpisodeItem,
     isFirst: Boolean,
     isLast: Boolean,
-    isActive: Boolean,
-    isPlaying: Boolean,
     onClick: () -> Unit,
     onToggleSaved: () -> Unit,
     onTogglePlayed: (Boolean) -> Unit,

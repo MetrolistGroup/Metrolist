@@ -10,6 +10,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.AudioOutputFormat
 import com.metrolist.shared.playback.ffmpeg.AudioPlayer
 import com.metrolist.shared.playback.ffmpeg.AudioPlayerFailureSource
@@ -19,9 +21,9 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.ffmpeg.audioOutputDeviceReconnects
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
-import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.playback.sponsorblock.canSkipPodcastSegments
@@ -53,6 +55,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -61,6 +64,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -173,6 +177,8 @@ class MusicPlayer(
 
     @Volatile
     private var audioPlayer: AudioPlayer
+    private var automixToken: PlaybackPreloadToken? = null
+    private var automixGains: Pair<Float, Float>? = null
     private var nextPlayer: AudioPlayer? = null
 
     // The previous main player while it fades out under the promoted incoming track.
@@ -279,8 +285,8 @@ class MusicPlayer(
     @Volatile
     private var audioOutputEnabled = true
 
-    @Volatile
-    private var preferredDevice: Any? = null
+    private val preferredDeviceState = MutableStateFlow<String?>(null)
+    private val preferredDevice get() = preferredDeviceState.value
 
     var videoFrameListener: ((Any) -> Unit)? = null
         @Suppress("UNCHECKED_CAST")
@@ -304,6 +310,9 @@ class MusicPlayer(
     val nextPlayerFailed: Boolean
         get() = synchronized(playerLock) { reportedNextPlayerFailure || nextPlayer == null || nextPlayer?.hasFailed == true }
 
+    val nextPlaybackDurationMs: Long
+        get() = synchronized(playerLock) { nextPlayer?.getDuration() ?: 0L }
+
     @Volatile private var controllerClock: DeviceConnectControllerClock? = null
 
     private val _currentSong = MutableStateFlow<SongItem?>(null)
@@ -313,6 +322,11 @@ class MusicPlayer(
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
     private val _isStalled = MutableStateFlow(false)
     val isStalled: StateFlow<Boolean> = _isStalled.asStateFlow()
+
+    /** Whether the listener hears the song. [isPlaying] stays true while a stalled stream leaves the output empty. */
+    val isAudible: Boolean get() = isPlaying.value && !isStalled.value
+    val audibleChanges: Flow<Boolean> =
+        combine(isPlaying, isStalled) { playing, stalled -> playing && !stalled }.distinctUntilChanged()
 
     @Volatile
     private var pendingPlaybackIntent: Boolean? = null
@@ -440,10 +454,11 @@ class MusicPlayer(
         nowMs: Long,
         resource: PlaybackResource?,
         positionMs: Long,
+        duringRecovery: Boolean,
     ): PlaybackRecoveryDecision? =
         synchronized(playerLock) {
             if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
-            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs)
+            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs, duringRecovery)
         }
 
     fun consumeRecoveryRequest(playbackInstanceId: Long): PlaybackRecoveryBudget? =
@@ -455,6 +470,27 @@ class MusicPlayer(
                 ?.consumeRequest()
                 ?.also { state.budget = it }
         }
+
+    /** Lets a stalled stream that plays again carry on without a replacement. */
+    fun keepResumedStream(playbackInstanceId: Long): Boolean {
+        val resource =
+            synchronized(playerLock) {
+                if (currentPlaybackInstanceId != playbackInstanceId || activeDirectRenewals[audioPlayer] != null ||
+                    !audioPlayer.clearPlaybackStall()
+                ) {
+                    return false
+                }
+                _currentPlaybackResource.value
+            }
+        PlaybackEventLog.info(
+            PlaybackEventKind.RECOVERY,
+            "The stalled stream plays again; dropping its replacement.",
+            videoId = resource?.videoId,
+            clientName = resource?.clientName,
+            profileId = resource?.profileId,
+        )
+        return true
+    }
 
     /**
      * Stops current and later recovery candidates of [playbackInstanceId] admitting renewals until
@@ -497,6 +533,20 @@ class MusicPlayer(
         }
 
         scope.launch {
+            preferredDeviceState.collectLatest { device ->
+                if (device == null) return@collectLatest
+                audioOutputDeviceReconnects(device).collect {
+                    finishFadingOut()
+                    synchronized(playerLock) {
+                        audioPlayer.reopenOutput()
+                        nextPlayer?.reopenOutput()
+                        warmingCandidates.forEach(AudioPlayer::reopenOutput)
+                    }
+                }
+            }
+        }
+
+        scope.launch {
             combine(currentSong, snapshotFlow { settings.sponsorBlockEnabled }) { song, enabled -> song to enabled }
                 .collectLatest { (song, enabled) ->
                     val segments =
@@ -531,7 +581,7 @@ class MusicPlayer(
                     delay(50.milliseconds)
                 }
                 var healthyPlayback: Pair<PlaybackResource, SongItem>? = null
-                var stalledPlayer: AudioPlayer? = null
+                var stalledPlayer: Pair<AudioPlayer, PlaybackStallAction>? = null
                 var stalledPlaybackInstanceId = 0L
                 var sampledSong: SongItem? = null
                 var sampledInstanceId = 0L
@@ -625,20 +675,18 @@ class MusicPlayer(
                                     }
                                 }
                                 val nowMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
-                                if (
-                                    progressWatchdog.observe(
+                                progressWatchdog
+                                    .observe(
                                         playbackInstanceId = currentPlaybackInstanceId,
                                         positionMs = position,
                                         durationMs = duration,
-                                        expectProgress =
-                                            playbackPlayer.needsProgressSampling &&
-                                                activeDirectRenewals[playbackPlayer] == null,
+                                        expectProgress = playbackPlayer.waitsForStream,
                                         nowMs = nowMs,
-                                    )
-                                ) {
-                                    stalledPlayer = playbackPlayer
-                                    stalledPlaybackInstanceId = currentPlaybackInstanceId
-                                }
+                                        deferTimeout = activeDirectRenewals[playbackPlayer] != null,
+                                    )?.let {
+                                        stalledPlayer = playbackPlayer to it
+                                        stalledPlaybackInstanceId = currentPlaybackInstanceId
+                                    }
                                 stalled = progressWatchdog.stalledForMs(nowMs) >= STALL_INDICATOR_MS
                             }
                         }
@@ -657,13 +705,13 @@ class MusicPlayer(
                         )
                     }
                 }
-                stalledPlayer?.let { playbackPlayer ->
+                stalledPlayer?.let { (playbackPlayer, action) ->
                     synchronized(playerLock) {
                         if (
                             sampleSnapshot.controlGeneration != controlStateGeneration ||
                             audioPlayer !== playbackPlayer ||
                             currentPlaybackInstanceId != stalledPlaybackInstanceId ||
-                            activeDirectRenewals[playbackPlayer] != null
+                            (action == PlaybackStallAction.RECOVER && activeDirectRenewals[playbackPlayer] != null)
                         ) {
                             progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
                             if (sampleSnapshot.controlGeneration != controlStateGeneration) {
@@ -674,13 +722,27 @@ class MusicPlayer(
                         val resource = currentPlaybackResource.value
                         PlaybackEventLog.warn(
                             PlaybackEventKind.PLAYER,
-                            "Playback position stopped advancing; requesting bounded recovery.",
+                            if (action == PlaybackStallAction.FINISH) {
+                                "The end of the song did not arrive; finishing it."
+                            } else {
+                                "Playback position stopped advancing; requesting bounded recovery."
+                            },
                             videoId = resource?.videoId ?: _currentSong.value?.id,
                             clientName = resource?.clientName,
                             profileId = resource?.profileId,
                             details = mapOf("playbackInstanceId" to stalledPlaybackInstanceId.toString()),
                         )
-                        playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                        when (action) {
+                            PlaybackStallAction.RECOVER -> {
+                                playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                            }
+
+                            PlaybackStallAction.FINISH -> {
+                                if (!playbackPlayer.finishStalledPlayback()) {
+                                    progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
+                                }
+                            }
+                        }
                     }
                 }
                 requestBufferedStreamRecovery()?.let { _streamFailure.emit(it) }
@@ -1432,6 +1494,7 @@ class MusicPlayer(
             _playbackSpeed.value = playback.speed
             playback.pitch?.let { _playbackPitch.value = it }
             _isPlaying.value = playback.playing && playback.ready
+            _isStalled.value = false
         }
     }
 
@@ -1596,36 +1659,44 @@ class MusicPlayer(
         }
     }
 
+    val outputSampleRate: Int? get() = audioPlayer.outputFormat?.sampleRate
+
     val outputVolume: Float
-        get() = synchronized(playerLock) { outputGain(_currentPlaybackResource.value, transitionGain) }
+        get() =
+            synchronized(playerLock) {
+                outputGain(automixGains?.first ?: _currentPlaybackResource.value.normalizationGain(), transitionGain)
+            }
 
     private fun outputGain(
-        resource: PlaybackResource?,
+        normalization: Float,
         transition: Float,
     ): Float =
         playbackOutputGain(
             currentVolume,
             sleepTimerGain,
             transition,
-            resource.normalizationGain().coerceAtMost(1f),
-        )
-
-    private fun PlaybackResource?.normalizationGain(): Float =
-        playbackNormalizationGain(
-            this?.loudnessDb,
-            Settings.shared.audioNormalization,
-            Settings.shared.loudnessLevel,
-            this?.perceptualLoudnessDb,
+            normalization.coerceAtMost(1f),
         )
 
     private fun applyPlaybackGains() {
-        audioPlayer.setNormalizationGain(_currentPlaybackResource.value.normalizationGain())
-        nextPlayer?.setNormalizationGain(nextPlaybackResource.normalizationGain())
-        audioPlayer.setVolume(outputGain(_currentPlaybackResource.value, transitionGain))
-        nextPlayer?.setVolume(outputGain(nextPlaybackResource, nextTransitionGain))
+        var currentGain = _currentPlaybackResource.value.normalizationGain()
+        val nextGain = nextPlaybackResource?.normalizationGain() ?: 1f
+        automixGains?.let { (outgoing, incoming) ->
+            // The splice contains this ratio. Hold the outgoing gain until replacement or handoff if it changed.
+            if (nextGain / currentGain != incoming / outgoing) {
+                currentGain = outgoing
+            } else if (currentGain != outgoing) {
+                automixGains = currentGain to nextGain
+            }
+        }
+        audioPlayer.setNormalizationGain(currentGain)
+        nextPlayer?.setNormalizationGain(nextGain)
+        audioPlayer.setVolume(outputGain(currentGain, transitionGain))
+        nextPlayer?.setVolume(outputGain(nextGain, nextTransitionGain))
         fadingOut?.let { tail ->
-            tail.player.setNormalizationGain(tail.resource.normalizationGain())
-            tail.player.setVolume(outputGain(tail.resource, tail.gain), endOfFade = tail.gain == 0f)
+            val gain = tail.resource.normalizationGain()
+            tail.player.setNormalizationGain(gain)
+            tail.player.setVolume(outputGain(gain, tail.gain), endOfFade = tail.gain == 0f)
         }
     }
 
@@ -1776,11 +1847,12 @@ class MusicPlayer(
         )
     }
 
-    fun setPreferredDevice(device: Any?) {
+    fun setPreferredDevice(device: String?) {
+        if (preferredDevice == device) return
         // A device switch reopens output streams, so the tail stops instead of moving with it.
         finishFadingOut()
         synchronized(playerLock) {
-            preferredDevice = device
+            preferredDeviceState.value = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
             warmingCandidates.forEach { it.setPreferredDevice(device) }
@@ -1829,6 +1901,7 @@ class MusicPlayer(
         shouldCommit: () -> Boolean = { true },
         song: SongItem? = null,
         continuous: Boolean = false,
+        startPositionMs: Long = 0L,
     ): PlaybackPreloadToken? {
         val preloadPlayer =
             createAudioPlayer().also {
@@ -1847,6 +1920,7 @@ class MusicPlayer(
                 ) {
                     return null
                 }
+                disarmAutomixSplice()
                 nextGeneration++
                 previousPlayer = nextPlayer
                 previousReporter = nextPlaybackReporter
@@ -1882,7 +1956,11 @@ class MusicPlayer(
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
-            if (!preloadPlayer.prebuffer()) {
+            if (startPositionMs > 0L && !preloadPlayer.seekToAwait(startPositionMs, PRELOAD_SEEK_TIMEOUT_MS)) {
+                discardPreparedNext(preloadPlayer, generation)
+                return null
+            }
+            if (!preloadPlayer.prebuffer(startPositionMs = startPositionMs)) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
@@ -1919,6 +1997,44 @@ class MusicPlayer(
         }
     }
 
+    /** Splices [transition] into the current track, ahead of the preload [token] that starts where it hands over. */
+    fun armAutomixSplice(
+        token: PlaybackPreloadToken,
+        transition: AutomixTransition,
+        incomingGain: Float,
+    ): Boolean =
+        synchronized(playerLock) {
+            val outgoing = _currentPlaybackResource.value.normalizationGain()
+            val incoming = nextPlaybackResource.normalizationGain()
+            if (incoming / outgoing != incomingGain) return false
+            // A splice armed late would jump into the middle of the mix.
+            val armed =
+                isPreloadedNextActive(token) &&
+                    audioPlayer.getMeasuredCurrentPosition() < transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS &&
+                    audioPlayer.armAutomix(transition, incomingGain)
+            if (armed) {
+                automixToken = token
+                automixGains = outgoing to incoming
+                applyPlaybackGains()
+            }
+            armed
+        }
+
+    private fun disarmAutomixSplice() {
+        synchronized(playerLock) {
+            automixToken = null
+            automixGains = null
+            audioPlayer.disarmAutomix()
+        }
+    }
+
+    /**
+     * The current song lost its splice without playing it, so the preload would start the next song past a mix nobody
+     * heard. A handed-over output means the mix played.
+     */
+    private fun isAutomixSpliceLost(token: PlaybackPreloadToken): Boolean =
+        token == automixToken && !audioPlayer.isAutomixArmed && nextPlayer?.adoptedOutput != true
+
     private fun discardPreparedNext(
         player: AudioPlayer,
         generation: Long,
@@ -1927,6 +2043,7 @@ class MusicPlayer(
         var playbackInstanceId = 0L
         synchronized(playerLock) {
             if (nextPlayer === player && nextGeneration == generation) {
+                disarmAutomixSplice()
                 reporter = nextPlaybackReporter
                 playbackInstanceId = nextPlaybackInstanceId
                 nextGeneration++
@@ -1961,17 +2078,19 @@ class MusicPlayer(
     fun isPreloadedNextActive(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
-            !next.hasFailed && token.generation == nextGeneration && token.playerInstanceId == nextPlaybackInstanceId &&
+            !next.hasFailed && !isAutomixSpliceLost(token) && token.generation == nextGeneration &&
+                token.playerInstanceId == nextPlaybackInstanceId &&
                 currentPlaybackInstanceId == nextExpectedCurrentInstanceId && primaryVideoId == nextExpectedCurrentVideoId
         }
 
     /**
-     * Stops the prepared next song from taking over the output before a seek cancels it. Returns false when the current
-     * song has already ended into the next song's output, which its pending EOF promotes, so the seek must not apply.
+     * Revoke the successor before a seek or preload change. Leave an adopted output for EOF to promote.
+     * With [preserveStartedMix], disarm only if the renderer has yet to write the first mixed frame.
      */
-    fun releaseOutputHandoff(): Boolean =
+    fun releaseOutputHandoff(preserveStartedMix: Boolean = false): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return true
+            if (preserveStartedMix && automixToken != null && !audioPlayer.disarmAutomix(onlyIfPending = true)) return false
             // Revoking takes the successor's seekLock, so adoptedOutput is final once it returns.
             next.setOutputAdoptionAllowed(false)
             nextContinuous = false
@@ -2015,7 +2134,7 @@ class MusicPlayer(
         var resumePromotedPlayer = false
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
-            if (next.hasFailed) return false
+            if (next.hasFailed || isAutomixSpliceLost(token)) return false
             if (
                 token.generation != nextGeneration || token.playerInstanceId != nextPlaybackInstanceId ||
                 currentPlaybackInstanceId != nextExpectedCurrentInstanceId ||
@@ -2027,6 +2146,7 @@ class MusicPlayer(
             val activeResource = renewedResources.remove(next) ?: requestedResource
             val promotedReporter = nextPlaybackReporter ?: return false
             stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getMeasuredCurrentPosition() }
+            disarmAutomixSplice()
             previousPlayer = audioPlayer
             previousReporter = playbackReporter
             previousResource = _currentPlaybackResource.value
@@ -2195,6 +2315,7 @@ class MusicPlayer(
         var cancelledPlaybackInstanceId = 0L
         val cancelledPlayer =
             synchronized(playerLock) {
+                disarmAutomixSplice()
                 val player = nextPlayer
                 cancelledReporter = nextPlaybackReporter
                 cancelledPlaybackInstanceId = nextPlaybackInstanceId
@@ -2425,13 +2546,14 @@ class MusicPlayer(
 
     // Cut-off cached audio goes to recovery instead of handing its output to the next song.
     private fun endsCachedAudioEarly(player: AudioPlayer): Boolean =
-        currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
+        !player.endedAtAutomixHandoff && currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
             cachedAudioEndedEarly(player.getCurrentPosition(), player.getDuration(), _currentSong.value?.duration?.times(1000L))
 
     // Recovery drops the cache entry and continues from the network where the cached file ran out.
     private fun incompleteCachedAudioFailure(completedPlayer: AudioPlayer): PlaybackFailure? {
         val videoId = primaryVideoId
-        if (controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L || videoId == null ||
+        if (completedPlayer.endedAtAutomixHandoff || controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L ||
+            videoId == null ||
             _streamFailure.subscriptionCount.value == 0 || currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID
         ) {
             return null
@@ -2608,7 +2730,7 @@ class MusicPlayer(
                                         }
 
                                         AudioPlayerFailureSource.STREAM -> {
-                                            error.findSabrProtocolException()?.kind?.let(::playbackFailureCategoryFromSabr)
+                                            error.findSabrProtocolException()?.playbackFailureCategory()
                                                 ?: PlaybackFailureClassifier.fromThrowable(error)
                                         }
 
@@ -2773,7 +2895,7 @@ class MusicPlayer(
                     if (recoveryStates[owner] !== recoveryState) return@renewal null
                     if (recoveryState.candidateAdmissionClosed && owner !== audioPlayer) return@renewal null
                     val previous = recoveryState.budget
-                    val decision = recoveryState.decide(category, nowMs, current, positionMs)
+                    val decision = recoveryState.decide(category, nowMs, current, positionMs, duringRecovery = false)
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
                     val reserved = decision.budget.consumeRequest()
                     recoveryState.budget = reserved
@@ -2904,6 +3026,7 @@ class MusicPlayer(
             expectedDurationMs = bootstrap.durationMs,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrAudioPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     tokenSupplier = sabrTokenSupplier,
@@ -2923,6 +3046,7 @@ class MusicPlayer(
             mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrVideoPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     playbackPositionMs = playbackPositionMs,
@@ -2964,11 +3088,12 @@ class MusicPlayer(
             nowMs: Long,
             resource: PlaybackResource?,
             positionMs: Long,
+            duringRecovery: Boolean,
         ): PlaybackRecoveryDecision =
             PlaybackRecoveryPolicy
                 .decide(
                     category,
-                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category, duringRecovery),
                     nowMs,
                     resource,
                     positionMs,
@@ -2996,6 +3121,7 @@ class MusicPlayer(
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L
         private const val RECOVERY_SEEK_TIMEOUT_MS = 15_000L
+        private const val PRELOAD_SEEK_TIMEOUT_MS = 15_000L
         private const val PAUSED_HANDOFF_TIMEOUT_MS = 3_000L
         private const val WARM_REPLACEMENT_INITIAL_LEAD_MS = 1_000L
         private const val WARM_REPLACEMENT_MAX_LEAD_MS = 4_000L

@@ -16,6 +16,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isVideoSong
+import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.scrobble.ScrobbleManager
@@ -31,6 +32,17 @@ import java.io.IOException
 import kotlin.math.abs
 
 internal fun shouldClearPersistedPlaybackForAppliedQueue(queue: MusicQueueSnapshot): Boolean = queue.displayedItems.isEmpty()
+
+// Device Connect omits transient playlist ids, so compare the ordered occurrences instead.
+private fun MusicQueueSnapshot.hasSameMixingOrder(other: MusicQueueSnapshot): Boolean =
+    isShuffled == other.isShuffled && originalIndices == other.originalIndices &&
+        displayedItems.size == other.displayedItems.size &&
+        displayedItems.indices.all {
+            val before = displayedItems[it]
+            val after = other.displayedItems[it]
+            before.id == after.id && before.queueSourceTitle == after.queueSourceTitle &&
+                before.playlistOccurrenceIdentity() == after.playlistOccurrenceIdentity()
+        }
 
 internal fun shouldClearPersistedPlaybackForControllerState(
     previous: DcLocalPlaybackState?,
@@ -54,6 +66,7 @@ internal class AndroidDeviceConnectPlayback(
     private val repeatMode: MutableStateFlow<Int>,
     private val shuffleModeEnabled: MutableStateFlow<Boolean>,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val skipsFailedSongs: () -> Boolean,
     private val isCasting: () -> Boolean,
     private val onSave: () -> Unit,
     private val onQueueCleared: () -> Unit,
@@ -66,6 +79,11 @@ internal class AndroidDeviceConnectPlayback(
 
     fun onLocalTrackLoaded() {
         syncTargetLoaded = true
+    }
+
+    /** Makes a later Play load the failed track again. */
+    fun onTargetTrackFailed() {
+        syncTargetLoaded = false
     }
 
     private var controllerPlayback: DcLocalPlaybackState? = null
@@ -115,7 +133,7 @@ internal class AndroidDeviceConnectPlayback(
                                     .getOrNull(player.currentMediaItemIndex.value)
                                     ?.id,
                         finite = queue.isFiniteQueue,
-                        explicitRadioQueue = queue.explicitRadioQueue,
+                        explicitRadioQueue = queue.explicitRadioQueue.value,
                         recommendationsLocked = queue.recommendationsLocked,
                         canExtendQueue =
                             !queue.isFiniteQueue && !queue.recommendationsLocked && Settings.shared.autoLoadMore &&
@@ -157,10 +175,10 @@ internal class AndroidDeviceConnectPlayback(
                 val seedId = desiredQueue.originalItems.firstOrNull()?.id
                 val startsExplicitRadio =
                     desired.explicitRadioQueue && desiredQueue.displayedItems.size == 1 &&
-                        (pendingExplicitRadioRequest || !queue.explicitRadioQueue || appliedSyncSessionId != snapshot.sessionId)
+                        (pendingExplicitRadioRequest || !queue.explicitRadioQueue.value || appliedSyncSessionId != snapshot.sessionId)
                 pendingExplicitRadioRequest = false
                 if (AndroidDeviceConnect.manager.remote.isFollowing || desired.finite != queue.isFiniteQueue ||
-                    seedId != queue.recommendationSeedSongId || desired.explicitRadioQueue != queue.explicitRadioQueue ||
+                    seedId != queue.recommendationSeedSongId || desired.explicitRadioQueue != queue.explicitRadioQueue.value ||
                     startsExplicitRadio
                 ) {
                     queue.resetQueueSession(seedId, desired.title, desired.finite)
@@ -170,7 +188,10 @@ internal class AndroidDeviceConnectPlayback(
                 queue.setTitle(desired.title)
                 queue.applyRemoteRecommendationLock(desired.recommendationsLocked)
                 repeatMode.value = desired.repeatMode.toPlayerRepeatMode()
-                if (trackChanged || previousQueue != desiredQueue) player.restoreQueue(desiredQueue, currentTrackChanged = trackChanged)
+                if (trackChanged || previousQueue != desiredQueue) {
+                    if (player.mixingOrigin != null && !previousQueue.hasSameMixingOrder(desiredQueue)) player.mixingOrigin = null
+                    player.restoreQueue(desiredQueue, currentTrackChanged = trackChanged)
+                }
                 shuffleModeEnabled.value = player.isShuffleEnabled
                 player.setPlaybackSpeed(desired.speed)
                 desired.pitch?.let(player::setPlaybackPitch)
@@ -245,6 +266,9 @@ internal class AndroidDeviceConnectPlayback(
                 // A committed empty snapshot is an explicit clear even if the local queue was already empty.
                 if (shouldClearPersistedPlaybackForAppliedQueue(desiredQueue)) onQueueCleared()
             }
+
+            override suspend fun skipsFailedTrack(error: Throwable): Boolean =
+                withContext(Dispatchers.Main.immediate) { !playbackReleased && skipsFailedSongs() }
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) =
                 withContext(Dispatchers.Main.immediate) {

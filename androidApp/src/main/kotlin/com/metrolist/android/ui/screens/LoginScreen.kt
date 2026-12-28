@@ -96,6 +96,7 @@ import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -206,6 +207,7 @@ fun LoginScreen(
     onNavigateToTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
+    if (signInBlockedByOfflineMode(onNavigateBack)) return
     BlockScreenshots()
 
     val scope = rememberCoroutineScope()

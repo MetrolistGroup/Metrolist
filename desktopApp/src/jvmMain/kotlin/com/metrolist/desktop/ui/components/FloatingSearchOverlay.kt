@@ -48,6 +48,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -92,6 +93,7 @@ import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.components.visibleRecommendations
@@ -209,6 +211,43 @@ fun FloatingSearchOverlay(
         }
     }
 
+    fun openSuggestion(item: YTItem) {
+        when (item) {
+            is SongItem -> {
+                PlayerState.playTrack(item, listOf(item))
+            }
+
+            is EpisodeItem -> {
+                playEpisodeSuggestion(item)
+            }
+
+            is BrowseItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                BrowseState.fetchBrowseData(item.id, item.params, item.title)
+            }
+
+            is PodcastItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                BrowseState.fetchBrowseData(item.id, null, item.title)
+            }
+
+            is ArtistItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                ArtistState.fetchArtistData(item)
+            }
+
+            is PlaylistItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
+            }
+
+            is AlbumItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                PlaylistAlbumState.fetchAlbumData(item.id)
+            }
+        }
+    }
+
     val performSubmitSearch = {
         if (selectedIndex in querySuggestions.indices) {
             val (finalQuery, _) = querySuggestions[selectedIndex]
@@ -219,40 +258,7 @@ fun FloatingSearchOverlay(
             }
         } else if (selectedIndex >= querySuggestions.size && selectedIndex < totalItems) {
             val itemIndex = selectedIndex - querySuggestions.size
-            when (val item = recommendedItems[itemIndex]) {
-                is SongItem -> {
-                    PlayerState.playTrack(item, listOf(item))
-                }
-
-                is EpisodeItem -> {
-                    playEpisodeSuggestion(item)
-                }
-
-                is BrowseItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    BrowseState.fetchBrowseData(item.id, item.params, item.title)
-                }
-
-                is PodcastItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    BrowseState.fetchBrowseData(item.id, null, item.title)
-                }
-
-                is ArtistItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    ArtistState.fetchArtistData(item)
-                }
-
-                is PlaylistItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
-                }
-
-                is AlbumItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    PlaylistAlbumState.fetchAlbumData(item.id)
-                }
-            }
+            openSuggestion(recommendedItems[itemIndex])
             animateDismiss()
         } else {
             if (query.isNotBlank()) {
@@ -264,7 +270,7 @@ fun FloatingSearchOverlay(
     }
 
     val scrimSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val scrimAlpha by transition.animateFloat(transitionSpec = { scrimSpec }, label = "scrimAlpha") { if (it) 0.5f else 0f }
+    val scrimAlphaState = transition.animateFloat(transitionSpec = { scrimSpec }, label = "scrimAlpha") { if (it) 0.5f else 0f }
 
     var queryFocused by remember { mutableStateOf(false) }
     val searchPaneTitle = stringResource(Res.string.search)
@@ -283,7 +289,7 @@ fun FloatingSearchOverlay(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(colorScheme.scrim.copy(alpha = scrimAlpha))
+                    .drawBehind { drawRect(colorScheme.scrim.copy(alpha = scrimAlphaState.value)) }
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -517,40 +523,7 @@ fun FloatingSearchOverlay(
                                                 .background(bg),
                                     ) {
                                         YTListItem(item, colorScheme) {
-                                            when (item) {
-                                                is SongItem -> {
-                                                    PlayerState.playTrack(item, listOf(item))
-                                                }
-
-                                                is EpisodeItem -> {
-                                                    playEpisodeSuggestion(item)
-                                                }
-
-                                                is BrowseItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    BrowseState.fetchBrowseData(item.id, item.params, item.title)
-                                                }
-
-                                                is PodcastItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    BrowseState.fetchBrowseData(item.id, null, item.title)
-                                                }
-
-                                                is ArtistItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    ArtistState.fetchArtistData(item)
-                                                }
-
-                                                is PlaylistItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
-                                                }
-
-                                                is AlbumItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    PlaylistAlbumState.fetchAlbumData(item.id)
-                                                }
-                                            }
+                                            openSuggestion(item)
                                             animateDismiss()
                                         }
                                     }

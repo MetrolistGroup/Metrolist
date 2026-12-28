@@ -2,7 +2,7 @@ app-id: com.metrolist.desktop
 runtime: org.gnome.Platform
 runtime-version: "51"
 sdk: org.gnome.Sdk
-command: com.metrolist.desktop
+command: metrolist
 
 build-options:
   env:
@@ -73,7 +73,7 @@ modules:
       - mkdir -p /app
       - cp -r desktopApp/build/compose/binaries/main-release/app/Metrolist/* /app/
       - |
-        cat > /app/bin/com.metrolist.desktop <<'LAUNCHER'
+        cat > /app/bin/metrolist <<'LAUNCHER'
         #!/bin/sh
         export SKIKO_WAYLAND="${SKIKO_WAYLAND:-1}"
         if [ -n "${WAYLAND_DISPLAY:-}" ] || [ -S "${XDG_RUNTIME_DIR:-}/wayland-0" ]; then has_wayland=1; else has_wayland=0; fi
@@ -94,7 +94,7 @@ modules:
         DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
         exec "$DIR/Metrolist" "$@"
         LAUNCHER
-      - chmod +x /app/bin/com.metrolist.desktop
+      - chmod +x /app/bin/metrolist
       - mkdir -p /app/share/metainfo
       - |
         APP_VERSION="$(grep '^appVersion=' gradle.properties | cut -d= -f2)"

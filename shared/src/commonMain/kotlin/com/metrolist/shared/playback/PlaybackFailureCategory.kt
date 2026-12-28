@@ -46,6 +46,18 @@ fun playbackFailureCategoryFromSabr(kind: SabrFailureKind?): PlaybackFailureCate
         null -> PlaybackFailureCategory.UNKNOWN
     }
 
+private const val SABR_TRANSPORT_FAILURE = "SABR transport failed: "
+
+/** The connection error behind a SABR failure. InnerTubeX drops its cause and leaves only the type name in the message. */
+fun SabrProtocolException.transportFailureCategory(): PlaybackFailureCategory? =
+    message
+        ?.takeIf { it.startsWith(SABR_TRANSPORT_FAILURE) }
+        ?.removePrefix(SABR_TRANSPORT_FAILURE)
+        ?.let(PlaybackFailureClassifier::connectionFailureCategory)
+
+fun SabrProtocolException.playbackFailureCategory(): PlaybackFailureCategory =
+    transportFailureCategory() ?: playbackFailureCategoryFromSabr(kind)
+
 object PlaybackFailureClassifier {
     fun fromHttpStatus(status: Int): PlaybackFailureCategory =
         when (status) {
@@ -73,17 +85,13 @@ object PlaybackFailureClassifier {
 
                 current is SabrProtocolException -> {
                     current.httpStatusCode?.let { return fromHttpStatus(it) }
-                    return playbackFailureCategoryFromSabr(current.kind)
+                    return current.playbackFailureCategory()
                 }
 
                 name.contains("Sabr", ignoreCase = true) -> {
                     return playbackFailureCategoryFromSabr(
                         (current as? SabrProtocolException)?.kind,
                     )
-                }
-
-                name.contains("Timeout", ignoreCase = true) -> {
-                    return PlaybackFailureCategory.TIMEOUT
                 }
 
                 name.contains("Decoder", ignoreCase = true) -> {
@@ -93,14 +101,18 @@ object PlaybackFailureClassifier {
                 name.contains("Renderer", ignoreCase = true) -> {
                     return PlaybackFailureCategory.RENDERER
                 }
-
-                name.contains("Network", ignoreCase = true) || name in NETWORK_ERRORS -> {
-                    return PlaybackFailureCategory.NETWORK
-                }
             }
+            connectionFailureCategory(name)?.let { return it }
         }
         return PlaybackFailureCategory.UNKNOWN
     }
+
+    internal fun connectionFailureCategory(typeName: String): PlaybackFailureCategory? =
+        when {
+            typeName.contains("Timeout", ignoreCase = true) -> PlaybackFailureCategory.TIMEOUT
+            typeName.contains("Network", ignoreCase = true) || typeName in NETWORK_ERRORS -> PlaybackFailureCategory.NETWORK
+            else -> null
+        }
 
     private val NETWORK_ERRORS =
         setOf(

@@ -2,6 +2,9 @@ package com.metrolist.desktop.utils
 
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.ui.components.clearLiquidBackgroundArtCache
+import com.metrolist.shared.ui.player.clearFullscreenArtworkBleedCache
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.skia.Graphics
@@ -17,6 +20,10 @@ object SkiaCacheCleaner {
     }
 
     fun purgeForHiddenWindow() {
+        AppState.scope.launch(Dispatchers.Main) {
+            clearLiquidBackgroundArtCache()
+            clearFullscreenArtworkBleedCache()
+        }
         val _ = runCatching { Graphics.purgeAllCaches() }
         DesktopImageLoader.trimMemory()
         NativeMemoryTrimmer.schedule()

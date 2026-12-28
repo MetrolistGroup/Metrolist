@@ -46,6 +46,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.fullArtistShelfQueue
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -167,7 +168,7 @@ fun ArtistScreenHost(
         }
     }
 
-    val likedSongs by SongLikeState.likedSongs.collectAsState()
+    val likedSongIds by SongLikeState.likedSongIds.collectAsState()
     ArtistScreen(
         listState = listState,
         onItemsVisible = viewModel.shared::loadItemMetadata,
@@ -238,7 +239,7 @@ fun ArtistScreenHost(
                 playerConnection?.playAlbum(item.id, item.title)
             }
         },
-        isSongLiked = { songId -> likedSongs.any { it.id == songId } },
+        isSongLiked = { songId -> songId in likedSongIds },
         onLikeSong = { SongLikeState.toggleLike(it) },
         onBackClick = onBackClick,
         onMenuClick = { showArtistMenu = true },
@@ -247,8 +248,11 @@ fun ArtistScreenHost(
         onMixClick = {
             displayArtist?.let { artist ->
                 scope.launch {
-                    GlobalYouTubeRepository.instance.startArtistRadio(artist.id).takeIf { it.isNotEmpty() }?.let {
-                        playerConnection?.playQueue(it, 0, artist.title)
+                    val songs = GlobalYouTubeRepository.instance.startArtistRadio(artist.id)
+                    if (songs.isEmpty()) {
+                        Toast.makeText(context, playbackErrorText, Toast.LENGTH_SHORT).show()
+                    } else {
+                        playerConnection?.playQueue(songs.fromPlaylist(id = null, title = artist.title), 0, artist.title)
                     }
                 }
             }

@@ -64,9 +64,13 @@ object MlxParser {
 
     internal fun parseWithoutLrcOffset(text: String): MlxDocument = parse(text, applyLrcOffset = false)
 
+    /** Keeps a translation in any language, for lyrics the user chose. */
+    internal fun parseWithAnyTranslation(text: String): MlxDocument = parse(text, applyLrcOffset = false, anyTranslation = true)
+
     private fun parse(
         text: String,
         applyLrcOffset: Boolean,
+        anyTranslation: Boolean = false,
     ): MlxDocument {
         if (text.length > MAX_DOCUMENT_CHARS) return emptyDocument()
         if (text.trimStart().startsWith('{')) {
@@ -95,7 +99,7 @@ object MlxParser {
 
         val agents = parseAgents(sections["agents"] ?: emptyList(), parseKeyValue(sections["agentcolors"] ?: emptyList()))
         val parsedSongParts = mutableListOf<MlxSongPart>()
-        val mainLines = parseLyricsSection(sections["lyrics"] ?: emptyList(), agents, parsedSongParts)
+        val mainLines = parseLyricsSection(sections["lyrics"] ?: emptyList(), parsedSongParts)
         val externalSongParts = parseSongParts(sections["songparts"] ?: sections["song_parts"] ?: emptyList())
         val combinedSongParts = if (parsedSongParts.isNotEmpty()) parsedSongParts else externalSongParts
 
@@ -139,7 +143,7 @@ object MlxParser {
         val romanSection = sections["romanlyrics"] ?: sections["roman_lyrics"]
         val romanizedLines =
             if (!romanSection.isNullOrEmpty()) {
-                val matches = matchAuxiliaryLyrics(linesWithSongParts, parseLyricsSection(romanSection, agents))
+                val matches = matchAuxiliaryLyrics(linesWithSongParts, parseLyricsSection(romanSection))
                 linesWithSongParts.mapIndexed { index, mainEntry ->
                     val matchingRoman = matches[index]
                     if (matchingRoman != null) {
@@ -156,11 +160,12 @@ object MlxParser {
             }
         val song = parseSong(sections["song"] ?: emptyList())
         val translationMatches =
-            song.translationLanguage?.let { lyricsTranslationLanguageMatches(it, lyricsTranslationTargetLanguage()) } != false
+            anyTranslation ||
+                song.translationLanguage?.let { lyricsTranslationLanguageMatches(it, lyricsTranslationTargetLanguage()) } != false
         val translatedSection = (sections["translatedlyrics"] ?: sections["translated_lyrics"]).takeIf { translationMatches }
         val finalLines =
             if (!translatedSection.isNullOrEmpty()) {
-                val matches = matchAuxiliaryLyrics(romanizedLines, parseLyricsSection(translatedSection, agents))
+                val matches = matchAuxiliaryLyrics(romanizedLines, parseLyricsSection(translatedSection))
                 romanizedLines.mapIndexed { index, mainEntry ->
                     val matchingTranslation = matches[index]
                     mainEntry.copy(
@@ -367,7 +372,6 @@ object MlxParser {
 
     private fun parseLyricsSection(
         lines: List<String>,
-        agents: Map<String, AgentInfo>,
         outSongParts: MutableList<MlxSongPart>? = null,
     ): List<LyricsEntry> {
         val joinedLines = mutableListOf<String>()

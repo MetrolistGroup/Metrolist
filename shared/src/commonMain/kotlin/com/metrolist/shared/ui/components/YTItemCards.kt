@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,6 +120,7 @@ import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -341,7 +343,7 @@ fun SongListItem(
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
     Row(
         modifier =
@@ -401,19 +403,19 @@ fun SongListItem(
         }
 
         if (hasArtwork) {
-            val hasRotation = isCurrent || artworkRotation != 0f
+            val hasRotation by remember(isCurrent, artworkRotation) { derivedStateOf { isCurrent || artworkRotation.value != 0f } }
             Box(
                 modifier =
                     Modifier
                         .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
+                        .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 val imageModifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     }
@@ -527,7 +529,6 @@ fun YTGridItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: ((YTItem) -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     imageSize: Dp = currentGridThumbnailHeight(),
     imageShape: Shape? = null,
     artworkModifier: Modifier = Modifier,
@@ -542,7 +543,6 @@ fun YTGridItem(
     largeText: Boolean = false,
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
-    onAlbumPlay: (() -> Unit)? = null,
     menuActionLabel: String = stringResource(Res.string.more_options),
     showAlbumYear: Boolean = false,
     artwork: AlbumArtworkSource? = null,
@@ -762,7 +762,8 @@ fun YTGridItem(
 
             // Checked outside the subtitle guard so songs without artist metadata still get labeled.
             val aiLabeled = (displayedSong ?: item).isAiLabeled()
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled) {
+            val albumLiked = item is AlbumItem && AlbumLikeState.isLikedAsState(item.id)
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled || albumLiked) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
@@ -836,7 +837,6 @@ fun YTListItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: (() -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
     trailingContent: @Composable (() -> Unit)? = null,
@@ -844,7 +844,6 @@ fun YTListItem(
     enabled: Boolean = !item.isUnavailable,
     compactSongSubtitle: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-    onAlbumPlay: (() -> Unit)? = null,
 ) {
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
@@ -886,15 +885,15 @@ fun YTListItem(
                 currentSong,
                 if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
             )
-        val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
-        val hasRotation = currentSong || artworkRotation != 0f
+        val artworkRotation = rememberCurrentSongArtworkRotation(currentSong, isPlaying)
+        val hasRotation by remember(currentSong, artworkRotation) { derivedStateOf { currentSong || artworkRotation.value != 0f } }
 
         Box(
             modifier =
                 Modifier
                     .then(pageArtwork?.modifier(12.dp, includePageSource = false) ?: Modifier)
                     .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
-                    .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -902,7 +901,7 @@ fun YTListItem(
             Box(
                 modifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     },
@@ -1231,7 +1230,7 @@ fun ListCard(
     subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(
@@ -1305,14 +1304,14 @@ fun Artwork(
     isPlaying: Boolean = false,
 ) {
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, shape)
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
-    val hasRotation = isCurrent || artworkRotation != 0f
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val hasRotation by remember(isCurrent, artworkRotation) { derivedStateOf { isCurrent || artworkRotation.value != 0f } }
     Box(modifier) {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(artworkShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -1320,7 +1319,7 @@ fun Artwork(
             Box(
                 modifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     },

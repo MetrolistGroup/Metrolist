@@ -117,7 +117,7 @@ fun searchPlaylistPlayer(
     return { playlist ->
         val generation = playback.reserveExplicitPlaybackGeneration()
         scope.launch {
-            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id)
+            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id, playlist.title)
             if (generation != playback.explicitPlaybackGeneration) return@launch
             if (songs.isEmpty()) {
                 snackbar.showSnackbar(getString(Res.string.playlist_unavailable))
@@ -155,7 +155,6 @@ fun SearchScreen(
     currentSongId: String? = null,
     isPlaying: Boolean = false,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     onShuffleClick: (YTItem) -> Unit = {},
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -240,7 +239,6 @@ fun SearchScreen(
                     currentSongId = currentSongId,
                     isPlaying = isPlaying,
                     onArtistClick = onArtistClick,
-                    onAlbumClick = onAlbumClick,
                     onShuffleClick = onShuffleClick,
                     onMixClick = onMixClick,
                     itemContainer = itemContainer,

@@ -3,7 +3,13 @@ package com.metrolist.shared.backup
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.MIGRATION_44_45_DATA_SQL
 import com.metrolist.shared.db.MIGRATION_45_46_SQL
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.backup_invalid_data
+import com.metrolist.shared.generated.resources.backup_too_large
+import com.metrolist.shared.generated.resources.backup_unsupported_database
+import com.metrolist.shared.generated.resources.backup_unsupported_format
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.StringResource
 
 @Serializable
 data class BackupManifest(
@@ -59,6 +65,14 @@ object BackupArchiveLimits {
 
 enum class BackupValidationFailure { UNSUPPORTED_FORMAT, UNSUPPORTED_DATABASE, TOO_LARGE, INVALID_DATA }
 
+internal fun BackupValidationFailure.messageResource(): StringResource =
+    when (this) {
+        BackupValidationFailure.UNSUPPORTED_FORMAT -> Res.string.backup_unsupported_format
+        BackupValidationFailure.UNSUPPORTED_DATABASE -> Res.string.backup_unsupported_database
+        BackupValidationFailure.TOO_LARGE -> Res.string.backup_too_large
+        BackupValidationFailure.INVALID_DATA -> Res.string.backup_invalid_data
+    }
+
 class BackupValidationException(
     val reason: BackupValidationFailure,
     cause: Throwable? = null,
@@ -92,8 +106,9 @@ fun requireSupportedBackupDatabaseVersion(
     }
 }
 
-// Holds per-query scratch rows only, so its presence says nothing about the backup's version.
-private val TRANSIENT_TABLES = setOf("history_stat_exclusion")
+// history_stat_exclusion holds per-query scratch rows only; the Mixing tables arrived after the versioned table lists below were
+// fixed. Their presence says nothing about the backup's version.
+private val TRANSIENT_TABLES = setOf("history_stat_exclusion", "song_analysis", "mixing_transition")
 
 fun requireSupportedBackupDatabaseTables(
     version: Int,

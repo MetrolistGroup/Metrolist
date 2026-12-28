@@ -52,21 +52,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -84,7 +83,6 @@ import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
-import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close_video_fullscreen
@@ -120,6 +118,7 @@ import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -131,9 +130,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
-import java.awt.Point
-import java.awt.Toolkit
-import java.awt.image.BufferedImage
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -172,18 +168,6 @@ fun VideoFullscreenOverlay(
             SideEffect {
                 UiState.videoFullscreenPanels.canShowBoth = availableWidth - drawerWidth * 2 >= 480.dp
             }
-
-            val animatedQueueWidth by animateDpAsState(
-                targetValue = drawerWidth,
-                animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
-                label = "queueWidth",
-            )
-
-            val animatedLyricsWidth by animateDpAsState(
-                targetValue = drawerWidth,
-                animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
-                label = "lyricsWidth",
-            )
 
             val totalActiveDrawerWidth =
                 (if (showQueue) drawerWidth else 0.dp) +
@@ -253,13 +237,13 @@ fun VideoFullscreenOverlay(
                         DesktopQueueContent(
                             onDismiss = { UiState.showVideoFullscreenQueue = false },
                             colorScheme = colorScheme,
-                            modifier = Modifier.width(animatedQueueWidth.coerceAtLeast(0.dp)),
+                            modifier = Modifier.width(drawerWidth.coerceAtLeast(0.dp)),
                         )
                     }
 
                     LyricsDrawer(
                         drawerOpen = showLyrics,
-                        animatedDrawerWidth = animatedLyricsWidth.coerceAtLeast(0.dp),
+                        animatedDrawerWidth = drawerWidth.coerceAtLeast(0.dp),
                         colorScheme = colorScheme,
                         onClose = { UiState.showVideoFullscreenLyrics = false },
                     )
@@ -290,7 +274,7 @@ private fun VideoPlayerArea(
     modifier: Modifier = Modifier,
 ) {
     var isControlsVisible by remember { mutableStateOf(true) }
-    var lastActivityTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val lastActivityTime = remember { longArrayOf(System.currentTimeMillis()) }
     var isDraggingSeekbar by remember { mutableStateOf(false) }
     var controlsHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
@@ -298,92 +282,65 @@ private fun VideoPlayerArea(
     val isBottomControlsHovered by bottomControlsInteractionSource.collectIsHoveredAsState()
     val topControlsInteractionSource = remember { MutableInteractionSource() }
     val isTopControlsHovered by topControlsInteractionSource.collectIsHoveredAsState()
+    val playerMenu = rememberCursorContextMenuState()
+    var isVideoMenuOpen by remember { mutableStateOf(false) }
+    var isControlPopupOpen by remember { mutableStateOf(false) }
 
-    val areControlsVisible =
-        isControlsVisible ||
-            !PlayerState.isPlaying ||
-            isDraggingSeekbar ||
-            isBottomControlsHovered ||
-            isTopControlsHovered
+    val isMenuOpen = playerMenu.expanded || isVideoMenuOpen || isControlPopupOpen
+    val keepControlsVisible =
+        !PlayerState.isPlaying || isDraggingSeekbar || isBottomControlsHovered || isTopControlsHovered || isMenuOpen
+    val areControlsVisible = isControlsVisible || keepControlsVisible
 
     val resetInactivity =
         remember {
             {
-                isControlsVisible = true
-                lastActivityTime = System.currentTimeMillis()
+                lastActivityTime[0] = System.currentTimeMillis()
+                if (!isControlsVisible) isControlsVisible = true
             }
         }
 
-    LaunchedEffect(Unit) {
+    // Also restarts the timeout when the last reason to keep the controls goes away.
+    LaunchedEffect(keepControlsVisible) {
         resetInactivity()
     }
 
-    LaunchedEffect(isBottomControlsHovered, isTopControlsHovered) {
-        if (isBottomControlsHovered || isTopControlsHovered) {
-            resetInactivity()
-        }
-    }
-
-    LaunchedEffect(
-        isControlsVisible,
-        PlayerState.isPlaying,
-        isDraggingSeekbar,
-        isBottomControlsHovered,
-        isTopControlsHovered,
-    ) {
-        if (!isControlsVisible ||
-            !PlayerState.isPlaying ||
-            isDraggingSeekbar ||
-            isBottomControlsHovered ||
-            isTopControlsHovered
-        ) {
-            return@LaunchedEffect
-        }
+    LaunchedEffect(isControlsVisible, keepControlsVisible) {
+        if (!isControlsVisible || keepControlsVisible) return@LaunchedEffect
         while (true) {
             delay(250.milliseconds)
-            if (System.currentTimeMillis() - lastActivityTime >= 2500L) {
+            if (System.currentTimeMillis() - lastActivityTime[0] >= 2500L) {
                 isControlsVisible = false
                 break
             }
         }
     }
 
-    val blankCursor =
-        remember {
-            if (WaylandScale.isNativeWaylandActive()) {
-                PointerIcon.Default
-            } else {
-                try {
-                    val img = BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
-                    val cursor = Toolkit.getDefaultToolkit().createCustomCursor(img, Point(0, 0), "blank_cursor")
-                    PointerIcon(cursor)
-                } catch (_: Exception) {
-                    PointerIcon.Default
-                }
-            }
-        }
-
-    val currentPointerIcon = if (!areControlsVisible) blankCursor else PointerIcon.Default
-
     Box(
         modifier =
             modifier
-                .pointerHoverIcon(currentPointerIcon)
+                .hidePointerCursor(hidden = !areControlsVisible)
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
+                        var lastPosition: Offset? = null
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             when (event.type) {
-                                PointerEventType.Move,
-                                PointerEventType.Enter,
-                                PointerEventType.Press,
-                                PointerEventType.Release,
-                                PointerEventType.Scroll,
-                                -> {
-                                    resetInactivity()
+                                // Compose repeats the last position as a Move after each layout change, and sets
+                                // previousPosition only while a button is down.
+                                PointerEventType.Move, PointerEventType.Enter -> {
+                                    val position = event.changes.firstOrNull()?.position
+                                    if (position != lastPosition) {
+                                        lastPosition = position
+                                        resetInactivity()
+                                    }
                                 }
 
                                 PointerEventType.Exit -> {
+                                    lastPosition = null
+                                }
+
+                                PointerEventType.Press, PointerEventType.Release, PointerEventType.Scroll -> {
+                                    resetInactivity()
                                 }
                             }
                         }
@@ -396,6 +353,8 @@ private fun VideoPlayerArea(
                     resetInactivity()
                     PlayerState.togglePlay()
                 },
+                isMenuOpen = isVideoMenuOpen,
+                onMenuOpenChange = { isVideoMenuOpen = it },
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -552,6 +511,8 @@ private fun VideoPlayerArea(
                     resetInactivity()
                     onLyricsClick()
                 },
+                playerMenu = playerMenu,
+                onPopupOpenChange = { isControlPopupOpen = it },
                 onDraggingChange = { isDraggingSeekbar = it },
                 onUserInteract = resetInactivity,
                 modifier =
@@ -572,14 +533,16 @@ private fun FullscreenVideoControls(
     onQueueClick: () -> Unit,
     showLyrics: Boolean,
     onLyricsClick: () -> Unit,
+    playerMenu: CursorContextMenuState,
+    onPopupOpenChange: (Boolean) -> Unit,
     onDraggingChange: (Boolean) -> Unit,
     onUserInteract: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     onShowDetailsDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isDragging by remember { mutableStateOf(false) }
-    var dragProgress by remember { mutableStateOf(0f) }
+    val isDraggingState = remember { mutableStateOf(false) }
+    val dragProgressState = remember { mutableFloatStateOf(0f) }
     val duration by PlayerState.player.duration.collectAsState(0L)
     val isLive = playerIsLiveStream()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
@@ -594,7 +557,6 @@ private fun FullscreenVideoControls(
     )
     // Read the initial slider value without subscribing this row to position samples.
     val sampledProgress = if (duration > 0L) PlayerState.playbackPosition.value.toFloat() / duration else 0f
-    val playerMenu = rememberCursorContextMenuState()
     val swapControls = PlayerState.swapPlayerControls
 
     BoxWithConstraints(
@@ -614,6 +576,8 @@ private fun FullscreenVideoControls(
         val controlsWidth = maxWidth
         // Component fit: the vintage and classic wide controls need 960 dp of bar.
         val isWideControls = controlsWidth >= 960.dp
+        // The narrow layout has no player menu, and an open one would keep the controls on screen.
+        LaunchedEffect(isWideControls) { if (!isWideControls) playerMenu.dismiss() }
         val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
         val stackClassicControls = isClassic && !isListenTogetherGuest && !isWideControls
         val horizontalPadding = if (stackClassicControls) ((controlsWidth - 280.dp) / 2).coerceIn(0.dp, 40.dp) else 40.dp
@@ -624,7 +588,7 @@ private fun FullscreenVideoControls(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.Absolute.spacedBy(16.dp),
             ) {
                 val canSeek = !isListenTogetherGuest && !isLive
                 val metroTransitionState = remember { MetroProgressTransitionState() }
@@ -638,7 +602,17 @@ private fun FullscreenVideoControls(
                         songId = currentOccurrenceId,
                         metroTransitionState = metroTransitionState,
                     )
-                    val elapsedPosition = PlayerState.player.currentPosition.collectAsState(0L)
+                    val elapsedPosition =
+                        remember {
+                            PlayerState.player.currentPosition
+                                .map { (it.coerceAtLeast(0L) / 1_000L) * 1_000L }
+                                .distinctUntilChanged()
+                        }.collectAsState(
+                            (
+                                PlayerState.player.currentPosition.value
+                                    .coerceAtLeast(0L) / 1_000L
+                            ) * 1_000L,
+                        )
                     PlayerProgressTime(
                         positionProvider = { elapsedPosition.value },
                         style = MaterialTheme.typography.labelMedium,
@@ -647,7 +621,11 @@ private fun FullscreenVideoControls(
                 } else {
                     PlayerProgressTime(
                         positionProvider = {
-                            if (isDragging) (dragProgress * duration).toLong() else pendingSeek?.targetMs ?: smoothPosition.longValue
+                            if (isDraggingState.value) {
+                                (dragProgressState.floatValue * duration).toLong()
+                            } else {
+                                pendingSeek?.targetMs ?: smoothPosition.longValue
+                            }
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.9f),
@@ -655,11 +633,10 @@ private fun FullscreenVideoControls(
                     PlayerSlider(
                         songId = currentOccurrenceId,
                         metroTransitionState = metroTransitionState,
-                        value =
-                            if (isDragging || pendingSeek != null) dragProgress else sampledProgress.coerceIn(0f, 1f),
+                        value = remember { sampledProgress.coerceIn(0f, 1f) },
                         valueProvider = {
                             when {
-                                isDragging -> dragProgress
+                                isDraggingState.value -> dragProgressState.floatValue
                                 pendingSeek != null -> pendingSeek!!.targetMs.toFloat() / duration
                                 duration > 0L -> (smoothPosition.longValue.toFloat() / duration).coerceIn(0f, 1f)
                                 else -> 0f
@@ -668,25 +645,26 @@ private fun FullscreenVideoControls(
                         onValueChange = {
                             if (canSeek) {
                                 pendingSeek = null
-                                isDragging = true
+                                isDraggingState.value = true
                                 onDraggingChange(true)
-                                dragProgress = it
+                                dragProgressState.floatValue = it
                                 onUserInteract()
                             }
                         },
                         onValueChangeFinished = {
                             if (canSeek) {
-                                pendingSeek = PendingSeekPosition((dragProgress * duration).toLong(), PlayerState.playbackPosition.value)
-                                isDragging = false
+                                val targetProgress = dragProgressState.floatValue
+                                pendingSeek = PendingSeekPosition((targetProgress * duration).toLong(), PlayerState.playbackPosition.value)
+                                isDraggingState.value = false
                                 onDraggingChange(false)
-                                PlayerState.seekTo(dragProgress)
+                                PlayerState.seekTo(targetProgress)
                                 onUserInteract()
                             }
                         },
                         style = Settings.shared.sliderStyle,
                         isPlaying = PlayerState.isPlaying,
                         color = colorScheme.primary,
-                        bufferedValue = PlayerState.bufferedProgress,
+                        bufferedValueProvider = { PlayerState.bufferedProgress },
                         enabled = canSeek,
                         modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
                     )
@@ -1017,6 +995,7 @@ private fun FullscreenVideoControls(
                             }
                         },
                         isSubtitleActive = PlayerState.isSubtitleActive,
+                        onPopupOpenChange = onPopupOpenChange,
                     )
                 }
             }
@@ -1027,6 +1006,8 @@ private fun FullscreenVideoControls(
 @Composable
 private fun VideoFullscreenDisplay(
     onTogglePlay: () -> Unit,
+    isMenuOpen: Boolean,
+    onMenuOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var videoViewport by remember { mutableStateOf(IntSize.Zero) }
@@ -1037,16 +1018,15 @@ private fun VideoFullscreenDisplay(
         }
     }
 
-    var showContextMenu by remember { mutableStateOf(false) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val density = LocalDensity.current
-    var windowOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var windowOrigin by remember { mutableStateOf(Offset.Zero) }
 
     Box(
         modifier =
             modifier
                 .onGloballyPositioned { coordinates ->
-                    windowOrigin = coordinates.localToWindow(androidx.compose.ui.geometry.Offset.Zero)
+                    windowOrigin = coordinates.localToWindow(Offset.Zero)
                 }.pointerInput(density, windowOrigin) {
                     awaitPointerEventScope {
                         while (true) {
@@ -1061,7 +1041,7 @@ private fun VideoFullscreenDisplay(
                                                 (windowOrigin.y + change.position.y).toDp(),
                                             )
                                         }
-                                    showContextMenu = true
+                                    onMenuOpenChange(true)
                                     continue
                                 }
 
@@ -1098,9 +1078,9 @@ private fun VideoFullscreenDisplay(
         )
 
         VideoContextMenu(
-            expanded = showContextMenu,
+            expanded = isMenuOpen,
             offset = menuOffset,
-            onDismiss = { showContextMenu = false },
+            onDismiss = { onMenuOpenChange(false) },
         )
     }
 }

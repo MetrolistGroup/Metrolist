@@ -3,18 +3,26 @@ package com.metrolist.shared.ui.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.stopScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -23,8 +31,28 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.utils.LocalDesktopScrollableBox
 import com.metrolist.shared.utils.isDesktop
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+@Composable
+internal fun ScrollableListBox(
+    state: LazyListState,
+    modifier: Modifier,
+    scrollbarPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable () -> Unit,
+) {
+    val container = LocalDesktopScrollableBox.current
+    if (container != null) {
+        container(state, modifier, scrollbarPadding, content)
+    } else {
+        Box(modifier) {
+            content()
+            LazyListScrollbar(state, Modifier.align(Alignment.CenterEnd).padding(scrollbarPadding))
+        }
+    }
+}
 
 @Composable
 fun LazyListScrollbar(
@@ -59,12 +87,15 @@ private fun Scrollbar(
     scrollTo: (Float) -> Unit,
 ) {
     var isDragging by remember(state) { mutableStateOf(false) }
-    val alpha by animateFloatAsState(
-        targetValue = if (isDesktop || state.isScrollInProgress || isDragging) 1f else 0f,
-        animationSpec = tween(durationMillis = if (isDesktop) 0 else 400),
-        label = "Scrollbar visibility",
-    )
+    val alphaState =
+        animateFloatAsState(
+            targetValue = if (isDesktop || state.isScrollInProgress || isDragging) 1f else 0f,
+            animationSpec = tween(durationMillis = if (isDesktop) 0 else 400),
+            label = "Scrollbar visibility",
+        )
+    val interactive by remember(alphaState) { derivedStateOf { alphaState.value > 0f } }
     val minThumbLength = with(LocalDensity.current) { 32.dp.toPx() }
+    val scope = rememberCoroutineScope()
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val thumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
 
@@ -73,13 +104,15 @@ private fun Scrollbar(
             modifier
                 .width(16.dp)
                 .fillMaxHeight()
-                .graphicsLayer { this.alpha = alpha }
+                .graphicsLayer { this.alpha = alphaState.value }
                 .then(
-                    if (alpha > 0f) {
+                    if (interactive) {
                         Modifier.pointerInput(state) {
                             var dragTargetOffset = 0f
                             detectDragGestures(
                                 onDragStart = {
+                                    // A wheel animation still running would pull the list away from the thumb.
+                                    scope.launch { state.stopScroll(MutatePriority.UserInput) }
                                     dragTargetOffset = state.scrollIndicatorState?.scrollOffset?.toFloat() ?: 0f
                                     isDragging = true
                                 },

@@ -5,12 +5,20 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 internal const val M3U_LITERAL_TITLE_COMMENT = "#METROLIST:TITLE-ONLY"
 internal const val M3U_ARTIST_LENGTH_COMMENT_PREFIX = "#METROLIST:ARTIST-LENGTH:"
 internal const val M3U_ARTIST_TITLE_SEPARATOR = " - "
+
+internal fun JsonObject.trackText(key: String): String? =
+    (this[key] as? JsonPrimitive)
+        ?.takeIf { it.isString }
+        ?.content
+        ?.trim()
+        ?.takeIf(String::isNotEmpty)
 
 object UniversalPlaylistParser {
     private val json =
@@ -22,6 +30,7 @@ object UniversalPlaylistParser {
     // A separator between two digits is part of titles like 4:44, not a list marker.
     private val numberingRegex = Regex("""^\s*(?:\[\d+]|\d+(?![.\-:]\d)[\.\-\):\s]+)\s*""")
     private val pathFileExtensionRegex = Regex("""\.[A-Za-z0-9]+$""")
+    private val audioFileName = Regex("""(?i)\.(?:mp3|m4a|flac|wav|ogg|opus|aac|wma|aiff|alac)$""")
     private val bareYoutubeIdRegex = Regex("[A-Za-z0-9_-]{11}")
     private val youtubeHosts = setOf("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be")
 
@@ -168,15 +177,41 @@ object UniversalPlaylistParser {
             rawReference?.takeIf { videoId == null && looksLikeDirectReference(it) }?.let {
                 resolveDirectReference(it, resolveLocalReference)
             }
-        if (title.isNullOrBlank() && videoId == null && directReference == null) return null
+        val searchAllowed =
+            obj["search_allowed"] != JsonPrimitive(false) &&
+                (rawReference == null || videoId != null || directReference != null)
+        if (title.isNullOrBlank() && videoId == null && directReference == null && searchAllowed) return null
+        val album = obj["album"]
+        val albumName =
+            if (album is JsonObject) {
+                album.trackText("name") ?: album.trackText("title")
+            } else {
+                obj.trackText("album")
+            }
         return PlaylistImportManager.CsvTrack(
             title.orEmpty(),
             artist,
             videoId,
             directReference?.first,
             directReference?.second == true,
-            customTitle = title,
+            album = albumName ?: obj.trackText("albumName") ?: obj.trackText("album_name").orEmpty(),
+            durationSeconds = obj.durationSeconds(),
+            customTitle = obj.trackText("custom_title") ?: title,
+            searchAllowed = searchAllowed,
         )
+    }
+
+    private fun JsonObject.durationSeconds(): Long? {
+        fun read(
+            key: String,
+            format: PlaylistDurationFormat,
+        ): Long? = (this[key] as? JsonPrimitive)?.contentOrNull?.trim()?.let(format::parse)
+
+        return read("durationMs", PlaylistDurationFormat.MILLISECONDS)
+            ?: read("duration_ms", PlaylistDurationFormat.MILLISECONDS)
+            ?: read("durationSeconds", PlaylistDurationFormat.SECONDS)
+            ?: read("duration_seconds", PlaylistDurationFormat.SECONDS)
+            ?: read("duration", PlaylistDurationFormat.CLOCK)
     }
 
     private fun firstString(
@@ -195,6 +230,7 @@ object UniversalPlaylistParser {
     ): List<PlaylistImportManager.CsvTrack> {
         val results = mutableListOf<PlaylistImportManager.CsvTrack>()
         var pendingInfo: Pair<String, String>? = null
+        var pendingDuration: Long? = null
         var literalNextLabel = false
         var nextArtistLength: Int? = null
         for (line in text.lineSequence()) {
@@ -204,6 +240,8 @@ object UniversalPlaylistParser {
             val trimmed = line.trim()
             if (trimmed.isBlank()) continue
             if (trimmed.startsWith("#EXTINF:", ignoreCase = true)) {
+                val seconds = trimmed.substringBefore(',', "").substringAfter(':').trim()
+                pendingDuration = PlaylistDurationFormat.SECONDS.parse(seconds)
                 pendingInfo =
                     trimmed
                         .substringAfter(',')
@@ -240,9 +278,11 @@ object UniversalPlaylistParser {
                         videoId,
                         directReference?.first,
                         directReference?.second == true,
+                        durationSeconds = pendingDuration,
                         customTitle = suppliedInfo?.second?.takeIf(String::isNotBlank),
                     )
             }
+            pendingDuration = null
             if (results.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
         }
         return results
@@ -276,13 +316,16 @@ object UniversalPlaylistParser {
                 val (artist, title) =
                     if (directReference == null) labelArtist to labelTitle else "" to referenceTitle(cleaned)
                 if (title.isBlank() && videoId == null && directReference == null) return@mapNotNull null
+                // An unlabelled line may be a filename. Explicit song titles can legitimately end in ".mp3".
+                val bareFileName = directReference == null && artist.isBlank() && audioFileName.containsMatchIn(title)
                 PlaylistImportManager.CsvTrack(
                     title.ifBlank { cleaned },
                     artist,
                     videoId,
                     directReference?.first,
                     directReference?.second == true,
-                    customTitle = title.takeIf { videoId == null && directReference == null && it.isNotBlank() },
+                    customTitle = title.takeIf { videoId == null && directReference == null && !bareFileName && it.isNotBlank() },
+                    searchAllowed = !bareFileName,
                 )
             }.take(PlaylistImportManager.MAX_PLAYLIST_TRACKS + 1)
             .toList()
@@ -306,6 +349,21 @@ object UniversalPlaylistParser {
         if (scheme?.equals("http", true) == true || scheme?.equals("https", true) == true) return value to false
         val local = resolveLocalReference(value)
         return (local ?: value) to (local != null)
+    }
+
+    internal fun isReferenceTitle(
+        value: String,
+        explicitMetadata: Boolean,
+    ): Boolean {
+        val text = value.trim()
+        val path = text.replace('\\', '/')
+        if (path.startsWith('/') || path.startsWith("./") || path.startsWith("../")) return true
+        if (path.length >= 3 && path[0].isLetter() && path.startsWith(":/", 1)) return true
+        if (uriScheme(text) != null && ("://" in text || text.startsWith("file:", true) || text.startsWith("spotify:", true))) return true
+        // A title with an artist may contain a slash, as in "Love/Hate.mp3".
+        // Inferred filenames and Windows paths remain references.
+        if (explicitMetadata && '\\' !in text && text.count { it == '/' } == 1) return false
+        return '/' in path && pathFileExtensionRegex.containsMatchIn(path.substringAfterLast('/'))
     }
 
     internal fun looksLikeDirectReference(value: String): Boolean {

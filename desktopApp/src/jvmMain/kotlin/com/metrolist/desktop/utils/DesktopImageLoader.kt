@@ -50,6 +50,12 @@ object DesktopImageLoader {
                 .components {
                     // Custom covers keep absolute paths; follow a moved portable directory.
                     add(Mapper<String, String> { data, _ -> PortableMode.rebase(data).takeIf { it != data } })
+                    // File.toURI() gives file:/C:/..., which Coil cannot fetch on Windows.
+                    add(
+                        Mapper<String, String> { data, _ ->
+                            if (data.startsWith("file:/") && !data.startsWith("file://")) "file://" + data.removePrefix("file:") else null
+                        },
+                    )
                     add(ArtworkSizingInterceptor { loader })
                     add(FilteredSkiaImageDecoder.Factory())
                     add(

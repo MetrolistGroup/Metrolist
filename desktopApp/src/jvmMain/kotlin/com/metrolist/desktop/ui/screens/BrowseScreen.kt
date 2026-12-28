@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
@@ -55,10 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BrowseScreen(
-    colorScheme: ColorScheme,
-    section: Screen.HomeSection? = null,
-) {
+fun BrowseScreen(section: Screen.HomeSection? = null) {
     val navigator = LocalNavigator.current
     val menu = rememberCursorContextMenuState()
     val selectedSong = remember { mutableStateOf<SongItem?>(null) }

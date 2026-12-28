@@ -322,6 +322,7 @@ internal fun DesktopLyricsContent(
                             artworkPreview = PlayerState.artworkPreview,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
+                            maxDecodeWidth = 256,
                             blur =
                                 ArtworkBlurStyle(
                                     radius = 60.dp,

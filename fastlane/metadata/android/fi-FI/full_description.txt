@@ -1,16 +1,18 @@
-- Älyttömän nopea katkeamaton toisto Youtube Musicista
-- Tukee sisäänkirjautumista Youtube Musiciin, mutta loistava kirjautumattakin
-- Material 3 Expressive -muotoilu
-- Discord Rich Presense sekä Last.fm:iin ja Listenbrainziin scroblaaminen
-- Ei mainoksia
-- Listen together mahdollistaa reaaliaikaisen yhteiskuuntelun verkossa
-- Google Castillä, F-Castillä, Sonos-kaiuttimiin ja DLNA:lla striimaaminen
-- Soittolistojen/varmuuskopioiden tuonti yli 30:stä muusta sovelluksesta ja 6:sta palvelusta
-- Musiikintunnistus Shazamilla
-- Nopea oma sanoitustarjoaja, sanoitusten käännökset ja latinoiminen
-- Käänetty yli 15:lle kielelle
-- Tuki videotoistolle
-- Laajat mahdollisuudet sisällön suodattamiseen
-- Canvas-taustat Apple Musicista, Spotifysta ja Youtube Musicista
-- Valittavana Useita soittimen, kansikuvien, minisoittimen ja taustakuvien tyylejä
-- ... ja paljon muuta!
+<ul>
+<li>Älyttömän nopea katkeamaton toisto Youtube Musicista</li>
+<li>Tukee sisäänkirjautumista Youtube Musiciin, mutta loistava kirjautumattakin</li>
+<li>Material 3 Expressive -muotoilu</li>
+<li>Discord Rich Presense sekä Last.fm:iin ja Listenbrainziin scroblaaminen</li>
+<li>Ei mainoksia</li>
+<li>Listen together mahdollistaa reaaliaikaisen yhteiskuuntelun verkossa</li>
+<li>Google Castillä, F-Castillä, Sonos-kaiuttimiin ja DLNA:lla striimaaminen</li>
+<li>Soittolistojen/varmuuskopioiden tuonti yli 30:stä muusta sovelluksesta ja 6:sta palvelusta</li>
+<li>Musiikintunnistus Shazamilla</li>
+<li>Nopea oma sanoitustarjoaja, sanoitusten käännökset ja latinoiminen</li>
+<li>Käänetty yli 15:lle kielelle</li>
+<li>Tuki videotoistolle</li>
+<li>Laajat mahdollisuudet sisällön suodattamiseen</li>
+<li>Canvas-taustat Apple Musicista, Spotifysta ja Youtube Musicista</li>
+<li>Valittavana Useita soittimen, kansikuvien, minisoittimen ja taustakuvien tyylejä</li>
+<li>... ja paljon muuta!</li>
+</ul>

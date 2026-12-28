@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
@@ -48,7 +49,6 @@ fun CollapsingTopAppBar(
     colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
-    val fraction = scrollBehavior?.state?.collapsedFraction?.coerceIn(0f, 1f) ?: 0f
     val typography = MaterialTheme.typography
     val collapsedHeight =
         maxOf(TopAppBarDefaults.LargeAppBarCollapsedHeight, with(LocalDensity.current) { typography.titleLarge.lineHeight.toDp() } + 16.dp)
@@ -57,6 +57,7 @@ fun CollapsingTopAppBar(
             TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
             collapsedHeight + with(LocalDensity.current) { typography.displaySmall.lineHeight.toDp() } + 16.dp,
         )
+    val fractionProvider = { scrollBehavior?.state?.collapsedFraction?.coerceIn(0f, 1f) ?: 0f }
 
     val dragModifier =
         if (scrollBehavior != null && !scrollBehavior.isPinned) {
@@ -92,14 +93,10 @@ fun CollapsingTopAppBar(
                 }
                 Box {
                     if (title != null) {
-                        Text(
-                            text = title,
+                        CollapsingTopAppBarTitle(
+                            title = title,
                             color = colors.titleContentColor,
-                            style = lerp(MaterialTheme.typography.displaySmall, MaterialTheme.typography.titleLarge, fraction),
-                            fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.semantics { heading() },
+                            collapsedFraction = fractionProvider,
                         )
                     }
                 }
@@ -112,6 +109,7 @@ fun CollapsingTopAppBar(
                 }
             },
         ) { measurables, constraints ->
+            val fraction = fractionProvider()
             val toolbarHeight = collapsedHeight.roundToPx().coerceAtMost(constraints.maxHeight)
             val controlsConstraints = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = toolbarHeight)
             val navigation = measurables[0].measure(controlsConstraints)
@@ -161,4 +159,23 @@ fun CollapsingTopAppBar(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CollapsingTopAppBarTitle(
+    title: String,
+    color: Color,
+    collapsedFraction: () -> Float,
+) {
+    val fraction = collapsedFraction()
+    Text(
+        text = title,
+        color = color,
+        style = lerp(MaterialTheme.typography.displaySmall, MaterialTheme.typography.titleLarge, fraction),
+        fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.semantics { heading() },
+    )
 }

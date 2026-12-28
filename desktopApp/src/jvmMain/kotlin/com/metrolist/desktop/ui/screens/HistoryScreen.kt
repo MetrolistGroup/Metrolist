@@ -112,7 +112,6 @@ fun HistoryScreen() {
             state.deleteEntries(ids.mapTo(mutableSetOf(), String::toLong), alsoRemote, scope)
         },
         formatMonth = { formatHistoryMonth(it) },
-        selectionBottomPadding = 0.dp,
         contentPadding = PaddingValues(bottom = 100.dp),
     )
     menuSong?.let { song ->

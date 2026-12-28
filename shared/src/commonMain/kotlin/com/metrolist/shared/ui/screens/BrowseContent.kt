@@ -64,7 +64,6 @@ import com.metrolist.shared.generated.resources.browse
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.nothing_to_show
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.EpisodeItem
@@ -112,8 +111,6 @@ fun BrowseContent(
     currentSongId: State<String?> = remember { mutableStateOf(null) },
     isPlaying: State<Boolean> = remember { mutableStateOf(false) },
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
-    onAlbumPlay: ((AlbumItem) -> Unit)? = null,
     isItemEnabled: (YTItem) -> Boolean = { true },
     headerContent: (@Composable () -> Unit)? = null,
     songContainer: @Composable (SongItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -275,6 +272,7 @@ fun BrowseContent(
                         if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
+                        desktopScrollbar = true,
                         state = gridState,
                         columns = if (sectionPage) SectionGridCells else currentGridCells(),
                         modifier =
@@ -382,8 +380,6 @@ fun BrowseContent(
                                                 onLongClick = menu,
                                                 onShowMenu = menu,
                                                 onArtistClick = onArtistClick.takeIf { enabled },
-                                                onAlbumClick = onAlbumClick.takeIf { enabled },
-                                                onAlbumPlay = onAlbumPlay?.let { play -> (item as? AlbumItem)?.let { { play(it) } } },
                                                 isCurrent = playback.isCurrent,
                                                 isPlaying = playback.isPlaying,
                                                 enabled = enabled,
@@ -399,8 +395,6 @@ fun BrowseContent(
                                             onLongClick = menu,
                                             onShowMenu = onItemLongClick,
                                             onArtistClick = onArtistClick.takeIf { enabled },
-                                            onAlbumClick = onAlbumClick.takeIf { enabled },
-                                            onAlbumPlay = onAlbumPlay?.let { play -> (item as? AlbumItem)?.let { { play(it) } } },
                                             isCurrent = playback.isCurrent,
                                             isPlaying = playback.isPlaying,
                                             enabled = enabled,

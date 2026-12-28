@@ -8,7 +8,6 @@ import com.metrolist.shared.db.RemoteHistoryDate
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.deleteHistoryEntries
 import com.metrolist.shared.db.entities.Event
-import com.metrolist.shared.db.historyArtistStatistics
 import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.localUtcOffsetMinutes
@@ -67,13 +66,6 @@ data class HistorySongStat(
     val playCount: Int,
     val totalPlayTimeMs: Long,
     val lastPlayedAt: Long,
-)
-
-data class HistoryArtistStat(
-    val name: String,
-    val playCount: Int,
-    val totalPlayTimeMs: Long,
-    val thumbnailUrl: String?,
 )
 
 class PlayHistoryRepository(
@@ -152,17 +144,6 @@ class PlayHistoryRepository(
             }
         }
 
-    suspend fun getArtistStats(
-        limit: Int = 20,
-        sinceMs: Long = 0L,
-        untilMs: Long = Long.MAX_VALUE,
-    ): List<HistoryArtistStat> =
-        withContext(Dispatchers.IO) {
-            database.historyArtistStatistics(sinceMs, untilMs, catalogArtistIds = true).take(limit).map {
-                HistoryArtistStat(it.name, it.playCount, it.playTimeMs, it.thumbnailUrl)
-            }
-        }
-
     suspend fun recordLocalPlay(
         song: SongItem,
         playTimeMs: Long,
@@ -180,7 +161,7 @@ class PlayHistoryRepository(
                     playTime = playTimeMs,
                     source = "LOCAL",
                     utcOffsetMinutes = utcOffsetMinutes,
-                    playlistId = song.queuePlaylistId,
+                    playlistId = song.queuePlaylist?.id,
                 ),
             )
         }

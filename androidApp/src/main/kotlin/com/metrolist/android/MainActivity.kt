@@ -82,7 +82,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.theme.appearanceDensity
-import com.metrolist.shared.youtube.playback.AndroidTokenProvider
+import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
@@ -204,6 +204,9 @@ class MainActivity : ComponentActivity() {
         val pendingIntent =
             if (savedInstanceState?.containsKey("incomingIntent") == true) {
                 savedInstanceState.getParcelable<Intent>("incomingIntent")
+            } else if (intent.isRecognitionRelaunchedFromHistory()) {
+                // Recents replays the intent that first opened the task, which would turn the microphone on again.
+                null
             } else {
                 intent
             }
@@ -258,7 +261,7 @@ class MainActivity : ComponentActivity() {
         if (!(application as App).onboardingManager.isComplete) return
         val destination = incomingIntentState.value?.toIncomingDestination() as? IncomingDestination.PlayVideo ?: return
         lifecycleScope.launch {
-            (get<TokenProvider>() as? AndroidTokenProvider)?.prewarm()
+            get<TokenProvider>().prewarm()
         }
         get<PlayerConnection>().ensureConnected()
         incomingPlaybackSong =
@@ -299,11 +302,15 @@ class MainActivity : ComponentActivity() {
             }
             val systemDensity = LocalDensity.current
             val windowSize = LocalWindowInfo.current.containerDpSize
-            val safeInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+            val navigationBars = WindowInsets.navigationBars
+            val displayCutout = WindowInsets.displayCutout
             val direction = LocalLayoutDirection.current
-            val contentWidth =
-                windowSize.width.value -
-                    (safeInsets.getLeft(systemDensity, direction) + safeInsets.getRight(systemDensity, direction)) / systemDensity.density
+            val horizontalInsets =
+                derivedInset(navigationBars, displayCutout, direction) {
+                    val safeInsets = navigationBars.union(displayCutout)
+                    safeInsets.getLeft(this, direction) + safeInsets.getRight(this, direction)
+                }
+            val contentWidth = windowSize.width.value - horizontalInsets / systemDensity.density
             val density =
                 appearanceDensity(
                     systemDensity = systemDensity,
@@ -425,3 +432,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private fun Intent.isRecognitionRelaunchedFromHistory(): Boolean =
+    action == MainActivity.ACTION_RECOGNITION && (flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0

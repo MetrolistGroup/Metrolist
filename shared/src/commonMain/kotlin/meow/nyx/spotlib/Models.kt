@@ -1,6 +1,9 @@
 package meow.nyx.spotlib
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlin.time.Clock
 
 @Serializable
@@ -38,6 +41,16 @@ data class TrackItem(
     val addedBy: String? = null,
     val position: Int = 0,
 )
+
+// Embeds can supply a number, while playlist items can put milliseconds in either object.
+internal fun JsonObject.spotifyDurationMs(): Long? {
+    fun read(key: String): Long? {
+        val field = this[key]
+        val value = if (field is JsonObject) field["totalMilliseconds"] else field
+        return (value as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 }
+    }
+    return read("duration") ?: read("trackDuration") ?: read("durationMs")
+}
 
 @Serializable
 data class AccountProfile(

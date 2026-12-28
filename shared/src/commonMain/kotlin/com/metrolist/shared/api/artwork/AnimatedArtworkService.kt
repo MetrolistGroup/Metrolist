@@ -188,7 +188,7 @@ class AnimatedArtworkService internal constructor(
             loadArtistCacheFromDisk()
         }
 
-    internal fun dispose() {
+    fun dispose() {
         scope.cancel()
     }
 
@@ -469,7 +469,7 @@ class AnimatedArtworkService internal constructor(
                     val cachedAsset =
                         cacheMutex.withLock {
                             if (resolvedUnambiguously && cacheGeneration == generation) {
-                                unambiguousArtistIds[nameKey] = id
+                                rememberUnambiguousArtistIdLocked(nameKey, id)
                             }
                             artistCache[sharedKey]?.let { entry ->
                                 val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
@@ -528,7 +528,7 @@ class AnimatedArtworkService internal constructor(
                 if (resolvedId != null) {
                     artistCache[assetCacheKey(resolvedId)] = entry
                     if (resolvedUnambiguously) {
-                        unambiguousArtistIds[nameKey] = resolvedId
+                        rememberUnambiguousArtistIdLocked(nameKey, resolvedId)
                         artistCache[unambiguousLookupKey] = entry
                     } else {
                         artistCache[missCacheKey] = entry
@@ -543,6 +543,16 @@ class AnimatedArtworkService internal constructor(
             }
         if (shouldSave) scheduleArtistCacheSave()
         return result?.let(ArtistArtworkFetchResult::Found) ?: ArtistArtworkFetchResult.Missing
+    }
+
+    private fun rememberUnambiguousArtistIdLocked(
+        nameKey: String,
+        artistId: Long,
+    ) {
+        if (unambiguousArtistIds.size >= MAX_ARTIST_CACHE_ENTRIES && nameKey !in unambiguousArtistIds) {
+            unambiguousArtistIds.keys.firstOrNull()?.let(unambiguousArtistIds::remove)
+        }
+        unambiguousArtistIds[nameKey] = artistId
     }
 
     private fun scheduleArtistCacheSave() {
@@ -1016,7 +1026,6 @@ class AnimatedArtworkService internal constructor(
                 if (preserveFullName && (catalogSongs.isNotEmpty() || catalogAlbums.isNotEmpty())) {
                     val disambiguated =
                         disambiguateArtistIdByCatalog(
-                            artistName = artistName,
                             candidateIds = matches.mapTo(mutableSetOf()) { it.artistId },
                             catalogSongs = catalogSongs,
                             catalogAlbums = catalogAlbums,
@@ -1044,7 +1053,6 @@ class AnimatedArtworkService internal constructor(
     }
 
     private suspend fun disambiguateArtistIdByCatalog(
-        artistName: String,
         candidateIds: Set<Long>,
         catalogSongs: List<String>,
         catalogAlbums: List<String>,

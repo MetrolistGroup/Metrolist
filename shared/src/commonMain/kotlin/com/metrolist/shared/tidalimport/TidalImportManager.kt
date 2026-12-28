@@ -9,6 +9,7 @@ import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.cookieValue
 import com.metrolist.shared.playlistimport.importJson
+import com.metrolist.shared.playlistimport.tidalTrack
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -107,17 +108,9 @@ class TidalImportManager internal constructor(
             if (items.isEmpty()) break
             if (tracks.size == PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
             for (item in items) {
-                val obj = item.jsonObject
-                val title = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim() ?: ""
+                val track = item.jsonObject.tidalTrack() ?: continue
                 if (tracks.size == PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
-                tracks += PlaylistImportManager.CsvTrack(title, artistName, null)
+                tracks += track
             }
             onProgress(tracks.size, null)
             offset += limit

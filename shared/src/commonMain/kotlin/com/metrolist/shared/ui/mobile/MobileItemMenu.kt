@@ -29,6 +29,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canEdit
@@ -51,6 +52,7 @@ import com.metrolist.shared.ui.menu.BuiltinPlaylistMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
 import com.metrolist.shared.ui.menu.MediaMenuSheet
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.action
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
@@ -71,7 +73,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.db.entities.toSongItem as storedSongToSongItem
 
-private suspend fun loadPlaylistMenuSongs(
+internal suspend fun loadPlaylistMenuSongs(
     item: PlaylistItem,
     database: MusicDatabase,
 ): List<SongItem> {
@@ -95,11 +97,12 @@ private suspend fun loadPlaylistMenuSongs(
 @Composable
 internal fun MobileItemMenu(
     item: YTItem,
-    queuePlaylistId: String?,
+    queuePlaylist: QueuePlaylist?,
     removeFromPlaylist: (() -> Unit)?,
     removeLabel: String?,
-    onRenamePlaylist: (PlaylistItem) -> Unit,
+    onEditPlaylist: (PlaylistItem) -> Unit,
     onDeletePlaylist: (PlaylistItem) -> Unit,
+    onExportPlaylist: (PlaylistItem) -> Unit,
     database: MusicDatabase,
     playbackController: PlaybackController,
     playerSession: PlayerSession,
@@ -133,6 +136,16 @@ internal fun MobileItemMenu(
             val song = rememberSongWithAlbum(item as? SongItem ?: (item as EpisodeItem).toSongItem())
             val pin = rememberSpeedDialToggle(song, database)
             val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
+            var editing by remember(song.id) { mutableStateOf(false) }
+            if (editing) {
+                SongMetadataEditorDialog(
+                    song = song,
+                    database = database,
+                    onSaved = onDismiss,
+                    onDismiss = { editing = false },
+                )
+                return
+            }
             MediaMenuSheet(
                 onDismiss = { onDismiss() },
                 model =
@@ -179,7 +192,7 @@ internal fun MobileItemMenu(
                             if (isGuest) {
                                 null
                             } else {
-                                { playbackController.play(song.fromPlaylist(queuePlaylistId)) }
+                                { playbackController.play(song.fromPlaylist(queuePlaylist?.copy(title = null))) }
                             },
                         onLike = { SongLikeState.toggleLike(song) },
                         onDislike = { playerSession.toggleDislike(song) },
@@ -190,8 +203,8 @@ internal fun MobileItemMenu(
                         onAltShare = {
                             onCopyText(ShareUrls.song(song.id))
                         },
-                        onPlayNext = { playbackController.playNext(listOf(song.fromPlaylist(queuePlaylistId))) },
-                        onAddToQueue = { playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylistId))) },
+                        onPlayNext = { playbackController.playNext(listOf(song.fromPlaylist(queuePlaylist))) },
+                        onAddToQueue = { playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylist))) },
                         onTogglePin = pin.toggle,
                         pinMoves = pin.moves,
                         onAddToPlaylist = {
@@ -217,6 +230,7 @@ internal fun MobileItemMenu(
                                 }
                             },
                         removeLabel = removeLabel,
+                        onEdit = { editing = true },
                     ),
             )
         }
@@ -265,9 +279,9 @@ internal fun MobileItemMenu(
                         playlist = item,
                         isFavorite = bookmark.isBookmarked,
                         onFavorite = bookmark.toggle.takeUnless { item.id.startsWith("auto:") },
-                        onRename =
+                        onEdit =
                             if (canEditPlaylist) {
-                                ({ onRenamePlaylist(item) })
+                                ({ onEditPlaylist(item) })
                             } else {
                                 null
                             },
@@ -281,6 +295,7 @@ internal fun MobileItemMenu(
                         isPinned = pin.isPinned,
                         downloadState = playlistDownloadState,
                         onDownload = downloadPlaylistAction,
+                        onExport = { onExportPlaylist(item) },
                         onPlay = playbackActions::play,
                         onShuffle = playbackActions::shuffle,
                         onPlayNext = playbackActions::playNext,
@@ -309,7 +324,7 @@ internal fun MobileItemMenu(
                                         MetrolistIcons.Outlined.Edit,
                                         stringResource(Res.string.edit_playlist_cover),
                                         onDismiss,
-                                        { onRenamePlaylist(item) },
+                                        { onEditPlaylist(item) },
                                     ),
                                 )
                             } else {

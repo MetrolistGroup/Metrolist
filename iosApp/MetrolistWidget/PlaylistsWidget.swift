@@ -142,15 +142,18 @@ private struct PlaylistsWidgetView: View {
                 .clipShape(CookieShape(lobes: 12))
             songText(titleFont: .subheadline.weight(.semibold), subtitleFont: .caption)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if snapshot?.hasSong == true {
-                PlaybackButton(.previous, snapshot, labels, foreground: theme.onSurface)
-                    .frame(width: play * 0.7, height: play * 0.7)
+            HStack(spacing: 10) {
+                if snapshot?.hasSong == true {
+                    PlaybackButton(.previous, snapshot, labels, foreground: theme.onSurface)
+                        .frame(width: play * 0.7, height: play * 0.7)
+                }
+                playButton(size: play)
+                if snapshot?.hasSong == true {
+                    PlaybackButton(.next, snapshot, labels, foreground: theme.onSurface)
+                        .frame(width: play * 0.7, height: play * 0.7)
+                }
             }
-            playButton(size: play)
-            if snapshot?.hasSong == true {
-                PlaybackButton(.next, snapshot, labels, foreground: theme.onSurface)
-                    .frame(width: play * 0.7, height: play * 0.7)
-            }
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 

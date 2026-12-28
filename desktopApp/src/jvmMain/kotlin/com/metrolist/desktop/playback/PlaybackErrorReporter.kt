@@ -55,6 +55,8 @@ internal object PlaybackErrorReporter {
         SentryPlaybackErrorReporter.report(
             error,
             context,
+            // FFmpeg's exceptions do not tell the shared reporter what failed.
+            tags = failure?.let { mapOf("playback.category" to it.category.name) }.orEmpty(),
             extras =
                 buildMap {
                     error.message?.let { put("playback.failure_detail", redactDiagnosticText(it)) }

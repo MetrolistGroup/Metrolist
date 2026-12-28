@@ -96,6 +96,13 @@ internal suspend fun resolveIosCastResource(
     return stageIosCastSabr(sabr)
 }
 
+/** The most bytes a temporary cast file may take, which leaves the system some free space. */
+internal fun iosCastFileBudget(): Long {
+    val attributes = NSFileManager.defaultManager.attributesOfFileSystemForPath(NSTemporaryDirectory(), null)
+    val available = (attributes?.get(NSFileSystemFreeSize) as? NSNumber)?.longLongValue ?: 0L
+    return minOf(512L * 1024 * 1024, available - 64L * 1024 * 1024)
+}
+
 private suspend fun stageIosCastSabr(sabr: PlaybackResource): PlaybackResource {
     val files = NSFileManager.defaultManager
     val path = "${NSTemporaryDirectory()}metrolist-cast-${NSUUID.UUID().UUIDString}"
@@ -105,16 +112,7 @@ private suspend fun stageIosCastSabr(sabr: PlaybackResource): PlaybackResource {
             check(files.createFileAtPath(path, null, null))
             val output = checkNotNull(NSFileHandle.fileHandleForUpdatingAtPath(path))
             try {
-                val available =
-                    (
-                        files
-                            .attributesOfFileSystemForPath(
-                                NSTemporaryDirectory(),
-                                null,
-                            )?.get(NSFileSystemFreeSize) as? NSNumber
-                    )?.longLongValue
-                        ?: 0L
-                val budget = minOf(512L * 1024 * 1024, available - 64L * 1024 * 1024)
+                val budget = iosCastFileBudget()
                 check(budget > 0L)
                 val size =
                     fetchSabrAudio(GlobalYouTube.client, sabr, budget) { offset, bytes, length ->

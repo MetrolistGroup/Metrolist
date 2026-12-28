@@ -8,7 +8,6 @@ package com.metrolist.desktop.ui.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +43,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -56,7 +56,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchResultsList(
     requestBackgroundFocus: () -> Unit,
-    colorScheme: ColorScheme,
     onBack: () -> Unit,
 ) {
     val uiState = SearchState.uiState
@@ -110,9 +109,6 @@ fun SearchResultsList(
             onArtistClick = { artistId ->
                 ArtistState.fetchArtistData(artistId)
             },
-            onAlbumClick = { albumId ->
-                PlaylistAlbumState.fetchAlbumData(albumId)
-            },
             onShuffleClick = { item ->
                 if (item is ArtistItem) {
                     AppState.scope.launch {
@@ -132,7 +128,8 @@ fun SearchResultsList(
                         GlobalYouTubeRepository.instance
                             .startArtistRadio(
                                 item.id,
-                            ).takeIf { it.isNotEmpty() }
+                            ).fromPlaylist(id = null, title = item.title)
+                            .takeIf { it.isNotEmpty() }
                             ?.let {
                                 PlayerState.playTrack(it.first(), it)
                             }

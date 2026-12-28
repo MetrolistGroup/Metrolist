@@ -66,7 +66,6 @@ import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -146,7 +145,10 @@ interface PlayerPlatformServices {
         primaryArtist: String?,
     ): String?
 
-    fun musicVideoCanvasHints(song: SongItem): ContentHints
+    fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints
 
     suspend fun cachedMusicVideoCanvas(
         songId: String,
@@ -765,7 +767,7 @@ class PlayerViewModel(
                                         clientName = failedResource.clientName,
                                         responseCode = null,
                                         profileId = failedResource.profileId,
-                                        hints = platform.musicVideoCanvasHints(song),
+                                        hints = platform.musicVideoCanvasHints(song, Settings.shared.youtubeCanvasQuality),
                                     )
                                 },
                                 refresh = {
@@ -843,10 +845,7 @@ class PlayerViewModel(
         val resource =
             withContext(Dispatchers.IO) {
                 val resolver = GlobalYouTubeRepository.streamResolver ?: return@withContext null
-                val hints =
-                    platform.musicVideoCanvasHints(target).let { hints ->
-                        hints.copy(maxVideoHeight = quality.targetHeight ?: hints.maxVideoHeight)
-                    }
+                val hints = platform.musicVideoCanvasHints(target, quality)
                 if (refresh) {
                     resolver.refresh(target.id, hints, AudioQuality.AUTO, sourceSong = target)
                 } else {
@@ -1110,6 +1109,28 @@ class PlayerViewModel(
                 dominantColor = colors?.dominant ?: DefaultThemeColor,
                 gradientColors = colors?.gradient ?: createDefaultGradient(DefaultThemeColor),
             )
+    }
+
+    /** Gradient colors for a neighboring track, so its swipe preview can show its own colors instead of the current ones. */
+    suspend fun adjacentGradientColors(
+        songId: String,
+        thumbnailUrl: String,
+    ): List<Color>? {
+        gradientColorsCache.remove(thumbnailUrl)?.let {
+            gradientColorsCache[thumbnailUrl] = it
+            return it.gradient
+        }
+        val colors =
+            try {
+                platform.extractArtworkColors(songId, thumbnailUrl)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            } ?: return null
+        gradientColorsCache[thumbnailUrl] = colors
+        while (gradientColorsCache.size > 32) gradientColorsCache.remove(gradientColorsCache.keys.first())
+        return colors.gradient
     }
 
     private fun createDefaultGradient(color: Color): List<Color> =
@@ -2254,6 +2275,7 @@ class PlayerViewModel(
         val thumbnailAspectRatio: Float = 1f,
         val musicVideoType: String? = null,
         val checkAiLabel: Boolean = false,
+        val song: SongItem? = null,
     )
 
     private suspend fun SongItem.toQueueItemUiModel(isSuggested: Boolean): QueueItemUiModel =
@@ -2271,6 +2293,7 @@ class PlayerViewModel(
                 thumbnailAspectRatio = previewAspectRatio,
                 musicVideoType = musicVideoType,
                 checkAiLabel = !isLocal && !isUploaded && !isPodcast && !isUnavailable,
+                song = this,
             )
         }
 

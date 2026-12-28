@@ -94,6 +94,7 @@ import com.metrolist.shared.generated.resources.youtube_signin_unavailable
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.hasAuthCookie
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -154,6 +155,7 @@ fun LoginDialog(
     onUseTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
+    if (signInBlockedByOfflineMode(onDismissRequest)) return
     var loginCompleted by remember { mutableStateOf(false) }
     var cleanupRequested by remember { mutableStateOf(false) }
     var cleanupError by remember { mutableStateOf<String?>(null) }

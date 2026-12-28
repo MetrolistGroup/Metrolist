@@ -35,6 +35,8 @@ class RecognitionLaunchActivity : Activity() {
             }
         } else {
             MusicRecognitionService.reset()
+            // The screen's start asks for the microphone permission; nothing can be recording without it.
+            MusicRecognitionService.requestScreenStart()
         }
         startActivity(
             Intent(this, MainActivity::class.java)

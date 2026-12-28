@@ -125,13 +125,13 @@ internal fun AsyncImage(
     val context = LocalPlatformContext.current
     val canonicalUrl = remember(url) { canonicalArtworkUrl(url) }
 
-    val saturationMatrix =
-        remember(saturation) {
-            ColorMatrix().apply { setToSaturation(saturation) }
-        }
     val saturationFilter =
-        remember(saturationMatrix) {
-            ColorFilter.colorMatrix(saturationMatrix)
+        remember(saturation) {
+            if (saturation == 1f) {
+                null
+            } else {
+                ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
+            }
         }
 
     val imageModifier =

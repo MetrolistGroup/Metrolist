@@ -119,7 +119,7 @@ fun ActiveLyricsLine(
                 timingOffsetMs = timingOffsetMs,
                 isCasting = castStatus.first,
                 isBuffering = castStatus.second,
-                enabled = !UiState.videoFullscreenObscuresPlayer,
+                enabled = !UiState.videoFullscreenObscuresPlayer && !lyricsDrawerOpen,
             )
         }
     val lines = lineSync?.lines ?: lyrics
@@ -230,6 +230,7 @@ fun ActiveLyricsLine(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
+                    val textMeasurer = rememberTextMeasurer()
                     AnimatedContent(
                         targetState = Triple(currentLine, lineEndTime, shownGapRange),
                         transitionSpec = {
@@ -282,7 +283,7 @@ fun ActiveLyricsLine(
                                 isPlaying = isPlaying,
                                 textColor = textColor,
                                 lyricStyle = style,
-                                textMeasurer = rememberTextMeasurer(),
+                                textMeasurer = textMeasurer,
                                 maxLines = 2,
                                 alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
                                 fillWidth = false,

@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.settings
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_icon_aurum_dark
 import com.metrolist.shared.generated.resources.app_icon_aurum_light
+import com.metrolist.shared.generated.resources.app_icon_christmas
 import com.metrolist.shared.generated.resources.app_icon_deep_teal
 import com.metrolist.shared.generated.resources.app_icon_electric_lime
 import com.metrolist.shared.generated.resources.app_icon_ember
@@ -35,7 +36,12 @@ import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
 import com.metrolist.shared.generated.resources.app_icon_zenith_light
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
 
 /** Launcher icons on Android and iOS. Names are saved as the preference value and match the iOS asset names. */
 enum class AppIcon(
@@ -43,6 +49,7 @@ enum class AppIcon(
     val isPalestineVariant: Boolean = false,
 ) {
     ORIGINAL(Res.string.app_icon_original),
+    CHRISTMAS(Res.string.app_icon_christmas),
     PALESTINE(Res.string.app_icon_palestine),
     PALESTINE_KEFFIYEH_SOFT(Res.string.app_icon_palestine_keffiyeh_soft, isPalestineVariant = true),
     PALESTINE_KEFFIYEH_GRAY(Res.string.app_icon_palestine_keffiyeh_gray, isPalestineVariant = true),
@@ -78,10 +85,21 @@ enum class AppIcon(
     TRAIN_WHITE(Res.string.app_icon_train_white),
     ;
 
+    /** Seasonal icons are only on offer for part of the year. Outside it, whoever picked one keeps it. */
+    private fun isInSeason(date: LocalDate): Boolean =
+        this != CHRISTMAS || date.month == Month.DECEMBER || (date.month == Month.JANUARY && date.day <= 7)
+
     companion object {
         fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: ORIGINAL
 
-        fun available(regionRestricted: Boolean): List<AppIcon> =
-            if (regionRestricted) entries - setOf(PRIDE_SPECIAL, PRIDE_SPECTRUM) else entries
+        /** The icons the picker offers today, including an out-of-season [selected] icon. */
+        fun available(
+            regionRestricted: Boolean,
+            selected: AppIcon,
+        ): List<AppIcon> {
+            val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
+            val restricted = if (regionRestricted) setOf(PRIDE_SPECIAL, PRIDE_SPECTRUM) else emptySet()
+            return entries.filter { it !in restricted && (it == selected || it.isInSeason(today)) }
+        }
     }
 }

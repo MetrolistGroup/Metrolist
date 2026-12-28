@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.constants.RemoteApiClientsKey
+import com.metrolist.shared.constants.SendspinCredentialsKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.utils.LogBridge
@@ -24,7 +25,9 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.sun.jna.platform.win32.Crypt32Util
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -93,6 +96,7 @@ private val secretKeys =
         "discordRefreshToken",
         "listenTogetherDesktopSession",
         "deviceConnectPairedDevices",
+        SendspinCredentialsKey,
         RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "listenTogetherAutoJoinPairedRoom",
@@ -178,6 +182,17 @@ fun recoverDesktopCredentials(): Boolean? =
 
 /** Returns false when no Linux keyring journal exists, so no later change can need recovery. */
 suspend fun awaitDesktopCredentialChanges(): Boolean = desktopSettings?.awaitPendingSecrets() ?: false
+
+/** Waits for the next recovery attempt, which starts early when the user answers or requests a keyring prompt. */
+suspend fun awaitDesktopCredentialRetry(delayMs: Long) {
+    withTimeoutOrNull(delayMs) { LinuxKeyringPrompts.awaitFinished() }
+}
+
+/** True while a closed keyring prompt keeps credentials from being loaded or saved. */
+val desktopKeyringPromptClosed: StateFlow<Boolean> get() = LinuxKeyringPrompts.isClosed
+
+/** Lets the next recovery attempt open the keyring prompt again after the user closed it. */
+fun requestDesktopKeyringPrompt() = LinuxKeyringPrompts.allowAgain()
 
 private val pendingCredentialWarnings = ConcurrentLinkedQueue<String>()
 
@@ -1208,13 +1223,20 @@ internal class WindowsEncryptedSecretStore(
     private val file: File,
     private val encrypt: (ByteArray) -> ByteArray = ::encryptWindowsSecrets,
     private val decrypt: (ByteArray) -> ByteArray = ::decryptWindowsSecrets,
+    private val read: (File) -> ByteArray = File::readBytes,
 ) : SecretStore {
     private val properties = Properties()
 
     init {
         if (!Files.notExists(file.toPath())) {
             try {
-                decrypt(file.readBytes()).inputStream().use { properties.load(it) }
+                // Virus scanners can hold the file, and DPAPI can fail while Windows is still signing the user in.
+                val payload = retryCredentialRead { decrypt(read(file)) }
+                payload.inputStream().use { properties.load(it) }
+            } catch (error: IOException) {
+                // The credentials may be intact, so moving the file aside would sign the user out for good.
+                keepUnreadableFile(file, error)
+                credentialWarning("Windows credentials could not be read (${error.javaClass.simpleName}); keeping the file.")
             } catch (error: Exception) {
                 preserveUnreadableSecrets(file, error, "Windows")
                 properties.clear()
@@ -1255,6 +1277,20 @@ internal class WindowsEncryptedSecretStore(
     override fun asMutableMap(): MutableMap<String, String> = properties.asMutableStringMap()
 }
 
+private fun <T> retryCredentialRead(read: () -> T): T {
+    repeat(CREDENTIAL_READ_ATTEMPTS - 1) {
+        try {
+            return read()
+        } catch (_: Exception) {
+            Thread.sleep(CREDENTIAL_READ_RETRY_MS)
+        }
+    }
+    return read()
+}
+
+private const val CREDENTIAL_READ_ATTEMPTS = 4
+private const val CREDENTIAL_READ_RETRY_MS = 100L
+
 private fun preserveUnreadableSecrets(
     file: File,
     error: Exception,
@@ -1262,6 +1298,7 @@ private fun preserveUnreadableSecrets(
 ) {
     preserveCorruptSettingsFile(file, error)
     settingsRecoveryWarning("Starting with empty $platform credentials after an unreadable file.")
+    credentialWarning("Starting with empty $platform credentials after an unreadable file (${error.javaClass.simpleName}).")
 }
 
 private fun encryptWindowsSecrets(input: ByteArray): ByteArray =
@@ -1289,6 +1326,8 @@ internal fun <T> withStartupCredentialDeadline(
         startupCredentialDeadline.remove()
     }
 }
+
+internal fun isStartupCredentialLoad(): Boolean = startupCredentialDeadline.get() != null
 
 private class CredentialServiceTimeoutException : IllegalStateException("Credential service timed out")
 
@@ -1433,10 +1472,17 @@ private fun readProperties(file: File): Properties? {
         preserveCorruptSettingsFile(file, error)
         null
     } catch (error: IOException) {
-        unpreservedSettingsFiles.add(settingsPath(file))
-        settingsRecoveryWarning("Cannot read ${file.name} (${error.javaClass.simpleName}); keeping the original and blocking replacement.")
+        keepUnreadableFile(file, error)
         null
     }
+}
+
+private fun keepUnreadableFile(
+    file: File,
+    error: IOException,
+) {
+    unpreservedSettingsFiles.add(settingsPath(file))
+    settingsRecoveryWarning("Cannot read ${file.name} (${error.javaClass.simpleName}); keeping the original and blocking replacement.")
 }
 
 private fun loadProperties(file: File): Properties = readProperties(file) ?: Properties()

@@ -55,10 +55,6 @@ fun PlayerConnectedButtonGroup(
     isQueueActive: Boolean = false,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
-    volume: Float = 1f,
-    onVolumeChange: (Float) -> Unit = {},
-    onMiniplayerClick: (() -> Unit)? = null,
-    showMiniplayer: Boolean = false,
     onFullscreenClick: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
     onShuffleClick: (() -> Unit)? = null,
@@ -79,7 +75,6 @@ fun PlayerConnectedButtonGroup(
     onDeviceConnectClick: (() -> Unit)? = null,
     isDeviceConnectActive: Boolean = false,
     touchTarget: Dp = 40.dp,
-    sectioned: Boolean = false,
 ) {
     val iconSize = if (compact) 20.dp else 24.dp
     val buttonWidth = playerGroupButtonWidth(touchTarget)

@@ -20,6 +20,7 @@ class TidalTrackImporterTest {
                 val result = TidalPlaylistImporter.loadPlaylist("https://tidal.com/track/112126943").getOrThrow()
                 assertEquals("Московскому мальчику", result.tracks.single().title)
                 assertEquals("Шура Кузнецова", result.tracks.single().artist)
+                assertEquals("Московскому мальчику (Audio from video)", result.tracks.single().album)
                 assertEquals("Московскому мальчику", result.title)
             }
         }

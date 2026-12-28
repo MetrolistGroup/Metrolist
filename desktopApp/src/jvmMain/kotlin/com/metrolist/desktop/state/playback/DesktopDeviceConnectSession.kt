@@ -69,6 +69,8 @@ internal class DesktopDeviceConnectSession(
     private val connectedRemovals = mutableListOf<WeakReference<QueueRemoval>>()
 
     fun acknowledge(snapshot: DcPlaybackSnapshot) {
+        // A session that forms around a playing song keeps it playing.
+        if (sessionId == null) desiredPlaying = snapshot.playback.playing
         sessionId = snapshot.sessionId
         trackRevision = snapshot.trackRevision
         targetCurrentIndex = snapshot.playback.queue.currentIndex

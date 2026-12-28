@@ -1,8 +1,8 @@
 package com.metrolist.shared.ui.utils
 
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
@@ -22,48 +23,48 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.sign
 
-/** Distance in pixels of one wheel notch for [event], or null to leave the event to Foundation. */
+/** Forward scroll distance in pixels of a mouse-wheel [PointerEvent], or null to leave the event to Foundation. */
 fun interface WheelStep {
-    fun Density.notchPixels(event: PointerEvent): Float?
+    fun Density.wheelPixels(
+        event: PointerEvent,
+        bounds: IntSize,
+    ): Offset?
 }
 
 /** Provided only on platforms that animate wheel input with [smoothWheelScroll]. */
 val LocalSmoothWheelStep = staticCompositionLocalOf<WheelStep?> { null }
 
 /**
- * Whether a [smoothWheelScroll] container claimed this wheel event. The platform scroll config
- * reports no distance for claimed events so Foundation's wheel handling does not scroll as well,
- * while child controls that handle the wheel themselves can still consume it first.
+ * Whether a [smoothWheelScroll] container of size [bounds] claimed this wheel event. The platform scroll
+ * config reports no distance for it so the container's own Foundation scrollable does not scroll as well.
+ * A scrollable of another size is nested inside the container and still takes the event first.
  */
-fun isSmoothWheelClaimed(event: PointerEvent): Boolean = WheelOwner.claim != null && WheelOwner.event == event.wheelKey()
+fun isSmoothWheelClaimed(
+    event: PointerEvent,
+    bounds: IntSize,
+): Boolean = WheelOwner.claim?.bounds == bounds && WheelOwner.event == event.wheelKey()
 
-// Ported from Chromium's wheel scroll animation (cc/animation/scroll_offset_animation_curve.cc).
-private const val EASE_X1 = 0.42f
-private const val EASE_X2 = 0.58f
-private const val FRAMES_PER_SECOND = 60f
-private const val MIN_DURATION_FRAMES = 6f
-private const val MAX_DURATION_FRAMES = 12f
-private const val SHORT_DISTANCE_DP = 120f
-private const val LONG_DISTANCE_DP = 480f
-private const val VELOCITY_DURATION_FACTOR = 2.5f
-private const val MAX_INITIAL_SLOPE = 1000f
-private const val SLOPE_SAMPLE_STEP = 0.001f
-private const val UNCONSUMED_STOP_PX = 0.5f
-private const val SAME_POSITION_PX = 0.01f
+// Rate of the critically damped spring that follows the wheel: a notch covers 90% of its distance in 150 ms.
+private const val SPRING_RATE = 26f
+
+// The first frame has no previous one to measure from. Counting it as one 60 Hz frame shows the notch at once.
+private const val FIRST_FRAME_SECONDS = 1f / 60f
+private const val SETTLED_PX = 0.5f
 
 /**
- * Animates mouse-wheel input on [state] with Chromium's eased, retargeting curve instead of
- * Foundation's linear wheel animation. Place it before the container's scroll modifier, or on
- * the Lazy layout's modifier.
+ * Animates mouse-wheel input on [state] instead of Foundation's linear wheel animation. Place it before the
+ * container's scroll modifier, or on the Lazy layout's modifier.
  */
 @Composable
 fun Modifier.smoothWheelScroll(
@@ -72,14 +73,15 @@ fun Modifier.smoothWheelScroll(
 ): Modifier {
     val step = LocalSmoothWheelStep.current ?: return this
     val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
+    val motionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val animate = motionScale > 0f && !rememberReducedMotion()
     val layoutDirection = LocalLayoutDirection.current
     val rtl = layoutDirection == LayoutDirection.Rtl
     val dispatcher = remember { NestedScrollDispatcher() }
     val connection = remember { object : NestedScrollConnection {} }
     val animator =
-        remember(state, scope, density, orientation, layoutDirection) {
-            WheelScrollAnimator(state, scope, density.density, dispatcher, orientation, layoutDirection)
+        remember(state, scope, orientation, layoutDirection, animate) {
+            WheelScrollAnimator(state, scope, dispatcher, orientation, layoutDirection, animate)
         }
     return nestedScroll(connection, dispatcher)
         .pointerInput(animator, step, rtl) {
@@ -90,13 +92,13 @@ fun Modifier.smoothWheelScroll(
                     // Drop a claim left by a container detached before its Main pass.
                     if (WheelOwner.event != event.wheelKey()) WheelOwner.claim = null
                     if (event.changes.any { it.isConsumed }) continue
-                    val notchPixels = with(step) { notchPixels(event) } ?: continue
-                    val amount = wheelNotches(event, orientation, rtl) * notchPixels
+                    val pixels = with(step) { wheelPixels(event, size) } ?: continue
+                    val amount = wheelAmount(pixels, event.keyboardModifiers.isShiftPressed, orientation, rtl)
                     val canScroll = (amount > 0f && state.canScrollForward) || (amount < 0f && state.canScrollBackward)
-                    if (amount != 0f && canScroll) {
+                    if (canScroll) {
                         // Initial runs outermost first, so the last claimant is the innermost container that can scroll.
                         WheelOwner.event = event.wheelKey()
-                        WheelOwner.claim = WheelClaim(animator, amount)
+                        WheelOwner.claim = WheelClaim(animator, amount, size)
                     }
                 }
             }
@@ -118,31 +120,29 @@ fun Modifier.smoothWheelScroll(
         }
 }
 
-private fun wheelNotches(
-    event: PointerEvent,
+private fun wheelAmount(
+    pixels: Offset,
+    shift: Boolean,
     orientation: Orientation,
     rtl: Boolean,
-): Float {
-    val delta = event.changes.fold(Offset.Zero) { sum, change -> sum + change.scrollDelta }
-    val shift = event.keyboardModifiers.isShiftPressed
-    return when (orientation) {
+): Float =
+    when (orientation) {
         Orientation.Vertical -> {
-            if (shift) 0f else delta.y
+            if (shift) 0f else pixels.y
         }
 
         Orientation.Horizontal -> {
             val horizontal =
-                if (delta.x != 0f) {
-                    delta.x
+                if (pixels.x != 0f) {
+                    pixels.x
                 } else if (shift) {
-                    delta.y
+                    pixels.y
                 } else {
                     0f
                 }
             if (rtl) -horizontal else horizontal
         }
     }
-}
 
 // Identifies one wheel event across passes; each node receives its own PointerEvent wrapper.
 private fun PointerEvent.wheelKey(): Pair<Long, PointerId>? = changes.firstOrNull()?.let { it.uptimeMillis to it.id }
@@ -150,6 +150,7 @@ private fun PointerEvent.wheelKey(): Pair<Long, PointerId>? = changes.firstOrNul
 private class WheelClaim(
     val animator: WheelScrollAnimator,
     val amount: Float,
+    val bounds: IntSize,
 )
 
 // Pointer input runs on the UI thread, one event at a time.
@@ -158,13 +159,17 @@ private object WheelOwner {
     var claim: WheelClaim? = null
 }
 
+/**
+ * Follows the wheel's target with a critically damped spring. Speed stays continuous while notches arrive,
+ * and the target is exactly the distance the wheel asked for, so the scroll never runs past it.
+ */
 private class WheelScrollAnimator(
     private val state: ScrollableState,
     private val scope: CoroutineScope,
-    private val density: Float,
     private val dispatcher: NestedScrollDispatcher,
     private val orientation: Orientation,
     layoutDirection: LayoutDirection,
+    private val animate: Boolean,
 ) {
     // Nested scroll uses physical motion, while scrollBy uses positive deltas for forward movement.
     private val nestedScrollSign =
@@ -173,30 +178,27 @@ private class WheelScrollAnimator(
     // Owned by the frame loop, so a notch arriving after the last frame starts a new animation.
     private var running = false
     private var generation = 0
-    private var frameNanos = 0L
-    private var segmentStartNanos = 0L
-    private var segmentSeconds = 0f
-    private var initial = 0f
-    private var target = 0f
-    private var applied = 0f
-    private var easing = CubicBezierEasing(EASE_X1, 0f, EASE_X2, 1f)
+    private var remaining = 0f
+    private var velocity = 0f
 
     fun scrollBy(delta: Float) {
         if (running) {
-            retarget(target + delta)
+            if (sign(delta) == sign(remaining)) {
+                remaining += delta
+            } else {
+                // A reversal drops what is left of the old direction and starts from rest.
+                remaining = delta
+                velocity = 0f
+            }
             return
         }
         running = true
-        initial = 0f
-        applied = 0f
-        target = delta
-        easing = CubicBezierEasing(EASE_X1, 0f, EASE_X2, 1f)
-        segmentSeconds = segmentDuration(delta)
-        segmentStartNanos = -1L
+        remaining = delta
+        velocity = 0f
         val launched = ++generation
         scope.launch {
             try {
-                run()
+                state.scroll(MutatePriority.UserInput) { followWheel() }
             } finally {
                 // A newer animation may have replaced this one; leave its flag alone.
                 if (generation == launched) running = false
@@ -204,24 +206,38 @@ private class WheelScrollAnimator(
         }
     }
 
-    private suspend fun run() {
-        state.scroll(MutatePriority.UserInput) {
-            while (running) {
-                withFrameNanos { now ->
-                    frameNanos = now
-                    if (segmentStartNanos < 0L) segmentStartNanos = now
-                    val progress = progressAt(now)
-                    val wanted = valueAt(progress) - applied
-                    val preConsumed = dispatcher.dispatchPreScroll(wanted.toOffset(), NestedScrollSource.UserInput).toAxis()
-                    val consumed = scrollBy(wanted - preConsumed)
-                    val left = wanted - preConsumed - consumed
-                    val postConsumed =
-                        dispatcher.dispatchPostScroll(consumed.toOffset(), left.toOffset(), NestedScrollSource.UserInput).toAxis()
-                    applied += preConsumed + consumed + postConsumed
-                    if (progress >= 1f || abs(left - postConsumed) > UNCONSUMED_STOP_PX) running = false
-                }
+    private suspend fun ScrollScope.followWheel() {
+        var lastFrameNanos: Long? = null
+        while (running) {
+            withFrameNanos { now ->
+                val seconds = lastFrameNanos?.let { (now - it) / 1_000_000_000f } ?: FIRST_FRAME_SECONDS
+                lastFrameNanos = now
+                if (!scrollWithParents(advance(seconds))) running = false
             }
         }
+    }
+
+    /** Moves the spring on by [seconds] and returns the distance to scroll. */
+    private fun advance(seconds: Float): Float {
+        val before = remaining
+        val decay = exp(-SPRING_RATE * seconds)
+        val pull = SPRING_RATE * before - velocity
+        remaining = (before + pull * seconds) * decay
+        velocity = (velocity + SPRING_RATE * pull * seconds) * decay
+        if (!animate || abs(remaining) < SETTLED_PX) {
+            remaining = 0f
+            running = false
+        }
+        return before - remaining
+    }
+
+    /** Scrolls by [wanted] through nested scrolling; returns false when nothing could take the whole distance. */
+    private fun ScrollScope.scrollWithParents(wanted: Float): Boolean {
+        val preConsumed = dispatcher.dispatchPreScroll(wanted.toOffset(), NestedScrollSource.UserInput).toAxis()
+        val consumed = scrollBy(wanted - preConsumed)
+        val left = wanted - preConsumed - consumed
+        val postConsumed = dispatcher.dispatchPostScroll(consumed.toOffset(), left.toOffset(), NestedScrollSource.UserInput).toAxis()
+        return abs(left - postConsumed) <= SETTLED_PX
     }
 
     private fun Float.toOffset(): Offset {
@@ -230,48 +246,4 @@ private class WheelScrollAnimator(
     }
 
     private fun Offset.toAxis(): Float = (if (orientation == Orientation.Vertical) y else x) * nestedScrollSign
-
-    private fun valueAt(progress: Float): Float = initial + (target - initial) * easing.transform(progress)
-
-    private fun progressAt(nanos: Long): Float {
-        if (segmentSeconds <= 0f) return 1f
-        return ((nanos - segmentStartNanos) / 1_000_000_000f / segmentSeconds).coerceIn(0f, 1f)
-    }
-
-    // Keeps the current velocity across notches, as Chromium's UpdateTarget does.
-    private fun retarget(newTarget: Float) {
-        val started = segmentStartNanos >= 0L
-        val progress = if (started) progressAt(frameNanos) else 0f
-        val current = valueAt(progress)
-        val sample = progress.coerceAtMost(1f - SLOPE_SAMPLE_STEP)
-        val slope = (easing.transform(sample + SLOPE_SAMPLE_STEP) - easing.transform(sample)) / SLOPE_SAMPLE_STEP
-        val velocity = if (segmentSeconds > 0f) slope * (target - initial) / segmentSeconds else 0f
-        val remaining = newTarget - current
-        initial = current
-        target = newTarget
-        if (started) segmentStartNanos = frameNanos
-        if (abs(remaining) < SAME_POSITION_PX) {
-            // The new target is where the scroll already is: settle there instead of replaying the old segment.
-            segmentSeconds = 0f
-            return
-        }
-        var seconds = segmentDuration(remaining)
-        val sameDirection = velocity != 0f && sign(velocity) == sign(remaining)
-        if (sameDirection) {
-            seconds = minOf(seconds, remaining / velocity * VELOCITY_DURATION_FACTOR)
-        }
-        // A reversing notch starts from rest; a negative slope would keep moving the old way first.
-        val initialSlope = if (sameDirection) (velocity * seconds / remaining).coerceAtMost(MAX_INITIAL_SLOPE) else 0f
-        easing = CubicBezierEasing(EASE_X1, EASE_X1 * initialSlope, EASE_X2, 1f)
-        segmentSeconds = seconds
-    }
-
-    // 200 ms for short distances, falling linearly to 100 ms at 480 dp and beyond.
-    private fun segmentDuration(deltaPx: Float): Float {
-        val distanceDp = abs(deltaPx) / density
-        val frames =
-            MAX_DURATION_FRAMES +
-                (distanceDp - SHORT_DISTANCE_DP) * (MIN_DURATION_FRAMES - MAX_DURATION_FRAMES) / (LONG_DISTANCE_DP - SHORT_DISTANCE_DP)
-        return frames.coerceIn(MIN_DURATION_FRAMES, MAX_DURATION_FRAMES) / FRAMES_PER_SECOND
-    }
 }

@@ -19,8 +19,9 @@ internal actual fun ImageRequest.Builder.configurePreparedArtwork(): ImageReques
 
 actual fun Image.toImageBitmap(): ImageBitmap = toBitmap().asComposeImageBitmap()
 
-internal actual fun ImageBitmap.markPixelsImmutable() {
+internal actual fun ImageBitmap.finalizeMaskPixels(): ImageBitmap {
     asSkiaBitmap().setImmutable()
+    return this
 }
 
 internal actual fun ImageBitmap.filteredImageShader(): Shader? =
@@ -41,5 +42,6 @@ internal actual fun pixelsToImageBitmap(
     }
     val bitmap = Bitmap()
     bitmap.installPixels(ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL), bytes, width * Int.SIZE_BYTES)
+    bitmap.setImmutable()
     return bitmap.asComposeImageBitmap()
 }

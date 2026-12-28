@@ -388,15 +388,18 @@ class HttpRangeInputStream(
         currentChunkLen: Long,
     ) {
         prefetchJob?.cancel()
+        // The next read waits for the whole prefetched range, so the range grows with the measured transfer rate.
+        val prefetchSize =
+            if (targetRequestDurationMs == null) chunkSize else minOf(demandChunkLimit.toLong(), currentChunkLen * 2L).toInt()
         val prefetchStarts = mutableListOf<Long>()
         var nextStart = currentStart + currentChunkLen
         for (i in 0 until MAX_CACHED_CHUNKS) {
             if (mediaSize > 0L && nextStart >= mediaSize) break
-            val isCached = synchronized(chunkCache) { chunkCache.containsKey(nextStart) }
-            if (!isCached) {
+            val cachedSize = synchronized(chunkCache) { chunkCache[nextStart]?.size }
+            if (cachedSize == null) {
                 prefetchStarts.add(nextStart)
             }
-            nextStart += chunkSize.toLong()
+            nextStart += (cachedSize ?: prefetchSize).toLong()
         }
         if (prefetchStarts.isNotEmpty()) {
             prefetchJob =
@@ -404,7 +407,7 @@ class HttpRangeInputStream(
                     for (start in prefetchStarts) {
                         if (closed) break
                         try {
-                            getOrDownloadChunk(start, chunkSize)
+                            getOrDownloadChunk(start, prefetchSize)
                         } catch (_: CancellationException) {
                             break
                         } catch (_: Exception) {

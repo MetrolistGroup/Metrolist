@@ -29,7 +29,7 @@ fun PlaylistMenu(
     onDownload: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
-    onRename: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
     onDelete: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
@@ -73,7 +73,7 @@ fun PlaylistMenu(
             onHideFromLibrary = onHideFromLibrary,
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
-            onRename = onRename,
+            onEdit = onEdit,
             additionalActions = listOfNotNull(stopDownload) + additionalActions,
             onDelete = onDelete,
         )

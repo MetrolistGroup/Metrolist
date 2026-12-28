@@ -13,6 +13,9 @@ internal expect class StatisticsFormatter(
 ) {
     fun number(value: Long): String
 
+    /** Shortens large counts to three significant digits, such as 1.23M, in the form the language uses. */
+    fun compactNumber(value: Long): String
+
     fun date(value: LocalDate): String
 
     fun weekday(value: LocalDate): String

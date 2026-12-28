@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -62,6 +61,7 @@ import com.metrolist.shared.settings.canonicalAppLanguageTag
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getSystemLanguage
 import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.currentCoroutineContext
@@ -157,7 +157,7 @@ internal fun AiTranslationSetup(
         Box(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithDrag(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp)
                 .padding(bottom = LocalSettingsPageBottomPadding.current),
             contentAlignment = Alignment.TopCenter,

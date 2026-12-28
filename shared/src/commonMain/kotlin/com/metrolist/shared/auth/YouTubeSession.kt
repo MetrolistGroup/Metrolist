@@ -1,13 +1,18 @@
 package com.metrolist.shared.auth
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.utils.parseCookieString
+import com.metrolist.shared.api.MusicMembership
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
+import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.playback.PendingYouTubePlaybackReportStore
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.viewmodels.forgetRemoteLibraryAccount
 import com.metrolist.shared.youtube.logging.YtLogger
+import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +29,13 @@ object YouTubeSessionState {
     fun dismissExpiredSessionNotice() {
         _showExpiredSessionNotice.value = false
     }
+}
+
+/** Describes login cookies for the log without their values, to tell an expired sign-in from an incomplete one. */
+internal fun String.sessionCookieSummary(): String {
+    val names = parseCookieString(this).filterValues(String::isNotBlank).keys
+    return listOf("SID", "SAPISID", "__Secure-1PSIDTS", "__Secure-3PSIDTS")
+        .joinToString(prefix = "cookies=${names.size} ", separator = " ") { "$it=${it in names}" }
 }
 
 internal fun isExpiredYouTubeSessionResponse(
@@ -51,6 +63,17 @@ fun InnerTube.SessionSnapshot.isDelegationInstallationOf(previous: InnerTube.Ses
 fun InnerTube.SessionSnapshot.isVisitorPublicationOf(previous: InnerTube.SessionSnapshot): Boolean =
     previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
         previous.copy(visitorData = visitorData, generation = generation) == this
+
+/** The membership last read for this exact session, so another account or brand page starts as [MusicMembership.UNKNOWN]. */
+fun InnerTube.SessionSnapshot.musicMembership(): MusicMembership {
+    val stored = Settings.shared.musicMembership
+    if (stored.isEmpty() || stored.substringBefore(':') != playbackSessionIdentityFingerprint()) return MusicMembership.UNKNOWN
+    return MusicMembership.entries.firstOrNull { it.name == stored.substringAfter(':') } ?: MusicMembership.UNKNOWN
+}
+
+internal fun InnerTube.SessionSnapshot.saveMusicMembership(membership: MusicMembership) {
+    Settings.shared.musicMembership = "${playbackSessionIdentityFingerprint()}:${membership.name}"
+}
 
 internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     YouTubeSyncState.clear()
@@ -83,6 +106,7 @@ private fun clearStoredYouTubeSession() {
             "dataSyncId" to "",
             DelegatedSessionIdKey to "",
             DelegatedSessionDataSyncIdKey to "",
+            MusicMembershipKey to "",
             "innerTubeAuthUser" to "0",
             "accountName" to "",
             "accountEmail" to "",
@@ -93,8 +117,7 @@ private fun clearStoredYouTubeSession() {
     resetDelegatedSessionLookup()
     val _ = runCatching { Settings.shared.lastLibraryRefreshEpoch = 0L }
     val _ = runCatching { Settings.shared.lastLibraryRefreshAccount = "" }
-    val _ = runCatching { Settings.shared.lastRemoteLibraryItemKeysJson = "[]" }
-    val _ = runCatching { Settings.shared.pendingRemoteLibraryRemovalKeysJson = "[]" }
+    val _ = runCatching { forgetRemoteLibraryAccount() }
     val _ = runCatching { Settings.shared.deletedPlaylistIdsJson = "[]" }
     val _ = runCatching { PendingYouTubePlaybackReportStore.clear() }
     val _ = runCatching { SongLikeState.activateCurrentAccount() }

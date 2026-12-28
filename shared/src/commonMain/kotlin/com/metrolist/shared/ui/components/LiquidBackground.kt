@@ -67,7 +67,7 @@ private fun cacheLiquidArt(
     liquidArtCache[key] = art
 }
 
-internal fun clearLiquidBackgroundArtCache() {
+fun clearLiquidBackgroundArtCache() {
     liquidArtCache.clear()
     lastRenderedArt = null
 }
@@ -76,7 +76,6 @@ internal fun clearLiquidBackgroundArtCache() {
 fun LiquidBackground(
     artworkUrl: String?,
     modifier: Modifier = Modifier,
-    isLyricsVisible: Boolean = false,
     animate: Boolean = true,
     isPlaying: Boolean = true,
     visible: Boolean = true,

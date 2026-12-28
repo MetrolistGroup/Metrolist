@@ -91,7 +91,13 @@ private fun sentrySmoke() {
     var configured: SentryOptions? = null
     val envelopes = mutableListOf<ByteArray>()
     Sentry.init { options ->
-        configureDesktopSentry(options, release = "native-smoke", environment = "native-smoke")
+        // The transport below never connects, and builds without SENTRY_DSN must pass too.
+        configureDesktopSentry(
+            options,
+            dsn = "https://smoke@sentry.invalid/1",
+            release = "native-smoke",
+            environment = "native-smoke",
+        )
         options.setTransportFactory { transportOptions, _ ->
             val rateLimiter = RateLimiter(transportOptions)
             object : ITransport {
@@ -136,6 +142,15 @@ internal fun nativeBackendSmoke() {
     // The packaged executable must pass the same platform gate as the app, including the Windows build check.
     check(isDesktopPlatformSupported()) { "Desktop platform check rejected this system, Windows build $windowsBuildNumber" }
     serializationSmoke()
+    val resources = "composeResources/com.metrolist.shared.generated.resources/files"
+    for (file in listOf(
+        "mix/beats.mbm",
+        "licenses/beatweave/NOTICE.md",
+        "licenses/beatweave/LICENSE",
+        "licenses/beatweave/licenses/beat-this-MIT.txt",
+    )) {
+        checkNotNull(Thread.currentThread().contextClassLoader.getResource("$resources/$file")) { "Missing Mix resource: $file" }
+    }
     check(GraphicsEnvironment.getLocalGraphicsEnvironment().allFonts.isNotEmpty())
     check(FontMgr.default.familiesCount > 0)
     AudioSystem.getMixerInfo()

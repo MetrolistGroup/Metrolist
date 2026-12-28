@@ -77,12 +77,15 @@ private class JdbcSQLiteStatement(
     private val sqliteStatement = delegate as CoreStatement
 
     // Keep separate metadata because sqlite-jdbc's live result set clears its own on reset.
-    private val columnNames =
+    private val columnNames by lazy(LazyThreadSafetyMode.NONE) {
         sqliteCall {
             sqliteStatement.pointer.safeRun<Array<String>, SQLException> { db, pointer -> db.column_names(pointer) }
         }
-    private val metadata by lazy { JDBC4ResultSet(sqliteStatement).apply { columnCount = columnNames.size } }
-    private val columnTypes by lazy { IntArray(columnNames.size) { index -> sqliteCall { metadata.getColumnType(index + 1) } } }
+    }
+    private val metadata by lazy(LazyThreadSafetyMode.NONE) { JDBC4ResultSet(sqliteStatement).apply { columnCount = columnNames.size } }
+    private val columnTypes by lazy(LazyThreadSafetyMode.NONE) {
+        IntArray(columnNames.size) { index -> sqliteCall { metadata.getColumnType(index + 1) } }
+    }
     private var resultSet: ResultSet? = null
     private var executed = false
 

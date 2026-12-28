@@ -2237,6 +2237,15 @@
     },
     {
       "type": "org.bytedeco.ffmpeg.avformat.AVIOInterruptCB$Callback_Pointer",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "call",
+          "parameterTypes": [
+            "org.bytedeco.javacpp.Pointer"
+          ]
+        }
+      ],
       "unsafeAllocated": true
     },
     {

@@ -131,4 +131,26 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     fi
     exit "$status"
 fi
+# Without X11 nothing can replace Wayland, so a helper shows a message if the app dies while opening its window.
+# The app keeps this process ID, because Flatpak permissions name its tray item by PID.
+if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ]; then
+    status_pipe="$(mktemp -u "${TMPDIR:-/tmp}/metrolist-window.XXXXXX")"
+    if mkfifo -m 600 "$status_pipe" 2>/dev/null; then
+        export METROLIST_WAYLAND_STATUS_PIPE="$status_pipe"
+        exec 9<>"$status_pipe"
+        (
+            exec 8<"$status_pipe" 9>&-
+            state=
+            while IFS= read -r line <&8; do
+                state="$line"
+                [ "$state" = opening ] || break
+            done
+            rm -f -- "$status_pipe"
+            [ "$state" = opening ] || exit 0
+            unset METROLIST_WAYLAND_STATUS_PIPE
+            export GDK_BACKEND=wayland
+            exec "$DIR/../lib/native/Metrolist" --wayland-failed </dev/null 8<&-
+        ) &
+    fi
+fi
 exec "$DIR/../lib/native/Metrolist" "$@"

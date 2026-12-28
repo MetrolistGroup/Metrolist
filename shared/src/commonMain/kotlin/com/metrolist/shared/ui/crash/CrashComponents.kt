@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.crash
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -69,6 +70,7 @@ import com.metrolist.shared.ui.settings.settingsRowContainerColor
 import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.tv.tvScrollFocus
 import com.metrolist.shared.ui.utils.segmentedGroupShape
+import com.metrolist.shared.ui.utils.smoothWheelScroll
 import com.metrolist.shared.utils.logTextChunks
 import org.jetbrains.compose.resources.stringResource
 
@@ -239,8 +241,13 @@ internal fun CrashLogCard(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(
                 Modifier
-                    .then(if (fillsPane) Modifier.verticalScroll(verticalScroll) else Modifier)
-                    .horizontalScroll(horizontalScroll)
+                    .then(
+                        if (fillsPane) {
+                            Modifier.smoothWheelScroll(verticalScroll, Orientation.Vertical).verticalScroll(verticalScroll)
+                        } else {
+                            Modifier
+                        },
+                    ).horizontalScroll(horizontalScroll)
                     .padding(16.dp),
             ) {
                 PointerSelectionContainer { CrashLogText(text) }

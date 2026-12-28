@@ -20,6 +20,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 | YouTube integration, pagination and live tests | [InnerTube](innertube.md) |
 | Cache, downloads and storage safety | [Audio caching](audio-cache.md) |
 | Crash recovery, saved reports and downgrade safety | [Crash recovery](crash-recovery.md) |
+| Offline mode and guards for network code | [Offline mode](offline-mode.md) |
 | Android service binding and startup | [Android startup](android-startup.md) |
 | Android TV detection and remote-control focus | [Android TV](android-tv.md) |
 | Device pairing and remote playback | [Device Connect](device-connect.md) |
@@ -27,8 +28,10 @@ Read these when working on the corresponding feature. They are not prerequisites
 | Shared rooms, codecs and invitation links | [Listen Together](listen-together.md) |
 | Lyrics translation models and their monthly update | [AI translation models](ai-translation-models.md) |
 | Playback failures and automatic error skipping | [Playback errors](playback.md) |
+| Mix beat model and its file format | [Mix model](mix-model.md) |
 | Audio processing and equalizer profiles | [Audio processing](audio-processing.md) |
 | iOS casting and LAN streaming | [iOS casting](ios-casting.md) |
+| Sendspin speakers and Music Assistant | [Sendspin](sendspin.md) |
 | iOS Opus playback | [iOS Opus](ios-opus.md) |
 
 ## Release and CI

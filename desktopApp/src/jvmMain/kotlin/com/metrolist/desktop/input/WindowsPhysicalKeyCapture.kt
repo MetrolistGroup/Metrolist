@@ -136,9 +136,7 @@ internal class WindowsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
 
     private companion object {
         const val WM_KEYDOWN = 0x0100
-        const val WM_KEYUP = 0x0101
         const val WM_SYSKEYDOWN = 0x0104
-        const val WM_SYSKEYUP = 0x0105
         val WINDOWS_MODIFIER_VIRTUAL_KEYS =
             setOf(
                 0x10,

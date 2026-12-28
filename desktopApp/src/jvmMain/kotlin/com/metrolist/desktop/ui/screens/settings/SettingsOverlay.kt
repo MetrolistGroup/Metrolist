@@ -90,6 +90,7 @@ import com.metrolist.shared.generated.resources.settings_system_font_summary
 import com.metrolist.shared.generated.resources.settings_view_application_logs
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.network.sharedHttpEngine
+import com.metrolist.shared.playback.ffmpeg.audioOutputDevices
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
@@ -117,6 +118,8 @@ import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.openUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import meow.nyx.spotlib.SpotifyClient
@@ -177,21 +180,23 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             )
         }
     val contentCountryChoices =
-        listOf(SettingsChoice(GlobalYouTube.SYSTEM, systemDefaultLabel)) +
-            contentCountryCodes
-                .asSequence()
-                .map { code ->
-                    SettingsChoice(
-                        code,
-                        Locale
-                            .Builder()
-                            .setRegion(code)
-                            .build()
-                            .getDisplayCountry(systemLocale)
-                            .ifBlank { code },
-                    )
-                }.sortedBy(SettingsChoice::label)
-                .toList()
+        remember(systemLocale, systemDefaultLabel) {
+            listOf(SettingsChoice(GlobalYouTube.SYSTEM, systemDefaultLabel)) +
+                contentCountryCodes
+                    .asSequence()
+                    .map { code ->
+                        SettingsChoice(
+                            code,
+                            Locale
+                                .Builder()
+                                .setRegion(code)
+                                .build()
+                                .getDisplayCountry(systemLocale)
+                                .ifBlank { code },
+                        )
+                    }.sortedBy(SettingsChoice::label)
+                    .toList()
+        }
     val homeSections = settingsHomeSections(HomeState.uiState)
     val scope = rememberCoroutineScope()
     var installedFontOptions by remember { mutableStateOf<Set<FontOption>?>(null) }
@@ -398,15 +403,24 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
+            val audioOutputDevices by remember { audioOutputDevices() }.collectAsState(emptyList())
             SharedSettingsScreen(
                 host =
                     SharedSettingsHost(
                         platform = SettingsPlatform.DESKTOP,
                         supportsHyprlandMiniplayerPin = canPinMiniplayer,
+                        audioOutputDevices = audioOutputDevices,
                         onSwitchYouTubeChannel = if (AuthState.isSignedIn) ({ UiState.showSwitchChannel = true }) else null,
                         lyricsPreview = { modifier ->
                             val song = PlayerState.currentTrack
-                            val castState by PlayerState.castManager.state.collectAsState()
+                            val castFlags =
+                                remember {
+                                    PlayerState.castManager.state
+                                        .map { it.isConnected to it.isBuffering }
+                                        .distinctUntilChanged()
+                                }
+                            val initialCast = PlayerState.castManager.state.value
+                            val castStatus by castFlags.collectAsState(initialCast.isConnected to initialCast.isBuffering)
                             LaunchedEffect(
                                 song?.id,
                                 PlayerState.isPlaying,
@@ -430,8 +444,8 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                         .value,
                                 timingOffsetMs = LyricsState.currentLyricsOffsetMs,
                                 isPlaying = PlayerState.isPlaying,
-                                isCasting = castState.isConnected,
-                                isBuffering = castState.isBuffering,
+                                isCasting = castStatus.first,
+                                isBuffering = castStatus.second,
                                 lyricsRetimed = LyricsState.mvLyricsRetimed,
                                 onSeek = PlayerState::seekToPosition,
                             )
@@ -453,6 +467,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             UiState.showSettings = false
                             DesktopNavigation.navigate(Screen.Artist(artistId))
                         },
+                        updateAvailable = UiState.availableUpdate != null,
                         availablePages = availablePages,
                         initialPage =
                             when {
@@ -479,7 +494,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                     if (value == false) PlayerState.closeVideoViewer()
                                 }
 
-                                SettingsChangeEffect.AUDIO,
+                                SettingsChangeEffect.AUDIO -> {
+                                    PlayerState.player.setPreferredDevice(Settings.shared.audioOutputDevice.ifEmpty { null })
+                                }
+
                                 SettingsChangeEffect.CONTENT,
                                 SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE,
                                 SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS,

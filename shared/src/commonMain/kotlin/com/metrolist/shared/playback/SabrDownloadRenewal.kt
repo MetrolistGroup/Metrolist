@@ -7,10 +7,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.io.IOException
 
+/** When [renew] returns null or another encoding, the download reads on from the stream it already has. */
 internal fun renewingSabrDownload(
     resource: PlaybackResource,
     openStream: (PlaybackResource, Long) -> Flow<SabrChunk>,
-    renew: suspend (PlaybackResource) -> PlaybackResource,
+    renew: suspend (PlaybackResource) -> PlaybackResource?,
 ): Flow<SabrChunk> =
     flow {
         var current = resource
@@ -19,7 +20,8 @@ internal fun renewingSabrDownload(
         var renewed = false
         while (true) {
             val sessionStartMs = positionMs
-            var needsRenewal = false
+            var renewalTried = false
+            var replacement: PlaybackResource? = null
             openStream(current, sessionStartMs)
                 .transformWhile { chunk ->
                     if (chunk.startRange > written || (!renewed && chunk.startRange != written)) {
@@ -46,18 +48,17 @@ internal fun renewingSabrDownload(
                         }
                     }
                     val bootstrap = checkNotNull(current.sabrBootstrap)
-                    needsRenewal = TokenlessStreamRenewal.needsRenewal(current) &&
+                    if (!renewalTried && TokenlessStreamRenewal.needsRenewal(current) &&
                         positionMs - sessionStartMs >= TokenlessStreamRenewal.RENEW_AFTER_MEDIA_MS &&
                         positionMs < bootstrap.durationMs &&
                         written != (bootstrap.contentLengthBytes ?: current.contentLengthBytes)
-                    !needsRenewal
+                    ) {
+                        renewalTried = true
+                        replacement = renew(current)?.takeIf(current::hasSameSabrAudio)
+                    }
+                    replacement == null
                 }.collect { emit(it) }
-            if (!needsRenewal) break
-            val fresh = renew(current)
-            if (!current.hasSameSabrAudio(fresh)) {
-                throw IncompleteAudioDownloadException("Renewed SABR download changed audio representation")
-            }
-            current = fresh
+            current = replacement ?: break
             renewed = true
         }
     }

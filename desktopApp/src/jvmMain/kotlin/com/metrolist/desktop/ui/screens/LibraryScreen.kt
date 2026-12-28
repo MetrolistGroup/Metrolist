@@ -6,13 +6,10 @@
 
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.defaultScrollbarStyle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -21,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -45,6 +41,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +66,9 @@ import com.metrolist.desktop.ui.components.LibraryItemContextMenu
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
 import com.metrolist.desktop.ui.components.PodcastContextMenu
 import com.metrolist.desktop.ui.components.SongContextMenu
+import com.metrolist.desktop.utils.pickDesktopFile
+import com.metrolist.desktop.utils.playlistCoverExtensions
+import com.metrolist.desktop.utils.readPlaylistCover
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_cannot_be_undone
@@ -80,6 +80,7 @@ import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.create_playlist_dialog_title
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_playlist_confirm
+import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.grid_view
 import com.metrolist.shared.generated.resources.hidden_items_count
@@ -90,11 +91,10 @@ import com.metrolist.shared.generated.resources.library_sort_updated
 import com.metrolist.shared.generated.resources.list_view
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.new_playlist
+import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.playlist_create_action
 import com.metrolist.shared.generated.resources.playlist_name
-import com.metrolist.shared.generated.resources.playlist_rename_action
 import com.metrolist.shared.generated.resources.remove_from_library
-import com.metrolist.shared.generated.resources.rename_playlist_dialog_title
 import com.metrolist.shared.generated.resources.restore
 import com.metrolist.shared.generated.resources.sort_options
 import com.metrolist.shared.model.AlbumItem
@@ -112,11 +112,14 @@ import com.metrolist.shared.settings.LibraryViewType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.initialLibraryFilter
 import com.metrolist.shared.state.AlbumLikeState
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
-import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.PlaylistEditDialog
+import com.metrolist.shared.ui.components.PlaylistEditor
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.ScrollingAddButton
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -137,7 +140,9 @@ import com.metrolist.shared.ui.screens.localizedHiddenLibraryItem
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -190,7 +195,27 @@ fun LibraryScreen(
     var showNewPlaylistMenu by remember { mutableStateOf(false) }
     var createName by remember { mutableStateOf("") }
     var createDraftRevision by remember { mutableLongStateOf(0L) }
-    val renameDialog = remember { PlaylistRenameDialogState() }
+    val coverPickerTitle by rememberUpdatedState(stringResource(Res.string.edit_playlist_cover))
+    val coverUpdatedText by rememberUpdatedState(stringResource(Res.string.playlist_cover_updated))
+    val playlistEditor =
+        remember {
+            PlaylistEditor(
+                scope = AppState.scope,
+                update = LibraryContentState::updatePlaylist,
+                loadDescription = LibraryContentState::loadPlaylistDescription,
+                canEditRemote = { GlobalYouTubeRepository.instance.canManagePlaylists() },
+                pickCover = {
+                    pickDesktopFile(coverPickerTitle, playlistCoverExtensions.toList())?.let { file ->
+                        withContext(Dispatchers.IO) { readPlaylistCover(file) }
+                    }
+                },
+                saveCover = { playlist, image, uploadToYouTube ->
+                    LibraryContentState.savePlaylistCover(playlist, image, uploadToYouTube).onSuccess {
+                        AppState.scope.launch { AppState.snackbarHostState.showSnackbar(coverUpdatedText) }
+                    }
+                },
+            )
+        }
     val deleteConfirmationScope = rememberCoroutineScope()
     val deleteConfirmation = remember { PlaylistDeleteConfirmation(deleteConfirmationScope) }
     var showHiddenItems by remember { mutableStateOf(false) }
@@ -205,6 +230,7 @@ fun LibraryScreen(
                 text = libraryContentText(),
                 items = items,
                 albumItems = LibraryContentState.libraryAlbums,
+                artistItems = LibraryContentState.libraryArtists,
                 downloadedItems = LibraryContentState.downloadedSongs,
                 downloadedAlbums = LibraryContentState.downloadedAlbums,
                 downloadedCollectionSongIds = LibraryContentState.downloadedCollectionSongIds,
@@ -244,7 +270,6 @@ fun LibraryScreen(
                 currentSongId = PlayerState.currentTrack?.id,
                 isPlaying = PlayerState.isPlaying,
                 onAutoPlaylistClick = LibraryState::navigateToAutoPlaylist,
-                onPlayAlbum = { album -> PlaylistAlbumState.playAlbum(album.id) },
                 searchQuery = searchQuery,
                 isSearchOpen = isSearchOpen,
                 onSearchQueryChange = {
@@ -267,7 +292,6 @@ fun LibraryScreen(
                     val playlist = item as? PlaylistItem
                     val contextMenu = rememberCursorContextMenuState()
                     val menuMount = remember(hiddenItem.key) { LibraryItemMenuMount() }
-                    val pinnedId = playlist?.id ?: "auto:${hiddenItem.id}"
                     LibraryItemContainer(
                         isGridView = isGridView,
                         onMenuClick = contextMenu::open,
@@ -339,7 +363,6 @@ fun LibraryScreen(
                                         }
                                     },
                                     onHideFromLibrary = hideFromLibrary,
-                                    pinnedId = pinnedId,
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
@@ -350,7 +373,6 @@ fun LibraryScreen(
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onHideFromLibrary = hideFromLibrary,
-                                    pinnedId = pinnedId,
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
@@ -362,12 +384,17 @@ fun LibraryScreen(
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
-                                    pinnedId = pinnedId,
-                                    onRename =
-                                        item.takeIf { it.isEditable }?.let {
-                                            {
-                                                renameDialog.open(it)
-                                            }
+                                    onEdit = { playlistEditor.show(item) }.takeIf { playlistEditor.canEditMetadata(item) },
+                                    additionalActions =
+                                        if (playlistEditor.canEditMetadata(item)) {
+                                            emptyList()
+                                        } else {
+                                            listOf(
+                                                PlayerMenuAction(MetrolistIcons.Outlined.Edit, coverPickerTitle) {
+                                                    playlistEditor.show(item)
+                                                    contextMenu.dismiss()
+                                                },
+                                            )
                                         },
                                     onDelete =
                                         {
@@ -383,7 +410,6 @@ fun LibraryScreen(
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onRemoveFromLibrary = hideFromLibrary,
-                                    pinnedId = pinnedId,
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
@@ -391,7 +417,6 @@ fun LibraryScreen(
                             else -> {
                                 LibraryItemContextMenu(
                                     playlist = playlist,
-                                    pinnedId = pinnedId,
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onDismiss = contextMenu::dismiss,
@@ -403,16 +428,6 @@ fun LibraryScreen(
                 },
             )
         }
-        VerticalScrollbar(
-            adapter = rememberScrollbarAdapter(activeLibraryGridState),
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 8.dp, horizontal = 4.dp),
-            style =
-                defaultScrollbarStyle().copy(
-                    minimalHeight = 32.dp,
-                    unhoverColor = colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                    hoverColor = colorScheme.onSurfaceVariant,
-                ),
-        )
         ScrollingAddButton(
             label = stringResource(Res.string.new_playlist),
             onClick = { showNewPlaylistMenu = true },
@@ -512,19 +527,7 @@ fun LibraryScreen(
             }
         }
     }
-    PopupContent(renameDialog.playlist) {
-        PlaylistNameDialog(
-            title = stringResource(Res.string.rename_playlist_dialog_title),
-            confirmActionLabel = stringResource(Res.string.playlist_rename_action),
-            value = renameDialog.name,
-            onValueChange = { renameDialog.name = it },
-            onDismiss = renameDialog::dismiss,
-            isSaving = renameDialog.isSaving,
-            error = if (renameDialog.failed) stringResource(Res.string.error_occurred) else null,
-        ) {
-            renameDialog.submit(LibraryContentState::renamePlaylist)
-        }
-    }
+    PlaylistEditDialog(playlistEditor)
     deleteConfirmation.request?.let { request ->
         val playlist = request.playlist
         val deletesPlaylist = playlist.isLocal || playlist.isEditable
@@ -613,8 +616,6 @@ internal fun PlaylistNameDialog(
     value: String,
     onValueChange: (String) -> Unit,
     onDismiss: () -> Unit,
-    isSaving: Boolean = false,
-    error: String? = null,
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
@@ -624,15 +625,12 @@ internal fun PlaylistNameDialog(
             OutlinedTextField(
                 value,
                 onValueChange,
-                enabled = !isSaving,
                 label = { Text(stringResource(Res.string.playlist_name)) },
                 singleLine = true,
-                isError = error != null,
-                supportingText = if (error != null) ({ Text(error) }) else null,
             )
         },
         confirmButton = {
-            TextButton(enabled = !isSaving && value.isNotBlank(), onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
+            TextButton(enabled = value.isNotBlank(), onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
                 Text(confirmActionLabel)
             }
         },

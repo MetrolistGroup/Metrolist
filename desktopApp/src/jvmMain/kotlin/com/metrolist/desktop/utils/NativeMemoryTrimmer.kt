@@ -47,9 +47,17 @@ object NativeMemoryTrimmer {
                 }
 
                 Platform.isWindows() -> {
-                    val allocator = Native.load("msvcrt", WindowsAllocator::class.java)
-                    val action: () -> Unit = { allocator._heapmin() }
-                    action
+                    // JDK 25, Skiko, and FFmpeg allocate on UCRT (ucrtbase); also trim legacy msvcrt when present.
+                    val allocators =
+                        listOf("ucrtbase", "msvcrt").mapNotNull { lib ->
+                            runCatching { Native.load(lib, WindowsAllocator::class.java) }.getOrNull()
+                        }
+                    if (allocators.isEmpty()) {
+                        null
+                    } else {
+                        val action: () -> Unit = { allocators.forEach { it._heapmin() } }
+                        action
+                    }
                 }
 
                 Platform.isMac() -> {
