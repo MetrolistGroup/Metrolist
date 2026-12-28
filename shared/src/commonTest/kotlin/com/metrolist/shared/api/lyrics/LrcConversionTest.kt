@@ -33,8 +33,10 @@ class LrcConversionTest {
         val sooner = line("+500")
         assertEquals(9_500L, sooner.time)
         assertEquals(listOf(9.5, 10.0), sooner.words?.map { it.startTime })
+        assertEquals(listOf(10.0, 10.5), sooner.words?.map { it.endTime })
         val later = line("-500")
         assertEquals(10_500L, later.time)
         assertEquals(listOf(10.5, 11.0), later.words?.map { it.startTime })
+        assertEquals(listOf(11.0, 11.5), later.words?.map { it.endTime })
     }
 }
