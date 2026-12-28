@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.playback.ffmpeg.LinuxAudioOutput
+import com.metrolist.shared.settings.Settings
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.sound.sampled.AudioFormat
@@ -8,7 +9,7 @@ import javax.sound.sampled.AudioFormat
 internal actual fun openPreviewOutput(sampleRate: Int): PreviewOutput {
     val format = AudioFormat(sampleRate.toFloat(), 16, 2, true, false)
     // A tenth of a second: small enough that edits are heard at once.
-    val sink = LinuxAudioOutput.open(format, sampleRate * 4 / 10, null)
+    val sink = LinuxAudioOutput.open(format, sampleRate * 4 / 10, Settings.shared.audioOutputDevice.ifEmpty { null })
     sink.start()
     return object : PreviewOutput {
         private var bytes = ByteArray(0)

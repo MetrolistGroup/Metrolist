@@ -46,6 +46,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.fullArtistShelfQueue
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -251,7 +252,7 @@ fun ArtistScreenHost(
                     if (songs.isEmpty()) {
                         Toast.makeText(context, playbackErrorText, Toast.LENGTH_SHORT).show()
                     } else {
-                        playerConnection?.playQueue(songs, 0, artist.title)
+                        playerConnection?.playQueue(songs.fromPlaylist(id = null, title = artist.title), 0, artist.title)
                     }
                 }
             }

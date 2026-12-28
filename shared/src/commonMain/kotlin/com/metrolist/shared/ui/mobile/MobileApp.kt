@@ -116,8 +116,8 @@ import coil3.compose.LocalPlatformContext
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.auth.YouTubeSessionState
-import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerBottomSpacing
+import com.metrolist.shared.constants.classicMiniPlayerHeight
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.isHistoryPlaylistId
@@ -145,7 +145,9 @@ import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
+import com.metrolist.shared.generated.resources.export_failed
 import com.metrolist.shared.generated.resources.export_logs
+import com.metrolist.shared.generated.resources.export_saved
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.home_load_failed
@@ -180,6 +182,7 @@ import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
@@ -190,6 +193,8 @@ import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playback.queuePlaylist
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.loadPlaylistDescription
@@ -223,6 +228,7 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
+import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistEditDialog
 import com.metrolist.shared.ui.components.PlaylistEditor
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
@@ -230,6 +236,7 @@ import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
+import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.SongSwipeActions
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
@@ -237,7 +244,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
-import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
+import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -272,7 +279,9 @@ import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
+import com.metrolist.shared.ui.screens.forOfflineMode
 import com.metrolist.shared.ui.screens.homeContentText
+import com.metrolist.shared.ui.screens.offlineHomeEmptyText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
@@ -307,6 +316,7 @@ import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.ui.wrapped.WrappedScreen
 import com.metrolist.shared.utils.BlockScreenshots
+import com.metrolist.shared.utils.CollectionExportFormat
 import com.metrolist.shared.utils.openUrl
 import com.metrolist.shared.utils.parseYouTubeUrl
 import com.metrolist.shared.utils.runCatchingCancellable
@@ -332,6 +342,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
@@ -343,7 +354,7 @@ private data class MobileMenuSelection(
     val item: YTItem,
     val removeFromPlaylist: (() -> Unit)? = null,
     val removeLabel: String? = null,
-    val queuePlaylistId: String? = null,
+    val queuePlaylist: QueuePlaylist? = null,
 )
 
 /** Pages the lyrics menu opens; a new one replaces the last instead of stacking on it. */
@@ -357,7 +368,9 @@ fun MobileApp(
     listenTogetherManager: ListenTogetherManager,
     playerServices: PlayerPlatformServices,
     lyricsShareAction: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
+    lyricsFilePicker: @Composable ((ByteArray?) -> Unit) -> () -> Unit,
     onExportStatistics: suspend (ImageBitmap) -> Boolean,
+    onExportPlaylist: suspend (title: String, CollectionExportFormat, List<SongItem>) -> Boolean,
     onPickPlaylistCover: suspend () -> ByteArray?,
     onSavePlaylistCover: suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>,
     touchExplorationEnabled: Boolean,
@@ -474,7 +487,8 @@ fun MobileApp(
                 viewModelScope = scope,
             )
         }
-    val homeState by homeViewModel.uiState.collectAsState()
+    val loadedHomeState by homeViewModel.uiState.collectAsState()
+    val homeState = loadedHomeState.forOfflineMode()
     LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
     val searchState by searchViewModel.uiState.collectAsState()
     val historyRemovalFailed = stringResource(Res.string.search_history_removal_failed)
@@ -572,6 +586,7 @@ fun MobileApp(
     var showAccountMenu by remember { mutableStateOf(false) }
 
     var menuItem by remember { mutableStateOf<MobileMenuSelection?>(null) }
+    var playlistToExport by remember { mutableStateOf<PlaylistItem?>(null) }
     val playlistWorkflow = rememberMobilePlaylistWorkflow(database, scope)
     val pickPlaylistCover = rememberUpdatedState(onPickPlaylistCover)
     val savePlaylistCover = rememberUpdatedState(onSavePlaylistCover)
@@ -732,6 +747,7 @@ fun MobileApp(
 
     LaunchedEffect(oauthCallbackUrls) {
         oauthCallbackUrls.collect { callback ->
+            PlaylistCollaboration.offerInvite(callback)
             val link = resolveMobileDeepLink(callback)
             if (account.handleDiscordCallback(callback)) return@collect
             if (link != null) {
@@ -882,8 +898,8 @@ fun MobileApp(
     val miniPlayerHeight =
         when (Settings.shared.miniPlayerType) {
             MiniPlayerType.MODERN -> modernMiniPlayerHeight(LocalDensity.current)
-            MiniPlayerType.EXPRESSIVE -> ExpressiveMiniPlayerHeight
-            else -> MiniPlayerHeight
+            MiniPlayerType.EXPRESSIVE -> expressiveMiniPlayerHeight()
+            else -> classicMiniPlayerHeight()
         }
     var playerSheetSettled by remember { mutableStateOf(false) }
     val playbackState = playerState
@@ -905,6 +921,7 @@ fun MobileApp(
         pureBlack = pureBlack,
         seedFromArtwork = artworkSeedColor != null,
     ) {
+        SendspinPairingHost()
         deviceConnectManager?.let { manager ->
             val deviceState by manager.state.collectAsState()
             DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
@@ -1238,7 +1255,11 @@ fun MobileApp(
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
                                                 header = { _ ->
-                                                    if (homeState.showLoadError) {
+                                                    if (isOffline && homeState.hasNoHomeContent()) {
+                                                        item(key = "home_offline") {
+                                                            Text(offlineHomeEmptyText(), Modifier.padding(24.dp))
+                                                        }
+                                                    } else if (homeState.showLoadError) {
                                                         item(key = "home_error") {
                                                             Column(
                                                                 Modifier.fillMaxWidth().padding(24.dp),
@@ -1345,6 +1366,7 @@ fun MobileApp(
                                             }
 
                                             is YouTubeUrlParser.ParsedUrl.Playlist -> {
+                                                PlaylistCollaboration.offerInvite(query)
                                                 if (parsed.id.startsWith("MPSP")) {
                                                     open(MobileRoute.Podcast(id = parsed.id, title = ""))
                                                 } else {
@@ -1509,6 +1531,10 @@ fun MobileApp(
                                                         durationMs = integrationPlayback.durationMs,
                                                         isPlaying = integrationPlayback.isPlaying,
                                                         isLoading = integrationPlayback.isLoading,
+                                                        playlistName =
+                                                            integrationPlayback.discordPlaylistName(
+                                                                isGuest = listenTogetherManager.isGuestPlaybackLocked,
+                                                            ),
                                                     )
                                                 },
                                             onMessage = onSwipeFeedback,
@@ -1548,7 +1574,7 @@ fun MobileApp(
                                 SharedSettingsScreen(
                                     SharedSettingsHost(
                                         platform = SettingsPlatform.IOS,
-                                        homeSections = settingsHomeSections(homeState),
+                                        homeSections = settingsHomeSections(loadedHomeState),
                                         onHomeSectionVisibilityChanged = Settings.shared::toggleHomeSectionVisibility,
                                         bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },
@@ -1853,7 +1879,13 @@ fun MobileApp(
                                     onBack = ::back,
                                     onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                     onSongMenu = { song, remove, removeLabel ->
-                                        menuItem = MobileMenuSelection(song, remove, removeLabel, route.localPlaylistId)
+                                        menuItem =
+                                            MobileMenuSelection(
+                                                song,
+                                                remove,
+                                                removeLabel,
+                                                queuePlaylist(route.localPlaylistId, route.title),
+                                            )
                                     },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
@@ -1932,7 +1964,13 @@ fun MobileApp(
                                         onBack = ::back,
                                         onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                         onSongMenu = { song, remove, removeLabel ->
-                                            menuItem = MobileMenuSelection(song, remove, removeLabel)
+                                            menuItem =
+                                                MobileMenuSelection(
+                                                    song,
+                                                    remove,
+                                                    removeLabel,
+                                                    queuePlaylist(id = null, title = likedSongsName),
+                                                )
                                         },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
@@ -1950,7 +1988,9 @@ fun MobileApp(
                                         onArtistClick = { open(MobileRoute.Artist(it, "")) },
                                         onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                         onEdit = { playlistEditor.show(it) },
-                                        onSongMenu = { menuItem = MobileMenuSelection(it, queuePlaylistId = route.id) },
+                                        onSongMenu = { song, title ->
+                                            menuItem = MobileMenuSelection(song, queuePlaylist = queuePlaylist(route.id, title))
+                                        },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
                                 }
@@ -2001,13 +2041,14 @@ fun MobileApp(
             PopupContent(menuItem) { selection ->
                 MobileItemMenu(
                     item = selection.item,
-                    queuePlaylistId = selection.queuePlaylistId,
+                    queuePlaylist = selection.queuePlaylist,
                     onShowSongDetails = { detailsSong = it },
                     onError = onSwipeFeedback,
                     removeFromPlaylist = selection.removeFromPlaylist,
                     removeLabel = selection.removeLabel,
                     onEditPlaylist = { playlistEditor.show(it) },
                     onDeletePlaylist = { playlistEditor.show(it, deleting = true) },
+                    onExportPlaylist = { playlistToExport = it },
                     database = database,
                     playbackController = playbackController,
                     playerSession = playerSession,
@@ -2028,6 +2069,21 @@ fun MobileApp(
                     onCopyText = { text -> scope.launch { clipboard.setText(text) } },
                     onShareText = playerServices::shareText,
                     scope = scope,
+                )
+            }
+
+            PopupContent(playlistToExport) { playlist ->
+                MobilePlaylistExportDialog(
+                    playlist = playlist,
+                    database = database,
+                    onDismiss = { playlistToExport = null },
+                    onLoaded = { format, songs ->
+                        scope.launch {
+                            runCatchingCancellable { onExportPlaylist(playlist.title, format, songs.getOrThrow()) }
+                                .onSuccess { saved -> if (saved) onSwipeFeedback(getString(Res.string.export_saved)) }
+                                .onFailure { onSwipeFeedback(getString(Res.string.export_failed)) }
+                        }
+                    },
                 )
             }
 
@@ -2067,6 +2123,7 @@ fun MobileApp(
             }
 
             YouTubeSyncSnackbar(snackbarHostState)
+            PlaylistCollaborationDialogs(database)
             PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
                 AlertDialog(
                     onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
@@ -2211,6 +2268,7 @@ fun MobileApp(
                             listenTogetherManager,
                             touchExplorationEnabled,
                             lyricsShareAction,
+                            lyricsFilePicker,
                             deviceConnectManager,
                             playbackController,
                         ) {
@@ -2222,6 +2280,7 @@ fun MobileApp(
                                 listenTogetherManager,
                                 touchExplorationEnabled,
                                 lyricsShareAction,
+                                lyricsFilePicker,
                                 deviceConnectManager,
                                 supportsCasting = playbackController.supportsCasting,
                             )

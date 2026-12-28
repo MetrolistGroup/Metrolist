@@ -61,6 +61,7 @@ import com.metrolist.shared.api.artwork.CanvasPlaybackWatchdog
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.artwork.runYouTubeCanvasPlaybackClock
 import com.metrolist.shared.api.artwork.youtubeCanvasSeekPrerollMs
+import com.metrolist.shared.network.OfflineModeDataSourceFactory
 import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.state.GlobalYouTube
@@ -136,6 +137,7 @@ fun AnimatedCoverVideo(
     cacheKey: String? = null,
     playing: Boolean = true,
     clips: List<YouTubeCanvasClip> = emptyList(),
+    cropLetterbox: Boolean = false,
     dataSourceFactory: DataSource.Factory? = null,
     onFrame: ((ImageBitmap?) -> Unit)? = null,
 ) {
@@ -257,6 +259,15 @@ fun AnimatedCoverVideo(
                             var activeSurface: Surface? = null
                             var inFlightGeneration = -1
                             val mainHandler = Handler(Looper.getMainLooper())
+
+                            fun applyZoom(
+                                zoom: Float,
+                                viewWidth: Int = width,
+                                viewHeight: Int = height,
+                            ) {
+                                currentZoom = zoom
+                                setTransform(Matrix().apply { setScale(zoom, zoom, viewWidth / 2f, viewHeight / 2f) })
+                            }
                             surfaceTextureListener =
                                 object : TextureView.SurfaceTextureListener {
                                     override fun onSurfaceTextureAvailable(
@@ -264,7 +275,7 @@ fun AnimatedCoverVideo(
                                         width: Int,
                                         height: Int,
                                     ) {
-                                        currentZoom = 1f
+                                        applyZoom(1f, width, height)
                                         inFlightGeneration = -1
                                         frameSampler.reset()
                                         val surface = Surface(texture)
@@ -276,7 +287,7 @@ fun AnimatedCoverVideo(
                                         texture: SurfaceTexture,
                                         width: Int,
                                         height: Int,
-                                    ) = Unit
+                                    ) = applyZoom(currentZoom, width, height)
 
                                     override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {
                                         session.onFrameRendered()
@@ -284,11 +295,11 @@ fun AnimatedCoverVideo(
                                         val nowMs = SystemClock.elapsedRealtime()
                                         val callback = currentOnFrame.value
                                         val needsLetterbox =
-                                            frameSampler.shouldAnalyzeLetterbox(
-                                                nowMs,
-                                                allowPeriodicRevalidate =
-                                                    callback != null,
-                                            )
+                                            cropLetterbox &&
+                                                frameSampler.shouldAnalyzeLetterbox(
+                                                    nowMs,
+                                                    allowPeriodicRevalidate = callback != null,
+                                                )
                                         if (callback == null && !needsLetterbox) return
                                         val requestGeneration = frameSampler.generation
                                         if (inFlightGeneration == requestGeneration) return
@@ -297,8 +308,6 @@ fun AnimatedCoverVideo(
                                         val surface = activeSurface
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && surface != null && surface.isValid) {
                                             inFlightGeneration = requestGeneration
-                                            val viewW = width
-                                            val viewH = height
                                             val wantsFrame = callback != null
                                             // Dispatch PixelCopy.request on the worker thread so its readback stays off Main.
                                             CanvasPixelCopyThread.handler.post {
@@ -334,15 +343,7 @@ fun AnimatedCoverVideo(
                                                                                 val (targetZoom, isNonBlack) = analysis
                                                                                 frameSampler.recordLetterboxResult(isNonBlack, nowMs)
                                                                                 if (abs(targetZoom - currentZoom) > 0.03f) {
-                                                                                    currentZoom = targetZoom
-                                                                                    val matrix = Matrix()
-                                                                                    matrix.setScale(
-                                                                                        currentZoom,
-                                                                                        currentZoom,
-                                                                                        viewW / 2f,
-                                                                                        viewH / 2f,
-                                                                                    )
-                                                                                    setTransform(matrix)
+                                                                                    applyZoom(targetZoom)
                                                                                 }
                                                                             }
                                                                             if (imageBitmap != null) {
@@ -379,10 +380,7 @@ fun AnimatedCoverVideo(
                                         val targetZoom =
                                             if (needsLetterbox) frameSampler.detectLetterboxZoom(bitmap, nowMs) else currentZoom
                                         if (abs(targetZoom - currentZoom) > 0.03f) {
-                                            currentZoom = targetZoom
-                                            val matrix = Matrix()
-                                            matrix.setScale(currentZoom, currentZoom, width / 2f, height / 2f)
-                                            setTransform(matrix)
+                                            applyZoom(targetZoom)
                                         }
                                         if (callback != null) {
                                             callback(bitmap.asImageBitmap())
@@ -481,18 +479,20 @@ private class ArtworkVideoSession {
                             cacheKey != null && playbackResource == null -> {
                                 CanvasCache.get(context).factory(
                                     cacheKey,
-                                    DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers),
+                                    OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)),
                                     identity = url,
                                 )
                             }
 
                             else -> {
                                 CanvasCache.get(context).streamingFactory(
-                                    DefaultHttpDataSource
-                                        .Factory()
-                                        .setConnectTimeoutMs(30_000)
-                                        .setReadTimeoutMs(60_000)
-                                        .setDefaultRequestProperties(headers),
+                                    OfflineModeDataSourceFactory(
+                                        DefaultHttpDataSource
+                                            .Factory()
+                                            .setConnectTimeoutMs(30_000)
+                                            .setReadTimeoutMs(60_000)
+                                            .setDefaultRequestProperties(headers),
+                                    ),
                                 )
                             }
                         },

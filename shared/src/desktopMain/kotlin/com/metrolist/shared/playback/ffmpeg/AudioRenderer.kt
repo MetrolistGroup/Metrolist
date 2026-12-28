@@ -63,6 +63,11 @@ class AudioRenderer internal constructor(
         silenceSettings,
     )
 
+    private companion object {
+        // Longer than the step between two position updates of any output.
+        const val OUTPUT_HOLD_NS = 250_000_000L
+    }
+
     private val audioFormat = AudioFormat(sampleRate.toFloat(), 16, channelCount, true, false)
     internal val outputFormat = AudioOutputFormat(sampleRate, channelCount)
 
@@ -142,6 +147,8 @@ class AudioRenderer internal constructor(
     private var pendingOutputBaseFrame = 0L
     private var lineFrameOffset = 0L
     private var lastValidOutputFrame = 0L
+    private var clockFrame = 0L
+    private var clockFrameAtNs = System.nanoTime()
     private var replayOutputChunks = emptyList<ByteArray>()
     private var replayOutputChunkIndex = 0
     private var replayOutputChunkOffset = 0
@@ -737,13 +744,21 @@ class AudioRenderer internal constructor(
     private fun publishClockSnapshotLocked(positionMs: Long) {
         val queuedFrames = (writtenFrameCount - maxOf(lastValidOutputFrame, streamStartFrame)).coerceAtLeast(0L)
         val queuedMs = (queuedFrames * 1_000.0 * positionSpeed / sampleRate).toLong()
+        val now = System.nanoTime()
+        if (lastValidOutputFrame != clockFrame || !isPlaying) {
+            clockFrame = lastValidOutputFrame
+            clockFrameAtNs = now
+        }
         clockSnapshot =
             ClockSnapshot(
                 positionMs = positionMs,
-                sampledAtNs = System.nanoTime(),
+                sampledAtNs = now,
                 speed = positionSpeed,
-                // The clock holds at the stream start until the previous song's queued tail has played.
-                playing = isPlaying && hasWrittenAudio && !closed && lastValidOutputFrame >= streamStartFrame,
+                // The clock holds at the stream start until the previous song's queued tail has played. It also holds
+                // while the output plays nothing: PCM short of a whole device period can stay queued for a whole stall.
+                playing =
+                    isPlaying && hasWrittenAudio && !closed && lastValidOutputFrame >= streamStartFrame &&
+                        now - clockFrameAtNs < OUTPUT_HOLD_NS,
                 maxPositionMs = positionMs + queuedMs,
             )
     }
@@ -1218,19 +1233,26 @@ class AudioRenderer internal constructor(
             }
         // SourceDataLine.drain() cannot be interrupted reliably on every mixer.
         // Some Linux mixers never report an empty buffer, so allow the queued duration plus scheduling margin.
-        return awaitAudioDrain(
-            timeoutMs = drainTimeoutMs,
-            shouldContinue = { generation == outputGeneration && shouldContinue() },
-            awaitResume = {
-                synchronized(safeLock) {
-                    while (generation == outputGeneration && line.isOpen && !isPlaying && shouldContinue()) safeLock.wait()
-                }
-            },
-            hasPendingAudio = {
-                val currentLine = line
-                currentLine.isOpen && runCatching { currentLine.available() < currentLine.bufferSize }.getOrDefault(false)
-            },
-        )
+        val drained =
+            awaitAudioDrain(
+                timeoutMs = drainTimeoutMs,
+                shouldContinue = { generation == outputGeneration && line === drainLine && shouldContinue() },
+                awaitResume = {
+                    synchronized(safeLock) {
+                        while (generation == outputGeneration && line.isOpen && !isPlaying && shouldContinue()) safeLock.wait()
+                    }
+                },
+                hasPendingAudio = {
+                    drainLine.isOpen && runCatching { drainLine.available() < drainLine.bufferSize }.getOrDefault(false)
+                },
+            )
+        // A device switch closes the draining line. Its replacement still has to play the unheard ending.
+        val replaced =
+            synchronized(safeLock) {
+                if (closed || generation != outputGeneration || !shouldContinue()) return false
+                line !== drainLine || !drainLine.isOpen || replayOutputChunkIndex < replayOutputChunks.size
+            }
+        return if (replaced) drainOutput(generation, shouldContinue) else drained
     }
 
     fun setVolume(
@@ -1288,14 +1310,19 @@ class AudioRenderer internal constructor(
             synchronized(safeLock) {
                 if (closed || preferredDevice == target) return
                 preferredDevice = target
-                if (line is PipeWireAudioSink) {
-                    deviceSwitchPending = true
-                    true
-                } else {
-                    false
-                }
+                deviceSwitchPending = lineFactory == null
+                deviceSwitchPending
             }
         if (shouldSwitch) scheduleLineSync()
+    }
+
+    /** Opens the output again after the chosen device disconnected or came back. Unplayed audio moves with it. */
+    fun reopenOutput() {
+        synchronized(safeLock) {
+            if (closed || lineFactory != null) return
+            deviceSwitchPending = true
+        }
+        scheduleLineSync()
     }
 
     fun close() {

@@ -66,6 +66,7 @@ internal class AndroidDeviceConnectPlayback(
     private val repeatMode: MutableStateFlow<Int>,
     private val shuffleModeEnabled: MutableStateFlow<Boolean>,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val skipsFailedSongs: () -> Boolean,
     private val isCasting: () -> Boolean,
     private val onSave: () -> Unit,
     private val onQueueCleared: () -> Unit,
@@ -78,6 +79,11 @@ internal class AndroidDeviceConnectPlayback(
 
     fun onLocalTrackLoaded() {
         syncTargetLoaded = true
+    }
+
+    /** Makes a later Play load the failed track again. */
+    fun onTargetTrackFailed() {
+        syncTargetLoaded = false
     }
 
     private var controllerPlayback: DcLocalPlaybackState? = null
@@ -127,7 +133,7 @@ internal class AndroidDeviceConnectPlayback(
                                     .getOrNull(player.currentMediaItemIndex.value)
                                     ?.id,
                         finite = queue.isFiniteQueue,
-                        explicitRadioQueue = queue.explicitRadioQueue,
+                        explicitRadioQueue = queue.explicitRadioQueue.value,
                         recommendationsLocked = queue.recommendationsLocked,
                         canExtendQueue =
                             !queue.isFiniteQueue && !queue.recommendationsLocked && Settings.shared.autoLoadMore &&
@@ -169,10 +175,10 @@ internal class AndroidDeviceConnectPlayback(
                 val seedId = desiredQueue.originalItems.firstOrNull()?.id
                 val startsExplicitRadio =
                     desired.explicitRadioQueue && desiredQueue.displayedItems.size == 1 &&
-                        (pendingExplicitRadioRequest || !queue.explicitRadioQueue || appliedSyncSessionId != snapshot.sessionId)
+                        (pendingExplicitRadioRequest || !queue.explicitRadioQueue.value || appliedSyncSessionId != snapshot.sessionId)
                 pendingExplicitRadioRequest = false
                 if (AndroidDeviceConnect.manager.remote.isFollowing || desired.finite != queue.isFiniteQueue ||
-                    seedId != queue.recommendationSeedSongId || desired.explicitRadioQueue != queue.explicitRadioQueue ||
+                    seedId != queue.recommendationSeedSongId || desired.explicitRadioQueue != queue.explicitRadioQueue.value ||
                     startsExplicitRadio
                 ) {
                     queue.resetQueueSession(seedId, desired.title, desired.finite)
@@ -260,6 +266,9 @@ internal class AndroidDeviceConnectPlayback(
                 // A committed empty snapshot is an explicit clear even if the local queue was already empty.
                 if (shouldClearPersistedPlaybackForAppliedQueue(desiredQueue)) onQueueCleared()
             }
+
+            override suspend fun skipsFailedTrack(error: Throwable): Boolean =
+                withContext(Dispatchers.Main.immediate) { !playbackReleased && skipsFailedSongs() }
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) =
                 withContext(Dispatchers.Main.immediate) {

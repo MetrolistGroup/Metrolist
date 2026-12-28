@@ -128,12 +128,10 @@
     <string name="select_songs">गीतहरु छान्नुहोस्</string>
     <string name="edit_song">गीत परिमार्जन गर्नुहोस्</string>
     <string name="song_title">गीतको शीर्षक</string>
-    <string name="song_artists">गीतका कलाकारहरू</string>
     <string name="save">सेभ</string>
     <string name="edit_playlist">प्लेलिस्ट परिमार्जन गर्नुहोस्</string>
     <string name="edit_playlist_cover">प्लेलिस्ट कभर सम्पादन गर्नुहोस्</string>
     <string name="edit_playlist_cover_note">प्लेलिस्ट कभर परिवर्तन गर्न तपाईंको खाता फोन नम्बरसँग लिङ्क गरिएको र YouTube Music मा प्रमाणित भएको हुनुपर्छ</string>
-    <string name="edit_playlist_cover_note_wait">तस्बिर छनोट गरेपछि, तपाईंको प्लेलिस्टमा नयाँ कभर देखिन केही समय पर्खनुहोस्</string>
     <string name="choose_from_library">लाइब्रेरीबाट छान्नुहोस्</string>
     <string name="remove_custom_image">कस्टम तस्बिर हटाउनुहोस्</string>
     <string name="playlist_cover_update_failed">प्लेलिस्ट कभर अद्यावधिक गर्न सकिएन</string>
@@ -562,7 +560,6 @@
     <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic वा Prism को ब्याकअपबाट लाइक, प्लेलिस्ट र सुनेको इतिहास थप्नुहोस्। तपाईंको हालको लाइब्रेरी कायमै रहन्छ।</string>
     <string name="foreign_import_success">%1$d गीतहरू, %2$d लाइकहरू, %3$d प्लेलिस्टहरू र %4$d प्लेहरू आयात गरियो</string>
     <string name="foreign_import_unsupported">यो फाइल समर्थित म्युजिक एपको ब्याकअप होइन</string>
-    <string name="foreign_import_failed">आयात असफल भयो: %1$s</string>
     <string name="backup_sensitive_title">संवेदनशील ब्याकअप</string>
     <string name="backup_sensitive_message">ब्याकअपमा तपाईंका API कुञ्जीहरू, खाता प्रमाणहरू, प्रमाणीकरण कुकीहरू, सेसन टोकनहरू र अन्य संवेदनशील जानकारीहरू समावेश हुन्छन्। यो फाइल भएको जोसुकैले पनि तपाईंका खाताहरूमा पहुँच गर्न सक्नेछ। यसलाई सुरक्षित रूपमा भण्डारण गर्नुहोस् र कहिल्यै शेयर नगर्नुहोस्।</string>
     <string name="restore_in_progress">तपाईंको ब्याकअप पुनर्स्थापन भइरहेको छ...\nमेट्रोलिस्ट स्वतः पुनः सुरु हुनेछ।</string>
@@ -778,7 +775,6 @@
     <string name="album_link">एल्बम लिंक</string>
     <string name="album_load_error">एल्बम लोड गर्दा त्रुटि भयो</string>
     <string name="album_no_songs">यस एल्बममा गीतहरू छैनन्</string>
-    <string name="already_in_playlist_name">पहिले नै %1$sमा छ</string>
     <string name="animated_gradient">एनिमेटेड ग्रेडियन्ट</string>
     <string name="artist">कलाकार</string>
     <string name="artist_latest_release">नयाँ रिलिज</string>
@@ -800,8 +796,6 @@
     <string name="clear_section">%1$s हटाउनुहोस्</string>
     <string name="clear_selection">चयन हटाउनुहोस्</string>
     <string name="client">क्लाइन्ट</string>
-    <string name="collection_sort_newest">सबैभन्दा नयाँ</string>
-    <string name="collection_sort_oldest">सबैभन्दा पुरानो</string>
     <string name="compact_rounded">सानो घुमाउरो</string>
     <string name="configured">कन्फिगर गरिएको</string>
     <string name="could_not_add_to_playlist">%1$s मा थप्न सकिएन: %2$s</string>
@@ -895,14 +889,11 @@
     <string name="listen_together_log_room_created">रूम बनाइयो</string>
     <string name="listen_together_log_server_error">सर्भर त्रुटि</string>
     <string name="listen_together_log_suggestion_received">गीतको सुझाव प्राप्त भयो</string>
-    <string name="lyrics_romanization_enable">गीतका शब्द ल्याटिन अक्षरमा</string>
-    <string name="lyrics_romanization_enable_description">जापानी, कोरियाली वा रुसी जस्ता भाषाका गीतका शब्द कसरी उच्चारण गरिन्छ भनेर ल्याटिन अक्षरमा देखाउनुहोस्</string>
     <string name="remove_all">सबै हटाउनुहोस्</string>
     <string name="removed_dislike">डिसलाइक हटाइयो</string>
     <string name="remove_dislike">डिस्लाइक हटाउनुहोस्</string>
     <string name="remove_from_favorites">मनपर्नेबाट हटाउनुहोस्</string>
     <string name="remove_selected_count">हटाउनुहोस् (%1$d)</string>
-    <string name="rename_playlist">प्लेलिस्टको नाम परिवर्तन गर्नुहोस्</string>
     <string name="save_episode">एपिसोड सेभ गर्नुहोस्</string>
     <string name="search_recognized_songs">गीतहरू खोज्नुहोस्</string>
     <string name="search_songs">गानाहरू खोज्नुहोस्</string>
@@ -1066,7 +1057,6 @@
     <!-- Desktop: integrations overlay -->
     <string name="lastfm_scrobble_percentage">प्रतिशत: %1$d%2$s</string>
     <string name="update_failed">अपडेट असफल भयो</string>
-    <string name="update_available">अपडेट उपलब्ध छ</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
     <string name="top_tracks">शीर्ष गीतहरू</string>
@@ -1098,7 +1088,6 @@
     <string name="import_notification_channel_name">प्लेलिस्ट आयातहरू</string>
     <string name="import_notification_in_progress">"%1$s" इम्पोर्ट गरिँदै</string>
     <string name="import_duplicate_playlist_import_anyway">तैपनि आयात गर्नुहोस्</string>
-    <string name="startup_error_title">Metrolist सुरु गर्दा त्रुटि</string>
     <!-- Player control button labels -->
     <string name="video_viewer">भिडियो दर्शक</string>
     <string name="open_miniplayer">मिनी प्लेयर खोल्नुहोस्</string>
@@ -1123,7 +1112,6 @@
     <string name="available_devices">उपलब्ध उपकरणहरू</string>
     <string name="no_device_connected">कुनै उपकरण जडान भएको छैन</string>
     <string name="no_device_found">कुनै उपकरण फेला परेन</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA वा Metrolist सँग मिल्ने कुनै उपकरण फेला परेन।</string>
     <string name="show_player_cast_button">कास्ट बटन देखाउनुहोस्</string>
     <string name="show_player_video_button">अडियो/भिडियो चयनकर्ता देखाउनुहोस्</string>
     <string name="onboarding_language_lyrics_description">एपको भाषा र गीतका शब्द देखाउने तरिका छान्नुहोस्।</string>
@@ -1162,7 +1150,6 @@
     <string name="import_error_playlist_tracks_unavailable">%1$s बाट प्लेलिस्टका गीतहरू लोड गर्न सकिएन। प्लेलिस्ट निर्यात गरेर गीतहरूको सूची टाँस्नुहोस्।</string>
     <string name="import_error_album_tracks_unavailable">%1$s बाट एल्बमका गीतहरू लोड गर्न सकिएन। एल्बम निर्यात गरेर गीतहरूको सूची टाँस्नुहोस्।</string>
     <string name="playlist_cover_updated">प्लेलिस्ट कभर अद्यावधिक भयो</string>
-    <string name="playlist_cover_removed">कस्टम कभर हटाइयो</string>
     <string name="metroeq_frequency_value">%1$s हर्ट्ज</string>
     <string name="cast_discovery_failed">Cast उपकरणहरू खोज्न सकिएन। फेरि प्रयास गर्न उपकरण चयन गर्ने प्यानल बन्द गरेर पुनः खोल्नुहोस्।</string>
     <string name="listen_together_pending_approvals">स्वीकृतिको पर्खाइमा</string>

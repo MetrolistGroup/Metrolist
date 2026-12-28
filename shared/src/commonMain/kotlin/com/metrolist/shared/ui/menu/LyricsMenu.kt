@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -100,19 +99,19 @@ fun LyricsMenu(
     onWebSearch: ((String) -> Boolean)? = null,
     onCopied: (() -> Unit)? = null,
 ) {
+    val platform = LocalPlayerPlatform.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
 
     var editorSong by remember { mutableStateOf(song.id to song.title) }
-    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
     var showProviderDialog by rememberSaveable { mutableStateOf(false) }
     var showSearchDialog by rememberSaveable { mutableStateOf(false) }
 
     val queryTitle = lyricsUiState.queryTitle ?: song.title
     val queryArtist = lyricsUiState.queryArtist ?: song.artists.joinToString { it.name }
-    var editText by rememberSaveable(
-        stateSaver = TextFieldValue.Saver,
-    ) { mutableStateOf(TextFieldValue(lyricsUiState.rawLyrics.orEmpty())) }
+    // Word-timed lyrics can exceed the size limit of Android's saved state.
+    var editText by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val copiedMessage = stringResource(Res.string.copied)
     val romanizeAsMain = Settings.shared.isLyricsRomanizationActive && Settings.shared.lyricsRomanizeAsMain
@@ -128,12 +127,13 @@ fun LyricsMenu(
         LyricsEditorScreen(
             songId = editorSong.first,
             songTitle = editorSong.second,
-            rawLyrics = editText.text,
+            rawLyrics = editText,
             onChanged = onLyricsChanged,
             onDismiss = {
                 showEditDialog = false
                 onDismiss()
             },
+            rememberFilePicker = { onPicked -> platform.rememberLyricsFilePicker(onPicked) },
         )
     }
 
@@ -172,7 +172,7 @@ fun LyricsMenu(
         )
     }
 
-    LocalPlayerPlatform.current.ModalSheet(onDismissRequest = onDismiss) {
+    platform.ModalSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
@@ -195,7 +195,7 @@ fun LyricsMenu(
                             icon = MetrolistIcons.Outlined.Edit,
                             title = stringResource(Res.string.edit),
                             onClick = {
-                                editText = TextFieldValue(LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics))
+                                editText = LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics)
                                 editorSong = song.id to song.title
                                 showEditDialog = true
                             },

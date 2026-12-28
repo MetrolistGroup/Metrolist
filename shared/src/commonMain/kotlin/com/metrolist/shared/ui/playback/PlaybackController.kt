@@ -4,10 +4,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastState
+import com.metrolist.shared.discord.resolveDiscordPlaylistName
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueEntry
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
@@ -35,6 +37,7 @@ data class PlaybackUiState(
     val isReconnecting: Boolean = false,
     val error: PlaybackError? = null,
     val queueTitle: String? = null,
+    val isRadioQueue: Boolean = false,
     val queueChips: List<RadioQueueChip> = emptyList(),
     val isQueueLoading: Boolean = false,
     val suggestedTracks: List<SongItem> = emptyList(),
@@ -57,6 +60,15 @@ data class PlaybackUiState(
 ) {
     val currentPlaybackResource: PlaybackResource?
         get() = playbackResource?.takeIf { it.videoId == currentSong?.id }
+
+    /** The name Discord shows for this queue. A Listen Together guest's title comes from the host. */
+    fun discordPlaylistName(isGuest: Boolean): String? =
+        resolveDiscordPlaylistName(
+            playlist = (queue.getOrNull(currentQueueIndex) ?: currentSong)?.queuePlaylist,
+            albumName = currentSong?.album?.name,
+            queueTitle = queueTitle,
+            isRadioQueue = isRadioQueue && !isGuest,
+        )
 
     fun canSkipNext(allowSuggestions: Boolean = true): Boolean =
         currentQueueIndex in queue.indices &&
@@ -99,6 +111,15 @@ interface PlaybackController {
 
     fun currentPositionMs(): Long = state.value.positionMs
 
+    /** Reads the queue without waiting for the presentation flows. The indices match those of [removeQueueItems] and [moveQueueItem]. */
+    fun currentQueueState(): MusicQueueState =
+        state.value.let { state ->
+            MusicQueueState(
+                state.queueEntries ?: state.queue.mapIndexed { index, song -> MusicQueueEntry(index.toLong(), song) },
+                state.currentQueueIndex,
+            )
+        }
+
     // An empty queue marks a lone song, which Android follows with its radio.
     fun play(
         song: SongItem,
@@ -124,11 +145,13 @@ interface PlaybackController {
         play(song, songs)
     }
 
+    /** [mixingOrigin] is the playlist whose Mix applies to the queue. Only desktop passes it on; Android screens call PlayerConnection. */
     fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,
         startIndex: Int = 0,
         queueTitle: String? = null,
+        mixingOrigin: String? = null,
     ) {
         if (explicitPlaybackGeneration == expectedGeneration) playQueue(songs, startIndex, queueTitle)
     }
@@ -260,6 +283,8 @@ interface PlaybackController {
     fun toggleShuffle() = Unit
 
     fun toggleRepeat() = Unit
+
+    fun setRepeatMode(mode: RepeatMode) = Unit
 
     fun startSleepTimer(
         durationMs: Long,

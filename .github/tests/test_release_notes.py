@@ -117,6 +117,18 @@ class StableReleaseNotesTest(unittest.TestCase):
         self.assertTrue(notes.strip())
         self.assertLessEqual(len(notes), 500)
 
+    def test_store_texts_render_on_fdroid(self):
+        store = ROOT / 'fastlane/metadata/android'
+        for name, limit in (('title', 50), ('short_description', 80), ('full_description', 4000), ('changelogs/*', 500)):
+            for path in store.glob(f'*/{name}.txt'):
+                with self.subTest(path=str(path.relative_to(store))):
+                    text = path.read_text()
+                    self.assertTrue(0 < len(text.strip()) <= limit)
+                    self.assertNotRegex(text, r'(?m)\*\*|__|`|\]\(|^\s*([-*+]|#+|\d+\.) ', 'F-Droid shows Markdown literally')
+                    # The F-Droid app renders HTML only in full descriptions.
+                    allowed = r'</?(?:b|br|em|i|li|ol|strong|u|ul)>' if name == 'full_description' else r'(?!)'
+                    self.assertNotIn('<', re.sub(allowed, '', text), 'unsupported markup')
+
     def test_publication_uses_curated_notes_for_new_and_existing_drafts(self):
         script = step_script('release.yml', 'Create or update draft release')
         for state in ('missing', 'draft', 'published', 'published-missing-asset'):

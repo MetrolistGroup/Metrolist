@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -53,7 +52,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.collectionPlayCounts
 import com.metrolist.shared.db.entities.CachedAudioEntity
@@ -96,6 +94,7 @@ import com.metrolist.shared.model.sortedForLikedPlaylist
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.model.sortedForTopPlaylist
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
 import com.metrolist.shared.playlist.moveSongInLocalPlaylist
 import com.metrolist.shared.playlist.removeSongFromLocalPlaylist
@@ -291,6 +290,7 @@ internal fun MobileLibrary(
                 text = libraryContentText(),
                 items = uiState.items,
                 albumItems = uiState.albums,
+                artistItems = uiState.artists,
                 downloadedItems = uiState.downloadedSongs,
                 downloadedAlbums = uiState.downloadedAlbums,
                 downloadedCollectionSongIds = uiState.downloadedCollectionSongIds,
@@ -382,7 +382,6 @@ internal fun MobileLibrary(
                             ytItem,
                             onSwipeFeedback,
                             enabled = !guestPlaybackLocked && !ytItem.isUnavailable,
-                            shape = RoundedCornerShape(ThumbnailCornerRadius),
                             content = libraryItemContent,
                         )
                     } else {
@@ -826,7 +825,7 @@ internal fun MobileSongCollectionScreen(
                             selected == null -> queue
                             queue === songs -> selected
                             else -> queue.filter(selected.toSet()::contains)
-                        }.fromPlaylist(localPlaylistId)
+                        }.fromPlaylist(localPlaylistId, playlist.title)
                     if (tracks.isNotEmpty()) {
                         if (shuffle) playbackController.shuffleQueue(tracks) else playbackController.play(tracks.first(), tracks)
                     }
@@ -850,7 +849,7 @@ internal fun MobileSongCollectionScreen(
                 trackContainer = { song, isSuggestion, content ->
                     val mapping = playlistEntries.firstOrNull { it.second.id == song.playlistLocalMappingId }?.second
                     SongSwipeActions(
-                        song.fromPlaylist(localPlaylistId.takeUnless { isSuggestion }),
+                        song.fromPlaylist(queuePlaylist(localPlaylistId, playlist.title).takeUnless { isSuggestion }),
                         onSwipeFeedback,
                         enabled = !playlistReorderMode && !selection.active,
                         onRemoveFromPlaylist =
@@ -890,7 +889,7 @@ internal fun MobileSongCollectionScreen(
                         selection.toggle(displayedRows[index].second)
                     } else {
                         order.clickTrack(displayedSongs, index, selecting = false) { _, queue, target ->
-                            playbackController.playQueue(queue.fromPlaylist(localPlaylistId), target)
+                            playbackController.playQueue(queue.fromPlaylist(localPlaylistId, playlist.title), target)
                         }
                     }
                 },
@@ -907,8 +906,8 @@ internal fun MobileSongCollectionScreen(
                         allSelected = selection.allSelected(displayedKeys),
                         onDone = selection::exit,
                         onSelectAll = { selection.toggleAll(displayedKeys) },
-                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(localPlaylistId)) },
-                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(localPlaylistId)) },
+                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(localPlaylistId, playlist.title)) },
+                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(localPlaylistId, playlist.title)) },
                         onDownload = { onDownload(selectedSongs) },
                         onAddToPlaylist = { onAddToPlaylist(selectedSongs) },
                         onRemove =

@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -64,6 +65,7 @@ import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.component.SwipeGestureHandler
+import com.metrolist.android.ui.component.TransitionEditorSheet
 import com.metrolist.android.ui.components.CollectionCoverEditor
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
@@ -129,10 +131,14 @@ import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.reconcileCachedCustomOrder
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.HiddenLibraryItems
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
@@ -157,6 +163,8 @@ import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedErrorMessage
+import com.metrolist.shared.ui.menu.mixingMenuActions
+import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.collectionFilterBarText
@@ -222,6 +230,8 @@ fun AutoPlaylistScreen(
     val songsTitle = stringResource(Res.string.songs)
 
     fun autoPlaylistTitle(type: String) = playlistTitles[type] ?: songsTitle
+
+    fun List<SongItem>.fromCurrentPlaylist() = fromPlaylist(id = null, title = playlistTitles[currentType])
 
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -462,6 +472,30 @@ fun AutoPlaylistScreen(
             preparedSongs
         }
 
+    val mixingPlaylistId = BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection }
+    val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+    val inPlaylistOrder =
+        remember(mixingPlaylistId, displayedSongs, songs) { mixingQueueOrigin(mixingPlaylistId, displayedSongs, songs) != null }
+    var editingTransition by rememberSaveable(currentType) { mutableStateOf<List<String>?>(null) }
+    if (mixedPlaylistId != null) {
+        LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
+            playerConnection?.enqueueMixingAnalysis(mixedPlaylistId, songs)
+        }
+    }
+
+    fun playCollection(
+        queue: List<SongItem>,
+        startIndex: Int = 0,
+    ) {
+        playerConnection?.playQueue(
+            queue.fromCurrentPlaylist(),
+            startIndex,
+            autoPlaylistTitle(currentType),
+            finite = true,
+            mixingOrigin = mixingQueueOrigin(mixingPlaylistId, queue, songs),
+        )
+    }
+
     fun withPlaybackSongs(
         input: AutoPlaylistPresentationInput,
         action: (List<SongItem>) -> Unit,
@@ -483,14 +517,12 @@ fun AutoPlaylistScreen(
     }
 
     fun playDisplayed(shuffle: Boolean) {
-        val title = autoPlaylistTitle(currentType)
-
         fun play(queue: List<SongItem>) {
             if (queue.isEmpty()) return
             if (shuffle) {
-                playerConnection?.shuffleQueue(queue, title, finite = true)
+                playerConnection?.shuffleQueue(queue.fromCurrentPlaylist(), autoPlaylistTitle(currentType), finite = true)
             } else {
-                playerConnection?.playQueue(queue, 0, title, finite = true)
+                playCollection(queue)
             }
         }
         if (activeSort != null) {
@@ -717,17 +749,17 @@ fun AutoPlaylistScreen(
             selectedSongs = selectedSongs,
             onPlay = {
                 playbackRequestGeneration++
-                playerConnection?.playQueue(selectedSongs, 0, autoPlaylistTitle(currentType), finite = true)
+                playerConnection?.playQueue(selectedSongs.fromCurrentPlaylist(), 0, autoPlaylistTitle(currentType), finite = true)
             },
             onShuffle = {
                 playbackRequestGeneration++
-                playerConnection?.shuffleQueue(selectedSongs, autoPlaylistTitle(currentType), finite = true)
+                playerConnection?.shuffleQueue(selectedSongs.fromCurrentPlaylist(), autoPlaylistTitle(currentType), finite = true)
             },
             allSelected = selection.allSelected(displayedSongIds),
             onDone = selection::exit,
             onSelectAll = { selection.toggleAll(displayedSongIds) },
-            onPlayNext = { playerConnection?.addToQueue(selectedSongs, playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(selectedSongs) },
+            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromCurrentPlaylist(), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromCurrentPlaylist()) },
             onDownload = {
                 requireDownloadNotifications {
                     scope.launch {
@@ -922,10 +954,9 @@ fun AutoPlaylistScreen(
                                 presentationInput()
                                     .let { if (committed != null) it.copy(cachedCustomOrder = committed) else it }
                                     .copy(query = "")
-                            val title = autoPlaylistTitle(currentType)
                             withPlaybackSongs(input) { queue ->
                                 val target = queue.indexOfPlaylistOccurrence(song)
-                                if (target >= 0) playerConnection?.playQueue(queue, target, title, finite = true)
+                                if (target >= 0) playCollection(queue, target)
                             }
                         }
                     },
@@ -1011,10 +1042,17 @@ fun AutoPlaylistScreen(
                     },
                     searchQuery = collectionQuery,
                     onSearchQueryChange = { collectionQuery = it },
+                    mixingPlaylistId = mixingPlaylistId,
+                    onEditTransition =
+                        if (mixedPlaylistId != null && inPlaylistOrder && !selection.active) {
+                            { from, to -> editingTransition = listOf(from.id, to.id) }
+                        } else {
+                            null
+                        },
                     trackContainer = { song, reordering, content ->
                         SwipeGestureHandler(
-                            onSwipeLeft = { playerConnection?.addToQueue(song) },
-                            onSwipeRight = { playerConnection?.addToQueue(song, playNext = true) },
+                            onSwipeLeft = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
+                            onSwipeRight = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist(), playNext = true) },
                             enabled = playerConnection != null && Settings.shared.swipeToSong && !reordering && !selection.active,
                             content = content,
                         )
@@ -1167,6 +1205,18 @@ fun AutoPlaylistScreen(
         }
     }
 
+    editingTransition?.let { ids ->
+        // Liked songs hold each song once, so the ids alone find the pair.
+        val resolved =
+            remember(ids, mixedPlaylistId, songs) {
+                val playable = songs.filterNot { it.isUnavailable }
+                val index = playable.indexOfFirst { it.id == ids.first() }
+                val to = playable.getOrNull(index + 1)?.takeIf { index >= 0 && it.id == ids.last() }
+                if (mixedPlaylistId == null || to == null) null else TransitionEditorTarget(mixedPlaylistId, playable[index], to)
+            }
+        TransitionEditorSheet(ids, resolved, onClose = { editingTransition = null })
+    }
+
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
@@ -1176,8 +1226,8 @@ fun AutoPlaylistScreen(
                 playbackRequestGeneration++
                 playerConnection?.startRadio(song)
             },
-            onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(song) },
+            onPlayNext = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist(), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
             onLike = { SongLikeState.toggleLike(song) },
             onGoToArtist = onArtistClick,
             onGoToAlbum = song.album?.id?.let { albumId -> onAlbumClick?.let { open -> { open(albumId) } } },
@@ -1237,21 +1287,20 @@ fun AutoPlaylistScreen(
             fallbackIcon = MetrolistIcons.Filled.Favorite,
             onDismiss = { showCollectionMenu = false },
             onPlay = {
-                launchCollectionAction(isPlayback = true) {
-                    playerConnection?.playQueue(it, queueTitle = title, finite = true)
-                }
+                launchCollectionAction(isPlayback = true) { playCollection(it) }
             },
             onShuffle = {
                 launchCollectionAction(isPlayback = true) {
-                    playerConnection?.shuffleQueue(it, queueTitle = title, finite = true)
+                    playerConnection?.shuffleQueue(it.fromCurrentPlaylist(), queueTitle = title, finite = true)
                 }
             },
-            onPlayNext = { launchCollectionAction { playerConnection?.addToQueue(it, playNext = true) } },
-            onAddToQueue = { launchCollectionAction { playerConnection?.addToQueue(it) } },
+            onPlayNext = { launchCollectionAction { playerConnection?.addToQueue(it.fromCurrentPlaylist(), playNext = true) } },
+            onAddToQueue = { launchCollectionAction { playerConnection?.addToQueue(it.fromCurrentPlaylist()) } },
             onHideFromLibrary = {
                 HiddenLibraryItems.hide(HiddenLibraryItem(HiddenLibraryItemType.AUTO, currentType, title))
             },
             onExport = { showExportDialog = true },
+            additionalActions = mixingPlaylistId?.let { mixingMenuActions(it) }.orEmpty(),
             loadSongs = { if (currentType == "cached") orderedCachedSongs() else songs },
         )
     }

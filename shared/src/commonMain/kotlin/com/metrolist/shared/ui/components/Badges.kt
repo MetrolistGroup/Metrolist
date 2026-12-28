@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,7 +31,6 @@ import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.liked
 import com.metrolist.shared.generated.resources.live
-import com.metrolist.shared.generated.resources.mixing_badge
 import com.metrolist.shared.generated.resources.new_badge
 import com.metrolist.shared.generated.resources.pinned
 import com.metrolist.shared.generated.resources.saved_to_library
@@ -40,6 +38,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -62,6 +61,32 @@ fun ExplicitBadge(
 }
 
 @Composable
+fun LikedBadge(modifier: Modifier = Modifier) {
+    Icon(
+        imageVector = SongStatusIcons.Liked,
+        contentDescription = stringResource(Res.string.liked),
+        tint = Color.Unspecified,
+        modifier = modifier.offset(y = 1.dp).size(13.dp),
+    )
+}
+
+@Composable
+fun AlbumStatusBadges(album: AlbumItem) {
+    val isLiked = AlbumLikeState.isLikedAsState(album.id)
+    if (!isLiked && !album.isNew && !album.isExplicit) return
+
+    Row(
+        modifier = Modifier.padding(end = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (album.isNew) NewBadge()
+        if (isLiked) LikedBadge()
+        if (album.isExplicit) ExplicitBadge()
+    }
+}
+
+@Composable
 fun ItemStatusBadges(
     item: YTItem,
     isDownloaded: Boolean = false,
@@ -75,16 +100,7 @@ fun ItemStatusBadges(
         }
 
         is AlbumItem -> {
-            if (item.isNew || item.isExplicit) {
-                Row(
-                    modifier = Modifier.padding(end = 3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (item.isNew) NewBadge()
-                    if (item.isExplicit) ExplicitBadge()
-                }
-            }
+            AlbumStatusBadges(item)
         }
 
         else -> {}
@@ -125,33 +141,6 @@ fun LiveBadge(
                     letterSpacing = if (compact) 0.3.sp else 0.5.sp,
                 ),
         )
-    }
-}
-
-@Composable
-fun MixedBadge(modifier: Modifier = Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = CircleShape,
-        modifier = modifier,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(MetrolistIcons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(14.dp))
-            Text(stringResource(Res.string.mixing_badge), style = MaterialTheme.typography.labelMedium)
-            analysisSummary()?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
-        }
     }
 }
 
@@ -230,12 +219,7 @@ fun SongStatusBadges(
         if (song.isNew) NewBadge()
         if (aiLabeled) AiBadge()
         if (isLiked) {
-            Icon(
-                imageVector = SongStatusIcons.Liked,
-                contentDescription = stringResource(Res.string.liked),
-                tint = Color.Unspecified,
-                modifier = Modifier.offset(y = 1.dp).size(13.dp),
-            )
+            LikedBadge()
         }
         if (isInLibrary) {
             Icon(

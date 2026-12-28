@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class NewPodcastEpisodeParserTest {
@@ -46,6 +47,46 @@ class NewPodcastEpisodeParserTest {
                 """.trimIndent(),
             )
         assertNull(YouTubePodcastEpisodeParser.publisherAudio(player, "episode-two"))
+    }
+
+    @Test
+    fun podcastResponsesWithoutAPageAreNotPodcasts() {
+        // YouTube sends this for a publisher-hosted podcast while signed out, and for a podcast that does not exist.
+        val hidden =
+            """
+            {
+              "responseContext": {"serviceTrackingParams": [{"service": "GFEEDBACK", "params": [
+                {"key": "browse_id_prefix", "value": "MPSP"}, {"key": "logged_in", "value": "0"}
+              ]}]},
+              "microformat": {"microformatDataRenderer": {"noindex": true}}
+            }
+            """.trimIndent()
+        assertNull(YouTubePodcastParser.parsePodcast(Json.decodeFromString(hidden), "MPSPshow", emptyList()))
+
+        // YouTube marks no tab as selected on podcast pages.
+        val visible =
+            """
+            {"contents": {"twoColumnBrowseResultsRenderer": {
+              "tabs": [{"tabRenderer": {"content": {"sectionListRenderer": {"contents": [{"musicResponsiveHeaderRenderer": {
+                "title": {"runs": [{"text": "Propaganda"}]},
+                "straplineTextOne": {"runs": [{"text": "The Square Ball",
+                  "navigationEndpoint": {"browseEndpoint": {"browseId": "UCOgpDEqq8slB7_y7SIKEUXw"}}}]}
+              }}]}}}}],
+              "secondaryContents": {"sectionListRenderer": {"contents": [{"musicShelfRenderer": {
+                "contents": [{"musicMultiRowListItemRenderer": {
+                  "onTap": {"watchEndpoint": {"videoId": "40xNlK155HA", "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"}}}},
+                  "title": {"runs": [{"text": "Episode"}]}
+                }}],
+                "continuations": [{"nextContinuationData": {"continuation": "next-page"}}]
+              }}]}}
+            }}}
+            """.trimIndent()
+        val page = assertNotNull(YouTubePodcastParser.parsePodcast(Json.decodeFromString(visible), "MPSPshow", emptyList()))
+        assertEquals("Propaganda", page.podcast.title)
+        assertEquals("The Square Ball", page.podcast.author)
+        assertEquals(listOf("40xNlK155HA"), page.episodes.map { it.id })
+        assertEquals(listOf("next-page"), page.continuations)
     }
 
     @Test

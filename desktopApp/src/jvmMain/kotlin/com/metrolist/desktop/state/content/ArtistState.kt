@@ -23,6 +23,7 @@ import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalInnerTube
@@ -448,7 +449,8 @@ object ArtistState {
             if (radioSongs.isEmpty()) {
                 AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
             } else {
-                PlayerState.playTrack(radioSongs[0], radioSongs)
+                val queue = radioSongs.fromPlaylist(id = null, title = artistInfo.title)
+                PlayerState.playTrack(queue[0], queue)
             }
         }
     }

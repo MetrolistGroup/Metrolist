@@ -557,8 +557,8 @@ fun SpeedDialGridItem(
         ) {
             if (item is SongItem) {
                 SongStatusBadges(item)
-            } else if (item is AlbumItem && item.isExplicit) {
-                ExplicitBadge()
+            } else if (item is AlbumItem) {
+                AlbumStatusBadges(item)
             }
             Text(
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,

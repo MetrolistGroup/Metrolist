@@ -1,5 +1,7 @@
 package com.metrolist.shared.cast
 
+import com.metrolist.shared.cast.sendspin.SendspinException
+
 internal data class SonosMember(
     val id: String,
     val name: String,
@@ -59,8 +61,13 @@ internal fun sonosPlaysFromThisDevice(
 /** Sonos answers every control request with HTTP 403 while its UPnP setting is off. */
 internal class SonosUpnpDisabledException : IllegalStateException("Sonos refused UPnP control with HTTP 403")
 
-internal fun Throwable.castErrorOr(default: CastError): CastError =
-    if (this is SonosUpnpDisabledException) CastError.SONOS_UPNP_DISABLED else default
+/** Null when the user cancelled, which needs no error message. */
+internal fun Throwable.castErrorOr(default: CastError): CastError? =
+    when (this) {
+        is SonosUpnpDisabledException -> CastError.SONOS_UPNP_DISABLED
+        is SendspinException -> error
+        else -> default
+    }
 
 internal const val SONOS_GROUP_RENDERING_CONTROL = "GroupRenderingControl"
 internal const val SONOS_TOPOLOGY_CONTROL_PATH = "/ZoneGroupTopology/Control"

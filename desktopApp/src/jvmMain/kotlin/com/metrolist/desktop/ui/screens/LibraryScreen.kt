@@ -6,13 +6,10 @@
 
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.defaultScrollbarStyle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -21,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -234,6 +230,7 @@ fun LibraryScreen(
                 text = libraryContentText(),
                 items = items,
                 albumItems = LibraryContentState.libraryAlbums,
+                artistItems = LibraryContentState.libraryArtists,
                 downloadedItems = LibraryContentState.downloadedSongs,
                 downloadedAlbums = LibraryContentState.downloadedAlbums,
                 downloadedCollectionSongIds = LibraryContentState.downloadedCollectionSongIds,
@@ -431,16 +428,6 @@ fun LibraryScreen(
                 },
             )
         }
-        VerticalScrollbar(
-            adapter = rememberScrollbarAdapter(activeLibraryGridState),
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 8.dp, horizontal = 4.dp),
-            style =
-                defaultScrollbarStyle().copy(
-                    minimalHeight = 32.dp,
-                    unhoverColor = colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                    hoverColor = colorScheme.onSurfaceVariant,
-                ),
-        )
         ScrollingAddButton(
             label = stringResource(Res.string.new_playlist),
             onClick = { showNewPlaylistMenu = true },

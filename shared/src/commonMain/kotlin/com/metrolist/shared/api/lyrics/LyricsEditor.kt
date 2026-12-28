@@ -19,6 +19,10 @@ import kotlin.math.roundToLong
 
 private const val MAX_EDITOR_DOCUMENT_CHARS = 8 * 1024 * 1024
 private const val MAX_UNDO_HISTORY = 50
+const val MAX_LYRICS_FILE_BYTES = 8 * 1024 * 1024
+
+// Legacy word rows also start with '<', but never with a bare tag name.
+private val xmlStart = Regex("""<(?:[?!]|[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?[\s/>])""")
 
 private val editorJson = Json { prettyPrint = true }
 
@@ -183,19 +187,7 @@ class LyricsEditor(
         )
     }
 
-    fun import(raw: String): Boolean =
-        runCatching {
-            val input =
-                if (raw.startsWith('\uFEFF')) {
-                    require(raw.length <= MAX_EDITOR_DOCUMENT_CHARS)
-                    raw.removePrefix("\uFEFF").also { require(it.isNotBlank()) }
-                } else {
-                    raw
-                }
-            val document = editorDocument(input, importing = true)
-            push(snapshot(document))
-            true
-        }.getOrDefault(false)
+    fun import(lyrics: LyricsEditorSnapshot) = push(lyrics)
 
     fun undo() {
         if (undo.isEmpty()) return
@@ -223,6 +215,49 @@ class LyricsEditor(
         val end = maxOf(current.selectionStart, current.selectionEnd)
         return rowAt(start)..rowAt(if (end > start && current.text.getOrNull(end - 1) == '\n') end - 1 else end)
     }
+}
+
+/** Reads TTML, LRC or MLX JSON, or returns null when [raw] is none of them. */
+fun parseLyricsImport(raw: String): LyricsEditorSnapshot? =
+    runCatching {
+        require(raw.length <= MAX_EDITOR_DOCUMENT_CHARS)
+        val input = raw.removePrefix("\uFEFF")
+        require(input.isNotBlank())
+        snapshot(if (xmlStart.matchesAt(input.trimStart(), 0)) ttmlDocument(input) else editorDocument(input, importing = true))
+    }.getOrNull()
+
+/** Decodes a picked file and parses it. A file that is not UTF-8 or UTF-16 is rejected instead of imported as garbled text. */
+fun parseLyricsFile(bytes: ByteArray): LyricsEditorSnapshot? = runCatching { decodeLyricsFile(bytes) }.getOrNull()?.let(::parseLyricsImport)
+
+private fun decodeLyricsFile(bytes: ByteArray): String {
+    require(bytes.size <= MAX_LYRICS_FILE_BYTES)
+    val first = bytes.getOrNull(0)?.toInt()?.and(0xFF)
+    val second = bytes.getOrNull(1)?.toInt()?.and(0xFF)
+    // Without a byte order mark, a zero byte next to the first ASCII character still shows the order.
+    return when {
+        (first == 0xFF && second == 0xFE) || (first != 0 && second == 0) -> decodeUtf16(bytes, lowByte = 0)
+        (first == 0xFE && second == 0xFF) || (first == 0 && second != 0) -> decodeUtf16(bytes, lowByte = 1)
+        else -> bytes.decodeToString(throwOnInvalidSequence = true)
+    }
+}
+
+private fun decodeUtf16(
+    bytes: ByteArray,
+    lowByte: Int,
+): String {
+    require(bytes.size % 2 == 0)
+    return CharArray(bytes.size / 2) { index ->
+        val low = bytes[index * 2 + lowByte].toInt() and 0xFF
+        val high = bytes[index * 2 + 1 - lowByte].toInt() and 0xFF
+        ((high shl 8) or low).toChar()
+    }.concatToString()
+}
+
+private fun ttmlDocument(raw: String): JsonObject {
+    val mlx = parseTtmlToMlx(raw, title = "", artist = "", source = "", keepOtherTranslation = true)
+    val document = MlxParser.parseWithAnyTranslation(mlx)
+    require(document.lines.isNotEmpty())
+    return document.toEditorJson()
 }
 
 data class LyricsEditorSnapshot(

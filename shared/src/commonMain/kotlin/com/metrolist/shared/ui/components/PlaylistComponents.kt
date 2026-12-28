@@ -73,6 +73,7 @@ fun PlaylistHeader(
     titleModifier: Modifier = Modifier,
     actions: @Composable (() -> Unit)? = null,
     isMixed: Boolean = false,
+    onMixedChange: ((Boolean) -> Unit)? = null,
 ) {
     CollectionHeader(
         isWide = isWide,
@@ -98,7 +99,7 @@ fun PlaylistHeader(
             onAuthorClick,
             titleModifier,
         )
-        if (isMixed) MixedBadge(Modifier.padding(top = 8.dp))
+        if (onMixedChange != null) MixToggle(isMixed, onMixedChange, Modifier.padding(top = 12.dp))
     }
 }
 

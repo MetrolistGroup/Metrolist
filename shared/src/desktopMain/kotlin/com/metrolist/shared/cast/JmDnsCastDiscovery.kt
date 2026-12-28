@@ -39,6 +39,8 @@ class JmDnsCastDiscovery(
                         register(jmDns, FCAST_TYPE, CastProtocol.FCAST, onDeviceFound, onDeviceLost, current)
                         register(jmDns, GOOGLE_CAST_TYPE, CastProtocol.GOOGLE_CAST, onDeviceFound, onDeviceLost, current)
                         register(jmDns, SONOS_TYPE, CastProtocol.SONOS, onDeviceFound, onDeviceLost, current)
+                        register(jmDns, SENDSPIN_TYPE, CastProtocol.SENDSPIN, onDeviceFound, onDeviceLost, current)
+                        register(jmDns, SENDSPIN_SERVER_TYPE, CastProtocol.SENDSPIN_SERVER, onDeviceFound, onDeviceLost, current)
                     },
                     beforeClose = { jmDns ->
                         listeners.remove(jmDns)?.forEach { (type, listener) -> jmDns.removeServiceListener(type, listener) }
@@ -84,8 +86,8 @@ class JmDnsCastDiscovery(
                             event.name,
                             event.info.inetAddresses.toList(),
                             event.info.port,
-                            event.info.getPropertyString("fn"),
-                            event.info.getPropertyString("location"),
+                            event.info.getPropertyString(protocol.mdnsNameKey()),
+                            event.info.getPropertyString(protocol.mdnsLocationKey()),
                         ) ?: return
                     foundDevices.add(device.id)
                     onDeviceFound(device)
@@ -108,5 +110,7 @@ class JmDnsCastDiscovery(
         const val SONOS_TYPE = "_sonos._tcp.local."
         const val FCAST_TYPE = "_fcast._tcp.local."
         const val GOOGLE_CAST_TYPE = "_googlecast._tcp.local."
+        const val SENDSPIN_TYPE = "_sendspin._tcp.local."
+        const val SENDSPIN_SERVER_TYPE = "_sendspin-server._tcp.local."
     }
 }

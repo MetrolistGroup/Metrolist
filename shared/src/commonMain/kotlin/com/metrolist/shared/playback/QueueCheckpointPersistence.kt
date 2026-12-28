@@ -12,6 +12,7 @@ internal data class QueuePlaybackState(
     val positionMs: Long = 0L,
     val repeatMode: RepeatMode = RepeatMode.OFF,
     val queueTitle: String? = null,
+    val explicitRadioQueue: Boolean = false,
     val radioSeedSongId: String? = null,
     val radioPlaylistId: String? = null,
     val radioParams: String? = null,

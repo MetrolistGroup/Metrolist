@@ -259,7 +259,11 @@ fun PodcastContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(stringResource(Res.string.unable_to_load_podcast), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        error ?: stringResource(Res.string.unable_to_load_podcast),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
                 }
@@ -267,6 +271,7 @@ fun PodcastContent(
 
             else -> {
                 DragScrollableColumn(
+                    desktopScrollbar = true,
                     state = listState,
                     modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
                     contentPadding =

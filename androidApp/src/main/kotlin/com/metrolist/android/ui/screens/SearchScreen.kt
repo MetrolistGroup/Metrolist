@@ -87,6 +87,7 @@ import com.metrolist.android.utils.copyToClipboard
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.SearchViewModel
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
 import com.metrolist.shared.generated.resources.artist_link
@@ -110,6 +111,8 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -209,8 +212,8 @@ fun SearchScreen(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                Toast.makeText(context, getString(Res.string.unable_to_load_podcast), Toast.LENGTH_SHORT).show()
+            } catch (failure: Exception) {
+                Toast.makeText(context, getString(failure.podcastLoadErrorMessage), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -308,6 +311,7 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Playlist -> {
                 searchViewModel.shared.resetSearch()
+                PlaylistCollaboration.offerInvite(text)
                 navigator.navigate(Screen.Playlist(parsed.id))
                 true
             }
@@ -569,7 +573,8 @@ fun SearchScreen(
                                     if (songs.isEmpty()) {
                                         Toast.makeText(context, getString(Res.string.error_occurred), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        playerConnection?.playQueue(songs, 0, "${item.title} Radio")
+                                        val title = "${item.title} Radio"
+                                        playerConnection?.playQueue(songs.fromPlaylist(id = null, title = title), 0, title)
                                     }
                                 }
                             }

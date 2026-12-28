@@ -1,5 +1,6 @@
 package com.metrolist.shared.api
 
+import com.metrolist.innertubex.models.PlaylistPrivacy
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.asArray
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
@@ -10,6 +11,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
 import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
 import com.metrolist.shared.api.YouTubeResponseParser.textContent
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isEditablePlaylistId
 import kotlinx.serialization.json.JsonElement
@@ -28,6 +30,32 @@ internal object YouTubePlaylistParser {
             .asObject()
             ?.get("thumbnail")
             .thumbnailUrl()
+
+    /** Reads who shares a playlist from its page. Only the owner's page has the edit form that names the privacy. */
+    fun sharing(page: JsonObject): PlaylistSharing {
+        val privacy = page.findFirstObject("musicPlaylistEditHeaderRenderer")?.get("privacy").primitiveText()
+        return PlaylistSharing(
+            isOwner = privacy != null,
+            isPrivate = privacy == PlaylistPrivacy.PRIVATE.name,
+            collaborators =
+                page.findAllObjects("facepile").firstNotNullOfOrNull {
+                    it["avatarStackViewModel"].asObject()?.collaboratorNames()
+                },
+        )
+    }
+
+    // A collaborative playlist has no author text. Its avatars open the collaborator list and only their label has names.
+    private fun JsonObject.collaboratorNames(): String? {
+        val context = this["rendererContext"].asObject()
+        val panel = context?.findFirstObject("showEngagementPanelEndpoint")?.get("identifier").asObject()
+        if (panel?.get("tag").primitiveText() != "PAplaylist_collaborate") return null
+        return context
+            ?.get("accessibilityContext")
+            .asObject()
+            ?.get("label")
+            .primitiveText()
+            .orEmpty()
+    }
 
     // Whether YouTube sent a playlist header. parsePlaylistSections adds a display header whenever anything parsed, so an
     // alert-only response would look like a playlist there.
@@ -123,6 +151,7 @@ internal object YouTubePlaylistParser {
         val linkedAuthor = subtitle?.get("runs").asArray()?.firstOrNull { it.asObject()?.findFirstObject("browseEndpoint") != null }
         val name =
             facepile?.get("text").textContent()
+                ?: facepile?.collaboratorNames()?.takeIf(String::isNotBlank)
                 ?: strapline.textContent()
                 ?: linkedAuthor?.asObject()?.get("text").primitiveText()
                 ?: subtitle.metadataParts().let { parts ->

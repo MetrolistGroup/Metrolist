@@ -526,7 +526,9 @@ class AndroidPlaylistImportService : Service() {
         fgsType: Int,
     ) {
         runningJob?.cancel(ImportTimeoutException())
-        super.onTimeout(startId, fgsType)
+        // Android kills the app unless the service stops within seconds, and the import may take longer to unwind.
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     override fun onDestroy() {

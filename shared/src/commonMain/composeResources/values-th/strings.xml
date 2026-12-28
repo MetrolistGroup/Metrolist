@@ -86,7 +86,6 @@
     <string name="search_lyrics">ค้นหาเนื้อเพลง</string>
     <string name="edit_song">แก้ไขเพลง</string>
     <string name="song_title">ชื่อเพลง</string>
-    <string name="song_artists">ศิลปิน</string>
     <string name="save">บันทึก</string>
     <string name="edit_playlist">แก้ไขเพลย์ลิสต์</string>
     <string name="create_playlist">สร้างเพลย์ลิสต์</string>
@@ -235,8 +234,6 @@
     <string name="artist">ศิลปิน</string>
     <string name="artist_latest_release">ผลงานล่าสุด</string>
     <string name="error_occurred">เกิดข้อผิดพลาด</string>
-    <string name="lyrics_romanization_enable">แสดงเนื้อเพลงด้วยอักษรละติน</string>
-    <string name="lyrics_romanization_enable_description">แสดงคำอ่านเนื้อเพลงด้วยอักษรละติน สำหรับภาษาต่าง ๆ เช่น ญี่ปุ่น เกาหลี หรือรัสเซีย</string>
     <string name="remove_from_favorites">นำออกจากรายการโปรด</string>
     <string name="start_typing_to_search_music">เริ่มพิมพ์เพื่อค้นหาใน YouTube Music</string>
     <string name="subscribers">ผู้ติดตาม</string>
@@ -362,7 +359,6 @@
     <string name="imported_playlist">เพลย์ลิสต์ที่นำเข้า</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">ความคืบหน้าการนำเข้าเพลย์ลิสต์</string>
-    <string name="startup_error_title">ข้อผิดพลาดในการเริ่มต้น Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -380,7 +376,6 @@
     <string name="available_devices">อุปกรณ์ที่พร้อมใช้งาน</string>
     <string name="no_device_connected">ไม่มีอุปกรณ์ที่เชื่อมต่อ</string>
     <string name="no_device_found">ไม่พบอุปกรณ์</string>
-    <string name="no_compatible_devices">ไม่พบอุปกรณ์ที่รองรับ Google Cast, FCast, DLNA หรือ Metrolist</string>
     <string name="show_player_cast_button">แสดงปุ่มแคสต์</string>
     <string name="show_player_video_button">แสดงตัวเลือกเสียง/วิดีโอ</string>
     <string name="onboarding_language_lyrics_description">เลือกภาษาของแอปและรูปแบบการแสดงเนื้อเพลง</string>
@@ -544,7 +539,6 @@
     <string name="settings_devtools_overview">ไคลเอนต์การเล่นและบันทึกการวินิจฉัย</string>
     <string name="settings_discord_overview">กิจกรรมบนโปรไฟล์ แม่แบบ และปุ่มลิงก์</string>
     <string name="settings_lastfm_overview">รายงานการฟัง สถานะการเล่น และการตั้งค่าเวลา</string>
-    <string name="settings_listenbrainz_overview">รายงานการฟังและสถานะการเล่น</string>
     <string name="settings_listen_together_overview">เซิร์ฟเวอร์ คำขอเข้าร่วม และเพลงที่แนะนำ</string>
     <string name="settings_device_connect_overview">อุปกรณ์ใกล้เคียง การจับคู่ และการเล่นจากระยะไกล</string>
     <string name="settings_release_overview">บันทึกประจำรุ่นและตัวเลือกการติดตั้ง</string>
@@ -575,7 +569,6 @@
     <string name="settings_translation_formality_summary">เลือกภาษาทางการหรือไม่เป็นทางการสำหรับคำแปล DeepL</string>
     <string name="settings_discord_advanced_summary">แสดงแม่แบบกิจกรรมและปุ่มลิงก์ที่กำหนดเอง</string>
     <string name="settings_discord_activity_type_summary">เลือกวิธีที่ Discord ระบุกิจกรรมฟังเพลงของคุณ</string>
-    <string name="settings_discord_activity_name_summary">ชื่อที่แสดงข้างประเภทกิจกรรมบน Discord</string>
     <string name="settings_discord_link_button_summary">แสดงปุ่มลิงก์บนโปรไฟล์ Discord ของคุณ</string>
     <string name="settings_quick_add_summary">เพลย์ลิสต์สำหรับปุ่มเพิ่มลงในเพลย์ลิสต์ของ Android Auto</string>
     <string name="settings_room_server_summary">เลือกเซิร์ฟเวอร์ที่เชื่อมต่อสมาชิกในห้อง</string>

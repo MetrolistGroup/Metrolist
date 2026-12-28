@@ -13,6 +13,7 @@ object DiscordTemplateRenderer {
         artistId: String = "",
         albumId: String = "",
         unknownAlbum: String = "",
+        playlist: String? = null,
     ): String {
         val artistUrl = if (artistId.isNotEmpty()) "https://music.youtube.com/channel/$artistId" else ""
         val songUrl = if (songId.isNotEmpty()) "${DiscordDefaults.YOUTUBE_WATCH_URL}$songId" else ""
@@ -23,6 +24,9 @@ object DiscordTemplateRenderer {
                 else -> songUrl
             }
         return template
+            // First, so that a song title spelling out the token cannot reveal the playlist.
+            .replace("{playlist.name}", playlist.orEmpty())
+            .replace("{playlist_name}", playlist.orEmpty())
             .replace("{song.name}", title)
             .replace("{song_name}", title)
             .replace("{song.title}", title)

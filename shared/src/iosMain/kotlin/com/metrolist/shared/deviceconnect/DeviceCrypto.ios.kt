@@ -15,6 +15,8 @@ import kotlinx.cinterop.value
 import platform.CoreCrypto.CCHmac
 import platform.CoreCrypto.CC_SHA256
 import platform.CoreCrypto.CC_SHA256_DIGEST_LENGTH
+import platform.CoreCrypto.CC_SHA512
+import platform.CoreCrypto.CC_SHA512_DIGEST_LENGTH
 import platform.CoreCrypto.kCCHmacAlgSHA256
 import platform.CoreFoundation.CFDataCreate
 import platform.CoreFoundation.CFDataGetBytePtr
@@ -215,6 +217,13 @@ actual object DeviceCrypto {
         associatedData: ByteArray,
     ): ByteArray = IosAesGcm.encrypt(key, plaintext, associatedData)
 
+    actual fun aesGcmEncrypt(
+        key: ByteArray,
+        plaintext: ByteArray,
+        associatedData: ByteArray,
+        iv: ByteArray,
+    ): ByteArray = IosAesGcm.encrypt(key, plaintext, associatedData, iv).let { it.copyOfRange(iv.size, it.size) }
+
     actual fun aesGcmDecrypt(
         key: ByteArray,
         data: ByteArray,
@@ -248,6 +257,20 @@ actual object DeviceCrypto {
         data.usePinned { pinnedData ->
             result.usePinned { pinnedResult ->
                 CC_SHA256(
+                    data = if (data.isEmpty()) null else pinnedData.addressOf(0),
+                    len = data.size.toUInt(),
+                    md = pinnedResult.addressOf(0).reinterpret(),
+                )
+            }
+        }
+        return result
+    }
+
+    actual fun sha512(data: ByteArray): ByteArray {
+        val result = ByteArray(CC_SHA512_DIGEST_LENGTH)
+        data.usePinned { pinnedData ->
+            result.usePinned { pinnedResult ->
+                CC_SHA512(
                     data = if (data.isEmpty()) null else pinnedData.addressOf(0),
                     len = data.size.toUInt(),
                     md = pinnedResult.addressOf(0).reinterpret(),

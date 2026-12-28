@@ -192,7 +192,7 @@ internal fun isDelegatedSessionLookupPending(): Boolean {
     }
 }
 
-private suspend fun fetchDelegatedSessionAccounts() = GlobalYouTubeRepository.instance.getAccountsList(publishExpiredSessionNotice = false)
+private suspend fun fetchDelegatedSessionAccounts() = GlobalYouTubeRepository.instance.getAccountsList()
 
 class AuthManager {
     val cookieMap: Map<String, String>
@@ -271,6 +271,7 @@ class AuthManager {
             }
             syncToInnerTube(sanitizedCookie, visitorData, dataSyncId, sanitizedAuthUser, useLoginForBrowse = true)
         }
+        YtLogger.w("YouTubeAuth", "Credentials saved authUser=$sanitizedAuthUser ${sanitizedCookie.sessionCookieSummary()}")
         SongLikeState.activateCurrentAccount()
     }
 

@@ -42,7 +42,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.isSuccess
-import io.ktor.utils.io.jvm.javaio.toInputStream
+import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -444,22 +444,21 @@ object SongCacheManager {
                     temp = pendingFile
                     var total = 0L
                     var spaceRemaining = 0L
-                    response.bodyAsChannel().toInputStream().use { input ->
-                        pendingFile.outputStream().use { output ->
-                            val buffer = ByteArray(8192)
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                total += count
-                                if (spaceRemaining < count) spaceRemaining = minOf(8L * 1024 * 1024, cacheDir.usableSpace - 1024 * 1024)
-                                if (total > limit || spaceRemaining < count) {
-                                    throw IOException("Download limit or disk space exceeded")
-                                }
-                                spaceRemaining -= count
-                                output.write(buffer, 0, count)
+                    pendingFile.outputStream().use { output ->
+                        val body = response.bodyAsChannel()
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = body.readAvailable(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (spaceRemaining < count) spaceRemaining = minOf(8L * 1024 * 1024, cacheDir.usableSpace - 1024 * 1024)
+                            if (total > limit || spaceRemaining < count) {
+                                throw IOException("Download limit or disk space exceeded")
                             }
-                            output.flush()
+                            spaceRemaining -= count
+                            output.write(buffer, 0, count)
                         }
+                        output.flush()
                     }
                     val minimumBytes = if (image) 256L else 1024L
                     if (total < minimumBytes || (expected != null && total != expected)) return@execute null
