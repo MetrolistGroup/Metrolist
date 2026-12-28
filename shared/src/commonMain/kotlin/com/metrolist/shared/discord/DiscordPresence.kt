@@ -124,25 +124,26 @@ object DiscordPresence {
 
     fun buildPresenceUpdate(
         status: PresenceStatus,
-        afk: Boolean = false,
-        since: Long = 0,
         activities: List<ActivityPayload>,
-    ): String {
-        val payload =
-            buildJsonObject {
-                put("since", since)
-                putJsonArray("activities") {
-                    activities.forEach { add(activityToJson(it)) }
-                }
-                put("status", status.wire)
-                put("afk", afk)
-            }
-
-        return buildJsonObject {
+    ): String =
+        buildJsonObject {
             put("op", 3)
-            put("d", payload)
+            put("d", presenceJson(status, activities))
         }.toString()
-    }
+
+    internal fun presenceJson(
+        status: PresenceStatus,
+        activities: List<ActivityPayload>,
+    ): JsonObject =
+        buildJsonObject {
+            put("since", 0)
+            putJsonArray("activities") {
+                activities.forEach { add(activityToJson(it)) }
+            }
+            put("status", status.wire)
+            // Discord holds back phone notifications while any session is active, and nobody reads messages in this one.
+            put("afk", true)
+        }
 
     fun validatedButtons(buttons: List<Pair<String, String>>): List<Pair<String, String>> =
         buttons

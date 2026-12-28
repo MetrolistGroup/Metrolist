@@ -401,6 +401,7 @@ class DiscordGateway(
                     },
                 )
                 put("compress", false)
+                put("presence", DiscordPresence.presenceJson(PresenceStatus.Online, activities = emptyList()))
             }
         send(wrapOp(OP_IDENTIFY, d), generation)
     }
