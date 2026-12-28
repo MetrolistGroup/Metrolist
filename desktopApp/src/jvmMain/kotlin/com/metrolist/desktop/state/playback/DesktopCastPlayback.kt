@@ -69,6 +69,8 @@ internal class DesktopCastPlayback(
     fun castTo(
         device: CastDevice,
         current: () -> DesktopCastHandoffState,
+        onStarted: () -> Unit = {},
+        onFinished: (connected: Boolean) -> Unit = {},
     ): Job? {
         val initial = current()
         val request = transitions.disconnectGeneration
@@ -78,11 +80,13 @@ internal class DesktopCastPlayback(
             return null
         }
         transitions.begin(handoff = true)
+        onStarted()
         return scope.launch {
             val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
             // The cast resolver reuses the current or stored file when the receiver can play it.
             val resource = resolve(song, device.protocol)
             var handedOff = false
+            var connected = false
             try {
                 disconnectJob?.join()
                 if (request != transitions.disconnectGeneration) return@launch
@@ -95,7 +99,7 @@ internal class DesktopCastPlayback(
                 if (latest.playing) player.pause()
                 handledDisconnectGeneration = manager.state.value.mediaGeneration
                 handedOff = true
-                val connected =
+                connected =
                     manager.cast(
                         device,
                         CastMedia(
@@ -120,6 +124,7 @@ internal class DesktopCastPlayback(
                 }
             } finally {
                 if (!handedOff) resource?.discardCastTemporaryFile()
+                onFinished(connected)
             }
         }
     }

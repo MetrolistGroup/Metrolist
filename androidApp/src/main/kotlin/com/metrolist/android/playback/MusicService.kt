@@ -926,8 +926,12 @@ class MusicService :
                     .map { AndroidDeviceConnect.manager.remote.isFollowing },
             ) { guestLocked, following -> guestLocked || following }
                 .collect { remote ->
-                    if (remote && sleepTimerController.isAutomatic) {
-                        sleepTimerController.cancel()
+                    if (remote) {
+                        pendingCastAutomaticTimer = null
+                        pendingCastAutomaticTimerDeadline = null
+                        if (sleepTimerController.isAutomatic) {
+                            sleepTimerController.cancel()
+                        }
                     }
                 }
         }
@@ -1414,7 +1418,13 @@ class MusicService :
                         val deadline = pendingCastAutomaticTimerDeadline
                         pendingCastAutomaticTimer = null
                         pendingCastAutomaticTimerDeadline = null
-                        if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
+                        val localPlaybackOwnsRoute =
+                            !castManager.state.value.isConnected &&
+                                !AndroidDeviceConnect.manager.remote.isFollowing &&
+                                !AndroidListenTogetherManager.isGuestPlaybackLocked
+                        if (snapshot != null && localPlaybackOwnsRoute &&
+                            sleepTimerController.revision == pendingCastAutomaticTimerRevision
+                        ) {
                             if (snapshot.stopAfterCurrentSong) {
                                 sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
                             } else {

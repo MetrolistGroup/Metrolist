@@ -3161,10 +3161,76 @@ object PlayerState {
     private var sleepTimerPlaylistJob: Job? = null
     private var sleepTimerGain = 1f
     private var sleepTimerAutomatic = false
+    private var sleepTimerRevision = 0L
     private var automaticSleepTimerPendingStart = false
     private var automaticSleepTimerPendingSongId: String? = null
     var sleepTimerFadeOut by mutableStateOf(false)
         private set
+
+    private data class AutomaticSleepTimerSnapshot(
+        val deadline: SleepTimerDeadline?,
+        val stopAfterCurrentSong: Boolean,
+        val finishCurrentSong: Boolean,
+        val fadeOut: Boolean,
+    )
+
+    private fun suspendAutomaticSleepTimerForCast(): Pair<AutomaticSleepTimerSnapshot, Long>? {
+        if (!sleepTimerEnabled || !sleepTimerAutomatic) return null
+        val snapshot =
+            AutomaticSleepTimerSnapshot(
+                sleepTimerDeadline,
+                sleepTimerStopAfterCurrentSong,
+                sleepTimerFinishCurrentSong,
+                sleepTimerFadeOut,
+            )
+        clearAutomaticSleepTimerPendingStart()
+        clearSleepTimer()
+        return snapshot to sleepTimerRevision
+    }
+
+    private fun restoreAutomaticSleepTimerAfterCast(
+        snapshot: AutomaticSleepTimerSnapshot,
+        revision: Long,
+        handoffGeneration: Long,
+    ) {
+        if (playbackTransitionGeneration != handoffGeneration || sleepTimerRevision != revision) return
+        if (castManager.state.value.isConnected || deviceConnect.isFollowing || isListenTogetherGuest()) return
+        if (snapshot.stopAfterCurrentSong) {
+            startSleepTimer(
+                0L,
+                stopAfterCurrentSong = true,
+                fadeOut = snapshot.fadeOut,
+                automatic = true,
+            )
+            return
+        }
+        val deadline = snapshot.deadline ?: return
+        val remainingMs = deadline.remainingMs()
+        when {
+            remainingMs > 0L -> {
+                startSleepTimer(
+                    remainingMs,
+                    stopAfterCurrentSong = false,
+                    fadeOut = snapshot.fadeOut,
+                    finishCurrentSong = snapshot.finishCurrentSong,
+                    automatic = true,
+                )
+            }
+
+            snapshot.finishCurrentSong -> {
+                startSleepTimer(
+                    0L,
+                    stopAfterCurrentSong = true,
+                    fadeOut = snapshot.fadeOut,
+                    automatic = true,
+                )
+            }
+
+            else -> {
+                setPlaybackPlaying(false)
+            }
+        }
+    }
 
     private fun markAutomaticSleepTimerStart(songId: String? = null) {
         if (castManager.state.value.isConnected || deviceConnect.isFollowing) return
@@ -3338,18 +3404,38 @@ object PlayerState {
             restoreCastTimerVolume()
         }
         if (playbackTransitions.pending) return
+        var handoffGeneration = 0L
+        var timerSnapshot: AutomaticSleepTimerSnapshot? = null
+        var timerRevision = 0L
         playbackTransitionJob =
-            castPlayback.castTo(device) {
-                DesktopCastHandoffState(
-                    currentTrack,
-                    currentArtworkUrl,
-                    currentMediaPositionMs(),
-                    playbackDuration.value,
-                    isPlaying,
-                    volume,
-                    player.currentPlaybackInstanceId,
-                )
-            }
+            castPlayback.castTo(
+                device,
+                current = {
+                    DesktopCastHandoffState(
+                        currentTrack,
+                        currentArtworkUrl,
+                        currentMediaPositionMs(),
+                        playbackDuration.value,
+                        isPlaying,
+                        volume,
+                        player.currentPlaybackInstanceId,
+                    )
+                },
+                onStarted = {
+                    handoffGeneration = playbackTransitionGeneration
+                    suspendAutomaticSleepTimerForCast()?.let { (snapshot, revision) ->
+                        timerSnapshot = snapshot
+                        timerRevision = revision
+                    }
+                },
+                onFinished = { connected ->
+                    val snapshot = timerSnapshot
+                    timerSnapshot = null
+                    if (!connected && snapshot != null) {
+                        restoreAutomaticSleepTimerAfterCast(snapshot, timerRevision, handoffGeneration)
+                    }
+                },
+            )
     }
 
     fun disconnectCast() {
@@ -4768,6 +4854,7 @@ object PlayerState {
     private fun waitForPlaylistEnd(fadeOut: Boolean) {
         sleepTimerJob?.cancel()
         sleepTimerJob = null
+        sleepTimerRevision++
         sleepTimerDeadline = null
         applySleepTimerGain(1f)
         sleepTimerStopAfterCurrentSong = false
@@ -4788,6 +4875,7 @@ object PlayerState {
         automatic: Boolean = false,
     ) {
         if (isListenTogetherGuest() || (!stopAfterCurrentSong && durationMs <= 0L)) return
+        sleepTimerRevision++
         if (!stopAtEndOfPlaylist) {
             sleepTimerPlaylistJob?.cancel()
             sleepTimerPlaylistJob = null
@@ -4867,6 +4955,7 @@ object PlayerState {
     }
 
     fun clearSleepTimer() {
+        sleepTimerRevision++
         sleepTimerPlaylistJob?.cancel()
         sleepTimerPlaylistJob = null
         sleepTimerJob?.cancel()
