@@ -190,6 +190,8 @@ internal class DesktopVideoLifecycle(
     @Volatile
     private var picture: CounterpartPicture? = null
 
+    private var endedPicture: CounterpartPicture? = null
+
     private fun activePicture(): CounterpartPicture? =
         picture?.takeIf { it.songId == player.currentSong.value?.id && player.currentPlaybackResource.value?.musicVideoId == null }
 
@@ -225,7 +227,10 @@ internal class DesktopVideoLifecycle(
     fun onRoomEntered() {
         val song = player.currentSong.value ?: return
         val resource = player.currentPlaybackResource.value ?: return
-        if (!keepsRoomAudio(song) || !shouldSwitchToCounterpartAudio(song.id, resource)) return
+        if (!keepsRoomAudio(song)) return
+        // The lyrics can already follow a video that is still loading.
+        restoreLyrics()
+        if (!shouldSwitchToCounterpartAudio(song.id, resource)) return
         if (originalAudioPlayback?.songId == song.id) {
             restoreOriginalAudioSource()
         } else {
@@ -361,9 +366,14 @@ internal class DesktopVideoLifecycle(
                         videoPlaybackResource = resource
                         val ready =
                             if (wantsVideo && shouldSwitchToCounterpartAudio(song.id, resource)) {
-                                switchToVideoAudio(song, resource).also { switched ->
-                                    if (switched) instanceId = player.currentPlaybackInstanceId
+                                val switched = switchToVideoAudio(song, resource)
+                                if (!switched && keepsRoomAudio(song)) {
+                                    // The host entered a room while the switch was loading.
+                                    attachPicture(song, ::current)
+                                    return@launch
                                 }
+                                if (switched) instanceId = player.currentPlaybackInstanceId
+                                switched
                             } else if (!shouldSwitchToCounterpartAudio(song.id, resource)) {
                                 player.attachVideoResource(resource)
                             } else {
@@ -477,7 +487,9 @@ internal class DesktopVideoLifecycle(
                     positionMs = 0L,
                     resumePlayback = player.wantsPlayback,
                     handoffPosition = { position -> counterpartPlaybackPosition(position, positionMap, switchToVideo = true) },
-                    shouldCommit = { status().song?.id == song.id && (UiState.showVideoViewer || UiState.showVideoFullscreen) },
+                    shouldCommit = {
+                        status().song?.id == song.id && (UiState.showVideoViewer || UiState.showVideoFullscreen) && !keepsRoomAudio(song)
+                    },
                     recoveryPlaybackInstanceId = playbackInstanceId,
                     onOutgoingResource = { outgoing ->
                         originalAudioResource(song.id, outgoing)?.let { original = original.copy(resource = it) }
@@ -656,7 +668,14 @@ internal class DesktopVideoLifecycle(
     }
 
     fun seekTo(positionMs: Long) {
-        if (!canPlayVideo || !isVideoActive) return
+        if (!canPlayVideo) return
+        if (!isVideoActive) {
+            // A picture can end before its song does, so seeking back has to load it again.
+            val ended = endedPicture?.takeIf { it === activePicture() && it.positionMap.containsSourcePosition(positionMs) } ?: return
+            endedPicture = null
+            startVideo(force = true, startMs = ended.positionMap.mapPosition(positionMs))
+            return
+        }
         isVideoResolving = true
         videoSeekTimeoutJob?.cancel()
         // Waiting for the video would pull this client out of sync with its room.
@@ -743,6 +762,7 @@ internal class DesktopVideoLifecycle(
             )
         } else {
             videoRecoveryAttempts = 0
+            endedPicture = activePicture()
             isVideoActive = false
             updateVideoAudioRouting()
         }
