@@ -12,8 +12,8 @@
     <string name="offline_mode_wifi_only_desc">當你使用行動數據時，Metrolist 會離線。</string>
     <string name="offline_mode_no_internet">完全離線</string>
     <string name="offline_mode_no_internet_desc">僅播放已下載和快取的歌曲。本機網路上的裝置仍保持可用狀態。</string>
-    <string name="offline_mode_sign_in">登入需要連上網路。請關閉離線模式以繼續。</string>
-    <string name="playback_error_offline_mode">這首歌沒有保存到您的裝置上。請關閉離線模式以播放。</string>
+    <string name="offline_mode_sign_in">登入需要連網路。請關閉離線模式以繼續。</string>
+    <string name="playback_error_offline_mode">這首歌沒有保存到你的裝置上。請關閉離線模式以播放。</string>
     <string name="offline_mode_turn_off">關閉</string>
     <string name="offline_lyrics_download">下載歌詞</string>
     <string name="offline_lyrics_desc">離線前，請儲存已下載和快取歌曲的歌詞。</string>
@@ -624,7 +624,7 @@
     <string name="automatic_backup_frequency">備份頻率</string>
     <string name="automatic_backup_daily">每天</string>
     <string name="automatic_backup_weekly">每週</string>
-    <string name="automatic_backup_monthly">每個月</string>
+    <string name="automatic_backup_monthly">每月</string>
     <string name="automatic_backup_restore">用自動備份檔還原</string>
     <string name="automatic_backup_restore_empty">沒有自動備份檔。</string>
     <string name="automatic_backup_restore_desc">選擇一個自動備份檔進行還原。</string>
@@ -663,7 +663,7 @@
     <string name="hide_video_songs_desc">在搜尋結果和播放清單中隱藏歌曲的影片版本</string>
     <string name="hide_non_musical_videos">隱藏非音樂影片</string>
     <string name="hide_non_musical_videos_desc">保留官方MV，隱藏其他影片，例如vlog和預告片</string>
-    <string name="hide_podcasts">隱藏 Podcasts</string>
+    <string name="hide_podcasts">隱藏播客</string>
     <string name="hide_short_songs">隱藏過短歌曲</string>
     <string name="minimum_song_duration">最短歌曲時長</string>
     <string name="block_ai_slop_artists">隱藏 AI 生成音樂</string>
@@ -685,7 +685,7 @@
     <string name="listen_together_waiting_for_approval">等待房主批准……</string>
     <string name="listen_together_host">房主</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
-    <string name="listen_together_host_action">房主</string>
+    <string name="listen_together_host_action">創建</string>
     <string name="listen_together_transfer_host">轉讓房主</string>
     <!-- Settings: Player Style -->
     <string name="player_type">播放器類型</string>
@@ -700,6 +700,7 @@
     <string name="slider_standard_buffered">標準緩衝</string>
     <string name="wavy">波浪</string>
     <string name="slim">苗條</string>
+    <string name="slider_track_thickness">進度條寬度</string>
     <string name="playback_speed">播放速度</string>
     <string name="equalizer">等化器</string>
     <plurals name="equalizer_profile_count">
@@ -721,6 +722,7 @@
     <string name="updates_check">檢查更新</string>
     <string name="updates_checking">檢查更新中……</string>
     <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_error">無法檢查更新</string>
     <string name="updates_status_current">已更新至 Metrolist %1$s</string>
     <string name="updates_auto_check">自動檢查更新</string>
     <string name="updates_notifications">更新通知</string>
@@ -737,6 +739,7 @@
     <string name="updates_installing_prompt_description">如果出現系統更新提示，請確認。
 在 Android 應用程式更新期間，Metrolist 將短暫關閉。</string>
     <string name="updates_install_prompt_notification_title">更新已準備好安裝</string>
+    <string name="updates_install_failed_title">無法安裝更新</string>
     <string name="updates_install_failed_notification_title">Metrolist 更新失敗</string>
     <string name="updates_install_failed_notification_text">點擊查看更新詳情並重試</string>
     <string name="updates_install_status_blocked">安裝因系統或裝置安全設定而被阻止。</string>
@@ -775,6 +778,7 @@
     <string name="device_connect_waiting_approval">等待批准……</string>
     <string name="device_connect_pair_title">與 %1$s 配對？</string>
     <string name="device_connect_pair_code_accessibility">配對碼：%1$s</string>
+    <string name="device_connect_waiting_peer">正在等待其他裝置……</string>
     <string name="device_connect_forget">忘記</string>
     <string name="device_connect_offline">離線</string>
     <string name="device_connect_device_type_android_phone">Android 手機</string>
@@ -795,10 +799,14 @@
     <string name="added_song">已新增 %1$s</string>
     <string name="add_to_favorites">加入收藏</string>
     <string name="ai_provider_group_services">翻譯服務</string>
-    <string name="ai_connection">w</string>
+    <string name="ai_connection">連接</string>
     <string name="ai_models">模型</string>
     <string name="ai_model_search">搜尋模型</string>
     <string name="ai_model_show_all">顯示全部模型</string>
+    <string name="ai_model_free">免費</string>
+    <string name="ai_model_load_failed">無法載入模型</string>
+    <string name="ai_model_api_key_needed">新增 API 金鑰以載入模型列表</string>
+    <string name="ai_model_none_found">沒有符合您搜尋的型號</string>
     <string name="openrouter_auth_instruction">貼上 OpenRouter 在瀏覽器中顯示的授權碼。</string>
     <string name="openrouter_auth_code">授權碼</string>
     <string name="openrouter_sign_in_description">使用你的瀏覽器，或輸入 API 金鑰登入</string>
@@ -1115,6 +1123,7 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">請恢復聆聽記錄，以便在離線時暫存播放記錄</string>
     <string name="search_online_failed">無法線上搜尋。請檢查連線後重試。</string>
+    <string name="music_link_failed">無法開啟此 Spotify 或 Apple Music 連結。請檢查連結和您的網路連接，然後重試。</string>
     <string name="search_load_more_failed">無法載入更多結果。</string>
     <string name="discord_error_gateway_configuration">Discord 拒絕了連線設定。請更新 Metrolist 後再試。</string>
     <string name="discord_preview_buttons_adjusted">Discord 會縮短過長的按鈕文字，並省略連結過長的按鈕。這個預覽顯示即將被傳送的按鈕。</string>
@@ -1161,6 +1170,10 @@
     <string name="sponsorblock_skipped">已略過推廣片段</string>
     <string name="episode_played">已播放</string>
     <string name="lastfm_service_error">暫時無法登入 Last.fm。請稍後再試。</string>
+    <string name="choose_cover_image">選擇圖片</string>
+    <string name="settings_more_options">更多設定</string>
+    <string name="settings_navigation_gestures">導覽與手勢</string>
+    <string name="settings_navigation_gestures_description">起始頁、導覽列標籤及滑動手勢</string>
     <string name="settings_home_library">主頁與媒體庫</string>
     <string name="artist_about_title">關於</string>
     <string name="artist_monthly_audience">每月聽眾數</string>
@@ -1255,19 +1268,32 @@
     <string name="settings_resume_prompt_summary">應用程式啟動時，在繼續播放已儲存的佇列前詢問</string>
     <string name="settings_player_layout_summary">變更封面與播放控制項的配置</string>
     <string name="settings_filter_q_summary">Q 控制所選濾波器的頻寬或共振</string>
+    <string name="ai_translation_failed">AI 翻譯失敗</string>
+    <string name="ai_setup_language">翻譯成</string>
+    <string name="ai_setup_turn_on">開啟翻譯</string>
+    <string name="ai_setup_checking">檢查是否有效……</string>
+    <string name="ai_setup_openrouter_step_open">1. 在瀏覽器中開啟 OpenRouter 並登入，或建立免費帳戶。</string>
+    <string name="ai_setup_openrouter_step_copy">2. 授權 Metrolist。OpenRouter 會顯示一個金鑰。複製該代碼。</string>
+    <string name="ai_setup_openrouter_step_paste">3. 回到這裡並貼上金鑰。</string>
+    <string name="ai_setup_openrouter_open">開啟 OpenRouter</string>
+    <string name="ai_setup_openrouter_open_again">再次開啟 OpenRouter</string>
+    <string name="ai_setup_openrouter_code">來自 OpenRouter 的金鑰</string>
+    <string name="ai_setup_finished_headline">翻譯已開啟</string>
     <string name="ai_setup_title">設定 AI 歌詞翻譯</string>
     <string name="ai_setup_browser_failed">無法開啟瀏覽器。請重試。</string>
     <string name="ai_setup_sign_in_again">重新登入</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Metrolist 回顧</string>
-    <string name="wrapped_short">回顧</string>
+    <string name="wrapped">Metrolist 年度回顧</string>
+    <string name="wrapped_short">年度回顧</string>
     <string name="wrapped_measured_time">實際聆聽時間</string>
+    <string name="wrapped_share_summary">分享你的總結</string>
     <string name="wrapped_share_sync_failed">YouTube 重整失敗。</string>
     <string name="wrapped_top_song">你的最愛歌曲</string>
     <string name="wrapped_top_artist">你的最愛藝人</string>
     <string name="wrapped_top_album">你的最愛專輯</string>
     <string name="wrapped_listening_age_eyebrow">你的音樂年紀</string>
     <string name="wrapped_minutes_listened">你聽了幾分鐘</string>
+    <string name="wrapped_peak_hour">你的尖峰時段</string>
     <string name="wrapped_home_body">回顧你這一年的音樂歷程並分享。</string>
     <string name="car_lights_auto_connect">自動連接</string>
     <string name="car_lights_status_off">未連接</string>
