@@ -229,6 +229,7 @@ internal fun reduceDcPlayback(
                     title = command.title,
                     finite = command.finite,
                     explicitRadioQueue = command.explicitRadioQueue,
+                    radioSeedId = command.radioSeedId,
                     recommendationsLocked = command.recommendationsLocked,
                     repeatMode = command.repeatMode ?: next.repeatMode,
                 )

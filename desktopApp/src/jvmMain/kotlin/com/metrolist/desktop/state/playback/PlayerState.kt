@@ -5101,6 +5101,7 @@ object PlayerState {
         upcoming: List<SongItem>,
         title: String,
     ) {
+        if (isListenTogetherGuest()) return
         val index = queue.currentIndex.value
         val current = queue.currentItem() ?: return
         val songs = BlockedContent.filterPlayableSongs(upcoming.filterNot { it.id == current.id }, BlockedContent.snapshot())
@@ -5115,6 +5116,7 @@ object PlayerState {
                     preserveCurrentTrack = true,
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = deviceConnect.trackRevision,
+                    radioSeedId = upcoming.firstOrNull()?.id,
                 ),
                 // Queueing must not move playback to the default device.
                 requireActiveSession = true,

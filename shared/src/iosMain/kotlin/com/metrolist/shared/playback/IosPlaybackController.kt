@@ -2410,6 +2410,7 @@ internal class IosPlaybackController(
         upcoming: List<SongItem>,
         title: String,
     ) {
+        if (guestLocked) return
         val queue = connectedQueue()
         val current = queue.displayedItems.getOrNull(queue.currentIndex) ?: return
         val songs = upcoming.filterNot { it.id == current.id }
@@ -2424,6 +2425,7 @@ internal class IosPlaybackController(
                     preserveCurrentTrack = true,
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = deviceConnectRemote?.trackRevision,
+                    radioSeedId = seed.id,
                 ),
                 // Queueing must not move playback to the default device.
                 requireActiveSession = true,

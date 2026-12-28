@@ -722,6 +722,7 @@ internal class AndroidQueueCoordinator(
         seed: SongItem,
         upcoming: List<SongItem>,
     ) {
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val state = player.queueState.value
         val current = state.entries.getOrNull(state.currentIndex)?.song ?: return
         val songs = upcoming.filterNot { it.id == current.id || isSongBlocked(it) }
@@ -738,6 +739,7 @@ internal class AndroidQueueCoordinator(
                     preserveCurrentTrack = true,
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = AndroidDeviceConnect.manager.remote.trackRevision,
+                    radioSeedId = seed.id,
                 ),
                 // Queueing must not move playback to the default device.
                 requireActiveSession = true,

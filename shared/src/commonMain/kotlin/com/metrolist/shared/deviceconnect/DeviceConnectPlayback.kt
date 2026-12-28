@@ -48,6 +48,8 @@ data class DcPlaybackCommand(
     val indices: Set<Int> = emptySet(),
     val queue: MusicQueueSnapshot? = null,
     val expectedTrackRevision: Long? = null,
+    /** The song the queue's radio starts from, when it is not the queue's first one. */
+    val radioSeedId: String? = null,
     val order: List<Int> = emptyList(),
     val volume: Float? = null,
     val preserveCurrentTrack: Boolean = false,
@@ -87,6 +89,7 @@ data class DcLocalPlaybackState(
     val scrobbleSession: DcScrobbleSession? = null,
     val volume: Float = 1f,
     val explicitRadioQueue: Boolean = false,
+    val radioSeedId: String? = null,
     val recommendationsLocked: Boolean = false,
     val canExtendQueue: Boolean = false,
     val playbackError: DcSyncError? = null,

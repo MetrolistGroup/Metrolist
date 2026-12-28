@@ -94,6 +94,7 @@ internal class AndroidDeviceConnectPlayback(
         object : DeviceConnectPlaybackPort {
             @Volatile private var pendingExplicitRadioRequest = false
             private var explicitRadioBootstrapPending = false
+            private var remoteRadioSeedId: String? = null
 
             override fun onRemoteSelection() {
                 PlaybackSelections.select()
@@ -134,6 +135,7 @@ internal class AndroidDeviceConnectPlayback(
                                     ?.id,
                         finite = queue.isFiniteQueue,
                         explicitRadioQueue = queue.explicitRadioQueue.value,
+                        radioSeedId = remoteRadioSeedId?.takeIf { it == queue.recommendationSeedSongId },
                         recommendationsLocked = queue.recommendationsLocked,
                         canExtendQueue =
                             !queue.isFiniteQueue && !queue.recommendationsLocked && Settings.shared.autoLoadMore &&
@@ -172,7 +174,8 @@ internal class AndroidDeviceConnectPlayback(
                     return desired.durationMs.takeIf { it > 0L }?.let { target.coerceAtMost(it) } ?: target
                 }
                 transitions.cancelNextTrackPreload()
-                val seedId = desiredQueue.originalItems.firstOrNull()?.id
+                remoteRadioSeedId = desired.radioSeedId
+                val seedId = desired.radioSeedId ?: desiredQueue.originalItems.firstOrNull()?.id
                 val startsExplicitRadio =
                     desired.explicitRadioQueue && desiredQueue.displayedItems.size == 1 &&
                         (pendingExplicitRadioRequest || !queue.explicitRadioQueue.value || appliedSyncSessionId != snapshot.sessionId)
