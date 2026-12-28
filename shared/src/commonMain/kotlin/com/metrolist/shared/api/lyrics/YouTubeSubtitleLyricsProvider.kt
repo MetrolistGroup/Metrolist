@@ -150,10 +150,9 @@ class YouTubeSubtitleLyricsProvider(
                                 val splitWords = cleanSeg.split(WHITESPACE_REGEX).filter { it.isNotBlank() }
                                 if (splitWords.isNotEmpty()) {
                                     val remainingWords =
-                                        minOf(MAX_WORDS_PER_CUE - cueWords.size, MAX_WORDS_PER_TRACK - totalWords)
+                                        minOf(MAX_WORDS_PER_CUE, MAX_WORDS_PER_TRACK - totalWords) - cueWords.size
                                     if (remainingWords < splitWords.size) {
                                         // Fall back to line-synced text instead of truncating a cue mid-sentence.
-                                        totalWords -= cueWords.size
                                         words = null
                                     } else {
                                         splitWords.forEach { w ->
@@ -164,7 +163,6 @@ class YouTubeSubtitleLyricsProvider(
                                                     durationMs = 0L,
                                                 ),
                                             )
-                                            totalWords++
                                         }
                                     }
                                 }
@@ -183,6 +181,7 @@ class YouTubeSubtitleLyricsProvider(
                             ?: continue
 
                     totalTextLength += text.length
+                    totalWords += words?.size ?: 0
                     add(
                         YouTubeTranscriptCue(
                             text = text,
