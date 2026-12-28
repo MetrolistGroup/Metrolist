@@ -19,15 +19,16 @@ internal fun lrcOffsetMs(text: String): Long =
         ?.get(1)
         ?.toLongOrNull() ?: 0L
 
+/** Applies an LRC offset tag. A positive offset makes the lyrics appear sooner. */
 internal fun MlxDocument.withLrcOffset(offsetMs: Long): MlxDocument {
     if (offsetMs == 0L) return this
 
-    fun shift(timeMs: Long): Long = timeMs + offsetMs.coerceIn(-timeMs, Long.MAX_VALUE - timeMs)
+    fun shift(timeMs: Long): Long = timeMs - offsetMs.coerceIn(timeMs - Long.MAX_VALUE, timeMs)
 
     fun WordTimestamp.shifted(): WordTimestamp =
         copy(
-            startTime = (startTime + offsetMs / 1000.0).coerceAtLeast(0.0),
-            endTime = (endTime + offsetMs / 1000.0).coerceAtLeast(0.0),
+            startTime = (startTime - offsetMs / 1000.0).coerceAtLeast(0.0),
+            endTime = (endTime - offsetMs / 1000.0).coerceAtLeast(0.0),
         )
     return copy(
         lines =
