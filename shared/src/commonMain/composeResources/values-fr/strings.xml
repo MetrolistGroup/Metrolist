@@ -829,10 +829,10 @@
     <string name="hide_short_songs_desc">Masquez les extraits, les « Shorts » audio et les autres titres dont la durée est inférieure à celle définie</string>
     <string name="minimum_song_duration">Durée minimale des titres</string>
     <string name="minimum_song_duration_desc">Masquez les titres d'une durée inférieure à %1$d secondes</string>
-    <string name="skip_soundproof_artists">Éviter la musique générée par l'IA grâce à SoundProof</string>
+    <string name="skip_soundproof_artists">Éviter la musique générée par IA grâce à SoundProof</string>
     <string name="skip_soundproof_artists_desc">Téléchargez quotidiennement la liste SoundProof depuis GitHub. Metrolist vérifie les noms d'artistes sur cet appareil et peut ignorer ceux qui portent le même nom. Données fournies par NuclearBlox (ODbL 1.0) et Soul0verAI par xoundbyte (CC BY 4.0).</string>
-    <string name="block_ai_slop_artists">Masquer la musique générée par l'IA</string>
-    <string name="block_ai_slop_artists_desc">Vérifiez les titres visibles avec YouTube Music. Les titres signalés comme ayant été générés par l'IA sont masqués sur la page d'accueil, dans la radio et dans les suggestions, et sont signalés par un badge « IA » dans vos playlists, votre bibliothèque et les résultats de recherche. Masquez également les artistes sur Override92/AiSList. La liste sous licence CC BY-NC 4.0 est mise à jour quotidiennement et fonctionne hors ligne.</string>
+    <string name="block_ai_slop_artists">Masquer la musique générée par IA</string>
+    <string name="block_ai_slop_artists_desc">Vérifiez les titres visibles avec YouTube Music. Les titres signalés comme ayant été générés par IA sont masqués sur la page d'accueil, dans la radio et dans les suggestions, et sont signalés par un badge « IA » dans vos playlists, votre bibliothèque et les résultats de recherche. Masquez également les artistes sur Override92/AiSList. La liste sous licence CC BY-NC 4.0 est mise à jour quotidiennement et fonctionne hors ligne.</string>
     <!-- Settings: Listen Together -->
     <string name="listen_together_entry_subtitle">Écoutez de la musique avec vos ami·e·s en temps réel.</string>
     <string name="listen_together_description">Écoutez de la musique avec vos ami·e·s en temps réel. Créez un salon ou rejoignez-en un avec un code.</string>
@@ -1684,7 +1684,7 @@
     <string name="crossfade_gapless_desc">Désactive le fondu enchainé dans les albums gapless</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Traductions</string>
-    <string name="lyrics_translation_ai_running">Traduction avec l'IA…</string>
+    <string name="lyrics_translation_ai_running">Traduction par IA…</string>
     <string name="lyrics_translation_ai_shown">Traduit par IA</string>
     <string name="lyrics_translation_ai_available">Activer pour traduire avec l'IA</string>
     <string name="lyrics_translation_ai_set_up">Configurer l'IA pour lire les paroles dans votre langue</string>
@@ -1692,7 +1692,7 @@
     <string name="lyrics_translation_hidden">Traduction prête. Activez-la pour l'afficher.</string>
     <string name="lyrics_translation_none">Ce titre n'a pas besoin de traduction</string>
     <string name="lyrics_translation_again">Retraduire</string>
-    <string name="lyrics_translation_again_description">Demander une nouvelle traduction à l'IA</string>
+    <string name="lyrics_translation_again_description">Demander une nouvelle traduction par IA</string>
     <string name="lyrics_romanize_title">Transcription</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Décalage des paroles</string>
@@ -2482,6 +2482,7 @@
     <string name="import_duplicate_playlist_title">Cette playlist existe déjà</string>
     <string name="import_duplicate_playlist_message">Une playlist nommée %1$s existe déjà et contient %2$d titres. Importer quand même ?</string>
     <string name="import_duplicate_playlist_import_anyway">Importer quand même</string>
+    <string name="import_duplicate_playlist_add_missing">Ajouter les titres manquants</string>
     <string name="import_duplicate_playlist_skip">Passer</string>
     <string name="import_action_start">Importer</string>
     <string name="import_action_choose_file">Sélectionnez un fichier</string>
@@ -2709,7 +2710,7 @@
     <string name="settings_storage_summary">%1$s utilisés • %2$s disponibles</string>
     <string name="new_badge">Nouveau</string>
     <string name="ai_badge">IA</string>
-    <string name="ai_badge_description">Marqué comme « généré par l'IA » par YouTube Music</string>
+    <string name="ai_badge_description">Marqué comme « généré par IA » par YouTube Music</string>
     <string name="live">EN DIRECT</string>
     <string name="application_failure_log_raw_description">Les évènements liés à la lecture et les erreurs de l'application sont enregistrés ici. Les évènements liés à l'interface ne sont pas inclus.</string>
     <string name="application_failure_log_raw_empty">Aucun évènement enregistré pour l'instant.</string>
