@@ -2493,6 +2493,7 @@
     <string name="import_duplicate_playlist_title">La lista ya existe</string>
     <string name="import_duplicate_playlist_message">Una lista de reproducción llamada %1$s ya existe con %2$d canciones. ¿Importar de todos modos?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar de todos modos</string>
+    <string name="import_duplicate_playlist_add_missing">Añadir canciones que faltan</string>
     <string name="import_duplicate_playlist_skip">Saltar</string>
     <string name="import_action_start">Iniciar importación</string>
     <string name="import_action_choose_file">Elegir archivo</string>
