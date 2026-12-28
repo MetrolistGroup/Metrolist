@@ -873,6 +873,7 @@ internal class IosPlaybackController(
                     pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
                     scope.launch { castManager.pause() }
                 } else {
+                    pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
                     player.pause()
                 }
             }

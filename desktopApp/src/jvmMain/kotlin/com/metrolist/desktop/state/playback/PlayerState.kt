@@ -1568,8 +1568,16 @@ object PlayerState {
             }
         }
         scope.launch {
-            combine(castManager.state, deviceConnect.state) { cast, _ -> cast.isConnected || deviceConnect.isFollowing }
-                .distinctUntilChanged()
+            combine(
+                castManager.state,
+                deviceConnect.state,
+                ListenTogetherState.listenTogetherManager.isInRoom,
+                ListenTogetherState.listenTogetherManager.role,
+            ) { cast, _, _, _ ->
+                cast.isConnected ||
+                    deviceConnect.isFollowing ||
+                    ListenTogetherState.listenTogetherManager.isGuestPlaybackLocked
+            }.distinctUntilChanged()
                 .collect { remote ->
                     if (remote) {
                         clearAutomaticSleepTimerPendingStart()
@@ -3534,6 +3542,7 @@ object PlayerState {
         key: Long,
         startPlayingOverride: Boolean? = null,
         requireActiveSession: Boolean = false,
+        explicitStart: Boolean = true,
     ) {
         val state = queue.state.value
         val index = state.entries.indexOfFirst { it.key == key }
@@ -3545,6 +3554,7 @@ object PlayerState {
             queueEntryKey = key,
             startPlayingOverride = startPlayingOverride,
             requireActiveSession = requireActiveSession,
+            explicitStart = explicitStart,
         )
     }
 
@@ -3587,6 +3597,7 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
         requireActiveSession: Boolean = false,
         mixingOrigin: String? = null,
+        explicitStart: Boolean = true,
     ) {
         if (expectedReplacementGeneration != null &&
             playbackReplacementGeneration != expectedReplacementGeneration
@@ -3609,6 +3620,7 @@ object PlayerState {
                 advanceGeneration = advanceGeneration,
                 expectedReplacementGeneration = expectedReplacementGeneration,
                 mixingOrigin = mixingOrigin,
+                explicitStart = explicitStart,
             )
             return
         }
@@ -3656,6 +3668,7 @@ object PlayerState {
             queueEntryKey = queueEntryKey,
             expectedReplacementGeneration = expectedReplacementGeneration,
             mixingOrigin = mixingOrigin,
+            explicitStart = explicitStart,
         )
     }
 
@@ -3874,6 +3887,7 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
         resumeCurrent: Boolean = false,
         mixingOrigin: String? = null,
+        explicitStart: Boolean = true,
     ) {
         clearPendingResumePrompt()
         cancelCrossfadeForManualAction()
@@ -3996,7 +4010,7 @@ object PlayerState {
                             }
                         }
                     if (played && commitPlaybackHistory(playableTrack)) {
-                        if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                        if (explicitStart && !startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
                             markAutomaticSleepTimerStart()
                         }
                         attachBackgroundVideoResource(playableTrack, generation)
@@ -4015,7 +4029,7 @@ object PlayerState {
                             }
                         }
                     if (played && commitPlaybackHistory(playableTrack)) {
-                        if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                        if (explicitStart && !startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
                             markAutomaticSleepTimerStart()
                         }
                         attachBackgroundVideoResource(playableTrack, generation)
@@ -4050,7 +4064,7 @@ object PlayerState {
                                 }
                             }
                         if (played && commitPlaybackHistory(liveTrack)) {
-                            if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                            if (explicitStart && !startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
                                 markAutomaticSleepTimerStart()
                             }
                             onTrackPlaybackStarted(liveTrack, resource, generation)
@@ -4426,6 +4440,7 @@ object PlayerState {
                     },
                 stopWithoutTarget = fromEOF || fromFailure,
                 canRepeatCurrent = fromEOF,
+                explicitStart = !fromEOF && !fromFailure && !fromListenTogether,
             )
         ) {
             return
@@ -4664,6 +4679,7 @@ object PlayerState {
         startPlaying: Boolean?,
         stopWithoutTarget: Boolean = false,
         canRepeatCurrent: Boolean = false,
+        explicitStart: Boolean = true,
     ): Boolean {
         if (!PlaybackNetworkStateStore.blocked.value || castManager.state.value.isConnected) return false
         val state = queue.state.value
@@ -4679,9 +4695,21 @@ object PlayerState {
                             ?.let(::playsFromStorage) == true
                 }
         when {
-            target == neighbor -> return false
-            target != null -> playQueueOccurrence(state.entries[target].key, startPlayingOverride = startPlaying)
-            stopWithoutTarget -> setPlaybackPlaying(false)
+            target == neighbor -> {
+                return false
+            }
+
+            target != null -> {
+                playQueueOccurrence(
+                    state.entries[target].key,
+                    startPlayingOverride = startPlaying,
+                    explicitStart = explicitStart,
+                )
+            }
+
+            stopWithoutTarget -> {
+                setPlaybackPlaying(false)
+            }
         }
         return true
     }
@@ -4711,7 +4739,11 @@ object PlayerState {
         if (!fromListenTogether && isListenTogetherGuest()) return
 
         if ((isLiveStream || currentPos <= 3_000L) && previousIndex != null &&
-            skipToSavedSong(backward = true, startPlaying = player.wantsPlayback.takeIf { fromListenTogether || fromRemoteControl })
+            skipToSavedSong(
+                backward = true,
+                startPlaying = player.wantsPlayback.takeIf { fromListenTogether || fromRemoteControl },
+                explicitStart = !fromListenTogether,
+            )
         ) {
             return
         }

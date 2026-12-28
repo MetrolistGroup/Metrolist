@@ -907,7 +907,12 @@ class MusicService :
                     val start =
                         automaticSleepTimerStart(
                             enabled = settings.automaticSleepTimerEnabled,
-                            timerActive = sleepTimerController.state.value.isActive,
+                            timerActive =
+                                sleepTimerController.state.value.isActive ||
+                                    (
+                                        pendingCastAutomaticTimer != null &&
+                                            sleepTimerController.revision == pendingCastAutomaticTimerRevision
+                                    ),
                             schedule = settings.automaticSleepTimerSchedule,
                             defaults = settings.sleepTimerDefaults,
                         ) ?: return@collect
