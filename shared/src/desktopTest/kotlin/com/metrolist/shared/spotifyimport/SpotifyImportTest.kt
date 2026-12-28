@@ -19,12 +19,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import meow.nyx.spotlib.LogLevel
 import meow.nyx.spotlib.PlaylistMeta
 import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
+import meow.nyx.spotlib.SpotifyException
 import meow.nyx.spotlib.SpotifySession
 import meow.nyx.spotlib.SpotifySessionExpiredException
 import meow.nyx.spotlib.TrackItem
@@ -62,7 +64,7 @@ class SpotifyImportTest {
     }
 
     @Test
-    fun `spotify tracks become metadata import tracks even when unavailable on spotify`() {
+    fun `spotify tracks keep unavailable songs and unsearchable local files`() {
         val tracks =
             SpotifyImportManager.tracksForImport(
                 listOf(
@@ -83,6 +85,7 @@ class SpotifyImportTest {
         assertEquals(
             listOf(
                 SpotifyImportManager.ImportTrack("Track title", "Artist one, Artist two", "Source album", 180),
+                SpotifyImportManager.ImportTrack("Local song", "", searchAllowed = false),
                 SpotifyImportManager.ImportTrack("Blocked song", "", "", null),
             ),
             tracks,
@@ -280,6 +283,40 @@ class SpotifyImportTest {
                 val oversized = manager.loadPlaylistsForImport(listOf(PlaylistMeta("oversized", "Oversized"))).playlists.single()
                 assertEquals(limit, oversized.tracks.size)
                 assertTrue(oversized.reachedTrackLimit)
+            } finally {
+                manager.close()
+            }
+        }
+
+    @Test
+    fun `large playlists load past empty entries and never pass off a shortened list as complete`() =
+        runBlocking {
+            var available = 850
+            val manager =
+                SpotifyImportManager({
+                    spotifyClient(playlistResponse = { request ->
+                        val variables =
+                            Json
+                                .parseToJsonElement((request.body as TextContent).text)
+                                .jsonObject
+                                .getValue("variables")
+                                .jsonObject
+                        val offset = variables.getValue("offset").jsonPrimitive.int
+                        // Removed songs can fill a whole page.
+                        val items =
+                            (offset until minOf(offset + 50, available)).joinToString(",") {
+                                if (it in 300 until 350) "null" else """{"name":"Track $it"}"""
+                            }
+                        respond("""{"data":{"playlistV2":{"content":{"totalCount":850,"items":[$items]}}}}""")
+                    })
+                })
+            try {
+                manager.authenticate("cookie")
+                val playlist = PlaylistMeta("big", "Big")
+                assertEquals(800, manager.loadPlaylist(playlist).tracks.size)
+                available = 400
+                val error = assertFailsWith<SpotifyException> { manager.loadPlaylist(playlist) }
+                assertFalse(error is SpotifySessionExpiredException)
             } finally {
                 manager.close()
             }

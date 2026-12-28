@@ -195,11 +195,7 @@ internal class DesktopPlaylistImportExecutor(
         coverUrl: String? = null,
         onUnresolved: (Int) -> Unit = {},
     ): ImportProgressState.Completed {
-        val tracks =
-            source.tracks.map {
-                PlaylistImportManager
-                    .CsvTrack(it.title, it.artist, null, album = it.album, durationSeconds = it.durationSeconds, isExplicit = it.isExplicit)
-            }
+        val tracks = source.tracks.map(SpotifyImportManager.ImportTrack::toCsvTrack)
         var matching =
             ImportProgressState.ResolvingTracks(
                 resolved = 0,
@@ -255,7 +251,7 @@ internal class DesktopPlaylistImportExecutor(
     }
 
     private suspend fun importFailureMessage(error: Exception): String =
-        if (error is ImportException) {
+        if (error is ImportException || error is PlaylistImportManager.IncompleteImportException) {
             importErrorMessage(error)
         } else {
             error.message ?: importFailed

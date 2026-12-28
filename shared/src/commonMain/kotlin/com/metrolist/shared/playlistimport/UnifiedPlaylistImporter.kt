@@ -95,6 +95,8 @@ sealed interface ImportProgressState {
         val existingPlaylistName: String,
         val existingPlaylistId: String,
         val trackCount: Int,
+        /** Adds only the missing songs to the existing playlist, or null when it cannot be edited. */
+        val continuation: PlaylistImportManager.Destination.EXISTING?,
     ) : ImportProgressState
 }
 
@@ -238,6 +240,7 @@ object UnifiedPlaylistImporter {
             existingPlaylistName = existing.name,
             existingPlaylistId = existing.id,
             trackCount = songCount,
+            continuation = existing.takeIf { it.isEditable }?.let(PlaylistImportManager.Destination::EXISTING),
         )
     }
 

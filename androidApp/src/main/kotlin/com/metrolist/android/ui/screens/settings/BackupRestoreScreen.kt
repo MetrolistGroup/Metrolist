@@ -125,12 +125,15 @@ import com.metrolist.shared.generated.resources.import_connect_deezer_account
 import com.metrolist.shared.generated.resources.import_connect_spotify_account
 import com.metrolist.shared.generated.resources.import_connect_tidal_account
 import com.metrolist.shared.generated.resources.import_destination_favorites
+import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_missing
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
+import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -563,6 +566,13 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         filePickerLauncher.launchSafely(context, playlistFileTypes)
     }
 
+    suspend fun showMissingTracks(completed: ImportProgressState.Completed) {
+        if (completed.unresolvedTracks.isEmpty()) return
+        val summary = getString(Res.string.import_error_details_summary, completed.unresolvedTracks.size)
+        val reason = if (completed.searchLimited) "\n" + getString(Res.string.import_error_search_limited) else ""
+        errorDetails = summary + reason to completed.unresolvedTracks
+    }
+
     fun startUnifiedImport(
         data: ImportedPlaylistData,
         destination: PlaylistImportManager.Destination,
@@ -587,9 +597,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 clearRetainedPreparationResult()
                 AndroidPlaylistImportTransfer
                     .start(context, playlistImportManager, data, targetTitle, destination)
+                    .onSuccess { showMissingTracks(it) }
                     .onFailure { error ->
-                        val message = importErrorMessage(error)
-                        errorDetails = message to emptyList()
+                        val missing = (error as? PlaylistImportManager.IncompleteImportException)?.missingTracks.orEmpty()
+                        errorDetails = importErrorMessage(error) to missing
                     }
             } finally {
                 isBusy = false
@@ -609,6 +620,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 clearRetainedPreparationResult()
                 AndroidPlaylistImportTransfer
                     .startBatch(context, playlistImportManager, imports)
+                    .onSuccess { showMissingTracks(it) }
                     .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
             } finally {
                 isBusy = false
@@ -1370,6 +1382,19 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 )
             },
             confirmButton = {
+                dup.continuation?.let { continuation ->
+                    TextButton(
+                        onClick = {
+                            val data = pendingImportData ?: return@TextButton
+                            duplicateWarning = null
+                            pendingDuplicateDestination = null
+                            startUnifiedImport(data, continuation)
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.import_duplicate_playlist_add_missing))
+                    }
+                }
                 TextButton(
                     onClick = {
                         val dest = pendingDuplicateDestination ?: return@TextButton

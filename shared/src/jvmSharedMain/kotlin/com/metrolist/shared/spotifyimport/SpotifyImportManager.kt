@@ -100,7 +100,7 @@ class SpotifyImportManager(
                 }
             persistSessionIfCurrent(active)
             val importTracks = tracksForImport(tracks.take(MAX_IMPORT_TRACKS))
-            check(importTracks.isNotEmpty()) { "The Spotify playlist has no importable tracks" }
+            check(importTracks.any { it.searchAllowed }) { "The Spotify playlist has no importable tracks" }
             LoadedPlaylist(
                 uri = playlist.uri,
                 name = playlist.name,
@@ -310,16 +310,29 @@ class SpotifyImportManager(
         val album: String = "",
         val durationSeconds: Long? = null,
         val isExplicit: Boolean? = null,
-    )
+        val searchAllowed: Boolean = true,
+    ) {
+        fun toCsvTrack() =
+            PlaylistImportManager.CsvTrack(
+                title,
+                artist,
+                null,
+                album = album,
+                durationSeconds = durationSeconds,
+                isExplicit = isExplicit,
+                searchAllowed = searchAllowed,
+            )
+    }
 
     companion object {
         private val sessionJson = Json { ignoreUnknownKeys = true }
         private const val MAX_IMPORT_TRACKS = 100_000
 
+        /** Local files stay in the list without a search, so that the import reports them as missing. */
         internal fun tracksForImport(tracks: List<TrackItem>): List<ImportTrack> =
             tracks
                 .filter { track ->
-                    track.type.equals("Track", ignoreCase = true) && !track.isLocal
+                    track.isLocal || track.type.equals("Track", ignoreCase = true)
                 }.mapNotNull { track ->
                     track.name.trim().takeIf(String::isNotBlank)?.let { title ->
                         ImportTrack(
@@ -328,6 +341,7 @@ class SpotifyImportManager(
                             track.album.orEmpty(),
                             track.durationMs?.div(1000),
                             track.explicit,
+                            searchAllowed = !track.isLocal,
                         )
                     }
                 }
@@ -357,6 +371,9 @@ fun ImportedPlaylistData.toLoadedPlaylist(
     uri = uri,
     name = name,
     image = image,
-    tracks = tracks.map { SpotifyImportManager.ImportTrack(it.title, it.artist, it.album, it.durationSeconds, it.isExplicit) },
+    tracks =
+        tracks.map {
+            SpotifyImportManager.ImportTrack(it.title, it.artist, it.album, it.durationSeconds, it.isExplicit, it.searchAllowed)
+        },
     reachedTrackLimit = false,
 )

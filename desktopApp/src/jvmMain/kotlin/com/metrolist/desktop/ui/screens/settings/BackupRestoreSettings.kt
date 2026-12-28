@@ -102,6 +102,7 @@ import com.metrolist.shared.generated.resources.import_connect_deezer_account
 import com.metrolist.shared.generated.resources.import_connect_spotify_account
 import com.metrolist.shared.generated.resources.import_connect_tidal_account
 import com.metrolist.shared.generated.resources.import_destination_favorites
+import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_missing
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
@@ -487,7 +488,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         }.onFailure { err ->
                             val failMsg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, err))
-                            errorDetails = failMsg to emptyList()
+                            errorDetails =
+                                failMsg to (err as? PlaylistImportManager.IncompleteImportException)?.missingTracks.orEmpty()
                         }
                 } catch (e: Exception) {
                     if (e !is CancellationException) {
@@ -1330,6 +1332,20 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 )
             },
             confirmButton = {
+                dup.continuation?.let { continuation ->
+                    TextButton(
+                        enabled = !isBusy,
+                        onClick = {
+                            val data = pendingImportData ?: return@TextButton
+                            duplicateWarning = null
+                            pendingDuplicateDestination = null
+                            startUnifiedImport(data, continuation)
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.import_duplicate_playlist_add_missing))
+                    }
+                }
                 TextButton(
                     enabled = !isBusy,
                     onClick = {

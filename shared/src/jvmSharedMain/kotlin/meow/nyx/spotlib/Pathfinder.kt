@@ -3,6 +3,7 @@ package meow.nyx.spotlib
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object Queries {
@@ -154,27 +155,31 @@ internal fun parseTrackItem(
     )
 }
 
-internal fun parseLikedSongsPage(page: JsonObject): Pair<List<TrackItem>, Int> {
-    val tracks =
+/** [received] also counts entries that hold no track, so that paging does not lose its place. */
+internal data class TrackPage(
+    val tracks: List<TrackItem>,
+    val received: Int,
+    val total: Int,
+)
+
+internal fun parseLikedSongsPage(page: JsonObject): TrackPage =
+    parseTrackPage(
         page
             .obj("data")
             ?.obj("me")
             ?.obj("library")
-            ?.obj("tracks") ?: return emptyList<TrackItem>() to 0
-    val items =
-        tracks.array("items").mapIndexedNotNull { index, item ->
-            (item as? JsonObject)?.let { parseTrackItem(it, index + 1) }
-        }
-    return items to (tracks["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
-}
+            ?.obj("tracks"),
+    )
 
-internal fun parsePlaylistContentsPage(page: JsonObject): Pair<List<TrackItem>, Int> {
-    val content = page.obj("data")?.obj("playlistV2")?.obj("content") ?: return emptyList<TrackItem>() to 0
-    val items =
-        content.array("items").mapIndexedNotNull { index, item ->
-            (item as? JsonObject)?.let { parseTrackItem(it, index + 1) }
-        }
-    return items to (content["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
+internal fun parsePlaylistContentsPage(page: JsonObject): TrackPage = parseTrackPage(page.obj("data")?.obj("playlistV2")?.obj("content"))
+
+private fun parseTrackPage(content: JsonObject?): TrackPage {
+    val items = content?.get("items") as? JsonArray ?: throw SpotifyException("Spotify returned a page without tracks")
+    return TrackPage(
+        tracks = items.mapIndexedNotNull { index, item -> (item as? JsonObject)?.let { parseTrackItem(it, index + 1) } },
+        received = items.size,
+        total = (content["totalCount"] as? JsonPrimitive)?.intOrNull ?: throw SpotifyException("Spotify returned no track count"),
+    )
 }
 
 internal fun parseProfile(page: JsonObject): AccountProfile {
