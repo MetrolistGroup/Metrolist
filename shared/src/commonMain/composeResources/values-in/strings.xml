@@ -7,6 +7,21 @@
     <!-- Bottom navigation -->
     <string name="home">Beranda</string>
     <string name="offline_mode">Mode offline</string>
+    <string name="offline_mode_off">Mati</string>
+    <string name="offline_mode_wifi_only">Wi-Fi saja</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist akan offline jika perangkat pakai data seluler.</string>
+    <string name="offline_mode_no_internet">Tak ada internet</string>
+    <string name="offline_mode_no_internet_desc">Putar lagu terdownload dan tercache saja. Perangkat di jaringan lokal tetap tersedia.</string>
+    <string name="offline_mode_sign_in">Login butuh internet. Matikan mode offline untuk lanjut.</string>
+    <string name="playback_error_offline_mode">Lagu ini tak disimpan di perangkat. Matikan mode offline untuk memutarnya.</string>
+    <string name="offline_mode_turn_off">Matikan</string>
+    <string name="offline_lyrics_download">Download lirik</string>
+    <string name="offline_lyrics_desc">Simpan lirik untuk lagu terdownload dan tercache sebelum kamu offline.</string>
+    <string name="offline_lyrics_progress">%1$d dari %2$d lagu diperiksa</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="other">Lirik untuk %1$d lagu disimpan</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Tak dapat mendownload lirik. Coba lagi.</string>
     <string name="songs">Lagu</string>
     <string name="artists">Artis</string>
     <string name="verified_artists">Artis terverifikasi</string>
@@ -34,6 +49,7 @@
     <string name="yesterday">Kemarin</string>
     <string name="this_week">Minggu ini</string>
     <string name="last_week">Minggu lalu</string>
+    <string name="edit_history_entry">Edit entri histori</string>
     <string name="remove_from_history">Hapus dari riwayat</string>
     <string name="most_viewed_videos">Video musik paling ditonton</string>
     <!-- Search -->
@@ -52,9 +68,11 @@
     <string name="downloaded_songs">Lagu yang diunduh</string>
     <!-- Button -->
     <string name="retry">Coba lagi</string>
+    <string name="retry_all">Ulang semua</string>
     <string name="shuffle">Acak</string>
     <string name="reset">Atur ulang</string>
     <string name="settings_reset_to_default">Atur ulang</string>
+    <string name="mix">Mix</string>
     <!-- Menu -->
     <string name="details">Rincian</string>
     <string name="edit">Ubah</string>
@@ -63,6 +81,7 @@
     <string name="pause">Jeda</string>
     <string name="play_next">Putar berikutnya</string>
     <string name="add_to_queue">Tambah ke antrean</string>
+    <string name="add_to_library">Tambah ke Koleksi</string>
     <string name="remove_from_library">Hapus dari koleksi</string>
     <string name="action_download">Unduh</string>
     <string name="download_notification_title">Mengunduh lagu</string>
@@ -84,12 +103,15 @@
     <string name="download_pause_all">Jeda semua</string>
     <string name="download_resume_all">Lanjutkan semua</string>
     <string name="download_cancel_all">Batalkan semua</string>
+    <string name="download_cancel_all_confirmation">Batalkan semua antrean download? Yang sudah selesai akan disimpan.</string>
     <string name="downloads_empty">Tidak ada unduhan yang sedang berjalan</string>
     <string name="downloads_empty_hint">Lagu yang Anda simpan untuk mendengarkan offline akan muncul di sini saat sedang mengunduh.</string>
     <string name="remove_download">Hapus unduhan</string>
     <string name="remove_all_downloads">Hapus semua unduhan</string>
     <string name="add_to_playlist">Tambah ke playlist</string>
+    <string name="artist_list_separator">, </string>
     <string name="view_artist">Lihat artis</string>
+    <string name="view_artists">Lihat artis</string>
     <string name="view_song_info">Lihat informasi lagu</string>
     <string name="view_album">Lihat album</string>
     <string name="refetch">Muat ulang</string>
@@ -97,6 +119,7 @@
     <string name="delete">Hapus</string>
     <string name="remove_from_queue">Hapus dari antrean</string>
     <string name="search_online">Cari online</string>
+    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Tanggal ditambahkan</string>
     <string name="sort_by_name">Nama</string>
@@ -108,6 +131,8 @@
     <string name="bitrate">Laju bit</string>
     <string name="sample_rate">Laju sampel</string>
     <string name="loudness">Kelantangan</string>
+    <string name="loudness_value">%1$s dB</string>
+    <string name="volume">Volume</string>
     <string name="file_size">Ukuran file</string>
     <string name="unknown">Tidak diketahui</string>
     <string name="copied">Disalin ke papan klip</string>
@@ -121,6 +146,7 @@
     <string name="lyrics_capability_unsynced">Belum disinkronkan</string>
     <string name="lyrics_youtube_captions">Caption YouTube</string>
     <string name="search_lyrics">Cari lirik</string>
+    <string name="lyrics_search_online_query">%1$s %2$s lirik</string>
     <string name="select_songs">Pilih lagu</string>
     <string name="edit_song">Ubah lagu</string>
     <string name="song_title">Judul lagu</string>
@@ -166,7 +192,14 @@
     <string name="sleep_timer_hour">Jam</string>
     <string name="sleep_timer_minute">Menit</string>
     <string name="sleep_timer_end_of_playlist">Di akhir playlist</string>
+    <string name="sleep_timer_finish_song">Sampai selesai</string>
+    <string name="sleep_timer_finish_song_description">Terus memutar sampai lagu terakhir</string>
+    <string name="sleep_timer_fade">Pudar keluar</string>
+    <string name="sleep_timer_fade_description">Kecilkan volume di menit terakhir</string>
+    <string name="sleep_timer_end_of_playlist_description">Timer tidur: akhir playlist</string>
+    <string name="stopping_at_end_of_playlist">Berhenti di akhir playlist</string>
     <string name="error_unknown">Terjadi kesalahan yang tidak diketahui</string>
+    <string name="external_activity_unavailable">Tak ada aplikasi yang dapat membuka, atau akses ditolak.</string>
     <!-- Player action -->
     <string name="action_like">Suka</string>
     <string name="repeat_mode_off">Mode ulangi nonaktif</string>
@@ -206,6 +239,7 @@
     <string name="persistent_queue_desc">Pulihkan antrean terakhir Anda saat aplikasi dimulai</string>
     <string name="auto_load_more">Tambahkan lagu serupa secara otomatis</string>
     <string name="auto_load_more_desc">Otomatis tambahkan lagu serupa ke antrean radio dan mix ketika lagunya mendekati akhir</string>
+    <string name="classic_recommendations">Rekomendasi klasik</string>
     <string name="skip_silence">Lewati keheningan</string>
     <string name="audio_normalization">Normalisasi audio</string>
     <string name="auto_skip_next_on_error">Lewati lagu berikutnya jika terjadi kesalahan</string>
