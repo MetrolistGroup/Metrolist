@@ -64,6 +64,13 @@ internal class CanvasLayers {
         }
     }
 
+    // A layer stays up until its replacement is ready, which a disallowed music video must not.
+    private fun dropMusicVideo(songId: String) {
+        fun CanvasLayer?.isDropped() = this?.songId == songId && source == CanvasContentSource.YOUTUBE_MUSIC_VIDEO
+        if (active.isDropped()) active = null
+        if (outgoing.isDropped()) outgoing = null
+    }
+
     fun select(
         song: SongUiModel?,
         platform: PlayerPlatform,
@@ -76,6 +83,10 @@ internal class CanvasLayers {
         val allFailedUrls = failedUrls + failed.filter { it.first in owners }.map { it.second }
         val appleUrl =
             song.appleMusicTallAnimatedCoverUrl?.takeIf { preferTall && it !in allFailedUrls } ?: song.appleMusicAnimatedCoverUrl
+        val allowsMusicVideo =
+            Settings.shared.musicVideoPlaybackEnabled &&
+                allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded, isListenTogetherGuest)
+        if (!allowsMusicVideo) dropMusicVideo(song.id)
         val url =
             selectAnimatedCoverUrl(
                 canvasUrl = song.spotifyAnimatedCoverUrl,
@@ -89,9 +100,6 @@ internal class CanvasLayers {
                 contentOrder = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder),
                 enabledSources =
                     CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).let {
-                        val allowsMusicVideo =
-                            Settings.shared.musicVideoPlaybackEnabled &&
-                                allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded, isListenTogetherGuest)
                         if (allowsMusicVideo) it else it - CanvasContentSource.YOUTUBE_MUSIC_VIDEO
                     },
             ) ?: return null

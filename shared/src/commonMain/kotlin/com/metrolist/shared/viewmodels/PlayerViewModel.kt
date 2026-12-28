@@ -617,9 +617,6 @@ class PlayerViewModel(
                     Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN,
                     Settings.shared.canvasEnabledSources,
                     Settings.shared.musicVideoPlaybackEnabled,
-                    Settings.shared.showPlayerVideoButton,
-                    Settings.shared.hideVideoSongs,
-                    isListenTogetherGuest,
                     Settings.shared.disableAnimatedArtworkOnMobileData,
                 )
             },
@@ -652,12 +649,26 @@ class PlayerViewModel(
             .onEach { translateLyricsAfterSettingsChange(it) }
             .launchIn(viewModelScope)
 
-        snapshotFlow { Settings.shared.youtubeCanvasQuality }
-            .distinctUntilChanged()
+        // These only affect the music video, so the other animated covers stay loaded.
+        snapshotFlow {
+            listOf(
+                Settings.shared.youtubeCanvasQuality,
+                Settings.shared.showPlayerVideoButton,
+                Settings.shared.hideVideoSongs,
+                isListenTogetherGuest,
+            )
+        }.distinctUntilChanged()
             .onEach {
                 val current = _uiState.value.currentSong ?: return@onEach
                 musicVideoCanvasFetch.invalidate()
-                _uiState.value = _uiState.value.copy(currentSong = current.copy(musicVideoCanvas = null))
+                _uiState.value =
+                    _uiState.value.copy(
+                        currentSong =
+                            current.copy(
+                                musicVideoCanvas = null,
+                                pendingCanvasSources = current.pendingCanvasSources - CanvasContentSource.YOUTUBE_MUSIC_VIDEO,
+                            ),
+                    )
                 playerConnection.currentSong.value?.let(::fetchMusicVideoCanvas)
             }.launchIn(viewModelScope)
     }
