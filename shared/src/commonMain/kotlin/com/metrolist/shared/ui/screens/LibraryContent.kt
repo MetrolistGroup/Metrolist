@@ -585,6 +585,7 @@ fun LibraryContent(
                     val reorderScrollConnection =
                         remember(reorderState) { LibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
                     DragScrollableGrid(
+                        desktopScrollbar = true,
                         columns = layout.columns,
                         state = scrollState,
                         modifier =

@@ -439,6 +439,7 @@ private fun SearchEmptyState(
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
@@ -738,6 +739,7 @@ private fun SearchSuggestionsList(
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier =
             modifier
@@ -1056,6 +1058,7 @@ private fun SearchResultsList(
     }
 
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier =
             modifier

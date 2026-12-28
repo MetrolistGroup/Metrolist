@@ -272,6 +272,7 @@ fun BrowseContent(
                         if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
+                        desktopScrollbar = true,
                         state = gridState,
                         columns = if (sectionPage) SectionGridCells else currentGridCells(),
                         modifier =
