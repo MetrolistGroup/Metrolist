@@ -68,6 +68,7 @@
     <string name="downloaded_songs">다운로드한 노래</string>
     <!-- Button -->
     <string name="retry">다시 시도</string>
+    <string name="retry_all">모두 다시 시도</string>
     <string name="shuffle">셔플</string>
     <string name="reset">초기화</string>
     <string name="settings_reset_to_default">기본값으로 초기화</string>
@@ -241,6 +242,9 @@
     <string name="classic_recommendations">이전 방식 추천</string>
     <string name="classic_recommendations_desc">내 재생 기록으로 빠른 선곡을 만들고, YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
     <string name="classic_recommendations_desc_desktop">YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
+    <string name="audio_output_device">오디오 출력 기기</string>
+    <string name="audio_output_system_default">시스템 기본값</string>
+    <string name="audio_output_disconnected">%1$s (연결 안 됨)</string>
     <string name="skip_silence">무음 건너뛰기</string>
     <string name="audio_normalization">오디오 음량 평준화</string>
     <string name="auto_skip_next_on_error">오류 발생 시 다음 곡으로 자동 건너뛰기</string>
@@ -1296,6 +1300,7 @@
     <string name="theme_mode_light">밝게</string>
     <string name="tv_sign_in_warning">리모컨으로는 Google 로그인 페이지를 사용하기 어려울 수 있습니다. 방향 패드로 입력란에 이동할 수 없으면 키보드나 마우스를 연결하세요.</string>
     <string name="unable_to_load_podcast">팟캐스트를 불러올 수 없습니다</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music에서 이 팟캐스트를 받지 못했습니다. 일부 팟캐스트는 로그인해야만 불러올 수 있습니다.</string>
     <string name="unable_to_update_podcast">팟캐스트를 업데이트할 수 없습니다</string>
     <string name="unavailable">사용할 수 없음</string>
     <string name="unknown_artist">알 수 없는 아티스트</string>
@@ -1314,6 +1319,7 @@
     <string name="library_sort_updated">업데이트 날짜</string>
     <string name="library_empty">보관함이 비어 있습니다</string>
     <string name="library_albums_liked_empty">좋아요 표시한 앨범이 없습니다. 보관함 노래의 앨범을 보려면 보관함을 선택하세요.</string>
+    <string name="library_artists_subscribed_empty">구독한 아티스트가 없습니다. 보관함 노래의 아티스트를 보려면 보관함을 선택하세요.</string>
     <string name="new_playlist">새 재생목록</string>
     <string name="new_label">신규</string>
     <string name="sort_options">정렬 옵션</string>
@@ -1493,6 +1499,15 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[베타]</string>
     <string name="crossfade">크로스페이드</string>
+    <string name="settings_mix_description">믹스 기능 소개, 켜는 방법, 전환 편집 방법</string>
+    <string name="settings_mix_about">믹스 기능 소개</string>
+    <string name="settings_mix_about_desc">믹스는 DJ처럼 노래의 끝부분을 다음 노래의 시작 부분과 섞어 자연스럽게 이어 줍니다. 비트를 맞출 수 있으면 맞추고, 맞출 수 없으면 짧은 크로스페이드로 재생합니다.</string>
+    <string name="settings_mix_turn_on">켜는 방법</string>
+    <string name="settings_mix_turn_on_desc">재생목록을 열고 상단이나 메뉴에서 믹스를 선택한 다음, 그 페이지에서 재생목록을 재생하세요. 믹스는 재생목록마다 따로 켜고 끌 수 있습니다.</string>
+    <string name="settings_mix_edit">전환 편집</string>
+    <string name="settings_mix_edit_desc">믹스가 켜져 있으면 재생목록의 노래 사이에 버튼이 표시됩니다. 버튼 이름은 “%1$s”이며, 전환을 변경하면 “%2$s”으로 바뀝니다. 버튼을 선택하면 전환 편집기가 열립니다.</string>
+    <string name="settings_mix_skipped">믹스가 적용되지 않는 경우</string>
+    <string name="settings_mix_skipped_desc">믹스는 재생목록을 원래 순서대로 재생할 때만 작동합니다. 셔플하거나, 다른 방식으로 정렬하거나, 검색 결과를 재생할 때는 작동하지 않습니다. 동영상 재생, 라이브 스트림, 대기열에 추가한 노래, 추천 노래, 같이 듣기에도 적용되지 않습니다.</string>
     <string name="automix_mobile_data">믹스에 모바일 데이터 사용</string>
     <string name="automix_mobile_data_confirm">캐시되지 않은 노래는 모바일 데이터로 한 번 더 다운로드됩니다.</string>
     <string name="mixing_enable">믹스</string>
@@ -2874,6 +2889,9 @@
     <string name="lyrics_editor_revert">제공업체 가사로 되돌리기</string>
     <string name="lyrics_editor_revert_message">이 노래에 대해 편집한 가사와 임시 저장본을 삭제할까요? 제공업체 가사로 돌아갑니다.</string>
     <string name="lyrics_editor_export">MLX JSON으로 내보내기/복사</string>
+    <string name="lyrics_editor_import">TTML, LRC 또는 JSON 가져오기</string>
+    <string name="lyrics_editor_import_error">이 가사를 가져오지 못했습니다. TTML, LRC 또는 MLX v2 JSON을 사용하세요.</string>
+    <string name="lyrics_editor_import_paste">또는 가사 붙여넣기</string>
     <string name="lyrics_editor_invalid_timestamp">%1$d번째 줄의 타임스탬프가 올바르지 않습니다. [mm:ss.cc] 형식을 사용하세요. 수정할 때까지 임시 저장본은 유지됩니다.</string>
     <string name="lyrics_editor_save_error">가사를 저장하지 못했습니다. 편집기를 나가기 전에 다시 시도하세요.</string>
     <string name="lyrics_editor_limit_error">가사가 지원 크기를 초과합니다. 임시 저장본은 유지됩니다. 내보내거나 동기화하기 전에 줄이세요.</string>
@@ -2997,6 +3015,7 @@
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">로드트립</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
