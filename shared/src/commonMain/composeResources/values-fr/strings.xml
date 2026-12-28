@@ -1140,7 +1140,7 @@
     <string name="history_also_delete_from_youtube">Supprimer aussi de YouTube</string>
     <string name="history_delete_item_title">Supprimer de l'historique ?</string>
     <string name="history_deleting_message">Suppression de l'élément de l'historique en cours…</string>
-    <string name="history_deleting_title">Retrait de l'historique</string>
+    <string name="history_deleting_title">Suppression de l'historique</string>
     <string name="history_empty">Aucun historique de lecture</string>
     <string name="history_just_now">À l'instant</string>
     <string name="history_no_search_results">Aucun résultat</string>
