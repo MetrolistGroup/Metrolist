@@ -190,6 +190,19 @@
           "com.sun.jna.platform.unix.LibC"
         ]
       }
+    },
+    {
+      "type": "sun.awt.dnd.SunDropTargetContextPeer",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "handleExitMessage",
+          "parameterTypes": [
+            "java.awt.Component",
+            "long"
+          ]
+        }
+      ]
     }
   ]
 }

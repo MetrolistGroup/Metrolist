@@ -4626,7 +4626,15 @@
     {
       "type": "com.sun.jna.platform.win32.ShellAPI",
       "jniAccessible": true,
-      "allPublicMethods": true
+      "allPublicMethods": true,
+      "fields": [
+        {
+          "name": "STRUCTURE_ALIGNMENT"
+        },
+        {
+          "name": "TYPE_MAPPER"
+        }
+      ]
     },
     {
       "type": {
@@ -4775,6 +4783,85 @@
       "type": "io.github.vinceglb.filekit.dialogs.platform.windows.jna.ShTypes$PROPERTYKEY",
       "allDeclaredFields": true,
       "allPublicConstructors": true
+    },
+    {
+      "type": "java.awt.SystemColor",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "updateSystemColors",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.IllegalStateException",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.awt.Win32GraphicsDevice",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "invalidate",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.awt.dnd.SunDropTargetContextPeer",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "handleExitMessage",
+          "parameterTypes": [
+            "java.awt.Component",
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.awt.windows.WDropTargetContextPeer",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "getFileStream",
+          "parameterTypes": [
+            "java.lang.String",
+            "long"
+          ]
+        },
+        {
+          "name": "getIStream",
+          "parameterTypes": [
+            "long"
+          ]
+        },
+        {
+          "name": "getWDropTargetContextPeer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.awt.windows.WFramePeer",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "keepOnMinimize"
+        }
+      ]
     }
   ],
   "resources": [
