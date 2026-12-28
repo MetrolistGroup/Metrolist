@@ -150,7 +150,10 @@ internal fun IosLoginScreen(
     val loginError = stringResource(Res.string.login_failed_with_error, genericError)
     val pageError = stringResource(Res.string.page_load_failed_with_error, genericError)
 
-    suspend fun finalizeLogin(authData: IosAuthData) {
+    suspend fun finalizeLogin(
+        authData: IosAuthData,
+        discoveredAccounts: List<AccountsListResponse.Account> = emptyList(),
+    ) {
         currentCoroutineContext().ensureActive()
         stage = IosLoginStage.COMPLETING
         try {
@@ -160,6 +163,7 @@ internal fun IosLoginScreen(
                     visitorData = authData.visitorData,
                     dataSyncId = authData.dataSyncId,
                     authUser = authData.authUser,
+                    discoveredAccounts = discoveredAccounts,
                 )
             ) {
                 errorMessage = loginError
@@ -197,7 +201,7 @@ internal fun IosLoginScreen(
                     stage = IosLoginStage.AUTHENTICATING
                     return@launch
                 }
-                finalizeLogin(authData.copy(dataSyncId = identity))
+                finalizeLogin(authData.copy(dataSyncId = identity), listOfNotNull(account))
                 return@launch
             }
             val availableAccounts =
@@ -227,7 +231,7 @@ internal fun IosLoginScreen(
 
                 AccountDiscoveryAction.COMPLETE_LOGIN -> {
                     val dataSyncId = singleAccountDataSyncId(authData.dataSyncId, availableAccounts)
-                    finalizeLogin(authData.copy(dataSyncId = dataSyncId))
+                    finalizeLogin(authData.copy(dataSyncId = dataSyncId), availableAccounts)
                 }
             }
         }

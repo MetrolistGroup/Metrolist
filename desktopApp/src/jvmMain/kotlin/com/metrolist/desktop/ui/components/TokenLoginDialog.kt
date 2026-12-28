@@ -34,15 +34,9 @@ fun TokenLoginDialog(
         ) {
             TokenLoginScreen(
                 onNavigateBack = close,
-                onCredentialsSaved = { credentials ->
+                onCredentialsSaved = {
                     saved = true
-                    AuthState.updateAuth(
-                        cookie = credentials.cookie,
-                        visitorData = credentials.visitorData,
-                        dataSyncId = credentials.dataSyncId,
-                        authUser = credentials.authUser,
-                        accountInfo = credentials.accountInfo,
-                    )
+                    AuthState.onCredentialsSaved()
                 },
             )
         }

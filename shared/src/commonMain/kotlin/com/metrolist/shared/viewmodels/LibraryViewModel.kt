@@ -3,6 +3,8 @@ package com.metrolist.shared.viewmodels
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
+import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.ArtistFilter
 import com.metrolist.shared.db.MusicDatabase
@@ -56,7 +58,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -579,6 +583,7 @@ class LibraryViewModel(
             _uiState.update { it.copy(isLoading = it.items.isEmpty(), isRefreshing = it.items.isNotEmpty(), error = false) }
             try {
                 val canReconcile = repository.canManagePlaylists()
+                if (canReconcile && pageId == null) requestDelegatedSessionResolution()
                 val musicResult = repository.getCompleteLibraryItemsResult(force = force)
                 val (podcastsResult, episodesResult) =
                     if (canReconcile) {
@@ -744,6 +749,8 @@ class LibraryViewModel(
                     }
             } catch (e: CancellationException) {
                 if (generation == refreshGeneration) _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
+                currentCoroutineContext().ensureActive()
+                if (repository.sessionSnapshot().isVisitorPublicationOf(bookmarkSnapshot.session)) pendingRefresh = true
                 throw e
             } catch (e: Exception) {
                 if (isCurrentRefresh()) {

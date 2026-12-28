@@ -12,8 +12,6 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.PlayerState
-import com.metrolist.innertubex.models.AccountInfo
-import com.metrolist.innertubex.utils.sanitizeCookieString
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.model.HomePageData
@@ -21,7 +19,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.ui.sanitizeAuthUser
 import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -47,43 +44,15 @@ object AuthState {
         }
     }
 
-    fun updateAuth(
-        cookie: String,
-        visitorData: String,
-        dataSyncId: String,
-        authUser: String = Settings.shared.innerTubeAuthUser,
-        accountInfo: AccountInfo? = null,
-        refreshData: Boolean = true,
-    ) {
-        val sanitizedCookie = sanitizeCookieString(cookie)
-        val sanitizedAuthUser = sanitizeAuthUser(authUser)
-        val accountChanged =
-            sanitizedCookie != Settings.shared.innerTubeCookie ||
-                dataSyncId != Settings.shared.dataSyncId ||
-                sanitizedAuthUser != Settings.shared.innerTubeAuthUser
-        val identity =
-            accountInfo ?: if (accountChanged) {
-                AccountInfo("", null, null, null)
-            } else {
-                AccountInfo(
-                    Settings.shared.accountName,
-                    Settings.shared.accountEmail,
-                    Settings.shared.accountChannelHandle,
-                    Settings.shared.accountThumbnail,
-                )
-            }
-        AuthManager().saveCredentials(sanitizedCookie, visitorData, dataSyncId, identity, sanitizedAuthUser)
-        profilePicUrl = identity.thumbnailUrl
+    fun onCredentialsSaved() {
+        profilePicUrl = Settings.shared.accountThumbnail
         SongLikeState.refreshLikesFromRemoteAsync()
-
         UiState.showSignIn = false
         UiState.showSwitchChannel = false
         fetchAccountInfo()
         PlayerState.refreshHistory()
-        if (refreshData) {
-            HomeState.fetchHomeData()
-            LibraryContentState.fetchLibraryData(force = true)
-        }
+        HomeState.fetchHomeData()
+        LibraryContentState.fetchLibraryData(force = true)
     }
 
     fun loadSession() {
