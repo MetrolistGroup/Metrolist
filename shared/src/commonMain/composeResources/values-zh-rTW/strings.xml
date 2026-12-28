@@ -17,6 +17,7 @@
     <string name="offline_mode_turn_off">關閉</string>
     <string name="offline_lyrics_download">下載歌詞</string>
     <string name="offline_lyrics_desc">離線前，請儲存已下載和快取歌曲的歌詞。</string>
+    <string name="offline_lyrics_progress">已檢查 %2$d 中的 %1$d 首歌</string>
     <plurals name="offline_lyrics_saved">
         <item quantity="other">已儲存 %1$d 首歌的歌詞</item>
     </plurals>
@@ -244,6 +245,7 @@
     <string name="classic_recommendations_desc_desktop">像 Metrolist 13 一樣依照順序接下來播放私人 YouTube 上的歌曲</string>
     <string name="audio_output_device">音訊輸出裝置</string>
     <string name="audio_output_system_default">系統預設</string>
+    <string name="audio_output_disconnected">%1$s（未連接）</string>
     <string name="skip_silence">跳過無聲片段</string>
     <string name="audio_normalization">音量標準化</string>
     <string name="auto_skip_next_on_error">發生錯誤時自動跳到下一首</string>
@@ -626,13 +628,17 @@
     <string name="automatic_backup_restore">用自動備份檔還原</string>
     <string name="automatic_backup_restore_empty">沒有自動備份檔。</string>
     <string name="automatic_backup_restore_desc">選擇一個自動備份檔進行還原。</string>
+    <string name="metrolist_merge_title">合併 Metrolist 備份</string>
     <string name="foreign_import_title">從其他 App 匯入</string>
     <string name="foreign_import_success">匯入了 %1$d 首歌，%2$d 個喜歡，%3$d 個播放清單跟 %4$d 次播放次數</string>
+    <string name="foreign_import_error_generic">無法匯入備份</string>
+    <string name="scrobble_tap_to_disconnect">點擊斷開連接</string>
     <string name="scrobble_connecting">連線中……</string>
     <string name="scrobble_connection_failed">連線失敗</string>
     <string name="lastfm_connect_account">連結你的 Last.fm 帳號</string>
     <string name="lastfm_connect_title">連結 Last.fm</string>
     <string name="listenbrainz_connect_title">連結 ListenBrainz</string>
+    <string name="listenbrainz_user_token">使用者 token</string>
     <string name="fetched_lyrics">已取得的歌詞</string>
     <string name="clear_fetched_lyrics">清除已取得的歌詞</string>
     <string name="clear_fetched_lyrics_description">從目前的歌詞提供者重新獲取歌詞。你自己的歌詞、你為歌曲選擇的歌詞以及歌詞偏移量將保留。</string>
@@ -646,16 +652,26 @@
     <string name="updates_shizuku_denied">未授權 Shizuku</string>
     <string name="updates_auto_install">自動安裝更新</string>
     <string name="scrobble_create_account">創建帳號</string>
+    <string name="scrobble_connected_as">已連接 %1$s</string>
+    <string name="sonosphere_token">Token</string>
     <string name="teal_connect_title">連結 Last.fm</string>
     <string name="teal_app_password">密碼</string>
     <string name="teal_invalid_credentials">檢查你的帳號名稱和密碼</string>
+    <string name="restore_stage_restarting_app">重啟應用程式</string>
     <!-- Settings: Content Filters -->
     <string name="hide_video_songs">隱藏影片歌曲</string>
+    <string name="hide_video_songs_desc">在搜尋結果和播放清單中隱藏歌曲的影片版本</string>
+    <string name="hide_non_musical_videos">隱藏非音樂影片</string>
     <string name="hide_non_musical_videos_desc">保留官方MV，隱藏其他影片，例如vlog和預告片</string>
     <string name="hide_podcasts">隱藏 Podcasts</string>
     <string name="hide_short_songs">隱藏過短歌曲</string>
+    <string name="minimum_song_duration">最短歌曲時長</string>
     <string name="block_ai_slop_artists">隱藏 AI 生成音樂</string>
     <!-- Settings: Listen Together -->
+    <string name="listen_together_entry_subtitle">跟朋友即時共享音樂。</string>
+    <string name="listen_together_description">跟朋友即時共享音樂。
+建立房間，或使用代碼加入房間</string>
+    <string name="listen_together_host_card_title">主持房間</string>
     <string name="listen_together_join_tab">加入</string>
     <string name="listen_together_enter_code_title">輸入房間號碼</string>
     <string name="listen_together_enter_code_hint">向你的朋友索取 8 位數房間號碼。</string>
@@ -664,14 +680,38 @@
     <string name="listen_together_username_required">使用者名稱必填</string>
     <string name="listen_together_copy_link">複製連結</string>
     <string name="listen_together_copy_code">複製房間號碼</string>
+    <string name="listen_together_leave">離開</string>
+    <string name="listen_together_guest_choice_title">共享聆聽</string>
+    <string name="listen_together_waiting_for_approval">等待房主批准……</string>
+    <string name="listen_together_host">房主</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <string name="listen_together_host_action">房主</string>
+    <string name="listen_together_transfer_host">轉讓房主</string>
     <!-- Settings: Player Style -->
     <string name="player_type">播放器類型</string>
     <string name="player_type_modern">現代</string>
     <string name="player_type_vintage">復古</string>
     <string name="player_type_expressive">活潑</string>
     <string name="player_type_classic">經典</string>
+    <string name="player_background_style">背景</string>
+    <string name="themed">主題</string>
+    <string name="slider_style">進度條樣式</string>
+    <string name="slider_standard">標準</string>
+    <string name="slider_standard_buffered">標準緩衝</string>
+    <string name="wavy">波浪</string>
+    <string name="slim">苗條</string>
+    <string name="playback_speed">播放速度</string>
     <string name="equalizer">等化器</string>
+    <plurals name="equalizer_profile_count">
+        <item quantity="other">%1$d 個個人檔案</item>
+    </plurals>
+    <string name="eq_disabled">停用</string>
+    <string name="no_profiles">沒有等化器資料</string>
+    <string name="import_profile">匯入資料</string>
+    <string name="edit_in_metroeq">編輯 MetroEQ</string>
+    <string name="system_equalizer">系統等化器</string>
+    <string name="import_from_file">從檔案匯入</string>
+    <string name="wizard_no_models">找不到模型</string>
     <string name="lyrics_timing_unsynced">未同步歌詞</string>
     <string name="lyrics_timing_line_synced">逐行同步歌詞</string>
     <string name="lyrics_timing_word_synced">逐字同步歌詞</string>
@@ -691,6 +731,7 @@
     <string name="updates_changelogs">更新日誌</string>
     <string name="updates_last_check">上次成功檢查更新</string>
     <string name="updates_pending_title">待更新</string>
+    <string name="updates_downloading_title">更新下載中</string>
     <string name="updates_installing_title">安裝更新</string>
     <string name="updates_installing_description">下載並安裝更新</string>
     <string name="updates_installing_prompt_description">如果出現系統更新提示，請確認。
@@ -732,6 +773,8 @@
     <string name="device_connect_paired">已配對</string>
     <string name="device_connect_pairing">配對中……</string>
     <string name="device_connect_waiting_approval">等待批准……</string>
+    <string name="device_connect_pair_title">與 %1$s 配對？</string>
+    <string name="device_connect_pair_code_accessibility">配對碼：%1$s</string>
     <string name="device_connect_forget">忘記</string>
     <string name="device_connect_offline">離線</string>
     <string name="device_connect_device_type_android_phone">Android 手機</string>
@@ -741,13 +784,42 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">未知設備</string>
     <string name="device_connect_picker_title">連接到裝置</string>
+    <string name="device_connect_server_port_auto">自動（隨機）</string>
+    <string name="device_connect_server_port_auto_active">自動（%1$d）</string>
     <!-- Crash report -->
     <!-- Side Menu -->
+    <string name="side_menu_welcome">歡迎使用 Metrolist</string>
     <!-- Android UI strings -->
+    <string name="add">新增</string>
+    <string name="add_a_song">新增歌曲</string>
+    <string name="added_song">已新增 %1$s</string>
     <string name="add_to_favorites">加入收藏</string>
+    <string name="ai_provider_group_services">翻譯服務</string>
+    <string name="ai_connection">w</string>
+    <string name="ai_models">模型</string>
+    <string name="ai_model_search">搜尋模型</string>
+    <string name="ai_model_show_all">顯示全部模型</string>
     <string name="openrouter_auth_instruction">貼上 OpenRouter 在瀏覽器中顯示的授權碼。</string>
     <string name="openrouter_auth_code">授權碼</string>
+    <string name="openrouter_sign_in_description">使用你的瀏覽器，或輸入 API 金鑰登入</string>
+    <string name="ai_test_connection">測試連線</string>
+    <string name="ai_test_connection_running">測試中……</string>
+    <string name="ai_test_connection_description">使用您目前的設定發送歌詞樣本請求</string>
+    <string name="ai_test_connection_success">連線成功。</string>
+    <string name="ai_test_connection_failed">連線失敗。檢查你的憑證與模型。</string>
+    <string name="ai_test_missing_credentials">測試前請先新增憑證。</string>
+    <string name="ai_test_detection_result">檢測：需翻譯 = %1$s</string>
+    <string name="ai_test_translation_result">範例翻譯：%1$s</string>
+    <string name="ai_api_key_label">API 金鑰</string>
     <string name="ai_translation_enable">翻譯歌詞</string>
+    <string name="ai_translation_mode_literal">翻譯</string>
+    <string name="ai_translation_mode_transcribed">轉錄</string>
+    <string name="device_language">裝置語言</string>
+    <string name="album">專輯</string>
+    <string name="album_link">專輯連結</string>
+    <string name="album_load_error">無法載入專輯</string>
+    <string name="album_no_songs">這張專輯裡沒有這首歌</string>
+    <string name="animated_gradient">動畫漸變</string>
     <string name="artist">藝人</string>
     <string name="artist_latest_release">最新發行</string>
     <string name="artist_link">藝人連結</string>
@@ -763,6 +835,15 @@
     <string name="clear_section">清除 %1$s</string>
     <string name="clear_selection">清除選擇</string>
     <string name="play_oldest_first">從最舊的開始播放</string>
+    <string name="deepl_api_key">DeepL API 金鑰</string>
+    <string name="delete_failed">刪除失敗</string>
+    <string name="delete_playlist">刪除播放清單</string>
+    <string name="delete_playlist_question">刪除播放清單？</string>
+    <string name="delete_selected_count">刪除（%1$d）</string>
+    <string name="deselect_all">取消全選</string>
+    <string name="discord_unknown_album">未知專輯</string>
+    <string name="disliked_song">不喜歡的歌曲</string>
+    <string name="dislike_song">不喜歡歌曲</string>
     <string name="error_occurred">發生錯誤</string>
     <string name="language_arabic">阿拉伯文</string>
     <string name="language_belarusian">白俄羅斯文</string>
@@ -781,11 +862,14 @@
     <string name="language_ukrainian">烏克蘭語</string>
     <string name="less_than_one_minute">不到一分鐘</string>
     <string name="library_cached_songs">快取歌曲</string>
+    <string name="remove_dislike">移除倒讚</string>
     <string name="remove_from_favorites">從收藏中移除</string>
     <string name="remove_from_recent_question">從最近觀看移除？</string>
     <string name="song_details">歌曲詳細資訊</string>
+    <string name="song_liked">你不喜歡這首歌</string>
     <string name="start_typing_to_search_music">開始輸入以搜尋 YouTube Music</string>
     <string name="subscribers">訂閱者</string>
+    <string name="unlike">倒讚</string>
     <string name="video">影片</string>
     <!-- Shared Compose UI -->
     <string name="top_period_all_time">所有時間</string>
@@ -1077,8 +1161,36 @@
     <string name="sponsorblock_skipped">已略過推廣片段</string>
     <string name="episode_played">已播放</string>
     <string name="lastfm_service_error">暫時無法登入 Last.fm。請稍後再試。</string>
+    <string name="settings_home_library">主頁與媒體庫</string>
+    <string name="artist_about_title">關於</string>
+    <string name="artist_monthly_audience">每月聽眾數</string>
+    <string name="total_views">總瀏覽次數</string>
+    <string name="artist_photo_uploaded">已上傳 %1$s</string>
+    <string name="playback_reconnecting">重新連接中……</string>
     <string name="play_alongside_other_apps">跟其他應用程式一起播放</string>
     <string name="play_alongside_other_apps_description">當其他應用程式播放音訊或使用麥克風時，音樂保持播放。 Metrolist 不會要求音訊焦點。</string>
+    <string name="playlist_removed_from_youtube">此播放清單已從 YouTube Music 下架，並已從您的音樂庫中移除。已下載的歌曲仍然可用。</string>
+    <string name="mini_player_cookie_artwork">餅乾形狀封面</string>
+    <string name="mini_player_shape_motion">播放時旋轉餅乾形狀封面</string>
+    <string name="mini_player_progress_overlay">封面進度條</string>
+    <string name="mini_player_artwork_playback">點擊封面播放或暫停</string>
+    <string name="mini_player_play_pause_button">播放/暫停按鈕</string>
+    <string name="statistics_continuous_mode">連續</string>
+    <string name="statistics_calendar_mode">日曆</string>
+    <string name="lyrics_provider_user">使用者</string>
+    <string name="lyrics_provider_user_description">你的編輯始終優先。請在歌詞編輯器中恢復使用提供者提供的歌詞。</string>
+    <string name="lyrics_editor_title">編輯 %1$s</string>
+    <string name="lyrics_editor_earlier">-0.5s</string>
+    <string name="lyrics_editor_later">+0.5s</string>
+    <string name="lyrics_editor_undo">撤銷</string>
+    <string name="lyrics_editor_redo">重做</string>
+    <string name="lyrics_editor_revert">恢復提供者歌詞</string>
+    <string name="lyrics_editor_export">從 MLX JSON 匯出</string>
+    <string name="lyrics_editor_import">匯入 TTML、LRC 或 JSON</string>
+    <string name="lyrics_editor_import_error">無法匯入歌詞。請使用 TTML、LRC 或 MLX v2 JSON 格式。</string>
+    <string name="lyrics_editor_import_paste">或貼上歌詞</string>
+    <string name="lyrics_editor_invalid_timestamp">第 %1$d 行的時間戳無效。請使用 [mm:ss.cc] 格式。您的草稿將保留，直到您進行更正。</string>
+    <string name="lyrics_editor_save_error">歌詞保存失敗。請在離開編輯器前重試。</string>
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">主題、字型與播放器外觀</string>
     <string name="settings_android_auto_overview">車用播放清單與快速加入的目標清單</string>
@@ -1143,7 +1255,32 @@
     <string name="settings_resume_prompt_summary">應用程式啟動時，在繼續播放已儲存的佇列前詢問</string>
     <string name="settings_player_layout_summary">變更封面與播放控制項的配置</string>
     <string name="settings_filter_q_summary">Q 控制所選濾波器的頻寬或共振</string>
+    <string name="ai_setup_title">設定 AI 歌詞翻譯</string>
+    <string name="ai_setup_browser_failed">無法開啟瀏覽器。請重試。</string>
+    <string name="ai_setup_sign_in_again">重新登入</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="wrapped">Metrolist 回顧</string>
+    <string name="wrapped_short">回顧</string>
+    <string name="wrapped_measured_time">實際聆聽時間</string>
+    <string name="wrapped_share_sync_failed">YouTube 重整失敗。</string>
+    <string name="wrapped_top_song">你的最愛歌曲</string>
+    <string name="wrapped_top_artist">你的最愛藝人</string>
+    <string name="wrapped_top_album">你的最愛專輯</string>
+    <string name="wrapped_listening_age_eyebrow">你的音樂年紀</string>
+    <string name="wrapped_minutes_listened">你聽了幾分鐘</string>
+    <string name="wrapped_home_body">回顧你這一年的音樂歷程並分享。</string>
+    <string name="car_lights_auto_connect">自動連接</string>
+    <string name="car_lights_status_off">未連接</string>
+    <string name="car_lights_status_waiting">等待 %1$s</string>
+    <string name="car_lights_status_connecting">正在連接 %1$s</string>
+    <string name="car_lights_status_connected">已連接 %1$s</string>
+    <string name="car_lights_searching">搜尋中……</string>
+    <string name="car_lights_disconnect">斷開連接</string>
+    <string name="car_lights_forget_description">停止與 %1$s 自動連接</string>
+    <string name="car_lights_grant_permission">授予藍牙權限</string>
+    <string name="car_lights_bluetooth_off">藍牙已關閉</string>
+    <string name="car_lights_turn_on_bluetooth">開啟藍牙</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
+    <string name="remote_api_allow_network">允許其他裝置</string>
 </resources>
