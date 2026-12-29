@@ -344,6 +344,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     val editablePlaylists = remember(playlists) { playlists.filter { it.isEditable } }
 
     var showBackupWarning by remember { mutableStateOf(false) }
+    var chooseDirectoryAfterWarning by remember { mutableStateOf(false) }
     var warningSeconds by remember { mutableIntStateOf(5) }
     var restoreFile by remember { mutableStateOf<File?>(null) }
     var automaticBackups by remember { mutableStateOf<List<File>>(emptyList()) }
@@ -654,14 +655,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         run {
                             val directoryPickerTitle = stringResource(Res.string.automatic_backup_directory)
                             val launchDirectoryPicker: () -> Unit = {
-                                val _ =
-                                    scope.launch {
-                                        pickDesktopDirectory(directoryPickerTitle)
-                                            ?.let { directory ->
-                                                appSettings.autoBackupDirectory = directory.path
-                                                DesktopAutomaticBackupScheduler.schedule()
-                                            }
-                                    }
+                                chooseDirectoryAfterWarning = true
+                                showBackupWarning = true
                             }
                             Material3SettingsItem(
                                 title = { Text(directoryPickerTitle) },
@@ -703,7 +698,10 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.create_backup)) },
                             description = { Text(stringResource(Res.string.create_backup_desc)) },
-                            onClick = { showBackupWarning = true },
+                            onClick = {
+                                chooseDirectoryAfterWarning = false
+                                showBackupWarning = true
+                            },
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.restore_backup)) },
@@ -875,25 +873,47 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
+                        val pickDir = chooseDirectoryAfterWarning
+                        chooseDirectoryAfterWarning = false
                         scope.launch {
-                            runCatching {
-                                saveDesktopFile(
-                                    title = createBackupDialogTitle,
-                                    suggestedName = defaultBackupFilename(backupFilenamePrefix),
-                                    extension = "zip",
-                                )
-                            }.onSuccess { selected ->
-                                val destination = selected ?: return@onSuccess
-                                val result = withContext(Dispatchers.IO) { DesktopBackupRestoreManager.backup(destination) }
-                                status = result.fold({ backupCreated }, { getString(Res.string.backup_failed, it.message ?: "") })
-                            }.onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
+                            if (pickDir) {
+                                try {
+                                    pickDesktopDirectory(getString(Res.string.automatic_backup_directory))
+                                        ?.let { directory ->
+                                            appSettings.autoBackupDirectory = directory.path
+                                            DesktopAutomaticBackupScheduler.schedule()
+                                        }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    status = getString(Res.string.could_not_open_file_picker, e.message ?: "")
+                                }
+                            } else {
+                                runCatching {
+                                    saveDesktopFile(
+                                        title = createBackupDialogTitle,
+                                        suggestedName = defaultBackupFilename(backupFilenamePrefix),
+                                        extension = "zip",
+                                    )
+                                }.onSuccess { selected ->
+                                    val destination = selected ?: return@onSuccess
+                                    val result = withContext(Dispatchers.IO) { DesktopBackupRestoreManager.backup(destination) }
+                                    status = result.fold({ backupCreated }, { getString(Res.string.backup_failed, it.message ?: "") })
+                                }.onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
+                            }
                         }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(
                         if (warningSeconds == 0) {
-                            stringResource(Res.string.create_backup)
+                            stringResource(
+                                if (chooseDirectoryAfterWarning) {
+                                    Res.string.automatic_backup_directory_choose
+                                } else {
+                                    Res.string.create_backup
+                                },
+                            )
                         } else {
                             stringResource(Res.string.create_backup_countdown, warningSeconds)
                         },

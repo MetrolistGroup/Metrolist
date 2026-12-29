@@ -337,6 +337,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var restoreError by remember { mutableStateOf<String?>(null) }
     var showBackupWarning by remember { mutableStateOf(false) }
     var shareBackupAfterWarning by remember { mutableStateOf(false) }
+    var chooseDirectoryAfterWarning by remember { mutableStateOf(false) }
     var warningSeconds by remember { mutableIntStateOf(5) }
 
     var showInputDialog by remember { mutableStateOf(false) }
@@ -472,7 +473,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         if (appSettings.customDownloadPath == previousDirectory) return
         if (isBusy || isListingAutomaticBackups || showAutomaticBackupPicker || automaticBackupToRestore != null) return
         applicationScope.launch(Dispatchers.IO) {
-            val _ = runCatching { appSettings.flush() }
+            val flushResult = runCatching { appSettings.flush() }
+            if (flushResult.isFailure) return@launch
             AutomaticBackupWorker.releaseUnusedSafGrant(
                 context = context.applicationContext,
                 directory = previousDirectory,
@@ -879,25 +881,36 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
-                        val fileName = "${defaultBackupFilename(backupFilenamePrefix)}.zip"
-                        if (shareBackupAfterWarning) {
-                            scope.launch {
-                                isBusy = true
-                                val shared = context.shareBackup(manager, fileName, shareBackupTitle)
-                                isBusy = false
-                                if (!shared) Toast.makeText(context, backupFailed, Toast.LENGTH_SHORT).show()
-                            }
+                        if (chooseDirectoryAfterWarning) {
+                            chooseDirectoryAfterWarning = false
+                            chooseDirectoryLauncher.launch(null)
                         } else {
-                            createBackupLauncher.launchSafely(context, fileName)
+                            val fileName = "${defaultBackupFilename(backupFilenamePrefix)}.zip"
+                            if (shareBackupAfterWarning) {
+                                scope.launch {
+                                    isBusy = true
+                                    val shared = context.shareBackup(manager, fileName, shareBackupTitle)
+                                    isBusy = false
+                                    if (!shared) Toast.makeText(context, backupFailed, Toast.LENGTH_SHORT).show()
+                                }
+                            } else {
+                                createBackupLauncher.launchSafely(context, fileName)
+                            }
                         }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
+                    val actionLabel =
+                        if (chooseDirectoryAfterWarning) {
+                            stringResource(Res.string.automatic_backup_directory_choose)
+                        } else {
+                            stringResource(Res.string.action_backup)
+                        }
                     Text(
                         if (warningSeconds == 0) {
-                            stringResource(Res.string.action_backup)
+                            actionLabel
                         } else {
-                            "${stringResource(Res.string.action_backup)} ($warningSeconds)"
+                            "$actionLabel ($warningSeconds)"
                         },
                     )
                 }
@@ -1991,7 +2004,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 }
                             } else {
                                 TextButton(
-                                    onClick = { chooseDirectoryLauncher.launch(null) },
+                                    onClick = {
+                                        chooseDirectoryAfterWarning = true
+                                        showBackupWarning = true
+                                    },
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Text(stringResource(Res.string.automatic_backup_directory_choose))
@@ -1999,7 +2015,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             }
                         },
                         enabled = appSettings.autoBackupEnabled,
-                        onClick = { chooseDirectoryLauncher.launch(null) },
+                        onClick = {
+                            chooseDirectoryAfterWarning = true
+                            showBackupWarning = true
+                        },
                     ),
                 ),
         )
@@ -2020,6 +2039,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             },
                         enabled = controlsEnabled,
                         onClick = {
+                            chooseDirectoryAfterWarning = false
                             shareBackupAfterWarning = false
                             showBackupWarning = true
                         },
@@ -2034,6 +2054,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             },
                         enabled = controlsEnabled,
                         onClick = {
+                            chooseDirectoryAfterWarning = false
                             shareBackupAfterWarning = true
                             showBackupWarning = true
                         },
