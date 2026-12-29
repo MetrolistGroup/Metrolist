@@ -1,18 +1,18 @@
 <ul>
-<li>Riproduzione di YouTube Music ultra rapida e senza interruzioni</li>
-<li>Supporto per l'accesso a YouTube Music, utilizzabile appieno anche senza login</li>
+<li>Riproduzione di YouTube Music fulminea e senza interruzioni</li>
+<li>Supporto per l'accesso a YouTube Music, utilizzabile appieno anche senza aver effettuato l'accesso</li>
 <li>Design Material 3 Expressive</li>
 <li>Discord Rich Presence, scrobbling tramite Last.fm e ListenBrainz</li>
 <li>Nessuna pubblicità</li>
 <li>Ascolta insieme ad altre persone online in tempo reale</li>
-<li>Trasmissione su Google Cast, F-Cast, dispositivi SONOS e tramite DLNA</li>
-<li>Importazione di backup e playlist da oltre 30 client e 6 servizi diversi</li>
+<li>Trasmissione su Google Cast, F-Cast, altoparlanti SONOS e tramite DLNA</li>
+<li>Importazione di backup e playlist da oltre 30 altri client e 6 servizi diversi</li>
 <li>Riconoscimento musicale tramite Shazam</li>
-<li>Provider per i testi personalizzato ad alta velocità, con supporto per traduzione e romanizzazione</li>
+<li>Provider di testi personalizzato e veloce, con traduzione e romanizzazione dei testi</li>
 <li>Tradotta in oltre 15 lingue</li>
 <li>Supporto per la riproduzione video</li>
 <li>Filtri avanzati per i contenuti</li>
 <li>Canvas da Apple Music, Spotify e YouTube Music</li>
 <li>Diversi stili di lettore, copertina, minilettore e sfondo tra cui scegliere</li>
-<li>... - …e molto altro ancora!</li>
+<li>... e molto altro ancora!</li>
 </ul>
