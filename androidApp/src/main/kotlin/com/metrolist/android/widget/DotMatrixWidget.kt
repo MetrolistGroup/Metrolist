@@ -70,7 +70,7 @@ internal fun createDotMatrixRemoteViews(
             val title = dotMatrixBitmap(dotTitle, (textWidth * density).roundToInt(), DOT_TITLE_PITCH_DP * density, lines, color)
             setImageViewBitmap(R.id.widget_dot_title, title)
             setContentDescription(R.id.widget_dot_title, state.title)
-            val dotTitleHeightDp = lines * 7 * DOT_TITLE_PITCH_DP + if (lines == 2) 3 * DOT_TITLE_PITCH_DP else 0f
+            val dotTitleHeightDp = title.height / density
             val showArtist = availableForText >= (dotTitleHeightDp + 7f + 11f * fontScale + 4f)
             setViewVisibility(R.id.widget_dot_artist, if (showArtist) View.VISIBLE else View.GONE)
         } else {
