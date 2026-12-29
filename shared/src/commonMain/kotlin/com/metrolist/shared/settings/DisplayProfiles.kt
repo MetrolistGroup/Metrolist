@@ -92,6 +92,8 @@ object DisplayProfiles {
 
     @Volatile var androidFontRestoreHandler: ((fontId: String, settings: Settings) -> Boolean)? = null
 
+    @Volatile var appFontAvailabilityCheck: ((FontOption) -> Boolean)? = null
+
     private val json =
         Json {
             ignoreUnknownKeys = true
@@ -206,15 +208,27 @@ object DisplayProfiles {
             ThemePaletteStyle.entries.firstOrNull { it.name == name }?.let { settings.themePaletteStyle = it }
         }
         val previousAppFont = settings.appFont
-        snapshot.appFont?.let { name ->
-            FontOption.entries.firstOrNull { it.name == name }?.let { settings.appFont = it }
+        val requestedAppFont =
+            snapshot.appFont?.let { name -> FontOption.entries.firstOrNull { it.name == name } }
+        val availabilityCheck = appFontAvailabilityCheck
+        val appFontAvailable =
+            requestedAppFont == null ||
+                requestedAppFont == FontOption.SYSTEM ||
+                availabilityCheck == null ||
+                availabilityCheck(requestedAppFont)
+        var nextAppFont = if (appFontAvailable) requestedAppFont ?: previousAppFont else previousAppFont
+        if (!appFontAvailable) {
+            unavailableAndroidFontId = requestedAppFont.name
         }
         snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let { fontId ->
             val handler = androidFontRestoreHandler
             when {
-                fontId.isEmpty() && settings.appFont == FontOption.GOOGLE_SANS && handler != null -> {
+                fontId.isEmpty() && nextAppFont == FontOption.GOOGLE_SANS && handler != null -> {
                     if (!handler(GOOGLE_SANS_ANDROID_FONT_ID, settings)) {
                         unavailableAndroidFontId = GOOGLE_SANS_ANDROID_FONT_ID
+                        nextAppFont = previousAppFont
+                    } else {
+                        settings.androidActiveFontId = fontId
                     }
                 }
                 fontId.isEmpty() || fontId == SYSTEM_ANDROID_FONT_ID -> {
@@ -225,11 +239,12 @@ object DisplayProfiles {
                 }
                 !handler(fontId, settings) -> {
                     unavailableAndroidFontId = fontId
+                    nextAppFont = previousAppFont
                 }
             }
         }
-        if (unavailableAndroidFontId != null) {
-            settings.appFont = previousAppFont
+        if (nextAppFont != settings.appFont) {
+            settings.appFont = nextAppFont
         }
         snapshot.multilineSongTitles?.let { settings.multilineSongTitles = it }
         snapshot.densityScaleFactor?.let { settings.densityScaleFactor = it }

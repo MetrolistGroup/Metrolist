@@ -112,6 +112,8 @@ object DesktopFontManager {
 
     fun installedOptions(): Set<FontOption> = downloadableOptions.filterTo(mutableSetOf(), ::isDownloaded)
 
+    fun isAvailable(option: FontOption): Boolean = option == FontOption.SYSTEM || isDownloaded(option)
+
     /** Family name of the imported font, or null when none is installed. */
     fun customFontName(): String? {
         val directory = restoredFontDirectory(FontOption.CUSTOM)
