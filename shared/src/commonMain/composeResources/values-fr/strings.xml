@@ -318,8 +318,8 @@
     <string name="apple_music_artist_video_quality_title">Qualité vidéo du profil de l'artiste</string>
     <string name="apple_music_artist_video_quality_description">Choisissez la résolution maximale pour les vidéos animées de profil d'artiste</string>
     <string name="youtube_canvas_quality">Qualité des canvas YouTube</string>
-    <string name="youtube_canvas_quality_desc">Résolution des clips vidéos de YouTube utilisés comme canvas d’arrière-plan pendant la lecture</string>
-    <string name="youtube_video_canvas">Canvas vidéo YouTube</string>
+    <string name="youtube_canvas_quality_desc">Résolution des vidéos YouTube utilisées en arrière-plan Canvas pendant la lecture</string>
+    <string name="youtube_video_canvas">Canvas des vidéos YouTube</string>
     <string name="play_music_videos">Lire les clips musicaux</string>
     <string name="player_canvas_desc">Lire les vidéos Spotify et YouTube Canvas en arrière-plan du lecteur agrandi lorsqu'elles sont disponibles. Cela nécessite davantage d'espace de stockage et de données mobiles.</string>
     <string name="enable_animated_covers">Pochettes animées</string>
@@ -1298,6 +1298,8 @@
     <string name="skip">Passer</string>
     <string name="skipped_duplicate">Doublon ignoré</string>
     <string name="small_album_art">Petite pochette d'album</string>
+    <string name="show_album_art">Afficher la pochette de l'album</string>
+    <string name="show_canvas">Afficher le Canvas</string>
     <string name="solid_black">Noir</string>
     <string name="song_already_in_playlist">%1$s figure déjà dans cette playlist.</string>
     <string name="song_already_in_named_playlist">%1$s se trouve déjà dans %2$s.</string>
