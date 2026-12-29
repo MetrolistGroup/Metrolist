@@ -7,7 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">Accueil</string>
     <string name="offline_mode">Hors ligne</string>
-    <string name="offline_mode_desc">Désactiver les données mobiles et l'accès internet de Metrolist.</string>
+    <string name="offline_mode_desc">Désactiver les données mobiles ou l'accès internet de Metrolist.</string>
     <string name="offline_mode_off">Désactivé</string>
     <string name="offline_mode_wifi_only">Wi-Fi uniquement</string>
     <string name="offline_mode_wifi_only_desc">Metrolist se déconnecte lorsque votre appareil utilise les données mobiles.</string>
@@ -1109,11 +1109,11 @@
     <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
     <string name="done">Valider</string>
-    <string name="download_not_found">Téléchargements introuvables</string>
+    <string name="download_not_found">Téléchargement introuvable</string>
     <string name="drag_to_reorder">Faites glisser pour réorganiser</string>
     <string name="duplicate_song">Titre en double</string>
     <string name="duration">Durée</string>
-    <string name="edit_song_description">Modifier le nom et l'artiste</string>
+    <string name="edit_song_description">Modifier le nom du titre et l'artiste</string>
     <string name="episode">Épisode</string>
     <string name="episode_actions">Actions liées à l'épisode</string>
     <string name="error_occurred">Une erreur est survenue</string>
@@ -1912,6 +1912,7 @@
     <string name="account_logout_confirm">Se déconnecter ?</string>
     <string name="account_logout_message">Vous allez être déconnecté de votre compte YouTube Music sur cet appareil. Les contenus téléchargés et locaux resteront disponibles.</string>
     <string name="account_sign_in">Se connecter</string>
+    <string name="account_windows_restore_pending">Metrolist réessaie de restaurer vos identifiants enregistrés. Si Windows ne parvient toujours pas à les déchiffrer lors de votre prochaine connexion, Metrolist les sauvegardera et créera un nouveau fichier.</string>
     <string name="account_keyring_required">Déverrouillez votre trousseau système pour restaurer votre compte.</string>
     <string name="account_linux_keyring_required">Pour restaurer votre compte, installez secret-tool (libsecret) et déverrouillez votre trousseau.</string>
     <string name="account_keyring_save_required">Déverrouillez ou créez un trousseau système pour stocker vos identifiants de compte en toute sécurité.</string>
