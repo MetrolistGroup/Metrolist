@@ -87,7 +87,9 @@ internal fun createMiniPlayerRemoteViews(
             return@apply
         }
 
-        val compactHeight = height < MINI_COMPACT_HEIGHT_DP
+        val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+        val titleMinHeight = 12f + 38f + 2f + 16f * fontScale
+        val compactHeight = cardHeight < titleMinHeight
         val vPadPx = ((if (compactHeight) MINI_COMPACT_CONTENT_PADDING_DP else MINI_CONTENT_PADDING_DP) * density).roundToInt()
         val hPadPx = (MINI_HORIZONTAL_PADDING_DP * density).roundToInt()
         setViewPadding(R.id.widget_mini_content, hPadPx, vPadPx, hPadPx, vPadPx)
@@ -95,12 +97,13 @@ internal fun createMiniPlayerRemoteViews(
         setImageViewBitmap(R.id.widget_mini_artwork, getCookie9Bitmap(source))
         setImageViewBitmap(R.id.widget_mini_play_background, cookie12MaskBitmap())
 
-        val showTitle = width >= MINI_TITLE_MIN_WIDTH_DP && !compactHeight
+        val showMedium = width >= MINI_TITLE_MIN_WIDTH_DP
         val showFull = width >= MINI_FULL_MIN_WIDTH_DP
+        val showTitle = showMedium && !compactHeight
         setViewVisibility(R.id.widget_mini_title, if (showTitle) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.widget_mini_shuffle, if (showFull) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.widget_mini_previous, if (showTitle) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.widget_mini_like, if (showTitle) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_mini_previous, if (showMedium) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_mini_like, if (showMedium) View.VISIBLE else View.GONE)
 
         val header =
             if (showFull && state.artist.isNotBlank()) {
