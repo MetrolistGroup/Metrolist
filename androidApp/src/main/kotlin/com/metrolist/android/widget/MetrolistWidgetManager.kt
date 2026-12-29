@@ -687,6 +687,7 @@ class MetrolistWidgetManager(
             createExpressiveRemoteViews(pillArt.takeIf { layout.shows(WidgetContent.ARTWORK) }, controls, schemes).apply {
                 applySquarePadding(width, height)
                 val density = context.resources.displayMetrics.density
+                val buttonSize = expressiveButtonSize(contentSize, groups.sumOf { it.size })
                 val playPx = (expressivePlayPadding(contentSize) * density).roundToInt()
                 setViewPadding(R.id.widget_play_pause, playPx, playPx, playPx, playPx)
                 bindWidgetButtons(
@@ -697,7 +698,8 @@ class MetrolistWidgetManager(
                     schemes = schemes,
                     size = WidgetButtonSize.SCALED,
                     colors = WidgetButtonColors.Tertiary,
-                    iconPadding = (expressiveButtonPadding(contentSize, groups.sumOf { it.size }) * density).roundToInt(),
+                    iconPadding = (expressiveButtonPadding(buttonSize) * density).roundToInt(),
+                    groupInset = ((expressiveRowHeight(contentSize) - buttonSize) * density / 2).roundToInt(),
                 )
             }
         }.create()

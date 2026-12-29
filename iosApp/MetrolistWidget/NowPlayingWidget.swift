@@ -457,7 +457,9 @@ struct ExpressivePlayerWidgetView: View {
                     }
                     .background {
                         if group.count > 1 {
+                            // As tall as the scalloped buttons beside it.
                             Capsule().fill(theme.secondaryContainer)
+                                .aspectRatio(CGFloat(group.count), contentMode: .fit)
                         }
                     }
                 }

@@ -15,6 +15,7 @@ import com.metrolist.shared.widget.WidgetControl
 import com.metrolist.shared.widget.WidgetControlGroups
 
 private const val BUTTON_GAP_DP = 6
+private const val WIDE_PLAY_UNIT_DP = 44
 private const val DISABLED_ALPHA = 97
 
 /** One layout per button size, because RemoteViews cannot resize views before API 31. */
@@ -25,7 +26,7 @@ internal enum class WidgetButtonSize(
     SMALL(R.layout.widget_button_small, 32),
     MEDIUM(R.layout.widget_button_medium, 40),
     LARGE(R.layout.widget_button_large, 48),
-    FILL(R.layout.widget_button_fill, 44),
+    FILL(R.layout.widget_button_fill, 36),
     ROUND(R.layout.widget_button_round, 38),
     TRANSPORT(R.layout.widget_button_round, 28),
     SCALED(R.layout.widget_button_scaled, 34),
@@ -39,7 +40,7 @@ internal enum class WidgetButtonSize(
     fun fitsWidePlay(
         count: Int,
         space: Int,
-    ): Boolean = (count + 1) * minWidth + (count - 1) * BUTTON_GAP_DP <= space
+    ): Boolean = (count + 1) * WIDE_PLAY_UNIT_DP + (count - 1) * BUTTON_GAP_DP <= space
 }
 
 internal class WidgetButtonColors(
@@ -60,7 +61,8 @@ internal class WidgetButtonColors(
 
 /**
  * Replaces the children of [containerId] with [groups]. Buttons in one group share a background, and
- * [iconPadding] in px sizes the icons of [WidgetButtonSize.SCALED].
+ * [iconPadding] in px sizes the icons of [WidgetButtonSize.SCALED]. [groupInset] in px keeps its shared backgrounds as tall as
+ * the buttons that stand alone.
  */
 internal fun RemoteViews.bindWidgetButtons(
     context: Context,
@@ -73,6 +75,7 @@ internal fun RemoteViews.bindWidgetButtons(
     widePlay: Boolean = false,
     showPlayLabel: Boolean = false,
     iconPadding: Int = 0,
+    groupInset: Int = 0,
 ) {
     removeAllViews(containerId)
     groups.forEachIndexed { groupIndex, group ->
@@ -91,6 +94,7 @@ internal fun RemoteViews.bindWidgetButtons(
             }
             if (size == WidgetButtonSize.SCALED) {
                 button.setViewPadding(R.id.widget_button_icon, iconPadding, iconPadding, iconPadding, iconPadding)
+                button.setViewPadding(R.id.widget_button_group, 0, groupInset, 0, groupInset)
             }
             addView(containerId, button)
         }

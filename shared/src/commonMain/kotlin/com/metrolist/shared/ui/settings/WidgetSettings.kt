@@ -183,12 +183,19 @@ internal fun SettingsUiRegistryBuilder.registerWidgetSettings(host: SharedSettin
             tone = SettingsTone.PURPLE,
             preview = { modifier -> WidgetPreviewPane(kind, previews, modifier) },
         ) {
+            val resetTitle = stringResource(Res.string.widget_settings_reset)
+
+            fun SettingsGroupRegistryBuilder.reset() =
+                action(id = "reset", title = resetTitle, enabled = layout != kind.defaultLayout) {
+                    settings.setWidgetLayout(kind, kind.defaultLayout)
+                }
             group("buttons", stringResource(Res.string.widget_settings_buttons)) {
                 custom(
                     id = "buttons",
                     title = stringResource(Res.string.widget_settings_buttons),
                     description = stringResource(kind.buttonsDescription),
                 ) { onChanged -> WidgetButtonsSetting(kind, onChanged) }
+                if (kind.contents.isEmpty()) reset()
             }
             if (kind.contents.isNotEmpty()) {
                 group("content", stringResource(Res.string.widget_settings_content)) {
@@ -207,14 +214,8 @@ internal fun SettingsUiRegistryBuilder.registerWidgetSettings(host: SharedSettin
                             )
                         }
                     }
+                    reset()
                 }
-            }
-            group("reset", "") {
-                action(
-                    id = "reset",
-                    title = stringResource(Res.string.widget_settings_reset),
-                    enabled = layout != kind.defaultLayout,
-                ) { settings.setWidgetLayout(kind, kind.defaultLayout) }
             }
         }
     }

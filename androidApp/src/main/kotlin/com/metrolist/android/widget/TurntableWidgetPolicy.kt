@@ -20,7 +20,10 @@ internal fun expressiveRowHeight(contentSize: Int): Float = ((contentSize - 8) /
 
 internal fun expressivePlayPadding(contentSize: Int): Float = expressiveRowHeight(contentSize) * (1f - 34f / 72f) / 2f
 
-internal fun expressiveButtonPadding(
+/** The side of the square each of the [buttons] in the lower row is drawn in. */
+internal fun expressiveButtonSize(
     contentSize: Int,
     buttons: Int,
-): Float = minOf(expressiveRowHeight(contentSize), contentSize.toFloat() / buttons.coerceAtLeast(1)) * (1f - 28f / 72f) / 2f
+): Float = minOf(expressiveRowHeight(contentSize), contentSize.toFloat() / buttons.coerceAtLeast(1))
+
+internal fun expressiveButtonPadding(buttonSize: Float): Float = buttonSize * (1f - 28f / 72f) / 2f
