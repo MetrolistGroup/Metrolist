@@ -58,6 +58,9 @@ private const val BRIDGE_FREE_SPACE_RESERVE_BYTES = 512L * 1024L * 1024L
 // The gain curve is evaluated once per block and interpolated inside it.
 private const val BRIDGE_GAIN_BLOCK_FRAMES = 480
 
+// The first moments that a decoder returns from the middle of a song are off, which can be heard right at the switch.
+private const val DECODER_WARM_UP_SECONDS = 0.5
+
 /** Where a song's audio can be read from: a bridge file, a downloaded file or a playback capture. */
 internal class IosCrossfadeBridgeSource(
     val resource: PlaybackResource?,
@@ -201,17 +204,20 @@ internal suspend fun decodePcm(
     }
 }
 
+/** Decodes [maxSeconds] from [fromSeconds] on, and a little before that. */
 internal suspend fun decodeTail(
     url: NSURL,
     fromSeconds: Double,
     maxSeconds: Double,
 ): IosCrossfadeTail? =
     withContext(Dispatchers.IO) {
-        val tail = FloatArray(((maxSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).toInt() + 1) * BRIDGE_CHANNELS)
+        val warmUpSeconds = minOf(DECODER_WARM_UP_SECONDS, fromSeconds)
+        val tailSeconds = warmUpSeconds + maxSeconds
+        val tail = FloatArray(((tailSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).toInt() + 1) * BRIDGE_CHANNELS)
         var filled = 0
         var tailStart = Double.NaN
         val decoded =
-            decodePcm(url, fromSeconds, maxSeconds) { startSeconds, samples, count ->
+            decodePcm(url, fromSeconds - warmUpSeconds, tailSeconds) { startSeconds, samples, count ->
                 tailStart = startSeconds
                 val copied = minOf(count, tail.size - filled)
                 samples.copyInto(tail, filled, 0, copied)

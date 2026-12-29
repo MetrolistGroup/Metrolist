@@ -51,9 +51,6 @@ import kotlin.math.roundToLong
 
 private const val PCM_LOADER_CHUNK_BYTES = 256L * 1024L
 private const val PCM_ENDING_SECONDS = 1.0
-
-// The first moments that a decoder returns from the middle of a song are off.
-private const val PCM_WARM_UP_SECONDS = 0.5
 private const val PCM_FAILED = -1L
 
 /**
@@ -111,8 +108,7 @@ internal class IosPcmSong(
             if (!writeWavHeader(output, frames) || fflush(output) != 0 || ftruncate(fileno(output), totalBytes) != 0) return false
             // The player reads the end of the file before it starts.
             val endingSeconds = (seconds - PCM_ENDING_SECONDS).coerceAtLeast(0.0)
-            val warmUpSeconds = minOf(PCM_WARM_UP_SECONDS, endingSeconds)
-            val ending = decodeTail(url, endingSeconds - warmUpSeconds, warmUpSeconds + PCM_ENDING_SECONDS)
+            val ending = decodeTail(url, endingSeconds, PCM_ENDING_SECONDS)
             if (ending != null) {
                 val endingFrame = (ending.startSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).roundToLong()
                 if (!write(output, ending.samples, ending.frames * BRIDGE_CHANNELS, endingFrame, frames)) return false
