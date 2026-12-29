@@ -1908,8 +1908,34 @@
     <string name="shortcut_volume_step">زيادة / خفض الصوت خطوة</string>
     <string name="shortcut_mute_unmute">كتم / إلغاء الكتم</string>
     <string name="shortcut_toggle_video">تبديل وضع الفيديو / العارض</string>
+    <string name="shortcut_toggle_fullscreen_video">تبديل ملء شاشة الفيديو</string>
+    <string name="shortcut_toggle_captions">تبديل التسميات التوضيحية / الترجمة</string>
+    <string name="shortcut_open_search">فتح البحث</string>
+    <string name="shortcut_toggle_lyrics">تبديل لوحة الكلمات / الدُرج</string>
+    <string name="shortcut_toggle_queue">تبديل لوحة قائمة التشغيل / الدُرج</string>
+    <string name="shortcut_toggle_device_connect">تبديل لوحة اتصال الأجهزة</string>
+    <string name="shortcut_open_settings">فتح الإعدادات</string>
+    <string name="shortcut_toggle_shortcuts">تبديل جدول الاختصارات</string>
+    <string name="shortcut_developer_log">عارض سجل المطوّرين</string>
+    <string name="shortcut_dismiss_dialogs">إغلاق الحوارات أو ملء الشاشة</string>
     <!-- Desktop player & lyrics menu -->
+    <string name="add_romanization_below_lyrics">إضافة نقل صوتي أسفل الكلمات</string>
+    <string name="allow_song_to_be_liked_again">السماح بالإعجاب بهذه الأغنية مجددًا</string>
+    <string name="display_gaps_between_sections">عرض فواصل بين أقسام الكلمات</string>
+    <string name="downloading_percent">جارٍ التنزيل… %1$d%2$s</string>
+    <string name="follow_agent_positioning_hints">اتّباع إرشادات تمركز الوكيل</string>
+    <string name="hide_lyrics">إخفاء الكلمات</string>
+    <string name="hide_queue">إخفاء قائمة التشغيل</string>
+    <string name="lyrics_menu">قائمة الكلمات</string>
+    <string name="make_available_offline">إتاحة التشغيل دون اتصال</string>
+    <string name="media_details">تفاصيل الوسائط</string>
+    <string name="no_provider_results_found">لا نتائج من المزوّد</string>
     <string name="remove_from_playlist">امسح من قائمة الأغاني</string>
+    <string name="remove_from_saved_podcasts">إزالة من البودكاست المحفوظ</string>
+    <string name="romanize_track">نقل صوتي للمقطع</string>
+    <string name="save_podcast">حفظ البودكاست</string>
+    <string name="select_to_cancel">حدّد للإلغاء</string>
+    <string name="show_interval_indicator">مؤشر الفاصل</string>
     <string name="unsubscribe">إلغاء الاشتراك</string>
     <!-- Desktop media details dialog -->
     <!-- Desktop queue / context menu descriptions -->
