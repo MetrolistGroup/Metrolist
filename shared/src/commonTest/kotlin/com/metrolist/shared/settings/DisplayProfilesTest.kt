@@ -59,8 +59,10 @@ class DisplayProfilesTest {
                 autoPureBlack = true
                 materialYouEnabled = false
                 dynamicTheme = false
+                matugenTheme = false
                 selectedThemeColor = 0xFF336699L
                 themePaletteStyle = ThemePaletteStyle.VIBRANT
+                androidActiveFontId = "lato"
                 multilineSongTitles = true
                 densityScaleFactor = 0.9f
                 libraryGridColumns = 4
@@ -78,21 +80,45 @@ class DisplayProfilesTest {
                 showMiniPlayerLikeButton = false
             }
 
-        val saved = DisplayProfiles.saveCurrent("Night", settings)
+        val saved = assertNotNull(DisplayProfiles.saveCurrent("Night", settings))
         assertEquals(saved.id, settings.activeDisplayProfileId)
         assertFalse(DisplayProfiles.isModified(saved, settings))
 
-        settings.themeMode = ThemeMode.LIGHT
-        settings.sliderTrackThicknessDp = 3f
-        settings.miniPlayerType = MiniPlayerType.EXPRESSIVE
+        settings.apply {
+            themeMode = ThemeMode.LIGHT
+            autoPureBlack = false
+            materialYouEnabled = true
+            dynamicTheme = true
+            matugenTheme = true
+            selectedThemeColor = 0xFF112233L
+            themePaletteStyle = ThemePaletteStyle.NEUTRAL
+            androidActiveFontId = "roboto"
+            multilineSongTitles = false
+            densityScaleFactor = 1.0f
+            libraryGridColumns = 2
+            slimNavBar = false
+            floatingNavBar = false
+            playerType = PlayerType.DEFAULT
+            playerThumbnailStyle = PlayerThumbnailStyle.DEFAULT
+            playerBackgroundStyle = PlayerBackgroundStyle.DEFAULT
+            sliderStyle = SliderStyle.DEFAULT
+            sliderTrackThicknessDp = 3f
+            monochromePlayerControls = false
+            immersivePlayer = false
+            miniPlayerType = MiniPlayerType.EXPRESSIVE
+            miniPlayerBackgroundStyle = "DEFAULT"
+            showMiniPlayerLikeButton = true
+        }
         assertTrue(DisplayProfiles.isModified(saved, settings))
 
         DisplayProfiles.apply(saved, settings)
         assertEquals(ThemeMode.DARK, settings.themeMode)
         assertEquals(true, settings.autoPureBlack)
         assertEquals(false, settings.materialYouEnabled)
+        assertEquals(false, settings.matugenTheme)
         assertEquals(0xFF336699L, settings.selectedThemeColor)
         assertEquals(ThemePaletteStyle.VIBRANT, settings.themePaletteStyle)
+        assertEquals("lato", settings.androidActiveFontId)
         assertEquals(true, settings.multilineSongTitles)
         assertEquals(0.9f, settings.densityScaleFactor)
         assertEquals(4, settings.libraryGridColumns)
@@ -120,21 +146,45 @@ class DisplayProfilesTest {
     }
 
     @Test
-    fun partialSnapshotDoesNotReportUnsetFieldsAsModified() {
-        val settings =
-            Settings(MapSettings()).apply {
-                themeMode = ThemeMode.DARK
-                playerType = PlayerType.VINTAGE
-            }
-        val partial =
-            DisplayProfile(
-                id = "display_partial",
-                name = "Partial",
-                snapshot = DisplayProfileSnapshot(themeMode = ThemeMode.DARK.name),
-            )
-        assertFalse(DisplayProfiles.isModified(partial, settings))
+    fun malformedCatalogIsNotOverwrittenOnWrite() {
+        val malformed = """[{"id":"broken","name":"Missing snapshot"}]"""
+        val settings = Settings(MapSettings()).apply { displayProfilesJson = malformed }
+
+        assertTrue(DisplayProfiles.profiles(settings).isEmpty())
+        assertNull(DisplayProfiles.saveCurrent("Replacement", settings))
+        assertEquals(malformed, settings.displayProfilesJson)
+        assertEquals("", settings.activeDisplayProfileId)
+
+        DisplayProfiles.delete("broken", settings)
+        assertEquals(malformed, settings.displayProfilesJson)
+    }
+
+    @Test
+    fun rewritePreservesUnknownFieldsOnEntriesAndSnapshots() {
+        val raw =
+            """
+            [
+              {
+                "id": "display_future",
+                "name": "Future",
+                "updatedAtEpochMs": 1234,
+                "futureTopLevelField": true,
+                "snapshot": {
+                  "themeMode": "DARK",
+                  "futureSnapshotField": "keep-me"
+                }
+              }
+            ]
+            """.trimIndent()
+        val settings = Settings(MapSettings()).apply { displayProfilesJson = raw }
+
+        assertNotNull(DisplayProfiles.rename("display_future", "Future Renamed", settings))
+        assertTrue(settings.displayProfilesJson.contains("futureTopLevelField"))
+        assertTrue(settings.displayProfilesJson.contains("keep-me"))
 
         settings.themeMode = ThemeMode.LIGHT
-        assertTrue(DisplayProfiles.isModified(partial, settings))
+        assertNotNull(DisplayProfiles.overwrite("display_future", settings))
+        assertTrue(settings.displayProfilesJson.contains("futureTopLevelField"))
+        assertTrue(settings.displayProfilesJson.contains("keep-me"))
     }
 }

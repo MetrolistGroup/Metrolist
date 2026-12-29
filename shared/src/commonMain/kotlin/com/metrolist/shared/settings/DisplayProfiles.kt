@@ -5,9 +5,16 @@
 
 package com.metrolist.shared.settings
 
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -18,9 +25,11 @@ data class DisplayProfileSnapshot(
     val autoPureBlack: Boolean? = null,
     val materialYouEnabled: Boolean? = null,
     val dynamicTheme: Boolean? = null,
+    val matugenTheme: Boolean? = null,
     val selectedThemeColor: Long? = null,
     val themePaletteStyle: String? = null,
     val appFont: String? = null,
+    val androidActiveFontId: String? = null,
     val multilineSongTitles: Boolean? = null,
     val densityScaleFactor: Float? = null,
     val enableLandscapeScaling: Boolean? = null,
@@ -72,16 +81,33 @@ data class DisplayProfile(
 )
 
 object DisplayProfiles {
+    private const val CUSTOM_ANDROID_FONT_ID = "CUSTOM"
+
     private val json =
         Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
         }
 
-    @Volatile private var cache: Pair<String, List<DisplayProfile>> = "" to emptyList()
+    private data class CatalogEntry(
+        val profile: DisplayProfile,
+        val raw: JsonObject,
+    )
+
+    private sealed interface DecodeResult {
+        data class Ok(
+            val entries: List<CatalogEntry>,
+        ) : DecodeResult
+
+        data object Failed : DecodeResult
+    }
+
+    private val writeLock = SynchronizedObject()
+
+    @Volatile private var cache: Pair<String, DecodeResult> = "" to DecodeResult.Ok(emptyList())
 
     val profiles: List<DisplayProfile>
-        get() = decode(Settings.shared.displayProfilesJson)
+        get() = profiles(Settings.shared)
 
     fun profiles(settings: Settings): List<DisplayProfile> = decode(settings.displayProfilesJson)
 
@@ -97,9 +123,11 @@ object DisplayProfiles {
             autoPureBlack = settings.autoPureBlack,
             materialYouEnabled = settings.materialYouEnabled,
             dynamicTheme = settings.dynamicTheme,
+            matugenTheme = settings.matugenTheme,
             selectedThemeColor = settings.selectedThemeColor,
             themePaletteStyle = settings.themePaletteStyle.name,
             appFont = settings.appFont.name,
+            androidActiveFontId = settings.androidActiveFontId.takeUnless { it == CUSTOM_ANDROID_FONT_ID },
             multilineSongTitles = settings.multilineSongTitles,
             densityScaleFactor = settings.densityScaleFactor,
             enableLandscapeScaling = settings.enableLandscapeScaling,
@@ -153,12 +181,16 @@ object DisplayProfiles {
         snapshot.autoPureBlack?.let { settings.autoPureBlack = it }
         snapshot.materialYouEnabled?.let { settings.materialYouEnabled = it }
         snapshot.dynamicTheme?.let { settings.dynamicTheme = it }
+        snapshot.matugenTheme?.let { settings.matugenTheme = it }
         snapshot.selectedThemeColor?.let { settings.selectedThemeColor = it }
         snapshot.themePaletteStyle?.let { name ->
             ThemePaletteStyle.entries.firstOrNull { it.name == name }?.let { settings.themePaletteStyle = it }
         }
         snapshot.appFont?.let { name ->
             FontOption.entries.firstOrNull { it.name == name }?.let { settings.appFont = it }
+        }
+        snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let {
+            settings.androidActiveFontId = it
         }
         snapshot.multilineSongTitles?.let { settings.multilineSongTitles = it }
         snapshot.densityScaleFactor?.let { settings.densityScaleFactor = it }
@@ -220,7 +252,7 @@ object DisplayProfiles {
     fun saveCurrent(
         name: String,
         settings: Settings = Settings.shared,
-    ): DisplayProfile {
+    ): DisplayProfile? {
         val trimmed = name.trim()
         require(trimmed.isNotEmpty())
         val profile =
@@ -230,27 +262,47 @@ object DisplayProfiles {
                 snapshot = captureCurrent(settings),
                 updatedAtEpochMs = Clock.System.now().toEpochMilliseconds(),
             )
-        val updated = listOf(profile) + profiles(settings)
-        persist(updated, settings)
-        settings.activeDisplayProfileId = profile.id
-        return profile
+        val saved =
+            synchronized(writeLock) {
+                val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized false
+                val raw = json.encodeToJsonElement(DisplayProfile.serializer(), profile).jsonObject
+                persistEntries(listOf(CatalogEntry(profile, raw)) + catalog.entries, settings)
+                settings.activeDisplayProfileId = profile.id
+                true
+            }
+        return if (saved) profile else null
     }
 
     fun overwrite(
         id: String,
         settings: Settings = Settings.shared,
-    ): DisplayProfile? {
-        val current = profiles(settings)
-        val existing = current.firstOrNull { it.id == id } ?: return null
-        val updatedProfile =
-            existing.copy(
-                snapshot = captureCurrent(settings),
-                updatedAtEpochMs = Clock.System.now().toEpochMilliseconds(),
+    ): DisplayProfile? =
+        synchronized(writeLock) {
+            val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized null
+            val existing = catalog.entries.firstOrNull { it.profile.id == id } ?: return@synchronized null
+            val snapshot = captureCurrent(settings)
+            val now = Clock.System.now().toEpochMilliseconds()
+            val updatedProfile = existing.profile.copy(snapshot = snapshot, updatedAtEpochMs = now)
+            val newSnapshotObj = json.encodeToJsonElement(DisplayProfileSnapshot.serializer(), snapshot).jsonObject
+            val existingSnapshotObj = existing.raw["snapshot"] as? JsonObject
+            val mergedSnapshot =
+                buildJsonObject {
+                    existingSnapshotObj?.forEach { (k, v) -> put(k, v) }
+                    newSnapshotObj.forEach { (k, v) -> put(k, v) }
+                }
+            val updatedRaw =
+                buildJsonObject {
+                    existing.raw.forEach { (k, v) -> put(k, v) }
+                    put("snapshot", mergedSnapshot)
+                    put("updatedAtEpochMs", JsonPrimitive(now))
+                }
+            persistEntries(
+                catalog.entries.map { if (it.profile.id == id) CatalogEntry(updatedProfile, updatedRaw) else it },
+                settings,
             )
-        persist(current.map { if (it.id == id) updatedProfile else it }, settings)
-        settings.activeDisplayProfileId = id
-        return updatedProfile
-    }
+            settings.activeDisplayProfileId = id
+            updatedProfile
+        }
 
     fun rename(
         id: String,
@@ -259,25 +311,36 @@ object DisplayProfiles {
     ): DisplayProfile? {
         val trimmed = newName.trim()
         if (trimmed.isEmpty()) return null
-        val current = profiles(settings)
-        val existing = current.firstOrNull { it.id == id } ?: return null
-        val updatedProfile =
-            existing.copy(
-                name = trimmed,
-                updatedAtEpochMs = Clock.System.now().toEpochMilliseconds(),
+        return synchronized(writeLock) {
+            val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized null
+            val existing = catalog.entries.firstOrNull { it.profile.id == id } ?: return@synchronized null
+            val now = Clock.System.now().toEpochMilliseconds()
+            val updatedProfile = existing.profile.copy(name = trimmed, updatedAtEpochMs = now)
+            val updatedRaw =
+                buildJsonObject {
+                    existing.raw.forEach { (k, v) -> put(k, v) }
+                    put("name", JsonPrimitive(trimmed))
+                    put("updatedAtEpochMs", JsonPrimitive(now))
+                }
+            persistEntries(
+                catalog.entries.map { if (it.profile.id == id) CatalogEntry(updatedProfile, updatedRaw) else it },
+                settings,
             )
-        persist(current.map { if (it.id == id) updatedProfile else it }, settings)
-        return updatedProfile
+            updatedProfile
+        }
     }
 
     fun delete(
         id: String,
         settings: Settings = Settings.shared,
     ) {
-        val remaining = profiles(settings).filterNot { it.id == id }
-        persist(remaining, settings)
-        if (settings.activeDisplayProfileId == id) {
-            settings.activeDisplayProfileId = ""
+        synchronized(writeLock) {
+            val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized
+            val remaining = catalog.entries.filterNot { it.profile.id == id }
+            persistEntries(remaining, settings)
+            if (settings.activeDisplayProfileId == id) {
+                settings.activeDisplayProfileId = ""
+            }
         }
     }
 
@@ -287,29 +350,41 @@ object DisplayProfiles {
     ): Boolean {
         val saved = profile.snapshot
         val current = captureCurrent(settings)
-        return (saved.themeMode != null && saved.themeMode != current.themeMode) ||
+        return enumDiffers(saved.themeMode, current.themeMode, ThemeMode.entries) ||
             (saved.autoPureBlack != null && saved.autoPureBlack != current.autoPureBlack) ||
             (saved.materialYouEnabled != null && saved.materialYouEnabled != current.materialYouEnabled) ||
             (saved.dynamicTheme != null && saved.dynamicTheme != current.dynamicTheme) ||
+            (saved.matugenTheme != null && saved.matugenTheme != current.matugenTheme) ||
             (saved.selectedThemeColor != null && saved.selectedThemeColor != current.selectedThemeColor) ||
-            (saved.themePaletteStyle != null && saved.themePaletteStyle != current.themePaletteStyle) ||
-            (saved.appFont != null && saved.appFont != current.appFont) ||
+            enumDiffers(saved.themePaletteStyle, current.themePaletteStyle, ThemePaletteStyle.entries) ||
+            enumDiffers(saved.appFont, current.appFont, FontOption.entries) ||
+            (
+                saved.androidActiveFontId != null &&
+                    saved.androidActiveFontId != CUSTOM_ANDROID_FONT_ID &&
+                    saved.androidActiveFontId != current.androidActiveFontId
+            ) ||
             (saved.multilineSongTitles != null && saved.multilineSongTitles != current.multilineSongTitles) ||
             (saved.densityScaleFactor != null && saved.densityScaleFactor != current.densityScaleFactor) ||
             (saved.enableLandscapeScaling != null && saved.enableLandscapeScaling != current.enableLandscapeScaling) ||
-            (saved.androidRefreshRateMode != null && saved.androidRefreshRateMode != current.androidRefreshRateMode) ||
-            (saved.libraryGridColumns != null && saved.libraryGridColumns != current.libraryGridColumns) ||
-            (saved.appLayout != null && saved.appLayout != current.appLayout) ||
+            enumDiffers(saved.androidRefreshRateMode, current.androidRefreshRateMode, AndroidRefreshRateMode.entries) ||
+            (
+                saved.libraryGridColumns != null &&
+                    saved.libraryGridColumns.coerceIn(LibraryGridColumnsRange) != current.libraryGridColumns
+            ) ||
+            enumDiffers(saved.appLayout, current.appLayout, AppLayout.entries) ||
             (saved.slimNavBar != null && saved.slimNavBar != current.slimNavBar) ||
             (saved.floatingNavBar != null && saved.floatingNavBar != current.floatingNavBar) ||
             (saved.floatingTopBar != null && saved.floatingTopBar != current.floatingTopBar) ||
             (saved.forceBottomNavBar != null && saved.forceBottomNavBar != current.forceBottomNavBar) ||
             (saved.floatingSearch != null && saved.floatingSearch != current.floatingSearch) ||
-            (saved.playerType != null && saved.playerType != current.playerType) ||
-            (saved.playerThumbnailStyle != null && saved.playerThumbnailStyle != current.playerThumbnailStyle) ||
-            (saved.playerBackgroundStyle != null && saved.playerBackgroundStyle != current.playerBackgroundStyle) ||
-            (saved.sliderStyle != null && saved.sliderStyle != current.sliderStyle) ||
-            (saved.sliderTrackThicknessDp != null && saved.sliderTrackThicknessDp != current.sliderTrackThicknessDp) ||
+            enumDiffers(saved.playerType, current.playerType, PlayerType.entries) ||
+            enumDiffers(saved.playerThumbnailStyle, current.playerThumbnailStyle, PlayerThumbnailStyle.entries) ||
+            enumDiffers(saved.playerBackgroundStyle, current.playerBackgroundStyle, PlayerBackgroundStyle.entries) ||
+            enumDiffers(saved.sliderStyle, current.sliderStyle, SliderStyle.entries) ||
+            (
+                saved.sliderTrackThicknessDp != null &&
+                    saved.sliderTrackThicknessDp.coerceIn(2f, 10f) != current.sliderTrackThicknessDp
+            ) ||
             (saved.useRoundedRectPlayButton != null && saved.useRoundedRectPlayButton != current.useRoundedRectPlayButton) ||
             (saved.playerActionsAtBottom != null && saved.playerActionsAtBottom != current.playerActionsAtBottom) ||
             (saved.monochromePlayerControls != null && saved.monochromePlayerControls != current.monochromePlayerControls) ||
@@ -319,7 +394,7 @@ object DisplayProfiles {
             (saved.showPlayerVideoButton != null && saved.showPlayerVideoButton != current.showPlayerVideoButton) ||
             (saved.cropAlbumArt != null && saved.cropAlbumArt != current.cropAlbumArt) ||
             (saved.swapPlayerControls != null && saved.swapPlayerControls != current.swapPlayerControls) ||
-            (saved.miniPlayerType != null && saved.miniPlayerType != current.miniPlayerType) ||
+            enumDiffers(saved.miniPlayerType, current.miniPlayerType, MiniPlayerType.entries) ||
             (saved.miniPlayerBackgroundStyle != null && saved.miniPlayerBackgroundStyle != current.miniPlayerBackgroundStyle) ||
             (
                 saved.expressiveMiniPlayerArtworkPlayback != null &&
@@ -368,22 +443,45 @@ object DisplayProfiles {
 
     internal fun encode(profiles: List<DisplayProfile>): String = json.encodeToString(profiles)
 
-    internal fun decode(raw: String): List<DisplayProfile> {
-        cache.let { (cachedRaw, cachedProfiles) -> if (cachedRaw == raw) return cachedProfiles }
-        val decoded =
+    internal fun decode(raw: String): List<DisplayProfile> =
+        (decodeCatalog(raw) as? DecodeResult.Ok)?.entries?.map { it.profile }.orEmpty()
+
+    private fun decodeCatalog(raw: String): DecodeResult {
+        cache.let { (cachedRaw, cachedResult) -> if (cachedRaw == raw) return cachedResult }
+        val result =
             if (raw.isBlank()) {
-                emptyList()
+                DecodeResult.Ok(emptyList())
             } else {
-                runCatching { json.decodeFromString<List<DisplayProfile>>(raw) }.getOrDefault(emptyList())
+                runCatching {
+                    val array = json.parseToJsonElement(raw) as? JsonArray ?: return@runCatching DecodeResult.Failed
+                    val entries =
+                        array.map { element ->
+                            val obj = element as? JsonObject ?: return@runCatching DecodeResult.Failed
+                            val profile = json.decodeFromJsonElement(DisplayProfile.serializer(), obj)
+                            CatalogEntry(profile, obj)
+                        }
+                    DecodeResult.Ok(entries)
+                }.getOrDefault(DecodeResult.Failed)
             }
-        cache = raw to decoded
-        return decoded
+        cache = raw to result
+        return result
     }
 
-    private fun persist(
-        profiles: List<DisplayProfile>,
+    private fun persistEntries(
+        entries: List<CatalogEntry>,
         settings: Settings,
     ) {
-        settings.displayProfilesJson = encode(profiles.sortedByDescending { it.updatedAtEpochMs })
+        val sorted = entries.sortedByDescending { it.profile.updatedAtEpochMs }
+        settings.displayProfilesJson = json.encodeToString(JsonArray.serializer(), JsonArray(sorted.map { it.raw }))
+    }
+
+    private fun <T : Enum<T>> enumDiffers(
+        savedName: String?,
+        currentName: String?,
+        entries: List<T>,
+    ): Boolean {
+        if (savedName == null) return false
+        val saved = entries.firstOrNull { it.name == savedName } ?: return false
+        return saved.name != currentName
     }
 }
