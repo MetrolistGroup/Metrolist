@@ -692,11 +692,13 @@ fun MetrolistApp(
                             val release = AppUpdateManager.checkAtStartup(context, networkEnabled = true)
                             nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
                             release?.let {
-                                AppUpdateManager.autoInstall(
-                                    context,
-                                    it,
-                                    playbackViewModel.playerConnection.playbackActive(),
-                                )
+                                updateScope.launch {
+                                    AppUpdateManager.autoInstall(
+                                        context,
+                                        it,
+                                        playbackViewModel.playerConnection.playbackActive(),
+                                    )
+                                }
                             }
                         }
                     activeCheckJob = job
