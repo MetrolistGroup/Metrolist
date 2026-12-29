@@ -7,6 +7,10 @@
     <!-- Bottom navigation -->
     <string name="home">Início</string>
     <string name="offline_mode">Modo offline</string>
+    <string name="offline_mode_wifi_only_desc">O Metrolist fica offline enquanto seu dispositivo usa os dados móveis.</string>
+    <string name="offline_mode_no_internet">Sem internet</string>
+    <string name="offline_mode_sign_in">O login requer a internet. Desligue o modo offline para continuar.</string>
+    <string name="playback_error_offline_mode">Essa música não está salva no seu dispositivo. Desligue o modo offline para continuar.</string>
     <string name="songs">Músicas</string>
     <string name="artists">Artistas</string>
     <string name="verified_artists">Artistas verificados</string>
@@ -720,6 +724,7 @@
     <string name="automatic_backup_restore">Restaurar um backup automático</string>
     <string name="automatic_backup_restore_empty">Nenhum backup automático disponível.</string>
     <string name="automatic_backup_restore_desc">Escolha um backup automático salvo para restaurar.</string>
+    <string name="metrolist_merge_desc">Adiciona músicas curtidas, playlists, artistas que você segue, álbuns salvos e histórico de músicas de outro dispositivo. Sua biblioteca e configurações atuais ficam nesse dispositivo.</string>
     <string name="foreign_import_title">Importe de um outro aplicativo</string>
     <string name="foreign_import_desc">Adicione curtidas, playlists e histórico de reprodução de um backup do InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic ou Prisma. Sua biblioteca atual é mantida.</string>
     <string name="legacy_recovery_export_title">Exportar biblioteca antiga</string>
@@ -1349,6 +1354,7 @@
     <string name="library_sort_updated">Atualizado</string>
     <string name="library_empty">Sua biblioteca está vazia</string>
     <string name="library_albums_liked_empty">Nenhum álbum curtido. Vá para Biblioteca para ver álbuns das músicas na sua biblioteca.</string>
+    <string name="library_artists_subscribed_empty">Você não é inscrito a nenhum artista. Selecione Biblioteca para ver os artistas das músicas na sua biblioteca.</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="new_label">Novo</string>
     <string name="sort_options">Ordem de opções</string>
@@ -1492,11 +1498,27 @@
     <string name="statistics">Estatísticas</string>
     <string name="save_changes">Salvar mudanças</string>
     <string name="general">Geral</string>
+    <string name="legacy_shuffle">Shuffle original</string>
+    <string name="legacy_shuffle_desc">O shuffle original move a música atual ao começo da fila e também altera a ordem das músicas já tocadas. Desligue essa opção para apenas alterar a ordem das próximas músicas da fila. Filas do auto-mix ou das recomendações mantém-se na mesma ordem independentemente do modo selecionado.</string>
     <string name="persistent_shuffle_title">Aleatório persistente</string>
     <string name="persistent_shuffle_desc">Mantém o aleatório ativo ao iniciar novas músicas ou playlists</string>
     <string name="remember_shuffle_and_repeat">Lembre o aleatório e repita</string>
     <string name="remember_shuffle_and_repeat_desc">Lembra o modo aleatório e repetir ao reiniciar o app</string>
     <string name="export_playlist">Exportar playlist</string>
+    <string name="sync_playlist">Sincronizar playlist</string>
+    <string name="collaborate">Colaborar</string>
+    <string name="collaboration_description">Qualquer pessoa que entrar por meio do seu link pode adicionar e remover músicas.</string>
+    <string name="collaboration_private">Essa playlist é privada. Para convidar outros, coloque a como "não listada". Assim, qualquer um com o link poderá acessar a playlist.</string>
+    <string name="collaboration_people">Colaboradores: %1$s</string>
+    <string name="collaboration_unlisted_without_link">A playlist agora conta como "não-listado", mas o link de convite não pode ser criado. Qualquer um com o link da playlist poderá abri-la. Tente de novo, ou mude a playlist para "privado" de novo no YouTube Music.</string>
+    <string name="collaboration_stop">Parar de colaborar</string>
+    <string name="collaboration_stop_description">Seus colaboradores não podem mais editar essa playlist, e o link convite para de funcionar.</string>
+    <string name="collaboration_channel_required">O YouTube apenas permite playlists não listadas em contas com um canal. Crie um canal no YouTube e tente de novo.</string>
+    <string name="collaboration_join_title">Participar dessa playlist?</string>
+    <string name="collaboration_join_description">Você pode adicionar ou remover músicas. Os outros colaboradores podem ver o nome e foto da sua conta do YouTube.</string>
+    <string name="collaboration_join_sign_in">Você recebeu um convite para editar essa playlist. Entre com uma conta do Youtube Music e abra o link de novo para participar.</string>
+    <string name="collaboration_join">Participar</string>
+    <string name="collaboration_join_failed">Não foi possível participar da playlist. Talvez o link de convite não funcione mais.</string>
     <string name="export_failed">A playlist falhou em exportar</string>
     <string name="auto_download_on_like">Baixar automaticamente na Curtida</string>
     <string name="clear_song_cache_dialog">Limpar todas as músicas em cache?</string>
