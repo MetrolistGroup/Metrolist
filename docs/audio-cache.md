@@ -24,6 +24,10 @@ The song cache total includes these copies, and clearing the song cache deletes 
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
 
+Android runs downloads in a foreground service that survives closing the activity. If Android kills the process, it can restart the service. When Android denies a start or ends background data sync, queued songs resume the next time the app comes to the foreground. Force-stopping the app requires opening it again.
+
+iOS requests background time while the queue runs. When that time expires, the app cancels the current transfer and retries it on return. After termination, the app restores the queue on launch. Paused and cancelled songs stay stopped on both mobile platforms. An interrupted song can restart from the beginning.
+
 Android downloads allow up to three resource attempts. Desktop also allows three, but a client that YouTube refuses for the first time does not count, so every remaining client gets a try. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop report every attestation rejection to the resolver, also for streams that never had a token, and invalidate attestation before returning the rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
 
 Android retries cancellation from an individual stream request while the download worker remains active. Exhausted attempts mark the song failed and let the queue continue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
@@ -48,7 +52,7 @@ Desktop appends each finished download to `downloads-journal.jsonl` instead of r
 
 When YouTube refuses the network with HTTP 429 or a block page, desktop downloads wait and try again every 15 seconds. The songs stay in the queue.
 
-Desktop saves pending song requests before starting transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
+Desktop saves pending song requests before starting transfers. A normal exit waits for pending queue changes and cancels transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
 
 If the desktop queue JSON is malformed, the app preserves it as a unique `download-queue-unreadable-*.json` file beside the queue and logs the filename before starting a fresh queue. Failed reads or failed preservation still block queue changes.
 

@@ -577,8 +577,17 @@ class App :
                 if (Settings.shared.autoDownloadOnLike) get<SongDownloadManager>().download(song)
             }
         }
-        get<CoroutineScope>().launch(Dispatchers.IO) {
-            if (get<SongDownloadManager>().hasRunnableDownloads()) DownloadService.start(this@App)
+        get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
+            val downloads = get<SongDownloadManager>()
+            // Android can deny a background start or end the data sync service at its time limit.
+            ProcessLifecycleOwner
+                .get()
+                .lifecycle.currentStateFlow
+                .map { it.isAtLeast(Lifecycle.State.STARTED) }
+                .distinctUntilChanged()
+                .collect { visible ->
+                    if (visible && downloads.hasRunnableDownloads()) DownloadService.start(this@App)
+                }
         }
     }
 

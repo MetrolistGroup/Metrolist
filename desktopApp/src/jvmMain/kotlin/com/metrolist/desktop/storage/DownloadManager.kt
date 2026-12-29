@@ -245,6 +245,10 @@ object DownloadManager {
     // database, playback and the HTTP engine need them, so downloads get their own.
     private val downloadDispatcher = Dispatchers.IO.limitedParallelism(6, "Downloads")
     private val scope = CoroutineScope(downloadDispatcher + SupervisorJob())
+
+    // Finish accepted queue changes on exit without waiting for transfers or enrichment.
+    private val queueChanges = SupervisorJob(scope.coroutineContext[Job])
+    private val queueScope = CoroutineScope(Dispatchers.IO.limitedParallelism(1, "Download queue") + queueChanges)
     private val downloadSemaphore = Semaphore(6)
     private val transcodeSemaphore = Semaphore(2)
     private val enrichmentSemaphore = Semaphore(6)
@@ -931,7 +935,7 @@ object DownloadManager {
                 deferredDownloadBatches.add(requestIds)
                 downloadRequestGeneration to downloadRemovalRevision
             }
-        scope
+        queueScope
             .launch {
                 synchronized(metadataLock) {
                     if (released || generation != downloadRequestGeneration ||
@@ -1236,7 +1240,7 @@ object DownloadManager {
 
     fun retryAllFailedDownloads() {
         // Off the UI thread, because this saves the queue. It keeps the completed count.
-        scope.launch {
+        queueScope.launch {
             synchronized(metadataLock) {
                 startDownloads(pendingSongs.filterKeys { _downloadStates.value[it] == DownloadState.FAILED }.values)
             }
@@ -1263,14 +1267,20 @@ object DownloadManager {
                     songIds.filterTo(mutableSetOf()) {
                         _downloadStates.value[it] == DownloadState.QUEUED || _downloadStates.value[it] == DownloadState.DOWNLOADING
                     }
+                val deferred = songIds.filter { id -> !isDownloaded(id) && deferredDownloadBatches.any { id in it } }
+                if (deferred.isNotEmpty()) {
+                    val revision = ++downloadRemovalRevision
+                    deferred.forEach { downloadRemovalRevisions[it] = revision }
+                }
                 if (unfinished.isNotEmpty()) deleteStoredDownloads(unfinished)
+                if (stoppedDownloadIds.addAll(unfinished + deferred)) saveStoppedDownloadIds()
             }
         }
 
     fun deleteDownload(songId: String) = deleteDownloads(listOf(songId))
 
     fun deleteDownloads(songIds: Collection<String>) {
-        scope.launch {
+        queueScope.launch {
             try {
                 deleteDownloadsAndAwait(songIds)
             } catch (e: CancellationException) {
@@ -1351,7 +1361,9 @@ object DownloadManager {
         }
     }
 
-    fun release() {
+    suspend fun release() {
+        queueChanges.complete()
+        queueChanges.join()
         synchronized(metadataLock) {
             released = true
             activeJobs.values.forEach { it.cancel() }

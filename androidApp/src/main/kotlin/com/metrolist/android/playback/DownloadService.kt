@@ -11,26 +11,43 @@ import androidx.core.content.ContextCompat
 import com.metrolist.android.App
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
 
 class DownloadService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val manager: SongDownloadManager by lazy { GlobalContext.get().get() }
-    private val drainLock = Any()
-    private var drainJob: Job? = null
-    private var drainRequested = false
-    private var latestStartId = 0
+    private val starts = Channel<Int>(Channel.CONFLATED)
     private var foregroundStarted = false
 
     override fun onCreate() {
         super.onCreate()
-        if (!(application as App).infrastructureReady) stopSelf()
+        val app = application as App
+        if (!app.ensureBoundServiceInfrastructure()) {
+            stopSelf()
+            return
+        }
+        serviceScope.launch {
+            app.startup.await()
+            manager.resetInterruptedDownloads()
+            for (startId in starts) {
+                while (isActive && manager.processNext()) {
+                }
+                manager.flushQueue()
+                withContext(Dispatchers.Main.immediate) {
+                    // A more recent start keeps the service alive for the next pass.
+                    if (stopSelfResult(startId)) {
+                        ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    }
+                }
+            }
+        }
     }
 
     override fun onStartCommand(
@@ -40,8 +57,9 @@ class DownloadService : Service() {
     ): Int {
         if (!(application as App).infrastructureReady) return START_NOT_STICKY
         // Every startForegroundService() call needs its own startForeground(), even while already in the foreground.
-        if (enterForeground()) drainQueue(startId)
-        return START_NOT_STICKY
+        if (!enterForeground()) return START_NOT_STICKY
+        starts.trySend(startId)
+        return START_STICKY
     }
 
     private fun enterForeground(): Boolean {
@@ -55,10 +73,7 @@ class DownloadService : Service() {
             foregroundStarted = true
         } catch (e: RuntimeException) {
             Timber.tag(TAG).w(e, "foreground download quota is unavailable")
-            if (!foregroundStarted) {
-                manager.onServiceUnavailable()
-                stopSelf()
-            }
+            if (!foregroundStarted) stopSelf()
         }
         return foregroundStarted
     }
@@ -69,7 +84,7 @@ class DownloadService : Service() {
         startId: Int,
         fgsType: Int,
     ) {
-        manager.onServiceUnavailable()
+        serviceScope.cancel()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -79,59 +94,15 @@ class DownloadService : Service() {
         super.onDestroy()
     }
 
-    private fun drainQueue(startId: Int) {
-        synchronized(drainLock) {
-            latestStartId = startId
-            if (drainJob?.isActive == true) {
-                drainRequested = true
-                return
-            }
-            drainRequested = false
-            drainJob =
-                serviceScope.launch {
-                    (application as App).startup.await()
-                    manager.resetInterruptedDownloads()
-                    var completedStartId = 0
-                    do {
-                        while (isActive && manager.processNext()) {
-                        }
-                    } while (
-                        synchronized(drainLock) {
-                            if (drainRequested) {
-                                drainRequested = false
-                                true
-                            } else {
-                                drainJob = null
-                                completedStartId = latestStartId
-                                false
-                            }
-                        }
-                    )
-                    manager.flushQueue()
-                    if (!manager.hasRunnableDownloads()) {
-                        if (stopSelfResult(completedStartId)) {
-                            ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                        }
-                    }
-                }
-        }
-    }
-
     companion object {
         private const val TAG = "DownloadService"
 
-        fun start(context: Context): Boolean =
+        fun start(context: Context) {
             try {
                 ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
-                true
             } catch (e: RuntimeException) {
                 Timber.tag(TAG).w(e, "foreground download service start deferred")
-                GlobalContext.get().get<SongDownloadManager>().onServiceUnavailable()
-                false
             }
-
-        fun stop(context: Context) {
-            context.stopService(Intent(context, DownloadService::class.java))
         }
     }
 }
