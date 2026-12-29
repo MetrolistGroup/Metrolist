@@ -159,7 +159,7 @@ internal fun SettingsUiRegistryBuilder.registerWidgetSettings(host: SharedSettin
         id = SettingsPageId.WIDGETS,
         title = stringResource(Res.string.settings_widgets),
         subtitle = stringResource(Res.string.settings_widgets_description),
-        icon = MetrolistIcons.Outlined.Palette,
+        icon = MetrolistIcons.Outlined.Widgets,
         tone = SettingsTone.PURPLE,
     ) {
         group("widgets", "") {
@@ -179,8 +179,10 @@ internal fun SettingsUiRegistryBuilder.registerWidgetSettings(host: SharedSettin
             id = kind.page,
             title = stringResource(kind.title),
             subtitle = stringResource(kind.summary),
-            icon = MetrolistIcons.Outlined.Palette,
+            icon = MetrolistIcons.Outlined.Widgets,
             tone = SettingsTone.PURPLE,
+            // The buttons sit in one custom row, so search needs their names.
+            searchTerms = kind.controls.map { stringResource(it.title) },
             preview = { modifier -> WidgetPreviewPane(kind, previews, modifier) },
         ) {
             val resetTitle = stringResource(Res.string.widget_settings_reset)

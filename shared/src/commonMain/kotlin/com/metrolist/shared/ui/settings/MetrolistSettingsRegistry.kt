@@ -260,9 +260,12 @@ fun rememberMetrolistSettingsRegistry(
 
     builder.rootGroup(
         stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.ACCESSIBILITY,
-        SettingsPageId.CONTENT,
+        *listOfNotNull(
+            SettingsPageId.APPEARANCE,
+            SettingsPageId.ACCESSIBILITY,
+            SettingsPageId.WIDGETS.takeIf { host.widgetPreviews != null },
+            SettingsPageId.CONTENT,
+        ).toTypedArray(),
     )
     builder.rootGroup(
         stringResource(Res.string.settings_playback),

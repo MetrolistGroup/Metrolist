@@ -3666,7 +3666,7 @@
     <string name="widget_turntable">Turntable</string>
     <!-- Translators: Title of the settings page for home-screen widgets. -->
     <string name="settings_widgets">Widgets</string>
-    <!-- Translators: Supporting text beneath the Widgets settings page. -->
+    <!-- Translators: Supporting text beneath the Widgets entry on the main settings screen. -->
     <string name="settings_widgets_description">Choose the buttons and details on your home screen widgets</string>
     <!-- Translators: Heading above the list of playback buttons in a widget's settings. -->
     <string name="widget_settings_buttons">Buttons</string>
