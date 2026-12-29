@@ -366,6 +366,42 @@ class DesktopBackupRestoreManagerTest {
     }
 
     @Test
+    fun portableRollbackSurvivesAnotherProfileOpeningTheDriveBeforeTheOwnerCanUnlock() {
+        val portable = File(root, ".metrolist").apply { mkdirs() }
+        val manager = DesktopBackupRestoreManager
+        val owner = Settings(PropertiesSettings(Properties()))
+        val other = Settings(PropertiesSettings(Properties())).apply { innerTubeCookie = "other" }
+        database.parentFile.mkdirs()
+        for (promoted in listOf(false, true)) {
+            restore.mkdirs()
+            owner.innerTubeCookie = "owner"
+            File(restore, "previous-settings.json").writeText(Json.encodeToString(owner.exportBackupSettings()))
+            File(restore, "ready").writeText("1")
+            File(restore, "installation-started").writeText("1")
+            File(restore, BACKUP_DATABASE_ENTRY).writeText("replacement")
+            File(database.path + ".restore-preserved").createNewFile()
+            File(database.path + ".restore-backup").writeText("original")
+            File(database.path + ".restore-backup-wal").writeText("original wal")
+            if (promoted) database.writeText("replacement") else database.delete()
+            owner.innerTubeCookie = ""
+
+            manager.restoreDirOverride = File(root, "other-profile")
+            assertFalse(manager.applyPendingRestore(other, portableRoot = portable) { error("private restore") })
+            assertEquals("original", database.readText())
+            assertEquals("original wal", File(database.path + "-wal").readText())
+            assertEquals("other", other.innerTubeCookie)
+            database.writeText("updated after recovery")
+            assertFalse(manager.applyPendingRestore(other, portableRoot = portable) { error("already recovered") })
+
+            manager.restoreDirOverride = restore
+            assertFalse(manager.applyPendingRestore(owner, credentialsReady = { false }, portableRoot = portable) { error("locked") })
+            assertEquals("updated after recovery", database.readText())
+            assertEquals("owner", owner.innerTubeCookie)
+            assertFalse(File(restore, "ready").exists())
+        }
+    }
+
+    @Test
     fun committedRestoreRecoveryFilesAreNotReusedByTheNextInstall() {
         database.parentFile.mkdirs()
         database.writeText("committed database")
