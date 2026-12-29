@@ -75,6 +75,8 @@ import com.metrolist.android.models.readPersistPlayerState
 import com.metrolist.android.models.restorePlayerState
 import com.metrolist.android.models.writePersistPlayerState
 import com.metrolist.android.utils.isAndroidTv
+import android.appwidget.AppWidgetManager
+import com.metrolist.android.widget.CoverWidgetReceiver
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
@@ -412,6 +414,7 @@ class MusicService :
     private val database: MusicDatabase by inject()
     private val playerConnection: PlayerConnection by inject()
     private val widgetManager: MetrolistWidgetManager by inject()
+    private val applicationScope: CoroutineScope by inject()
 
     lateinit var player: AndroidPlaybackPlayer
         private set
@@ -4162,6 +4165,7 @@ class MusicService :
     override fun onDestroy() {
         isDestroying = true
         isRunning = false
+        publishIdleCoverWidgets()
         if (!::player.isInitialized) {
             podcastWriterScope.cancel()
             serviceScope.cancel()
@@ -4179,6 +4183,18 @@ class MusicService :
             MediaArtworkProvider.currentArtwork = null
             player.release()
             super.onDestroy()
+        }
+    }
+
+    private fun publishIdleCoverWidgets() {
+        runCatching {
+            val manager = AppWidgetManager.getInstance(this) ?: return
+            val ids = manager.getAppWidgetIds(ComponentName(this, CoverWidgetReceiver::class.java))
+            if (ids.isNotEmpty()) {
+                applicationScope.launch(Dispatchers.IO) {
+                    runCatching { widgetManager.updateIdleCoverWidgets(ids) }
+                }
+            }
         }
     }
 

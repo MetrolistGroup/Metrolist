@@ -17,9 +17,18 @@ import android.widget.RemoteViews
 import androidx.core.graphics.createBitmap
 import com.metrolist.android.R
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
+import android.R as AndroidR
 
 private const val COVER_CARD_RADIUS_DP = 24f
 private const val COVER_ARTWORK_MAX_PX = 544
+private const val COVER_TOTAL_BITMAP_BUDGET_BYTES = 4_000_000.0
+private const val COVER_MIN_ARTWORK_PX = 96
+
+internal fun coverArtworkCapPx(sizeCount: Int): Int =
+    sqrt(COVER_TOTAL_BITMAP_BUDGET_BYTES / (4 * sizeCount.coerceAtLeast(1)))
+        .toInt()
+        .coerceIn(COVER_MIN_ARTWORK_PX, COVER_ARTWORK_MAX_PX)
 
 /** The song cover as one big play/pause button, showing only the cover at all times. */
 internal fun createCoverRemoteViews(
@@ -28,23 +37,29 @@ internal fun createCoverRemoteViews(
     height: Int,
     source: Bitmap,
     controls: WidgetControls,
+    maxArtworkPx: Int = COVER_ARTWORK_MAX_PX,
+    bitmapCache: MutableMap<Pair<Int, Int>, Bitmap>? = null,
 ): RemoteViews =
     RemoteViews(context.packageName, R.layout.widget_cover).apply {
         val density = context.resources.displayMetrics.density
         val side = minOf(width, height).coerceAtLeast(1).toFloat()
         val horizontal = ((width - side).coerceAtLeast(0f) / 2f * density).roundToInt()
         val vertical = ((height - side).coerceAtLeast(0f) / 2f * density).roundToInt()
-        setViewPadding(android.R.id.background, horizontal, vertical, horizontal, vertical)
+        setViewPadding(AndroidR.id.background, horizontal, vertical, horizontal, vertical)
 
-        val sidePx = (side * density).roundToInt().coerceIn(1, COVER_ARTWORK_MAX_PX)
+        val sidePx = (side * density).roundToInt().coerceIn(1, maxArtworkPx)
         val radius = COVER_CARD_RADIUS_DP / side * sidePx
-        setImageViewBitmap(R.id.widget_cover_artwork, roundedCoverBitmap(source, sidePx, radius))
+        val cacheKey = sidePx to radius.roundToInt()
+        val bitmap =
+            bitmapCache?.getOrPut(cacheKey) { roundedCoverBitmap(source, sidePx, radius) }
+                ?: roundedCoverBitmap(source, sidePx, radius)
+        setImageViewBitmap(R.id.widget_cover_artwork, bitmap)
 
         val label = if (controls.playbackRequested) R.string.pause else R.string.play
-        setContentDescription(android.R.id.background, context.getString(label))
-        setBoolean(android.R.id.background, "setEnabled", controls.canPlayPause)
+        setContentDescription(AndroidR.id.background, context.getString(label))
+        setBoolean(AndroidR.id.background, "setEnabled", controls.canPlayPause)
         setOnClickPendingIntent(
-            android.R.id.background,
+            AndroidR.id.background,
             widgetActionPendingIntent(context, MusicWidgetReceiver.ACTION_PLAY_PAUSE, 40),
         )
     }

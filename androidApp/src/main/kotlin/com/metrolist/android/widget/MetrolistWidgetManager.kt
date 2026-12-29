@@ -198,11 +198,13 @@ class MetrolistWidgetManager(
                     val coverArt = albumArt ?: appIconBitmap()
                     coverWidgetIds.forEach { widgetId ->
                         val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                        val maxArtworkPx = coverArtworkCapPx(appWidgetSizes(options).size)
+                        val bitmapCache = mutableMapOf<Pair<Int, Int>, Bitmap>()
                         safeUpdateAppWidget(
                             appWidgetManager,
                             widgetId,
                             remoteViewsForSizes(options) { width, height ->
-                                createCoverRemoteViews(context, width, height, coverArt, controls)
+                                createCoverRemoteViews(context, width, height, coverArt, controls, maxArtworkPx, bitmapCache)
                             }.create(),
                         )
                     }
@@ -277,11 +279,13 @@ class MetrolistWidgetManager(
                 val icon = appIconBitmap()
                 appWidgetIds.forEach { widgetId ->
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                    val maxArtworkPx = coverArtworkCapPx(appWidgetSizes(options).size)
+                    val bitmapCache = mutableMapOf<Pair<Int, Int>, Bitmap>()
                     safeUpdateAppWidget(
                         appWidgetManager,
                         widgetId,
                         remoteViewsForSizes(options) { width, height ->
-                            createCoverRemoteViews(context, width, height, icon, WidgetControls())
+                            createCoverRemoteViews(context, width, height, icon, WidgetControls(), maxArtworkPx, bitmapCache)
                         }.create(),
                     )
                 }
