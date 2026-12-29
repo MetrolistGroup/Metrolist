@@ -5,6 +5,17 @@
 <!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
+    <string name="home">Ana səhifə</string>
+    <string name="offline_mode">Oflayn rejim</string>
+    <string name="offline_mode_desc">Metrolist-i mobil datadan və ya internetdən kənarda saxla.</string>
+    <string name="offline_mode_off">Sönülü</string>
+    <string name="offline_mode_wifi_only">Sadəcə Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Cihazınız mobil dataya keçdikdə Metrolist oflayn olacaq.</string>
+    <string name="offline_mode_no_internet">İnternetsiz</string>
+    <string name="offline_mode_no_internet_desc">Sadəcə endirilmiş və keşlənmiş musiqiləri oxut. Yerli şəbəkənizdəki cihazlar əlçatan qalacaq.</string>
+    <string name="offline_mode_sign_in">Daxil olmaq üçün internetə qoşulmalısınız. Davam etmək üçün oflayn rejimi söndürün.</string>
+    <string name="playback_error_offline_mode">Bu musiqi cihazınızda saxlanmayıb. Oxutmaq üçün oflayn rejimi söndürün.</string>
+    <string name="offline_mode_turn_off">Söndür</string>
     <!-- Top bar -->
     <!-- Home -->
     <!-- History -->
