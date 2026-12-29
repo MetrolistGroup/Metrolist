@@ -3648,6 +3648,8 @@
     <string name="widget_mini_player">Mini player</string>
     <!-- Translators: Supporting text beneath the mini player widget in the Android home-screen widget picker. -->
     <string name="widget_mini_player_description">One-row player that adapts from 4x1 down to 1x1</string>
+    <!-- Translators: Song title and artist header in the mini player widget. First argument is title, second is artist. -->
+    <string name="widget_mini_title_artist">%1$s · %2$s</string>
     <!-- Translators: Label for the expressive pill-and-controls widget in the Android home-screen widget picker. -->
     <string name="widget_expressive_player">Expressive player</string>
     <!-- Translators: Supporting text beneath the expressive pill-and-controls widget in the Android home-screen widget picker. -->

@@ -18,14 +18,17 @@ import android.widget.RemoteViews
 import androidx.core.graphics.createBitmap
 import com.metrolist.android.R
 import kotlin.math.roundToInt
+import android.R as AndroidR
 
 private const val MINI_CARD_HEIGHT_DP = 82f
 private const val MINI_CARD_RADIUS_DP = 22f
 private const val MINI_ARTWORK_RADIUS_DP = 15f
 private const val MINI_CONTENT_PADDING_DP = 8f
+private const val MINI_COMPACT_CONTENT_PADDING_DP = 4f
+private const val MINI_COMPACT_HEIGHT_DP = 64
 private const val MINI_ARTWORK_MAX_PX = 544
 
-private const val MINI_ROW_MIN_WIDTH_DP = 120
+private const val MINI_ROW_MIN_WIDTH_DP = 156
 private const val MINI_TITLE_MIN_WIDTH_DP = 210
 private const val MINI_FULL_MIN_WIDTH_DP = 290
 
@@ -48,20 +51,30 @@ internal fun createMiniPlayerRemoteViews(
         val cardWidth = if (tile) cardHeight else width.toFloat()
         val horizontal = ((width - cardWidth).coerceAtLeast(0f) / 2f * density).roundToInt()
         val vertical = ((height - cardHeight).coerceAtLeast(0f) / 2f * density).roundToInt()
-        setViewPadding(android.R.id.background, horizontal, vertical, horizontal, vertical)
+        setViewPadding(AndroidR.id.background, horizontal, vertical, horizontal, vertical)
 
-        val contentPaddingPx = if (tile) 0 else (MINI_CONTENT_PADDING_DP * density).roundToInt()
+        val compactHeight = height < MINI_COMPACT_HEIGHT_DP
+        val padDp = if (compactHeight) MINI_COMPACT_CONTENT_PADDING_DP else MINI_CONTENT_PADDING_DP
+        val contentPaddingPx = if (tile) 0 else (padDp * density).roundToInt()
         setViewPadding(R.id.widget_mini_content, contentPaddingPx, contentPaddingPx, contentPaddingPx, contentPaddingPx)
 
-        val artDp = if (tile) cardHeight else (cardHeight - 2 * MINI_CONTENT_PADDING_DP).coerceAtLeast(1f)
+        val artDp = if (tile) cardHeight else (cardHeight - 2 * padDp).coerceAtLeast(1f)
         val artPx = (artDp * density).roundToInt().coerceIn(1, MINI_ARTWORK_MAX_PX)
         val radiusDp = if (tile) MINI_CARD_RADIUS_DP else MINI_ARTWORK_RADIUS_DP
         val radiusPx = (radiusDp / artDp * artPx).coerceAtLeast(0f)
-        setImageViewBitmap(R.id.widget_mini_artwork, roundedMiniArtwork(source, artPx, radiusPx))
+        val roundedArt = roundedMiniArtwork(source, artPx, radiusPx)
+
+        setViewVisibility(R.id.widget_mini_tile_artwork, if (tile) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_mini_content, if (tile) View.GONE else View.VISIBLE)
+        if (tile) {
+            setImageViewBitmap(R.id.widget_mini_tile_artwork, roundedArt)
+        } else {
+            setImageViewBitmap(R.id.widget_mini_artwork, roundedArt)
+        }
 
         setViewVisibility(R.id.widget_mini_right, if (tile) View.GONE else View.VISIBLE)
 
-        val showTitle = width >= MINI_TITLE_MIN_WIDTH_DP
+        val showTitle = width >= MINI_TITLE_MIN_WIDTH_DP && !compactHeight
         val showFull = width >= MINI_FULL_MIN_WIDTH_DP
         setViewVisibility(R.id.widget_mini_title, if (showTitle) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.widget_mini_shuffle, if (showFull) View.VISIBLE else View.GONE)
@@ -70,7 +83,7 @@ internal fun createMiniPlayerRemoteViews(
 
         val header =
             if (showFull && state.artist.isNotBlank()) {
-                "${state.title} · ${state.artist}"
+                context.getString(R.string.widget_mini_title_artist, state.title, state.artist)
             } else {
                 state.title
             }
@@ -149,7 +162,7 @@ internal fun createMiniPlayerRemoteViews(
 
         if (tile) {
             bindAction(
-                android.R.id.background,
+                AndroidR.id.background,
                 null,
                 if (playing) R.string.pause else R.string.play,
                 controls.canPlayPause,
@@ -157,7 +170,9 @@ internal fun createMiniPlayerRemoteViews(
                 51,
             )
         } else {
-            setOnClickPendingIntent(android.R.id.background, openAppPendingIntent(context, 0))
+            setBoolean(AndroidR.id.background, "setEnabled", true)
+            setContentDescription(AndroidR.id.background, context.getString(R.string.app_name))
+            setOnClickPendingIntent(AndroidR.id.background, openAppPendingIntent(context, 0))
         }
     }
 

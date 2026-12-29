@@ -20,6 +20,14 @@
             android:scaleType="fitXY"
             android:src="@drawable/widget_mini_border" />
 
+        <ImageView
+            android:id="@+id/widget_mini_tile_artwork"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/widget_mini_content"
             android:layout_width="match_parent"
@@ -31,8 +39,9 @@
 
             <ImageView
                 android:id="@+id/widget_mini_artwork"
-                android:layout_width="66dp"
+                android:layout_width="wrap_content"
                 android:layout_height="match_parent"
+                android:adjustViewBounds="true"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
                 android:src="@mipmap/ic_launcher" />
@@ -55,6 +64,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:paddingEnd="4dp"
+                    android:paddingBottom="4dp"
                     android:text="@string/not_playing"
                     android:textColor="@color/widget_mini_text"
                     android:textSize="14sp"
@@ -63,8 +73,8 @@
                 <LinearLayout
                     android:id="@+id/widget_mini_controls"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="4dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
