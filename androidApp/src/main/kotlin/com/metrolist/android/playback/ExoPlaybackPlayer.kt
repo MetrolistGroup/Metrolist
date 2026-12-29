@@ -1208,13 +1208,13 @@ class ExoPlaybackPlayer(
         object : ExoPlayer.AudioOffloadListener {
             override fun onSleepingForOffloadChanged(sleepingForOffload: Boolean) {
                 if (source !== exo) return
-                sleepingForOffloadState.value = sleepingForOffload
                 if (sleepingForOffload && offloadRequested()) {
                     offloadSleepStallTracker.onSleepingForOffload(SystemClock.elapsedRealtime())
                     silenceSupport[source]?.pollPlaybackHead()
                 } else if (!sleepingForOffload) {
                     offloadSleepStallTracker.reset()
                 }
+                sleepingForOffloadState.value = sleepingForOffload
                 recordPlaybackState("Android offload sleep changed.")
             }
         }

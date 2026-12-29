@@ -101,7 +101,10 @@ internal class OffloadSleepStallTracker(
             lastProgressAtMs = sample.sampledAtMs
             return false
         }
-        if (sample.sampledAtMs - lastProgressAtMs < timeoutMs) return false
+        if (sample.sampledAtMs - lastProgressAtMs < timeoutMs) {
+            progressConfirmed = false
+            return false
+        }
         reset()
         return true
     }
