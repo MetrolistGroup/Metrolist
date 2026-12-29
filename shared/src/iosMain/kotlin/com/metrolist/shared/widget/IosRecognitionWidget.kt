@@ -86,14 +86,17 @@ object IosRecognitionWidget {
                             IosWidgets.read(RECOGNITION_KEY)?.let {
                                 runCatching { json.decodeFromString<WidgetRecognitionSnapshot>(it) }.getOrNull()
                             }
-                        stored?.let {
-                            write(
-                                it.copy(
-                                    palette = widgetPalette(theme, it.seed?.let { seed -> Color(seed) }),
-                                    squigglyShapes = theme.squigglyShapes,
-                                ),
-                            )
-                        }
+                        write(
+                            stored?.copy(
+                                palette = widgetPalette(theme, stored.seed?.let { seed -> Color(seed) }),
+                                squigglyShapes = theme.squigglyShapes,
+                            ) ?: WidgetRecognitionSnapshot(
+                                state = "idle",
+                                palette = widgetPalette(theme, null),
+                                updatedAtMs = now(),
+                                squigglyShapes = theme.squigglyShapes,
+                            ),
+                        )
                     }
                 }
             }

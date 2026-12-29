@@ -166,7 +166,7 @@ private struct RecognizerWidgetView: View {
     private var mic: some View {
         GeometryReader { proxy in
             ZStack {
-                CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true).fill(isListening ? theme.primary : theme.primaryContainer)
+                CookieShape(lobes: 12, squiggly: entry.snapshot?.useSquigglyShapes ?? true).fill(isListening ? theme.primary : theme.primaryContainer)
                 Image(systemName: isListening ? "waveform" : "mic.fill")
                     .font(.system(size: min(proxy.size.width, proxy.size.height) * 0.38, weight: .semibold))
                     .foregroundStyle(isListening ? theme.onPrimary : theme.onPrimaryContainer)
