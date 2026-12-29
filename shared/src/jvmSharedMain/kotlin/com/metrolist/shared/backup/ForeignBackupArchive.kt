@@ -30,13 +30,12 @@ suspend fun MusicDatabase.importForeignBackup(
     input: InputStream,
     stagingDirectory: File,
     driver: SQLiteDriver,
-): ForeignImportSummary {
-    val importStaging = createImportStagingDirectory(stagingDirectory)
-    try {
+): ForeignImportSummary =
+    withImportStagingDirectory(stagingDirectory) { directory ->
         val buffered = input.source().buffer()
-        buffered.readBitChordBackupOrNull()?.let { return importForeignLibrary(it) }
+        buffered.readBitChordBackupOrNull()?.let { return@withImportStagingDirectory importForeignLibrary(it) }
         val metadata = mutableMapOf<String, String>()
-        val databases = stageForeignDatabases(buffered.inputStream(), importStaging.directory, metadata)
+        val databases = stageForeignDatabases(buffered.inputStream(), directory, metadata)
         val isMetrolist = isReadableMetrolistBackup(metadata[BACKUP_MANIFEST_ENTRY])
         val library =
             databases.firstNotNullOfOrNull { candidate ->
@@ -45,7 +44,16 @@ suspend fun MusicDatabase.importForeignBackup(
                 }
             } ?: throw UnsupportedForeignLibraryException()
         val settings = metadata[BACKUP_SETTINGS_ENTRY].takeIf { isMetrolist }
-        return importForeignLibrary(library.withMetrolistLikes(settings).withPrismArchive(importStaging.directory))
+        importForeignLibrary(library.withMetrolistLikes(settings).withPrismArchive(directory))
+    }
+
+internal suspend fun <T> withImportStagingDirectory(
+    stagingDirectory: File,
+    block: suspend (File) -> T,
+): T {
+    val importStaging = createImportStagingDirectory(stagingDirectory)
+    return try {
+        block(importStaging.directory)
     } finally {
         importStaging.close()
         importStaging.directory.deleteRecursively()

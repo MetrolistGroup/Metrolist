@@ -845,6 +845,15 @@ interface SongDao {
     @Upsert
     suspend fun upsertSongEntity(song: SongEntity)
 
+    @Query(
+        "UPDATE song SET customArtist = :artist WHERE id = :songId AND customArtist IS NULL AND customTitle IS NULL " +
+            "AND isLocal = 0 AND isUploaded = 0 AND isEpisode = 0",
+    )
+    suspend fun recoverArtistEdit(
+        songId: String,
+        artist: String,
+    ): Int
+
     @Query("SELECT customTitle, customArtist FROM song WHERE id = :songId")
     suspend fun songCustomMetadata(songId: String): SongCustomMetadata?
 
