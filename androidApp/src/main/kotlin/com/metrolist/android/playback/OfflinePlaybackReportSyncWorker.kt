@@ -70,7 +70,9 @@ class OfflinePlaybackReportSyncWorker(
                 Result.success()
             }
         } catch (e: CancellationException) {
-            throw e
+            currentCoroutineContext().ensureActive()
+            Timber.tag(TAG).w(e, "Background offline playback report replay cancelled by session refresh")
+            Result.retry()
         } catch (e: Exception) {
             Timber.tag(TAG).w(e, "Background offline playback report replay failed")
             Result.retry()
