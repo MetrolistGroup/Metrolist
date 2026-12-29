@@ -144,6 +144,38 @@ class DesktopBackupRestoreManagerTest {
     }
 
     @Test
+    fun portableRestoreKeepsStagedLoginsInSeparateUserAndCopyDirectories() {
+        val profile = File(root, "profile")
+        val otherProfile = File(root, "other-profile")
+        val manager = DesktopBackupRestoreManager
+        val copy = manager.restoreDirectory(profile, "first")
+        val archive = File(root, "settings.zip")
+        val settings = Settings.shared
+        settings.innerTubeCookie = "staged"
+        ZipOutputStream(archive.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry(BACKUP_SETTINGS_ENTRY))
+            zip.write(Json.encodeToString(settings.exportBackupSettings()).encodeToByteArray())
+            zip.closeEntry()
+        }
+        settings.innerTubeCookie = "current"
+        manager.restoreDirOverride = copy
+        manager.stageRestore(archive).getOrThrow()
+        assertTrue(File(copy, BACKUP_SETTINGS_ENTRY).canonicalFile.toPath().startsWith(profile.canonicalFile.toPath()))
+        for (other in listOf(
+            manager.restoreDirectory(profile, null),
+            manager.restoreDirectory(profile, "second"),
+            manager.restoreDirectory(otherProfile, "first"),
+        )) {
+            manager.restoreDirOverride = other
+            assertFalse(manager.applyPendingRestore(settings) { error("no database") })
+            assertEquals("current", settings.innerTubeCookie)
+        }
+        manager.restoreDirOverride = copy
+        assertTrue(manager.applyPendingRestore(settings) { error("no database") })
+        assertEquals("staged", settings.innerTubeCookie)
+    }
+
+    @Test
     fun lockedCredentialsLeaveRestoreStagedUntilTheOriginalSettingsAreAvailable() {
         restore.mkdirs()
         val ready = File(restore, "ready").apply { writeText("1") }
@@ -243,6 +275,21 @@ class DesktopBackupRestoreManagerTest {
             boundary.delete()
             restore.deleteRecursively()
         }
+    }
+
+    @Test
+    fun missingProfileDuringPortableRestoreRecoversTheOnlyDatabaseAndItsSidecars() {
+        database.parentFile.mkdirs()
+        File(database.path + ".restore-backup").writeText("original database")
+        File(database.path + ".restore-backup-wal").writeText("preserved wal")
+        File(database.path + "-shm").writeText("original shm")
+        File(database.path + ".restore-staged").writeText("partial replacement")
+
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(Settings.shared) { error("no staged restore in this profile") })
+        assertEquals("original database", database.readText())
+        assertEquals("preserved wal", File(database.path + "-wal").readText())
+        assertEquals("original shm", File(database.path + "-shm").readText())
+        assertFalse(File(database.path + ".restore-staged").exists())
     }
 
     @Test

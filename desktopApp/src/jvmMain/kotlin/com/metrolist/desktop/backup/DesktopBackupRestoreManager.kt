@@ -42,6 +42,7 @@ import com.metrolist.shared.settings.restoreDesktopCredentials
 import com.metrolist.shared.settings.withoutDesktopSecrets
 import com.metrolist.shared.state.restoreDatabaseLikes
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -73,7 +74,18 @@ object DesktopBackupRestoreManager {
     internal var restoreDirOverride: File? = null
     internal val backupLock = ReentrantLock()
     private val databaseFile get() = databaseFileOverride ?: File(XdgUtils.getXdgDataHome(), "metrolist/metrolist.db")
-    private val restoreDir get() = restoreDirOverride ?: File(XdgUtils.getXdgStateHome(), "metrolist/pending-restore")
+
+    // Both imported settings and the rollback snapshot can contain credentials.
+    private val restoreDir get() = restoreDirOverride ?: restoreDirectory(XdgUtils.getSystemXdgStateHome(), PortableMode.id)
+
+    internal fun restoreDirectory(
+        systemStateHome: File,
+        portableId: String?,
+    ): File {
+        val state = File(systemStateHome, "metrolist")
+        val profile = if (portableId == null) state else File(state, "portable-$portableId")
+        return File(profile, "pending-restore")
+    }
 
     private val credentialRollback get() = File(restoreDir, "credential-rollback.json")
 
@@ -240,6 +252,14 @@ object DesktopBackupRestoreManager {
             return false
         }
         if (!File(restoreDir, MARKER).exists()) {
+            // A portable drive can move to another profile between preserving and replacing the database.
+            val original = File(databaseFile.path + ".restore-backup")
+            if (Files.notExists(databaseFile.toPath()) && original.isFile) {
+                for (suffix in listOf("-wal", "-shm")) {
+                    moveIfExists(File(original.path + suffix), File(databaseFile.path + suffix))
+                }
+                atomicMove(original, databaseFile)
+            }
             if (databaseFile.exists()) cleanupDatabaseRecoveryFiles()
             return false
         }
