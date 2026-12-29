@@ -9,7 +9,6 @@
     <string name="offline_mode">Modalità offline</string>
     <string name="offline_mode_off">Spento</string>
     <string name="offline_mode_wifi_only">Solo Wi-Fi</string>
-    <string name="offline_lyrics_failed">Non è stato possibile scaricare i testi. Prova di nuovo.</string>
     <string name="songs">Brani</string>
     <string name="artists">Artisti</string>
     <string name="verified_artists">Artisti verificati</string>
