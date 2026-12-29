@@ -4712,7 +4712,9 @@ object PlayerState {
                 scope.launch {
                     if (!stopAtEndOfPlaylist) {
                         launch {
-                            player.currentPlaybackResource.first { it?.isLive == true && it.videoId == currentTrack?.id }
+                            combine(snapshotFlow { currentTrack?.id }, player.currentPlaybackResource) { trackId, resource ->
+                                resource?.isLive == true && resource.videoId == trackId
+                            }.first { it }
                             setPlaybackPlaying(false)
                             clearSleepTimer()
                         }
