@@ -883,7 +883,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         showBackupWarning = false
                         if (chooseDirectoryAfterWarning) {
                             chooseDirectoryAfterWarning = false
-                            chooseDirectoryLauncher.launch(null)
+                            chooseDirectoryLauncher.launchSafely(context, null)
                         } else {
                             val fileName = "${defaultBackupFilename(backupFilenamePrefix)}.zip"
                             if (shareBackupAfterWarning) {
