@@ -875,7 +875,8 @@ class MusicService :
                                 queue.copy(hasQueueContinuation = page?.hasMore == true)
                             },
                         pausePlayback = { media3Player?.pause() },
-                        hasRemotePlaybackRoute = { castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing },
+                        castState = castManager.state,
+                        isFollowing = { AndroidDeviceConnect.manager.remote.isFollowing },
                         isFadeOutEnabled = { sleepTimerController.state.value.fadeOut },
                     ) {
                         transitions.cancelAndroidCrossfade()

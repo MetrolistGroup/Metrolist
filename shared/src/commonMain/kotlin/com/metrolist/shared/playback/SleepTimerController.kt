@@ -1,5 +1,8 @@
 package com.metrolist.shared.playback
 
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isLive
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -33,8 +36,13 @@ fun MusicQueueState.isAtPlaylistEnd(): Boolean =
         currentIndex in entries.indices &&
         entries.subList(currentIndex + 1, entries.size).all { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
 
+// A former live stream can still be marked live in the queue after it becomes a recording.
+fun SongItem?.isLiveForSleepTimer(resource: PlaybackResource?): Boolean =
+    resource?.takeIf { it.videoId == this?.id }?.isLive ?: (this?.isLive == true)
+
 interface SleepTimerPlayer {
     val isAvailable: Boolean
+    val isLiveStream: Boolean
     val currentPositionMs: Long
     val durationMs: Long
     val playbackProgress: Flow<Pair<Long, Long>>
@@ -104,7 +112,7 @@ open class SleepTimerController(
                     _state.value = _state.value.copy(remainingMs = remainingMs)
                     if (!finishCurrentSong) updateFade(remainingMs)
                     if (remainingMs == 0L) {
-                        if (finishCurrentSong) {
+                        if (finishCurrentSong && !player.isLiveStream) {
                             stopAfterCurrentSong(_state.value.fadeOut)
                         } else {
                             player.pause()
@@ -198,6 +206,11 @@ open class SleepTimerController(
         timerJob =
             scope.launch {
                 player.playbackProgress.collect { (position, duration) ->
+                    // A pending track can be identified as live only after the deadline.
+                    if (!stopAtEndOfPlaylist && player.isLiveStream) {
+                        onEndOfMediaItem()
+                        return@collect
+                    }
                     val remaining = if (duration > 0L) (duration - position).coerceAtLeast(0L) else null
                     _state.value = _state.value.copy(remainingMs = remaining)
                     updateFade(remaining)
