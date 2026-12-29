@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">الرئيسية</string>
     <string name="offline_mode">وضع عدم الاتصال</string>
+    <string name="offline_mode_desc">إبقاء Metrolist بعيدًا عن بيانات الجوال أو الإنترنت.</string>
     <string name="offline_mode_off">إيقاف</string>
     <string name="offline_mode_wifi_only">Wi-Fi فقط</string>
     <string name="offline_mode_wifi_only_desc">تصبح Metrolist دون اتصال عندما يستخدم جهازك بيانات الجوال.</string>
@@ -384,6 +385,7 @@
     <string name="backup_create_success">تم إنشاء النسخة الاحتياطية بنجاح</string>
     <string name="backup_create_failed">تعذر إنشاء نسخة احتياطية</string>
     <string name="restore_failed">فشل في استعادة النسخة الاحتياطية</string>
+    <string name="restore_credentials_recovering">انتظر حتى يستعيد Metrolist تسجيلات دخولك المحفوظة قبل استعادة نسخة احتياطية أخرى.</string>
     <string name="dismiss">صرف</string>
     <string name="bottom_sheet_pane_title">اللوحة السفلية</string>
     <string name="preview">معاينة</string>
@@ -459,6 +461,7 @@
     <string name="track_transition_fade_desc">انتقال سلس بين المقطع الحالي والتالي</string>
     <string name="settings_content_title">محتوى</string>
     <string name="settings_content_description">اللغة والتغذية والاستكشاف</string>
+    <string name="settings_network">الشبكة</string>
     <string name="settings_lyrics_description">جلب الكلمات وترجمتها</string>
     <string name="settings_privacy_security">الخصوصية والأمان</string>
     <string name="settings_privacy_description">السجل وقيود لقطات الشاشة</string>
@@ -665,6 +668,14 @@
     <string name="blocked_artists_desc">فنانون محظورون من قوائم التشغيل والتوصيات والإحصاءات</string>
     <string name="blocked_artists_empty">لا فنانين محظورين</string>
     <string name="blocked_artists_empty_desc">احظر فنانًا من قائمة المشغّل لاستبعاده من التشغيل والتوصيات</string>
+    <plurals name="blocked_artists_count">
+        <item quantity="zero">%1$d فنان محظور</item>
+        <item quantity="one">%1$d فنان محظور</item>
+        <item quantity="two">%1$d فنان محظور</item>
+        <item quantity="few">%1$d فنانين محظورين</item>
+        <item quantity="many">%1$d فنانًا محظورًا</item>
+        <item quantity="other">%1$d فنان محظور</item>
+    </plurals>
     <!-- Settings: Android Auto -->
     <string name="android_auto_pinned_playlists">قوائم تشغيل القيادة المثبّتة</string>
     <string name="android_auto_pinned_playlists_order">تظهر قوائم التشغيل على شاشة السيارة بترتيب تثبيتها.</string>
@@ -708,7 +719,31 @@
     <string name="spotify_sign_in">تسجيل الدخول إلى Spotify</string>
     <string name="spotify_sign_in_again">تسجيل الدخول مرة أخرى</string>
     <string name="spotify_choose_playlists_supporting">اختر قوائم التشغيل التي تريد استيرادها إلى Metrolist.</string>
+    <plurals name="spotify_selected_playlist_count">
+        <item quantity="zero">%1$d قائمة تشغيل محددة</item>
+        <item quantity="one">%1$d قائمة تشغيل محددة</item>
+        <item quantity="two">%1$d قائمة تشغيل محددة</item>
+        <item quantity="few">%1$d قوائم تشغيل محددة</item>
+        <item quantity="many">%1$d قائمة تشغيل محددة</item>
+        <item quantity="other">%1$d قائمة تشغيل محددة</item>
+    </plurals>
+    <plurals name="spotify_playlist_count">
+        <item quantity="zero">%1$d قائمة تشغيل</item>
+        <item quantity="one">%1$d قائمة تشغيل</item>
+        <item quantity="two">%1$d قائمة تشغيل</item>
+        <item quantity="few">%1$d قوائم تشغيل</item>
+        <item quantity="many">%1$d قائمة تشغيل</item>
+        <item quantity="other">%1$d قائمة تشغيل</item>
+    </plurals>
     <string name="spotify_track_limit_warning">الاستيراد من Spotify محدود بأول 5000 مقطع في كل قائمة تشغيل.</string>
+    <plurals name="spotify_playlist_track_count">
+        <item quantity="zero">%1$d مقطع</item>
+        <item quantity="one">%1$d مقطع</item>
+        <item quantity="two">%1$d مقطع</item>
+        <item quantity="few">%1$d مقاطع</item>
+        <item quantity="many">%1$d مقطعًا</item>
+        <item quantity="other">%1$d مقطع</item>
+    </plurals>
     <string name="spotify_login_page_failed">تعذّر تحميل تسجيل الدخول إلى Spotify: %1$s</string>
     <string name="import_playlist">استورد قائمة الأغاني</string>
     <string name="playlist_url">رابط قائمة التشغيل أو معرّفها</string>
@@ -716,6 +751,14 @@
     <string name="load_playlist">تحميل قائمة التشغيل</string>
     <string name="local_playlist">محلية</string>
     <string name="or_choose_existing_playlist">أو اختر قائمة تشغيل موجودة</string>
+    <plurals name="playlist_import_success">
+        <item quantity="zero">تم استيراد %1$d مقطع</item>
+        <item quantity="one">تم استيراد %1$d مقطع</item>
+        <item quantity="two">تم استيراد %1$d مقطع</item>
+        <item quantity="few">تم استيراد %1$d مقاطع</item>
+        <item quantity="many">تم استيراد %1$d مقطعًا</item>
+        <item quantity="other">تم استيراد %1$d مقطع</item>
+    </plurals>
     <string name="backup_restore_export_desc">صدّر الإعدادات وقاعدة بيانات المكتبة وقوائم التشغيل والإعجابات والسجل إلى ملف zip</string>
     <string name="backup_share_title">مشاركة النسخة الاحتياطية</string>
     <string name="backup_share_desc">أنشئ نسخة احتياطية وأرسلها إلى تطبيق آخر مباشرة</string>
@@ -828,6 +871,8 @@
     <string name="hide_podcasts_desc">إخفاء البودكاست والحلقات من التصفّح والبحث والتشغيل</string>
     <string name="hide_playlist_recommendations">إخفاء توصيات قوائم التشغيل</string>
     <string name="hide_playlist_recommendations_desc">أخفِ الأغاني الموصى بها المعروضة أسفل قوائم التشغيل</string>
+    <string name="hide_home_genre_chips">إخفاء شرائح الأنواع في الرئيسية</string>
+    <string name="hide_home_genre_chips_desc">إخفاء صف شرائح الأنواع والمزاج في أعلى الرئيسية</string>
     <string name="hide_short_songs">إخفاء الأغاني القصيرة</string>
     <string name="hide_short_songs_desc">إخفاء المعاينات وصوت Shorts والمقاطع الأقصر من المدّة المحدّدة</string>
     <string name="minimum_song_duration">أقل مدّة للأغنية</string>
@@ -883,6 +928,14 @@
     <string name="playback_speed">سرعة التشغيل</string>
     <string name="equalizer">موازن الصوت</string>
     <string name="adjust_audio_equalizer">ضبط معادل الصوت</string>
+    <plurals name="equalizer_profile_count">
+        <item quantity="zero">%1$d ملف شخصي</item>
+        <item quantity="one">%1$d ملف شخصي</item>
+        <item quantity="two">%1$d ملف شخصي</item>
+        <item quantity="few">%1$d ملفات شخصية</item>
+        <item quantity="many">%1$d ملفًا شخصيًا</item>
+        <item quantity="other">%1$d ملف شخصي</item>
+    </plurals>
     <string name="eq_disabled">معطّل</string>
     <string name="no_profiles">لا ملفات تعريف لمعادل الصوت</string>
     <string name="import_profile">استيراد ملف تعريف</string>
@@ -1296,6 +1349,8 @@
     <string name="skip">تخطّي</string>
     <string name="skipped_duplicate">تم تخطّي المكرر</string>
     <string name="small_album_art">صورة ألبوم صغيرة</string>
+    <string name="show_album_art">إظهار صورة الألبوم</string>
+    <string name="show_canvas">إظهار Canvas</string>
     <string name="solid_black">أسود خالص</string>
     <string name="song_already_in_playlist">‏%1$s موجود بالفعل في قائمة التشغيل هذه.</string>
     <string name="song_already_in_named_playlist">‏%1$s موجود بالفعل في %2$s.</string>
@@ -1344,6 +1399,7 @@
     <string name="theme_mode_light">فاتح</string>
     <string name="tv_sign_in_warning">قد تكون صفحات تسجيل الدخول من Google صعبة الاستخدام بجهاز تحكم. وصّل لوحة مفاتيح أو فأرة إذا لم يصل التنقل بالأسهم إلى أحد الحقول.</string>
     <string name="unable_to_load_podcast">تعذّر تحميل البودكاست</string>
+    <string name="podcast_unavailable_signed_out">لم يُعِد YouTube Music هذا البودكاست. بعض البودكاست لا يُحمّل إلا عند تسجيل الدخول.</string>
     <string name="unable_to_update_podcast">تعذّر تحديث البودكاست</string>
     <string name="unavailable">غير متاح</string>
     <string name="unknown_artist">فنان غير معروف</string>
@@ -1362,6 +1418,7 @@
     <string name="library_sort_updated">محدَّث</string>
     <string name="library_empty">مكتبتك فارغة</string>
     <string name="library_albums_liked_empty">لا توجد ألبومات أعجبتك. اختر المكتبة لعرض الألبومات من أغاني مكتبتك.</string>
+    <string name="library_artists_subscribed_empty">لا فنانين مشتركًا بهم. اختر «المكتبة» لرؤية الفنانين من أغاني مكتبتك.</string>
     <string name="new_playlist">قائمة تشغيل جديدة</string>
     <string name="new_label">جديد</string>
     <string name="sort_options">خيارات الترتيب</string>
@@ -1378,8 +1435,144 @@
     <string name="playlist_reorder">إعادة الترتيب</string>
     <string name="statistics_no_data">لا بيانات</string>
     <string name="repeat">تكرار</string>
+    <plurals name="added_songs_to_playlist">
+        <item quantity="zero">أُضيفت %1$d أغنية إلى %2$s</item>
+        <item quantity="one">أُضيفت %1$d أغنية إلى %2$s</item>
+        <item quantity="two">أُضيفت %1$d أغنية إلى %2$s</item>
+        <item quantity="few">أُضيفت %1$d أغانٍ إلى %2$s</item>
+        <item quantity="many">أُضيفت %1$d أغنية إلى %2$s</item>
+        <item quantity="other">أُضيفت %1$d أغنية إلى %2$s</item>
+    </plurals>
+    <plurals name="history_days_ago">
+        <item quantity="zero">قبل %1$d يوم</item>
+        <item quantity="one">قبل %1$d يوم</item>
+        <item quantity="two">قبل %1$d يوم</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يومًا</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
+    <plurals name="history_delete_items_title">
+        <item quantity="zero">حذف %1$d عنصر من السجل؟</item>
+        <item quantity="one">حذف %1$d عنصر من السجل؟</item>
+        <item quantity="two">حذف %1$d عنصر من السجل؟</item>
+        <item quantity="few">حذف %1$d عناصر من السجل؟</item>
+        <item quantity="many">حذف %1$d عنصرًا من السجل؟</item>
+        <item quantity="other">حذف %1$d عنصر من السجل؟</item>
+    </plurals>
+    <plurals name="history_hours_ago">
+        <item quantity="zero">قبل %1$d ساعة</item>
+        <item quantity="one">قبل %1$d ساعة</item>
+        <item quantity="two">قبل %1$d ساعة</item>
+        <item quantity="few">قبل %1$d ساعات</item>
+        <item quantity="many">قبل %1$d ساعة</item>
+        <item quantity="other">قبل %1$d ساعة</item>
+    </plurals>
+    <plurals name="history_minutes_ago">
+        <item quantity="zero">قبل %1$d دقيقة</item>
+        <item quantity="one">قبل %1$d دقيقة</item>
+        <item quantity="two">قبل %1$d دقيقة</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يوم</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
     <string name="duration_two_units">%1$s، %2$s</string>
     <string name="duration_three_units">%1$s، %2$s، %3$s</string>
+    <plurals name="hours">
+        <item quantity="zero">%1$d ساعة</item>
+        <item quantity="one">%1$d ساعة</item>
+        <item quantity="two">%1$d ساعة</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعة</item>
+        <item quantity="other">%1$d ساعة</item>
+    </plurals>
+    <plurals name="listening_times">
+        <item quantity="zero">%1$s مرة</item>
+        <item quantity="one">%1$s مرة</item>
+        <item quantity="two">%1$s مرة</item>
+        <item quantity="few">%1$s مرات</item>
+        <item quantity="many">%1$s مرة</item>
+        <item quantity="other">%1$s مرة</item>
+    </plurals>
+    <plurals name="listen_together_add_tracks_to_queue">
+        <item quantity="zero">إضافة %1$d مقطع إلى قائمة تشغيل الغرفة أو استبدال القائمة الحالية.</item>
+        <item quantity="one">إضافة %1$d مقطع إلى قائمة تشغيل الغرفة أو استبدال القائمة الحالية.</item>
+        <item quantity="two">إضافة %1$d مقطع إلى قائمة تشغيل الغرفة أو استبدال القائمة الحالية.</item>
+        <item quantity="few">إضافة %1$d مقاطع إلى قائمة تشغيل الغرفة أو استبدال القائمة الحالية.</item>
+        <item quantity="many">إضافة %1$d مقطعًا إلى قائمة تشغيل الغرفة أو استبدال القائمة الحالية.</item>
+        <item quantity="other">إضافة %1$d مقطع إلى قائمة تشغيل الغرفة أو استبدال القائمة الحالية.</item>
+    </plurals>
+    <plurals name="listen_together_suggest_tracks_to_host">
+        <item quantity="zero">اقتراح %1$d مقطع على المضيف. المضيف وحده يستطيع استبدال قائمة تشغيل الغرفة.</item>
+        <item quantity="one">اقتراح %1$d مقطع على المضيف. المضيف وحده يستطيع استبدال قائمة تشغيل الغرفة.</item>
+        <item quantity="two">اقتراح %1$d مقطع على المضيف. المضيف وحده يستطيع استبدال قائمة تشغيل الغرفة.</item>
+        <item quantity="few">اقتراح %1$d مقاطع على المضيف. المضيف وحده يستطيع استبدال قائمة تشغيل الغرفة.</item>
+        <item quantity="many">اقتراح %1$d مقطعًا على المضيف. المضيف وحده يستطيع استبدال قائمة تشغيل الغرفة.</item>
+        <item quantity="other">اقتراح %1$d مقطع على المضيف. المضيف وحده يستطيع استبدال قائمة تشغيل الغرفة.</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">%1$d دقيقة</item>
+        <item quantity="two">%1$d دقيقة</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="n_track">
+        <item quantity="zero">%1$d مقطع</item>
+        <item quantity="one">%1$d مقطع</item>
+        <item quantity="two">%1$d مقطع</item>
+        <item quantity="few">%1$d مقاطع</item>
+        <item quantity="many">%1$d مقطعًا</item>
+        <item quantity="other">%1$d مقطع</item>
+    </plurals>
+    <plurals name="queued_downloads">
+        <item quantity="zero">%1$d تنزيل في قائمة الانتظار</item>
+        <item quantity="one">%1$d تنزيل في قائمة الانتظار</item>
+        <item quantity="two">%1$d تنزيل في قائمة الانتظار</item>
+        <item quantity="few">%1$d تنزيلات في قائمة الانتظار</item>
+        <item quantity="many">%1$d تنزيلًا في قائمة الانتظار</item>
+        <item quantity="other">%1$d تنزيل في قائمة الانتظار</item>
+    </plurals>
+    <plurals name="queued_songs">
+        <item quantity="zero">%1$d/%2$d أغنية في قائمة الانتظار</item>
+        <item quantity="one">%1$d/%2$d أغنية في قائمة الانتظار</item>
+        <item quantity="two">%1$d/%2$d أغنية في قائمة الانتظار</item>
+        <item quantity="few">%1$d/%2$d أغانٍ في قائمة الانتظار</item>
+        <item quantity="many">%1$d/%2$d أغنية في قائمة الانتظار</item>
+        <item quantity="other">%1$d/%2$d أغنية في قائمة الانتظار</item>
+    </plurals>
+    <plurals name="removed_downloads">
+        <item quantity="zero">أُزيل %1$d تنزيل</item>
+        <item quantity="one">أُزيل %1$d تنزيل</item>
+        <item quantity="two">أُزيل %1$d تنزيل</item>
+        <item quantity="few">أُزيلت %1$d تنزيلات</item>
+        <item quantity="many">أُزيل %1$d تنزيلًا</item>
+        <item quantity="other">أُزيل %1$d تنزيل</item>
+    </plurals>
+    <plurals name="removed_from_queue">
+        <item quantity="zero">أُزيل %1$d مقطع من قائمة التشغيل</item>
+        <item quantity="one">أُزيل %1$d مقطع من قائمة التشغيل</item>
+        <item quantity="two">أُزيل %1$d مقطع من قائمة التشغيل</item>
+        <item quantity="few">أُزيلت %1$d مقاطع من قائمة التشغيل</item>
+        <item quantity="many">أُزيل %1$d مقطعًا من قائمة التشغيل</item>
+        <item quantity="other">أُزيل %1$d مقطع من قائمة التشغيل</item>
+    </plurals>
+    <plurals name="removed_songs_from_playlist">
+        <item quantity="zero">أُزيلت %1$d أغنية من قائمة التشغيل</item>
+        <item quantity="one">أُزيلت %1$d أغنية من قائمة التشغيل</item>
+        <item quantity="two">أُزيلت %1$d أغنية من قائمة التشغيل</item>
+        <item quantity="few">أُزيلت %1$d أغانٍ من قائمة التشغيل</item>
+        <item quantity="many">أُزيلت %1$d أغنية من قائمة التشغيل</item>
+        <item quantity="other">أُزيلت %1$d أغنية من قائمة التشغيل</item>
+    </plurals>
     <plurals name="song_count">
         <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d أغنية</item>
@@ -1387,6 +1580,14 @@
         <item quantity="few">%1$d أغانٍ</item>
         <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <plurals name="stored_remove_selected_title">
+        <item quantity="zero">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="one">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="two">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="few">إزالة %1$d أغانٍ من هذا الجهاز؟</item>
+        <item quantity="many">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="other">إزالة %1$d أغنية من هذا الجهاز؟</item>
     </plurals>
     <string name="fonts">الخطوط</string>
     <string name="liked">أعجبك</string>
@@ -1398,6 +1599,14 @@
     <string name="show_less">عرض أقل</string>
     <!-- Menu descriptions -->
     <string name="close">إغلاق</string>
+    <plurals name="n_time">
+        <item quantity="zero">%1$d مرة</item>
+        <item quantity="one">%1$d مرة</item>
+        <item quantity="two">%1$d مرة</item>
+        <item quantity="few">%1$d مرات</item>
+        <item quantity="many">%1$d مرة</item>
+        <item quantity="other">%1$d مرة</item>
+    </plurals>
     <string name="seek_duration">مدة التقديم</string>
     <string name="seek_duration_description">ثواني التخطي بمفاتيح الأسهم</string>
     <string name="seek_duration_description_android">ثواني التخطي بالنقر المزدوج على صورة الغلاف أو بأزرار التخطي</string>
@@ -1474,6 +1683,14 @@
     <string name="subscribed">مشترك</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="artist_subscriber_count">%1$s مشترك</string>
+    <plurals name="seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">%1$d ثانية</item>
+        <item quantity="two">%1$d ثانية</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
     <!-- Sleep timer -->
     <!-- Player Settings -->
     <string name="pause_music_when_media_is_muted">إيقاف مؤقت عند كتم الوسائط</string>
@@ -1507,6 +1724,14 @@
     <string name="mixing_keep_editing">متابعة التعديل</string>
     <string name="mixing_discard">تجاهل</string>
     <string name="mixing_save_failed">تعذّر حفظ الانتقال. حاول مجددًا.</string>
+    <plurals name="mixing_bars">
+        <item quantity="zero">%1$d مازورة</item>
+        <item quantity="one">%1$d مازورة</item>
+        <item quantity="two">%1$d مازورة</item>
+        <item quantity="few">%1$d مازورات</item>
+        <item quantity="many">%1$d مازورة</item>
+        <item quantity="other">%1$d مازورة</item>
+    </plurals>
     <string name="mixing_preview">معاينة</string>
     <string name="mixing_stop_preview">إيقاف</string>
     <string name="mixing_preset_fade">تلاشٍ</string>
@@ -1713,6 +1938,14 @@
     <string name="suggest_to_host">اقتراح على المضيف</string>
     <string name="kick_user">طرد</string>
     <string name="listen_together_blocked_users">المستخدمون المحظورون</string>
+    <plurals name="listen_together_blocked_users_count">
+        <item quantity="zero">%1$d مستخدم محظور</item>
+        <item quantity="one">%1$d مستخدم محظور</item>
+        <item quantity="two">%1$d مستخدم محظور</item>
+        <item quantity="few">%1$d مستخدمين محظورين</item>
+        <item quantity="many">%1$d مستخدمًا محظورًا</item>
+        <item quantity="other">%1$d مستخدم محظور</item>
+    </plurals>
     <string name="listen_together_no_blocked_users">لا مستخدمين محظورين</string>
     <string name="unblock">إلغاء الحظر</string>
     <!-- AI Lyrics Translation -->
@@ -1803,6 +2036,7 @@
     <string name="account_logout_confirm">تسجيل الخروج؟</string>
     <string name="account_logout_message">سيتم تسجيل خروجك من حساب YouTube Music على هذا الجهاز. سيبقى المحتوى المنزّل والمحلي متاحًا.</string>
     <string name="account_sign_in">تسجيل الدخول</string>
+    <string name="account_windows_restore_pending">يعيد Metrolist محاولة فك تشفير تسجيلات دخولك المحفوظة. إذا بقي Windows عاجزًا عنها عند تسجيل دخولك مجددًا، فسينسخها احتياطيًا ويبدأ ملفًا جديدًا.</string>
     <string name="account_keyring_required">افتح حلقة مفاتيح النظام لاستعادة حسابك.</string>
     <string name="account_linux_keyring_required">لاستعادة حسابك، ثبّت secret-tool ‏(libsecret) وافتح حلقة المفاتيح.</string>
     <string name="account_keyring_save_required">افتح حلقة مفاتيح النظام أو أنشئها لتخزين تفاصيل حسابك بأمان.</string>
@@ -1847,6 +2081,14 @@
     <string name="spotify_import_error_load_playlists">تعذّر تحميل قوائم تشغيل Spotify المحددة.</string>
     <string name="spotify_import_error_no_matched_songs">تعذّرت مطابقة أي أغنية من قائمة التشغيل هذه.</string>
     <string name="spotify_import_error_import_failed">فشل استيراد قائمة تشغيل Spotify.</string>
+    <plurals name="spotify_import_skipped_playlists">
+        <item quantity="zero">تُخطّيت %1$d قائمة تشغيل في Spotify لم تكن فيها أغانٍ قابلة للاستيراد.</item>
+        <item quantity="one">تُخطّيت %1$d قائمة تشغيل في Spotify لم تكن فيها أغانٍ قابلة للاستيراد.</item>
+        <item quantity="two">تُخطّيت %1$d قائمة تشغيل في Spotify لم تكن فيها أغانٍ قابلة للاستيراد.</item>
+        <item quantity="few">تُخطّيت %1$d قوائم تشغيل في Spotify لم تكن فيها أغانٍ قابلة للاستيراد.</item>
+        <item quantity="many">تُخطّيت %1$d قائمة تشغيل في Spotify لم تكن فيها أغانٍ قابلة للاستيراد.</item>
+        <item quantity="other">تُخطّيت %1$d قائمة تشغيل في Spotify لم تكن فيها أغانٍ قابلة للاستيراد.</item>
+    </plurals>
     <string name="spotify_import_imported_all">تم استيراد %1$d من قوائم تشغيل Spotify مع %2$d أغنية.</string>
     <string name="spotify_import_imported_partial">تم استيراد %1$d من %2$d قائمة تشغيل مع %3$d أغنية. فشل %4$d.</string>
     <string name="spotify_import_imported_none">تعذّر استيراد أي من قوائم تشغيل Spotify المحددة.</string>
@@ -1987,6 +2229,14 @@
     <string name="lyrics">الكلمات</string>
     <string name="error">خطأ</string>
     <string name="start">بدء</string>
+    <plurals name="remove_songs_from_device_confirm">
+        <item quantity="zero">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="one">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="two">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="few">إزالة %1$d أغانٍ من هذا الجهاز؟</item>
+        <item quantity="many">إزالة %1$d أغنية من هذا الجهاز؟</item>
+        <item quantity="other">إزالة %1$d أغنية من هذا الجهاز؟</item>
+    </plurals>
     <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">سجلات الخادم</string>
@@ -2059,6 +2309,7 @@
     <string name="more_options_for">خيارات إضافية لـ%1$s</string>
     <string name="keyboard_shortcuts_sheet">جدول اختصارات لوحة المفاتيح</string>
     <string name="keyboard_shortcuts">اختصارات لوحة المفاتيح</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">اضغط %1$s أو Esc للإغلاق</string>
     <string name="search_shortcuts">ابحث في الاختصارات…</string>
     <string name="no_shortcuts_matching">لا اختصارات تطابق "%1$s"</string>
@@ -2123,6 +2374,22 @@
     <string name="technical_information">معلومات تقنية</string>
     <!-- Desktop queue / context menu descriptions -->
     <string name="song_count_with_hidden">%1$s، %2$s</string>
+    <plurals name="n_hidden_song">
+        <item quantity="zero">%1$d مخفي</item>
+        <item quantity="one">%1$d مخفي</item>
+        <item quantity="two">%1$d مخفي</item>
+        <item quantity="few">%1$d مخفية</item>
+        <item quantity="many">%1$d مخفيًا</item>
+        <item quantity="other">%1$d مخفي</item>
+    </plurals>
+    <plurals name="n_song">
+        <item quantity="zero">%1$d أغنية</item>
+        <item quantity="one">%1$d أغنية</item>
+        <item quantity="two">%1$d أغنية</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">بيانات التطبيق</string>
     <string name="backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
@@ -2189,6 +2456,22 @@
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">إجراءات البودكاست</string>
     <string name="no_episode_description">لا وصف متاح لهذه الحلقة.</string>
+    <plurals name="episode_duration_hours">
+        <item quantity="zero">%1$d س</item>
+        <item quantity="one">%1$d س</item>
+        <item quantity="two">%1$d س</item>
+        <item quantity="few">%1$d س</item>
+        <item quantity="many">%1$d س</item>
+        <item quantity="other">%1$d س</item>
+    </plurals>
+    <plurals name="episode_duration_minutes">
+        <item quantity="zero">%1$d د</item>
+        <item quantity="one">%1$d د</item>
+        <item quantity="two">%1$d د</item>
+        <item quantity="few">%1$d د</item>
+        <item quantity="many">%1$d د</item>
+        <item quantity="other">%1$d د</item>
+    </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
     <string name="tray_unknown">غير معروف</string>
@@ -2320,6 +2603,14 @@
     <string name="import_status_search_paused">‏YouTube Music يقيّد عمليات البحث. فُحص %1$d من %2$d، بانتظار المتابعة…</string>
     <string name="import_status_saving_tracks">جارٍ الحفظ في المكتبة: %1$d / %2$d…</string>
     <string name="import_status_completed">اكتمل الاستيراد</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="zero">تعذّر تحميل %1$d أغنية أو مطابقتها.</item>
+        <item quantity="one">تعذّر تحميل %1$d أغنية أو مطابقتها.</item>
+        <item quantity="two">تعذّر تحميل %1$d أغنية أو مطابقتها.</item>
+        <item quantity="few">تعذّر تحميل %1$d أغانٍ أو مطابقتها.</item>
+        <item quantity="many">تعذّر تحميل %1$d أغنية أو مطابقتها.</item>
+        <item quantity="other">تعذّر تحميل %1$d أغنية أو مطابقتها.</item>
+    </plurals>
     <string name="import_status_failed">فشل الاستيراد</string>
     <string name="import_notification_progress_channel_name">تقدّم استيراد قوائم التشغيل</string>
     <string name="import_notification_channel_name">استيراد قوائم التشغيل</string>
@@ -2336,6 +2627,7 @@
     <string name="import_duplicate_playlist_title">قائمة التشغيل موجودة بالفعل</string>
     <string name="import_duplicate_playlist_message">توجد قائمة تشغيل باسم "%1$s" فيها %2$d أغنية. هل تريد الاستيراد مع ذلك؟</string>
     <string name="import_duplicate_playlist_import_anyway">الاستيراد مع ذلك</string>
+    <string name="import_duplicate_playlist_add_missing">إضافة الأغاني الناقصة</string>
     <string name="import_duplicate_playlist_skip">تخطّي</string>
     <string name="import_action_start">بدء الاستيراد</string>
     <string name="import_action_choose_file">اختيار ملف</string>
@@ -2545,6 +2837,30 @@
     <string name="delete_upload_question">هل تريد حذف هذا الملف المرفوع من YouTube Music؟</string>
     <string name="like_all">الإعجاب بالكل</string>
     <string name="dislike_all">إلغاء الإعجاب بالكل</string>
+    <plurals name="import_review_playlists">
+        <item quantity="zero">مراجعة قائمة تشغيل %1$s</item>
+        <item quantity="one">مراجعة قائمة تشغيل %1$s</item>
+        <item quantity="two">مراجعة قائمة تشغيل %1$s</item>
+        <item quantity="few">مراجعة قوائم تشغيل %1$s</item>
+        <item quantity="many">مراجعة قائمة تشغيل %1$s</item>
+        <item quantity="other">مراجعة قائمة تشغيل %1$s</item>
+    </plurals>
+    <plurals name="import_playlists">
+        <item quantity="zero">استيراد قائمة تشغيل</item>
+        <item quantity="one">استيراد قائمة تشغيل</item>
+        <item quantity="two">استيراد قائمة تشغيل</item>
+        <item quantity="few">استيراد قوائم تشغيل</item>
+        <item quantity="many">استيراد قائمة تشغيل</item>
+        <item quantity="other">استيراد قائمة تشغيل</item>
+    </plurals>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من قائمة تشغيل %2$d. سيُجري الاستيراد في الخلفية ويعلمك عند الانتهاء.</item>
+        <item quantity="one">جارٍ استيراد %1$s من قائمة تشغيل %2$d. سيُجري الاستيراد في الخلفية ويعلمك عند الانتهاء.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمة تشغيل %2$d. سيُجري الاستيراد في الخلفية ويعلمك عند الانتهاء.</item>
+        <item quantity="few">جارٍ استيراد %1$s من %2$d قوائم تشغيل. سيُجري الاستيراد في الخلفية ويعلمك عند الانتهاء.</item>
+        <item quantity="many">جارٍ استيراد %1$s من قائمة تشغيل %2$d. سيُجري الاستيراد في الخلفية ويعلمك عند الانتهاء.</item>
+        <item quantity="other">جارٍ استيراد %1$s من قائمة تشغيل %2$d. سيُجري الاستيراد في الخلفية ويعلمك عند الانتهاء.</item>
+    </plurals>
     <string name="settings_storage_summary">%1$s مستخدم • %2$s متاح</string>
     <string name="new_badge">جديد</string>
     <string name="ai_badge">AI</string>
@@ -2845,6 +3161,9 @@
     <string name="lyrics_editor_revert">الرجوع إلى كلمات المزوّد</string>
     <string name="lyrics_editor_revert_message">حذف كلماتك ومسودتها لهذه الأغنية؟ ستعود كلمات المزوّد.</string>
     <string name="lyrics_editor_export">تصدير/نسخ بصيغة MLX JSON</string>
+    <string name="lyrics_editor_import">استيراد TTML أو LRC أو JSON</string>
+    <string name="lyrics_editor_import_error">تعذّر استيراد هذه الكلمات. استخدم TTML أو LRC أو MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">أو ألصق الكلمات</string>
     <string name="lyrics_editor_invalid_timestamp">طابع زمني غير صالح في السطر %1$d. استخدم [mm:ss.cc]. تُحفظ مسودتك حتى تصحّحه.</string>
     <string name="lyrics_editor_save_error">تعذّر حفظ كلماتك. أعد المحاولة قبل مغادرة المحرر.</string>
     <string name="lyrics_editor_limit_error">تتجاوز هذه الكلمات الحجم المدعوم. تُحفظ مسودتك. اختصرها قبل التصدير أو المزامنة.</string>
@@ -2968,6 +3287,7 @@
     <string name="discord_time_left">متبقي %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">رحلة برية</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">لقد ضغطت تشغيل.</string>
