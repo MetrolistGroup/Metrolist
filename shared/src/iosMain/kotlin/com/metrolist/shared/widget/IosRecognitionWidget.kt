@@ -39,6 +39,7 @@ private data class WidgetRecognitionSnapshot(
     val updatedAtMs: Long,
     // Artwork color the palette was built from, so a theme change can rebuild it. The widget ignores it.
     val seed: Int? = null,
+    val squigglyShapes: Boolean = true,
 )
 
 /** Mirrors every recognition, from the widget or Siri, on the recognizer widget like Android does. */
@@ -54,7 +55,15 @@ object IosRecognitionWidget {
     fun listening() {
         synchronized(lock) {
             session++
-            write(WidgetRecognitionSnapshot(state = "listening", palette = palette(null), updatedAtMs = now()))
+            val theme = currentWidgetThemeSettings()
+            write(
+                WidgetRecognitionSnapshot(
+                    state = "listening",
+                    palette = widgetPalette(theme, null),
+                    updatedAtMs = now(),
+                    squigglyShapes = theme.squigglyShapes,
+                ),
+            )
         }
     }
 
@@ -77,7 +86,14 @@ object IosRecognitionWidget {
                             IosWidgets.read(RECOGNITION_KEY)?.let {
                                 runCatching { json.decodeFromString<WidgetRecognitionSnapshot>(it) }.getOrNull()
                             }
-                        stored?.let { write(it.copy(palette = widgetPalette(theme, it.seed?.let { seed -> Color(seed) }))) }
+                        stored?.let {
+                            write(
+                                it.copy(
+                                    palette = widgetPalette(theme, it.seed?.let { seed -> Color(seed) }),
+                                    squigglyShapes = theme.squigglyShapes,
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -89,14 +105,16 @@ object IosRecognitionWidget {
     }
 
     internal fun match(result: RecognitionResult) {
+        val initialTheme = currentWidgetThemeSettings()
         val match =
             WidgetRecognitionSnapshot(
                 state = "match",
                 title = result.title,
                 artist = result.artist,
                 openUrl = "metrolist://search?q=${"${result.title} ${result.artist}".encodeURLParameter()}",
-                palette = palette(null),
+                palette = widgetPalette(initialTheme, null),
                 updatedAtMs = now(),
+                squigglyShapes = initialTheme.squigglyShapes,
             )
         // The result shows at once; its artwork and colors follow when they load.
         val url = result.coverArtHqUrl ?: result.coverArtUrl
@@ -114,7 +132,15 @@ object IosRecognitionWidget {
             synchronized(lock) {
                 // A recognition started while the artwork loaded owns the widget now.
                 if (session == current) {
-                    write(match.copy(artwork = artwork, palette = palette(seed), seed = seed?.toArgb()))
+                    val theme = currentWidgetThemeSettings()
+                    write(
+                        match.copy(
+                            artwork = artwork,
+                            palette = widgetPalette(theme, seed),
+                            seed = seed?.toArgb(),
+                            squigglyShapes = theme.squigglyShapes,
+                        ),
+                    )
                     IosWidgets.pruneImages(ARTWORK_PREFIX, setOfNotNull(artwork))
                 }
             }
@@ -126,18 +152,18 @@ object IosRecognitionWidget {
         noMatch: Boolean,
     ) {
         synchronized(lock) {
+            val theme = currentWidgetThemeSettings()
             write(
                 WidgetRecognitionSnapshot(
                     state = if (noMatch) "noMatch" else "error",
                     message = message.takeIf(String::isNotBlank),
-                    palette = palette(null),
+                    palette = widgetPalette(theme, null),
                     updatedAtMs = now(),
+                    squigglyShapes = theme.squigglyShapes,
                 ),
             )
         }
     }
-
-    private fun palette(seed: Color?): WidgetPalette = widgetPalette(currentWidgetThemeSettings(), seed)
 
     private fun write(snapshot: WidgetRecognitionSnapshot) {
         IosWidgets.write(RECOGNITION_KEY, json.encodeToString(snapshot))

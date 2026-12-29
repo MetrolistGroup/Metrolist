@@ -11,6 +11,9 @@ struct RecognitionSnapshot: Decodable {
     let openUrl: String?
     let palette: WidgetPalette?
     let updatedAtMs: Double
+    let squigglyShapes: Bool?
+
+    var useSquigglyShapes: Bool { squigglyShapes ?? true }
 
     static func load() -> RecognitionSnapshot? {
         WidgetStore.decode(RecognitionSnapshot.self, forKey: "MetrolistWidgetRecognition")
@@ -142,7 +145,7 @@ private struct RecognizerWidgetView: View {
                     Link(destination: url) {
                         ArtworkView(name: match.artwork, theme: theme)
                             .aspectRatio(1, contentMode: .fit)
-                            .clipShape(CookieShape(lobes: 9, depth: 0.14))
+                            .clipShape(CookieShape(lobes: 9, depth: 0.14, squiggly: match.useSquigglyShapes))
                             .frame(width: 84, height: 84)
                     }
                     .accessibilityLabel(labels?.openResult ?? "")
@@ -163,7 +166,7 @@ private struct RecognizerWidgetView: View {
     private var mic: some View {
         GeometryReader { proxy in
             ZStack {
-                CookieShape(lobes: 12).fill(isListening ? theme.primary : theme.primaryContainer)
+                CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true).fill(isListening ? theme.primary : theme.primaryContainer)
                 Image(systemName: isListening ? "waveform" : "mic.fill")
                     .font(.system(size: min(proxy.size.width, proxy.size.height) * 0.38, weight: .semibold))
                     .foregroundStyle(isListening ? theme.onPrimary : theme.onPrimaryContainer)

@@ -79,13 +79,14 @@ class MetrolistWidgetManager(
             cookie9DefaultIconPlain ?: getRoundedCornerBitmap(defaultAppIcon).also { cookie9DefaultIconPlain = it }
         }
 
-    private fun ensureShapeCacheValid() {
+    private fun ensureShapeCacheValid(): Boolean {
         val enabled = squigglyShapesEnabled
         if (cachedSquigglyShapes != enabled) {
             cachedCookie12Art = null
             cachedCookie9Art = null
             cachedSquigglyShapes = enabled
         }
+        return enabled
     }
 
     private val progressDemand = MutableStateFlow(false)
@@ -975,13 +976,13 @@ class MetrolistWidgetManager(
     }
 
     private fun getCachedCookie12Art(albumArt: Bitmap?): Bitmap? {
-        ensureShapeCacheValid()
-        return cachedCookie12Art ?: albumArt?.let(::getCookieBitmap)?.also { cachedCookie12Art = it }
+        val squiggly = ensureShapeCacheValid()
+        return cachedCookie12Art ?: albumArt?.let { getCookieBitmap(it, squiggly) }?.also { cachedCookie12Art = it }
     }
 
     private fun getCachedCookie9Art(albumArt: Bitmap?): Bitmap? {
-        ensureShapeCacheValid()
-        return cachedCookie9Art ?: albumArt?.let(::getCookie9Bitmap)?.also { cachedCookie9Art = it }
+        val squiggly = ensureShapeCacheValid()
+        return cachedCookie9Art ?: albumArt?.let { getCookie9Bitmap(it, squiggly) }?.also { cachedCookie9Art = it }
     }
 
     private fun getCachedPillArtwork(albumArt: Bitmap?): Bitmap? =
