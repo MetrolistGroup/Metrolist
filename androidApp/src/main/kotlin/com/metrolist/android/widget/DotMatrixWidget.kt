@@ -62,16 +62,18 @@ internal fun createDotMatrixRemoteViews(
         setViewVisibility(R.id.widget_dot_title, if (dotTitle != null) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.widget_dot_title_text, if (dotTitle == null) View.VISIBLE else View.GONE)
         setTextViewText(R.id.widget_dot_title_text, state.title)
+        val availableForText = (cardHeight - 2 * DOT_CARD_PADDING_DP - DOT_CONTROLS_HEIGHT_DP).coerceAtLeast(0f)
+        val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
         if (dotTitle != null) {
             val lines = if (cardHeight >= DOT_TWO_LINES_MIN_HEIGHT_DP) 2 else 1
             val color = context.getColor(R.color.widget_dot_text)
             val title = dotMatrixBitmap(dotTitle, (textWidth * density).roundToInt(), DOT_TITLE_PITCH_DP * density, lines, color)
             setImageViewBitmap(R.id.widget_dot_title, title)
             setContentDescription(R.id.widget_dot_title, state.title)
-            setViewVisibility(R.id.widget_dot_artist, View.VISIBLE)
+            val dotTitleHeightDp = lines * 7 * DOT_TITLE_PITCH_DP + if (lines == 2) 3 * DOT_TITLE_PITCH_DP else 0f
+            val showArtist = availableForText >= (dotTitleHeightDp + 7f + 11f * fontScale + 4f)
+            setViewVisibility(R.id.widget_dot_artist, if (showArtist) View.VISIBLE else View.GONE)
         } else {
-            val availableForText = (cardHeight - 2 * DOT_CARD_PADDING_DP - DOT_CONTROLS_HEIGHT_DP).coerceAtLeast(0f)
-            val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             val showArtist = availableForText >= (17f * fontScale + 7f + 11f * fontScale + 4f)
             setViewVisibility(R.id.widget_dot_artist, if (showArtist) View.VISIBLE else View.GONE)
             val maxTitleDp = minOf(17f * fontScale, (availableForText - 4f).coerceAtLeast(12f))
