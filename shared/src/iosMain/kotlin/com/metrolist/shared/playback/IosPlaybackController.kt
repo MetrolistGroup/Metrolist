@@ -852,9 +852,11 @@ internal class IosPlaybackController(
             override val isAvailable: Boolean
                 get() = player.currentSong.value != null
             override val isLiveStream: Boolean
-                get() =
-                    pendingPlayback.value?.song?.isLive
-                        ?: (player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true)
+                get() {
+                    val song = pendingPlayback.value?.song ?: player.currentSong.value ?: return false
+                    val resource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
+                    return song.isLive || resource?.isLive == true
+                }
             override val currentPositionMs: Long
                 get() = currentPositionMs()
             override val durationMs: Long
@@ -1341,7 +1343,13 @@ internal class IosPlaybackController(
                 player.cancelCrossfadeTransition()
                 val pending = pendingPlayback.value
                 if (pending != null) {
-                    requestPlayback(pending.song, pending.queue, pending.index, pending.startPositionMs)
+                    requestPlayback(
+                        pending.song,
+                        pending.queue,
+                        pending.index,
+                        pending.startPositionMs,
+                        startPlaying = pending.startPlaying,
+                    )
                     return@collect
                 }
                 val song = player.currentSong.value ?: return@collect
