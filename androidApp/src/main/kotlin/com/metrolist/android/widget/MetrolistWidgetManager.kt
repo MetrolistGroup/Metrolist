@@ -202,7 +202,7 @@ class MetrolistWidgetManager(
                             appWidgetManager,
                             widgetId,
                             remoteViewsForSizes(options) { width, height ->
-                                createMiniPlayerRemoteViews(context, width, height, lastWidgetState, controls, miniArt)
+                                createMiniPlayerRemoteViews(context, width, height, lastWidgetState, controls, miniArt, schemes)
                             }.create(),
                         )
                     }
@@ -275,14 +275,16 @@ class MetrolistWidgetManager(
             withContext(Dispatchers.IO) {
                 val appWidgetManager = getAppWidgetManager() ?: return@withContext
                 val state = idleWidgetState()
-                val icon = appIconBitmap()
+                val albumArt = getCachedAlbumArt(state.artworkUri)
+                val schemes = resolveSchemesForArtwork(albumArt)
+                val icon = albumArt ?: appIconBitmap()
                 appWidgetIds.forEach { widgetId ->
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
                     safeUpdateAppWidget(
                         appWidgetManager,
                         widgetId,
                         remoteViewsForSizes(options) { width, height ->
-                            createMiniPlayerRemoteViews(context, width, height, state, WidgetControls(), icon)
+                            createMiniPlayerRemoteViews(context, width, height, state, WidgetControls(), icon, schemes)
                         }.create(),
                     )
                 }

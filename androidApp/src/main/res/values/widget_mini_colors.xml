@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="widget_mini_card">#09090B</color>
-    <color name="widget_mini_border">#24FFFFFF</color>
-    <color name="widget_mini_text">#FAFAFA</color>
-    <color name="widget_mini_text_muted">#A1A1AA</color>
-    <color name="widget_mini_accent">#1DB954</color>
-    <color name="widget_mini_on_accent">#09090B</color>
-</resources>

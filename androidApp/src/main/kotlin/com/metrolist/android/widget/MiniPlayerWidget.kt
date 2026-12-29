@@ -20,11 +20,11 @@ import com.metrolist.android.R
 import kotlin.math.roundToInt
 import android.R as AndroidR
 
-private const val MINI_CARD_HEIGHT_DP = 82f
-private const val MINI_CARD_RADIUS_DP = 22f
-private const val MINI_ARTWORK_RADIUS_DP = 15f
-private const val MINI_CONTENT_PADDING_DP = 8f
+private const val MINI_CARD_HEIGHT_DP = 74f
+private const val MINI_CARD_RADIUS_DP = 20f
+private const val MINI_CONTENT_PADDING_DP = 6f
 private const val MINI_COMPACT_CONTENT_PADDING_DP = 4f
+private const val MINI_HORIZONTAL_PADDING_DP = 8f
 private const val MINI_COMPACT_HEIGHT_DP = 64
 private const val MINI_ARTWORK_MAX_PX = 544
 
@@ -35,7 +35,7 @@ private const val MINI_FULL_MIN_WIDTH_DP = 290
 private const val MINI_ENABLED_ALPHA = 255
 private const val MINI_DISABLED_ALPHA = 97
 
-/** Resizable one-row mini player widget with stacked title and up to 5 large controls. */
+/** Resizable one-row mini player matching Metrolist's skinny 74dp Material You pill with up to 5 controls. */
 internal fun createMiniPlayerRemoteViews(
     context: Context,
     width: Int,
@@ -43,6 +43,7 @@ internal fun createMiniPlayerRemoteViews(
     state: WidgetState,
     controls: WidgetControls,
     source: Bitmap,
+    schemes: WidgetColorSchemes,
 ): RemoteViews =
     RemoteViews(context.packageName, R.layout.widget_mini_player).apply {
         val density = context.resources.displayMetrics.density
@@ -53,41 +54,8 @@ internal fun createMiniPlayerRemoteViews(
         val vertical = ((height - cardHeight).coerceAtLeast(0f) / 2f * density).roundToInt()
         setViewPadding(AndroidR.id.background, horizontal, vertical, horizontal, vertical)
 
-        val compactHeight = height < MINI_COMPACT_HEIGHT_DP
-        val padDp = if (compactHeight) MINI_COMPACT_CONTENT_PADDING_DP else MINI_CONTENT_PADDING_DP
-        val contentPaddingPx = if (tile) 0 else (padDp * density).roundToInt()
-        setViewPadding(R.id.widget_mini_content, contentPaddingPx, contentPaddingPx, contentPaddingPx, contentPaddingPx)
-
-        val artDp = if (tile) cardHeight else (cardHeight - 2 * padDp).coerceAtLeast(1f)
-        val artPx = (artDp * density).roundToInt().coerceIn(1, MINI_ARTWORK_MAX_PX)
-        val radiusDp = if (tile) MINI_CARD_RADIUS_DP else MINI_ARTWORK_RADIUS_DP
-        val radiusPx = (radiusDp / artDp * artPx).coerceAtLeast(0f)
-        val roundedArt = roundedMiniArtwork(source, artPx, radiusPx)
-
         setViewVisibility(R.id.widget_mini_tile_artwork, if (tile) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.widget_mini_content, if (tile) View.GONE else View.VISIBLE)
-        if (tile) {
-            setImageViewBitmap(R.id.widget_mini_tile_artwork, roundedArt)
-        } else {
-            setImageViewBitmap(R.id.widget_mini_artwork, roundedArt)
-        }
-
-        setViewVisibility(R.id.widget_mini_right, if (tile) View.GONE else View.VISIBLE)
-
-        val showTitle = width >= MINI_TITLE_MIN_WIDTH_DP && !compactHeight
-        val showFull = width >= MINI_FULL_MIN_WIDTH_DP
-        setViewVisibility(R.id.widget_mini_title, if (showTitle) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.widget_mini_shuffle, if (showFull) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.widget_mini_previous, if (showTitle) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.widget_mini_like, if (showTitle) View.VISIBLE else View.GONE)
-
-        val header =
-            if (showFull && state.artist.isNotBlank()) {
-                context.getString(R.string.widget_mini_title_artist, state.title, state.artist)
-            } else {
-                state.title
-            }
-        setTextViewText(R.id.widget_mini_title, header)
+        setViewVisibility(R.id.widget_mini_pill_container, if (tile) View.GONE else View.VISIBLE)
 
         fun bindAction(
             button: Int,
@@ -104,6 +72,44 @@ internal fun createMiniPlayerRemoteViews(
         }
 
         val playing = controls.playbackRequested
+        if (tile) {
+            val artPx = (cardHeight * density).roundToInt().coerceIn(1, MINI_ARTWORK_MAX_PX)
+            val radiusPx = (MINI_CARD_RADIUS_DP / cardHeight * artPx).coerceAtLeast(0f)
+            setImageViewBitmap(R.id.widget_mini_tile_artwork, roundedMiniArtwork(source, artPx, radiusPx))
+            bindAction(
+                AndroidR.id.background,
+                null,
+                if (playing) R.string.pause else R.string.play,
+                controls.canPlayPause,
+                MusicWidgetReceiver.ACTION_PLAY_PAUSE,
+                51,
+            )
+            return@apply
+        }
+
+        val compactHeight = height < MINI_COMPACT_HEIGHT_DP
+        val vPadPx = ((if (compactHeight) MINI_COMPACT_CONTENT_PADDING_DP else MINI_CONTENT_PADDING_DP) * density).roundToInt()
+        val hPadPx = (MINI_HORIZONTAL_PADDING_DP * density).roundToInt()
+        setViewPadding(R.id.widget_mini_content, hPadPx, vPadPx, hPadPx, vPadPx)
+
+        setImageViewBitmap(R.id.widget_mini_artwork, getCookie9Bitmap(source))
+        setImageViewBitmap(R.id.widget_mini_play_background, cookie12MaskBitmap())
+
+        val showTitle = width >= MINI_TITLE_MIN_WIDTH_DP && !compactHeight
+        val showFull = width >= MINI_FULL_MIN_WIDTH_DP
+        setViewVisibility(R.id.widget_mini_title, if (showTitle) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_mini_shuffle, if (showFull) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_mini_previous, if (showTitle) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_mini_like, if (showTitle) View.VISIBLE else View.GONE)
+
+        val header =
+            if (showFull && state.artist.isNotBlank()) {
+                context.getString(R.string.widget_mini_title_artist, state.title, state.artist)
+            } else {
+                state.title
+            }
+        setTextViewText(R.id.widget_mini_title, header)
+
         setImageViewResource(R.id.widget_mini_play_icon, if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play)
         bindAction(
             R.id.widget_mini_play,
@@ -129,11 +135,6 @@ internal fun createMiniPlayerRemoteViews(
             MusicWidgetReceiver.ACTION_NEXT,
             52,
         )
-        setInt(
-            R.id.widget_mini_shuffle_icon,
-            "setColorFilter",
-            context.getColor(if (controls.isShuffleEnabled) R.color.widget_mini_accent else R.color.widget_mini_text_muted),
-        )
         bindAction(
             R.id.widget_mini_shuffle,
             R.id.widget_mini_shuffle_icon,
@@ -146,11 +147,6 @@ internal fun createMiniPlayerRemoteViews(
             R.id.widget_mini_like_icon,
             if (state.isLiked) R.drawable.ic_widget_heart_nav else R.drawable.ic_widget_heart_outline_nav,
         )
-        setInt(
-            R.id.widget_mini_like_icon,
-            "setColorFilter",
-            context.getColor(if (state.isLiked) R.color.widget_mini_accent else R.color.widget_mini_text_muted),
-        )
         bindAction(
             R.id.widget_mini_like,
             R.id.widget_mini_like_icon,
@@ -160,20 +156,22 @@ internal fun createMiniPlayerRemoteViews(
             54,
         )
 
-        if (tile) {
-            bindAction(
-                AndroidR.id.background,
-                null,
-                if (playing) R.string.pause else R.string.play,
-                controls.canPlayPause,
-                MusicWidgetReceiver.ACTION_PLAY_PAUSE,
-                51,
-            )
-        } else {
-            setBoolean(AndroidR.id.background, "setEnabled", true)
-            setContentDescription(AndroidR.id.background, context.getString(R.string.app_name))
-            setOnClickPendingIntent(AndroidR.id.background, openAppPendingIntent(context, 0))
+        setWidgetTint(context, R.id.widget_mini_surface_background, schemes, ::widgetSurfaceRole)
+        setWidgetTextColor(context, R.id.widget_mini_title, schemes) { it.onSurface }
+        setWidgetTint(context, R.id.widget_mini_shuffle_icon, schemes) {
+            if (controls.isShuffleEnabled) it.primary else it.onSurfaceVariant
         }
+        setWidgetTint(context, R.id.widget_mini_previous_icon, schemes) { it.onSurface }
+        setWidgetTint(context, R.id.widget_mini_next_icon, schemes) { it.onSurface }
+        setWidgetTint(context, R.id.widget_mini_play_background, schemes) { it.primary }
+        setWidgetTint(context, R.id.widget_mini_play_icon, schemes) { it.onPrimary }
+        setWidgetTint(context, R.id.widget_mini_like_icon, schemes) {
+            if (state.isLiked) it.tertiary else it.onSurface
+        }
+
+        setBoolean(AndroidR.id.background, "setEnabled", true)
+        setContentDescription(AndroidR.id.background, context.getString(R.string.app_name))
+        setOnClickPendingIntent(AndroidR.id.background, openAppPendingIntent(context, 0))
     }
 
 private fun roundedMiniArtwork(
