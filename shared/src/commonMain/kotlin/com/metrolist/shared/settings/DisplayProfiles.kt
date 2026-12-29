@@ -84,6 +84,7 @@ data class DisplayProfile(
 object DisplayProfiles {
     private const val CUSTOM_ANDROID_FONT_ID = "CUSTOM"
     private const val SYSTEM_ANDROID_FONT_ID = "SYSTEM"
+    private const val GOOGLE_SANS_ANDROID_FONT_ID = "google_sans"
 
     data class ApplyResult(
         val unavailableAndroidFontId: String? = null,
@@ -204,22 +205,31 @@ object DisplayProfiles {
         snapshot.themePaletteStyle?.let { name ->
             ThemePaletteStyle.entries.firstOrNull { it.name == name }?.let { settings.themePaletteStyle = it }
         }
+        val previousAppFont = settings.appFont
         snapshot.appFont?.let { name ->
             FontOption.entries.firstOrNull { it.name == name }?.let { settings.appFont = it }
         }
         snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let { fontId ->
-            if (fontId.isEmpty() || fontId == SYSTEM_ANDROID_FONT_ID) {
-                settings.androidActiveFontId = fontId
-            } else {
-                val handler = androidFontRestoreHandler
-                if (handler == null || handler(fontId, settings)) {
-                    if (handler == null) {
-                        settings.androidActiveFontId = fontId
+            val handler = androidFontRestoreHandler
+            when {
+                fontId.isEmpty() && settings.appFont == FontOption.GOOGLE_SANS && handler != null -> {
+                    if (!handler(GOOGLE_SANS_ANDROID_FONT_ID, settings)) {
+                        unavailableAndroidFontId = GOOGLE_SANS_ANDROID_FONT_ID
                     }
-                } else {
+                }
+                fontId.isEmpty() || fontId == SYSTEM_ANDROID_FONT_ID -> {
+                    settings.androidActiveFontId = fontId
+                }
+                handler == null -> {
+                    settings.androidActiveFontId = fontId
+                }
+                !handler(fontId, settings) -> {
                     unavailableAndroidFontId = fontId
                 }
             }
+        }
+        if (unavailableAndroidFontId != null) {
+            settings.appFont = previousAppFont
         }
         snapshot.multilineSongTitles?.let { settings.multilineSongTitles = it }
         snapshot.densityScaleFactor?.let { settings.densityScaleFactor = it }
