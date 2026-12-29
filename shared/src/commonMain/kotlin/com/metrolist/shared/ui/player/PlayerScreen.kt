@@ -1678,7 +1678,7 @@ fun PlayerScreen(
                         if (isImmersive) 16.dp else 0.dp,
                     )
                 }
-            // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
+            // With a tighter drag handle gap, the bottom controls with the moved actions fit the plain peek height.
             val usesCompactQueuePeek = playerActionsAtBottom && !isTv
             val queueCollapsedBound =
                 when {
