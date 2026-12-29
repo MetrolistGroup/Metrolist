@@ -14,8 +14,10 @@
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
     <string name="home">Home</string>
-    <!-- Translators: Label for offline mode in the app-wide dialogs. -->
+    <!-- Translators: Label for offline mode in content settings, dialogs and the Home top bar. -->
     <string name="offline_mode">Offline mode</string>
+    <!-- Translators: Description of the offline mode setting while it is off. -->
+    <string name="offline_mode_desc">Keep Metrolist off mobile data or the internet.</string>
     <!-- Translators: Offline mode choice that uses the internet normally. -->
     <string name="offline_mode_off">Off</string>
     <!-- Translators: Offline mode choice that keeps the app off mobile data. -->
@@ -29,17 +31,6 @@
     <string name="playback_error_offline_mode">This song is not saved on your device. Turn off offline mode to play it.</string>
     <!-- Translators: Button that switches offline mode off. -->
     <string name="offline_mode_turn_off">Turn off</string>
-    <!-- Translators: Button that saves lyrics for songs that play offline. -->
-    <string name="offline_lyrics_download">Download lyrics</string>
-    <string name="offline_lyrics_desc">Save lyrics for your downloaded and cached songs before you go offline.</string>
-    <!-- Translators: Progress of a lyrics download. %1$d is the number of songs checked, %2$d is the total. -->
-    <string name="offline_lyrics_progress">Checked %1$d of %2$d songs</string>
-    <!-- Translators: %1$d is the number of songs that got lyrics. -->
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Saved lyrics for %1$d song</item>
-        <item quantity="other">Saved lyrics for %1$d songs</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Could not download the lyrics. Try again.</string>
     <!-- Translators: Label for songs in the multiple app screens. -->
     <string name="songs">Songs</string>
     <!-- Translators: Bottom-navigation destination for the artist library. -->
@@ -932,6 +923,8 @@
     <string name="settings_content_title">Content</string>
     <!-- Translators: Supporting text beneath the content option in the settings. -->
     <string name="settings_content_description">Language, feed, discovery</string>
+    <!-- Translators: Heading for the offline mode setting in content settings. -->
+    <string name="settings_network">Network</string>
     <!-- Translators: Supporting text beneath the lyrics option in the settings. -->
     <string name="settings_lyrics_description">Lyric fetching and translation</string>
     <!-- Translators: Option or section label for security in the settings. -->

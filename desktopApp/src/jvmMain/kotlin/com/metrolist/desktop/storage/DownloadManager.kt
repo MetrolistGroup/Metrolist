@@ -26,7 +26,6 @@ import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.repository.LyricsRepository
-import com.metrolist.shared.repository.prefetchDownloadLyrics
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -444,7 +443,14 @@ object DownloadManager {
     private suspend fun cacheDownloadLyrics(song: SongItem) {
         try {
             val lyricsRepo = KoinPlatform.getKoinOrNull()?.getOrNull<LyricsRepository>() ?: return
-            lyricsRepo.prefetchDownloadLyrics(song, Settings.shared.lyricsFetchProviders)
+            lyricsRepo.getLyrics(
+                videoId = song.id,
+                title = song.title,
+                artist = song.artists.joinToString(", ") { it.name },
+                duration = song.duration?.times(1000L),
+                album = song.album?.name,
+                preferredProviders = Settings.shared.lyricsFetchProviders,
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

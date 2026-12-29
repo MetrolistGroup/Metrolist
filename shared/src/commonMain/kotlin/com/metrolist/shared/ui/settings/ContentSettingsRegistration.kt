@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.AiSlopBlocklist
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.OfflineMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SongShareLink
 import com.metrolist.shared.settings.updateDefaultOpenTab
@@ -111,6 +112,39 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                         selectedChoiceId = settings.appLanguage,
                     ) { host.onHostChoiceSelected(SettingsHostChoice.APP_LANGUAGE, it) }
                 }
+            }
+        }
+        group("network", stringResource(Res.string.settings_network)) {
+            // Desktop networks are never reported as mobile data, so only blocking everything applies there.
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "offlineMode",
+                    title = stringResource(Res.string.offline_mode),
+                    description = stringResource(Res.string.offline_mode_no_internet_desc),
+                    checked = settings.offlineMode == OfflineMode.NO_INTERNET,
+                ) { settings.offlineMode = if (it) OfflineMode.NO_INTERNET else OfflineMode.OFF }
+            } else {
+                val offlineModeChoices =
+                    listOf(
+                        SettingsChoice(OfflineMode.OFF.name, stringResource(Res.string.offline_mode_off)),
+                        SettingsChoice(OfflineMode.WIFI_ONLY.name, stringResource(Res.string.offline_mode_wifi_only)),
+                        SettingsChoice(OfflineMode.NO_INTERNET.name, stringResource(Res.string.offline_mode_no_internet)),
+                    )
+                choice(
+                    id = "offlineMode",
+                    title = stringResource(Res.string.offline_mode),
+                    description =
+                        stringResource(
+                            when (settings.offlineMode) {
+                                OfflineMode.OFF -> Res.string.offline_mode_desc
+                                OfflineMode.WIFI_ONLY -> Res.string.offline_mode_wifi_only_desc
+                                OfflineMode.NO_INTERNET -> Res.string.offline_mode_no_internet_desc
+                            },
+                        ),
+                    valueLabel = offlineModeChoices.first { it.id == settings.offlineMode.name }.label,
+                    choices = offlineModeChoices,
+                    selectedChoiceId = settings.offlineMode.name,
+                ) { settings.offlineMode = OfflineMode.valueOf(it) }
             }
         }
         group("filtering", stringResource(Res.string.content_filters_filtering)) {
