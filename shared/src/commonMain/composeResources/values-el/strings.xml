@@ -15,14 +15,6 @@
     <string name="offline_mode_sign_in">Η σύνδεση απαιτεί σύνδεση στο διαδίκτυο. Απενεργοποιήστε τη λειτουργία εκτός σύνδεσης για να συνεχίσετε.</string>
     <string name="playback_error_offline_mode">Αυτό το τραγούδι δεν είναι αποθηκευμένο στη συσκευή σας. Απενεργοποιήστε τη λειτουργία εκτός σύνδεσης για να το αναπαραγάγετε.</string>
     <string name="offline_mode_turn_off">Απενεργοποίηση</string>
-    <string name="offline_lyrics_download">Λήψη στίχων</string>
-    <string name="offline_lyrics_desc">Αποθηκεύστε τους στίχους για τα ληφθέντα τραγούδια σας και όσα βρίσκονται στην προσωρινή μνήμη προτού μεταβείτε εκτός σύνδεσης.</string>
-    <string name="offline_lyrics_progress">Ελέγχθηκαν %1$d από %2$d τραγούδια</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Αποθηκεύτηκαν στίχοι για %1$d τραγούδι</item>
-        <item quantity="other">Αποθηκεύτηκαν στίχοι για %1$d τραγούδια</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Δεν ήταν δυνατή η λήψη των στίχων. Δοκιμάστε ξανά.</string>
     <string name="songs">Τραγούδια</string>
     <string name="artists">Καλλιτέχνες</string>
     <string name="verified_artists">Επαληθευμένοι καλλιτέχνες</string>
