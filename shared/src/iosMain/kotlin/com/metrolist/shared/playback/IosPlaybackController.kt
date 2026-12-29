@@ -46,7 +46,6 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.buildRadioQueueRecommendations
 import com.metrolist.shared.model.canSwitchToMusicVideo
-import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
@@ -850,13 +849,9 @@ internal class IosPlaybackController(
     private val sleepTimerPlayer =
         object : SleepTimerPlayer {
             override val isAvailable: Boolean
-                get() = player.currentSong.value != null
+                get() = pendingPlayback.value != null || player.currentSong.value != null
             override val isLiveStream: Boolean
-                get() {
-                    val song = pendingPlayback.value?.song ?: player.currentSong.value ?: return false
-                    val resource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
-                    return song.isLive || resource?.isLive == true
-                }
+                get() = (pendingPlayback.value?.song ?: player.currentSong.value).isLiveForSleepTimer(player.currentPlaybackResource.value)
             override val currentPositionMs: Long
                 get() = currentPositionMs()
             override val durationMs: Long
@@ -3265,9 +3260,18 @@ internal class IosPlaybackController(
                         if (generation != requestGeneration || !shouldCommit() || !deviceAudioOutputEnabled) return@launch
                         pendingPlayback.value = pendingPlayback.value?.copy(startPositionMs = position)
                     }
-                    var pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                    player.play(song, resource, startPlaying = pending.startPlaying, startPositionMs = pending.startPositionMs)
-                    while (player.loadError.value != null) {
+                    var pending: PendingPlayback
+                    while (true) {
+                        pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
+                        // The timer may have expired before the resolver identified a live stream.
+                        val timer = sleepTimerController.state.value
+                        if (resource.isLive && timer.stopAfterCurrentSong && !timer.stopAtEndOfPlaylist) {
+                            sleepTimerController.cancel()
+                            pending = pending.copy(startPlaying = false)
+                            pendingPlayback.value = pending
+                        }
+                        player.play(song, resource, startPlaying = pending.startPlaying, startPositionMs = pending.startPositionMs)
+                        if (player.loadError.value == null) break
                         val failure = player.audioCaptureFailure?.takeIf { it.resource === resource } ?: break
                         if (!audioRecovery.retry(failure)) break
                         if (failure.shouldExcludeProfile) reportAudioCaptureFailure(failure)
@@ -3279,8 +3283,6 @@ internal class IosPlaybackController(
                             )
                         currentCoroutineContext().ensureActive()
                         if (generation != requestGeneration || !shouldCommit() || !deviceAudioOutputEnabled) return@launch
-                        pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                        player.play(song, resource, startPlaying = pending.startPlaying, startPositionMs = pending.startPositionMs)
                     }
                     check(player.loadError.value == null) { "iOS player rejected playback resource" }
                     player.editQueue { restore(pending.queueSnapshot) }

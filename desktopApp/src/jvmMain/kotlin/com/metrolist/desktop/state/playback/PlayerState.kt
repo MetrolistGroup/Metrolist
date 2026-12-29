@@ -106,6 +106,7 @@ import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasSameStructure
 import com.metrolist.shared.playback.isAtPlaylistEnd
+import com.metrolist.shared.playback.isLiveForSleepTimer
 import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
@@ -4709,6 +4710,13 @@ object PlayerState {
             sleepTimerTimeLeftMs.value = 0L
             sleepTimerJob =
                 scope.launch {
+                    if (!stopAtEndOfPlaylist) {
+                        launch {
+                            player.currentPlaybackResource.first { it?.isLive == true && it.videoId == currentTrack?.id }
+                            setPlaybackPlaying(false)
+                            clearSleepTimer()
+                        }
+                    }
                     endOfSongSleepTimerProgress(playbackPosition, playbackDuration, player.playbackSpeed).collect { (remaining, gain) ->
                         sleepTimerTimeLeftMs.value = remaining ?: 0L
                         if (fadeOut) applySleepTimerGain(gain)
@@ -4729,7 +4737,8 @@ object PlayerState {
                     applyGain = ::applySleepTimerGain,
                     finishCurrentSong = finishCurrentSong,
                 )
-                if (finishCurrentSong && !isLiveStream) {
+                val song = currentTrack ?: player.currentSong.value
+                if (finishCurrentSong && !song.isLiveForSleepTimer(player.currentPlaybackResource.value)) {
                     startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut)
                 } else {
                     if (castManager.state.value.isConnected) {

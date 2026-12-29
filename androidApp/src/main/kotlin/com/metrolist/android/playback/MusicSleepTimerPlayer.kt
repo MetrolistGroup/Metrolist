@@ -1,8 +1,8 @@
 package com.metrolist.android.playback
 
-import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.SleepTimerPlayer
+import com.metrolist.shared.playback.isLiveForSleepTimer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +20,7 @@ internal class MusicSleepTimerPlayer(
     override val isAvailable: Boolean
         get() = player.currentSong.value != null || hasRemotePlaybackRoute()
     override val isLiveStream: Boolean
-        get() = player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true
+        get() = player.currentSong.value.isLiveForSleepTimer(player.currentPlaybackResource.value)
     override val currentPositionMs: Long
         get() = player.getRealtimePositionMs()
     override val durationMs: Long
@@ -28,7 +28,7 @@ internal class MusicSleepTimerPlayer(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val playbackProgress =
-        combine(player.currentPosition, player.duration, player.isPlaying) { _, _, playing -> playing }
+        combine(player.currentPosition, player.duration, player.isPlaying, player.currentPlaybackResource) { _, _, playing, _ -> playing }
             .transformLatest { playing ->
                 emit(currentPositionMs to durationMs)
                 if (playing && isFadeOutEnabled()) {
