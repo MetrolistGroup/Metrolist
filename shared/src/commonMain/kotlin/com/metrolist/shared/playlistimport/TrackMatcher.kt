@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.musicvideo.MusicVideoMatcher
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isLiveType
@@ -7,8 +8,10 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.utils.composeCanonical
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlin.math.abs
 
+internal const val MAX_SUGGESTIONS = 5
 private const val DURATION_TOLERANCE_SECONDS = 5
 private const val DUPLICATE_DURATION_SPREAD_SECONDS = 2L
 private val punctuation = Regex("""[^\p{L}\p{M}\p{N}]+""")
@@ -230,6 +233,21 @@ private class Candidate(
     val albumName = recording.albumName
 }
 
+private fun SongItem.recording() =
+    Recording(
+        canonicalTitle ?: title,
+        (canonicalArtists ?: artists).map { it.name },
+        album?.name.orEmpty(),
+        duration,
+    )
+
+private fun Recording.durationGap(other: Recording): Long? =
+    if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
+        abs(duration - other.duration)
+    } else {
+        null
+    }
+
 private fun Recording.candidate(
     song: SongItem,
     allowMissingRemaster: Boolean = false,
@@ -237,13 +255,7 @@ private fun Recording.candidate(
     if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast) return null
     val liveVideo = isLiveType(song.musicVideoType)
     if (song.isVideoSong && !liveVideo) return null
-    val other =
-        Recording(
-            song.canonicalTitle ?: song.title,
-            (song.canonicalArtists ?: song.artists).map { it.name },
-            song.album?.name.orEmpty(),
-            song.duration,
-        )
+    val other = song.recording()
     val matched = matchingVersions(other, allowMissingRemaster)
     if (matched == null) {
         // Only an album-only edit can still be relevant as a competing recording.
@@ -251,12 +263,7 @@ private fun Recording.candidate(
     }
     if (!matchesPerformers(other)) return null
     if (liveVideo && (!live || matched?.any { it.kind == "live" } != true)) return null
-    val gap =
-        if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
-            abs(duration - other.duration)
-        } else {
-            null
-        }
+    val gap = durationGap(other)
     if (gap != null && gap > DURATION_TOLERANCE_SECONDS) return null
     return Candidate(
         song,
@@ -272,6 +279,68 @@ private val evidence =
     compareByDescending<Candidate> { it.sameAlbum }
         .thenByDescending { it.sameRating }
         .thenBy { it.durationGap ?: Long.MAX_VALUE }
+
+private class Suggestion(
+    val song: SongItem,
+    val sameVersion: Boolean,
+    val similarity: Double,
+    val samePerformers: Boolean,
+    val sameAlbum: Boolean,
+    val sameRating: Boolean,
+    val durationGap: Long?,
+)
+
+private fun Recording.suggestion(song: SongItem): Suggestion? {
+    if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast) return null
+    val liveVideo = isLiveType(song.musicVideoType)
+    if (song.isVideoSong && !liveVideo) return null
+    val other = song.recording()
+    val samePerformers = matchesPerformers(other)
+    if (!samePerformers && (artist.isBlank() || artist != other.artist)) return null
+    val matched = matchingVersions(other, allowMissingRemaster = false)
+    // Only relax title spelling for a known artist. A similar length alone often identifies a different song.
+    val similarity =
+        when {
+            name == other.name || matched != null -> 1.0
+            artist.isBlank() || name.length !in 5..120 || other.name.length !in 5..120 -> return null
+            else -> MusicVideoMatcher.levenshteinSimilarity(name.normalizeForSearch(), other.name.normalizeForSearch())
+        }
+    if (similarity < 0.8) return null
+    return Suggestion(
+        song,
+        (matched != null || versions == other.versions) && (!liveVideo || live),
+        similarity,
+        samePerformers,
+        albumName.isNotEmpty() && albumName == other.albumName,
+        matchesRating(song),
+        durationGap(other),
+    )
+}
+
+private val suggestionOrder =
+    compareByDescending<Suggestion> { it.sameVersion }
+        .thenByDescending { it.similarity }
+        .thenByDescending { it.samePerformers }
+        .thenByDescending { it.durationGap == null || it.durationGap <= DURATION_TOLERANCE_SECONDS }
+        .thenByDescending { it.sameAlbum }
+        .thenByDescending { it.sameRating }
+        .thenBy { it.durationGap ?: Long.MAX_VALUE }
+
+// These alternatives are for manual review only. They never decide the automatic match.
+internal fun suggestedRecordings(
+    source: CsvTrack,
+    songs: List<SongItem>,
+): List<SongItem> {
+    if (songs.isEmpty() || !source.canSearchByMetadata) return emptyList()
+    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
+    if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return emptyList()
+    return songs
+        .mapNotNull { recording.suggestion(it) }
+        .sortedWith(suggestionOrder)
+        .distinctBy { it.song.id }
+        .take(MAX_SUGGESTIONS)
+        .map { it.song }
+}
 
 // Different releases can carry one recording. Compare the full tie before choosing a copy.
 private fun Recording.preferredCopy(
@@ -329,6 +398,27 @@ private fun Recording.preferredCopy(
             ?: majority ?: best
     }
     return majority?.takeIf { albumName.isEmpty() && duration == null && fresh.size >= 3 }
+}
+
+// Compare the source with the destination once, without searching YouTube for every source row.
+internal fun missingImportSongs(
+    tracks: List<CsvTrack>,
+    songs: List<SongItem>,
+): BooleanArray {
+    val ids = songs.mapTo(mutableSetOf()) { it.id }
+
+    // Group equivalent version spellings together, then compare their years and other details in bestTrackMatch.
+    fun titleKey(title: String) = RecordingName(title.replace(decoration, " ").replace(credit, " ")).name
+    val byTitle by lazy { songs.groupBy { titleKey(it.canonicalTitle ?: it.title) } }
+    return BooleanArray(tracks.size) { index ->
+        val track = tracks[index]
+        when {
+            track.isResolvedLocalReference -> track.directReference !in ids
+            track.videoId != null -> track.videoId !in ids
+            !track.canSearchByMetadata || track.artist.isBlank() -> true
+            else -> byTitle[titleKey(track.title)]?.let { bestTrackMatch(track, it) } == null
+        }
+    }
 }
 
 /** Standalone music links already have a result list. Apply the same credit, version and tie checks without searching again. */

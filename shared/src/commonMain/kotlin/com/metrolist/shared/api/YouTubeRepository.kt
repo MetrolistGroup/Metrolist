@@ -1977,6 +1977,11 @@ class YouTubeRepository(
         onProgress: (Int) -> Unit = {},
     ) = searchOperations.clearSearchHistory(initialFeedbackTokens, onProgress)
 
+    internal suspend fun searchSongsForReview(query: String): List<SongItem> {
+        check(PlaybackNetworkStateStore.current.connected) { "Network unavailable for track resolution" }
+        return searchOperations.searchSongsForReview(query)
+    }
+
     suspend fun searchFiltered(
         query: String,
         filter: SearchFilter,

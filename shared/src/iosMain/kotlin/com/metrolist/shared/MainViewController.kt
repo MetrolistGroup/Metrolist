@@ -701,6 +701,7 @@ private fun MetrolistIOSContent() {
                                         }
                                         IosPlaylistImportSettings(
                                             database = database,
+                                            importScope = appScope,
                                             onPickPlaylistFile = ::pickPlaylistFile,
                                             scrollable = false,
                                         )

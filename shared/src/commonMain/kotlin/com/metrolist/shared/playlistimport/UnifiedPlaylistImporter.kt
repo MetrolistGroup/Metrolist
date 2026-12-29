@@ -256,45 +256,18 @@ object UnifiedPlaylistImporter {
         provider: ImportSourceType? = null,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        reviewUnmatched: Boolean = false,
         onStateUpdate: (ImportProgressState) -> Unit,
-    ): Result<ImportProgressState.Completed> {
-        return try {
-            if (tracks.isEmpty()) {
-                val failure =
-                    ImportProgressState.Failed(
-                        message = "",
-                        errorKey = ImportErrorKey.NoTracksToImport,
-                    )
-                onStateUpdate(failure)
-                return Result.failure(ImportException(ImportErrorKey.NoTracksToImport))
-            }
-
-            var matching =
-                ImportProgressState.ResolvingTracks(
-                    resolved = 0,
-                    total = tracks.size,
-                    currentTrackTitle = tracks.firstOrNull()?.title.orEmpty(),
-                    currentTrackArtist = tracks.firstOrNull()?.artist.orEmpty(),
-                )
-            onStateUpdate(matching)
+    ): Result<ImportProgressState.Completed> =
+        try {
+            val initial = manager.matchForImport(tracks, destination, provider, 0, tracks.size, reviewUnmatched, onStateUpdate)
 
             val resolution =
-                manager.resolveImportTracks(
-                    tracks,
-                    destination,
-                    provider,
-                    onSearchPaused = { onStateUpdate(matching.copy(searchPaused = it)) },
-                ) { completed, total, currentTrack ->
-                    matching =
-                        ImportProgressState.ResolvingTracks(
-                            resolved = completed,
-                            total = total,
-                            currentTrackTitle = currentTrack?.title.orEmpty(),
-                            currentTrackArtist = currentTrack?.artist.orEmpty(),
-                        )
-                    onStateUpdate(matching)
+                if (reviewUnmatched && initial.matches.size < tracks.size) {
+                    UnmatchedSongReview(title, manager, initial, destination, provider, coverUrl = coverUrl).awaitChoices(onStateUpdate)
+                } else {
+                    initial.withoutRepeats(destination)
                 }
-
             val resolvedCount = resolution.matches.size
             if (resolvedCount == 0) throw ImportException(resolution.errorKey)
 
@@ -306,7 +279,7 @@ object UnifiedPlaylistImporter {
                     resolution = resolution,
                     destination = destination,
                     provider = provider,
-                    sourceYouTubePlaylistId = sourceYouTubePlaylistId,
+                    sourceYouTubePlaylistId = sourceYouTubePlaylistId.takeIf { resolution === initial },
                     coverUrl = coverUrl,
                 ) { imported, total, _ ->
                     onStateUpdate(ImportProgressState.SavingToLibrary(imported, total))
@@ -315,7 +288,7 @@ object UnifiedPlaylistImporter {
             val finalResult = importResult.getOrThrow()
             val destinationName =
                 when (destination) {
-                    is PlaylistImportManager.Destination.EXISTING -> destination.playlist.name
+                    is PlaylistImportManager.Destination.EXISTING -> finalResult.playlist.name
                     PlaylistImportManager.Destination.NewLocal -> title
                     PlaylistImportManager.Destination.NewSynced -> title
                     PlaylistImportManager.Destination.Favorites -> getString(Res.string.import_destination_favorites)
@@ -341,13 +314,36 @@ object UnifiedPlaylistImporter {
         } catch (e: Exception) {
             val failure =
                 ImportProgressState.Failed(
-                    message = "",
+                    message = if (e is PlaylistImportManager.IncompleteImportException) importErrorMessage(e) else "",
                     cause = e,
                     errorKey = (e as? ImportException)?.errorKey ?: ImportErrorKey.Generic,
                 )
             onStateUpdate(failure)
             Result.failure(e)
         }
+}
+
+internal suspend fun PlaylistImportManager.matchForImport(
+    tracks: List<PlaylistImportManager.CsvTrack>,
+    destination: PlaylistImportManager.Destination,
+    provider: ImportSourceType?,
+    offset: Int,
+    total: Int,
+    reviewUnmatched: Boolean,
+    update: (ImportProgressState) -> Unit,
+): PlaylistImportManager.Resolution {
+    if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
+    var progress = ImportProgressState.ResolvingTracks(offset, total, tracks.first().title, tracks.first().artist)
+    update(progress)
+    return resolveImportTracks(
+        tracks,
+        destination,
+        provider,
+        reviewUnmatched = reviewUnmatched,
+        onSearchPaused = { update(progress.copy(searchPaused = it)) },
+    ) { done, _, track ->
+        progress = ImportProgressState.ResolvingTracks(offset + done, total, track?.title.orEmpty(), track?.artist.orEmpty())
+        update(progress)
     }
 }
 

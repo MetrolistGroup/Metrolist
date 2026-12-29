@@ -186,6 +186,7 @@ object TidalPlaylistImporter {
                 title = title,
                 tracks = tracks,
                 source = "Tidal",
+                coverUrl = metaContent(html, "image"),
             ),
         )
     }
@@ -309,7 +310,7 @@ object TidalPlaylistImporter {
             ids.map { id ->
                 (metadata[id] as? JsonObject)?.tidalTrack(albumName) ?: throw ImportException(ImportErrorKey.IncompleteSource)
             }
-        return ImportedPlaylistData(title = title, tracks = tracks, source = "Tidal")
+        return ImportedPlaylistData(title = title, tracks = tracks, source = "Tidal", coverUrl = metaContent(html, "image"))
     }
 
     private fun embedMetadata(html: String): JsonObject? {

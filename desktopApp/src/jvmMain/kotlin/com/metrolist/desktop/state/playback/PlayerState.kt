@@ -991,6 +991,13 @@ object PlayerState {
         }
     var isSubtitleActive by mutableStateOf(false)
 
+    private var recordingPreviewMuted = false
+
+    internal fun setRecordingPreviewMuted(muted: Boolean) {
+        recordingPreviewMuted = muted
+        updateVideoAudioRouting()
+    }
+
     private val video =
         DesktopVideoLifecycle(
             scope,
@@ -1003,7 +1010,7 @@ object PlayerState {
                     ::keepsCanonicalMedia,
                     isPlaying,
                     volume,
-                    syncSession.audioOutputEnabled,
+                    syncSession.audioOutputEnabled && !recordingPreviewMuted,
                     isVideoPresented,
                 )
             },

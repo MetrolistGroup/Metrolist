@@ -305,6 +305,27 @@ class UniversalPlaylistParserTest {
         }
 
     @Test
+    fun reviewSuggestsRecordingsOfTheRequestedSongAcrossSearches() =
+        runTest {
+            val source = CsvTrack("Weird Fishes / Arpeggi", "Radiohead", null, album = "In Rainbows", durationSeconds = 318)
+            val original =
+                song("album", "Weird Fishes/Arpeggi", source.artist).copy(
+                    album = AlbumTiny(null, source.album),
+                    duration = 319,
+                )
+            val live = original.copy(id = "live", title = "Weird Fishes (Arpeggi) [Live]", duration = 318)
+            val reissue = original.copy(id = "reissue", album = AlbumTiny(null, "Collection"), duration = 318)
+            val unrelated = original.copy(id = "other", title = "All I Need", duration = 318)
+            val cover = song("cover", source.title, "Another Artist").copy(duration = 318)
+            val unavailable = original.copy(id = "missing", isUnavailable = true)
+            val results = listOf(unrelated, cover, live, unavailable, reissue, original, original)
+            assertEquals(listOf(original, reissue, live), suggestedRecordings(source, results))
+            val typo = original.copy(id = "typo", title = "Weird Fishes / Arpegi")
+            assertEquals(listOf(typo), suggestedRecordings(source, listOf(cover, typo)))
+            assertNull(match(source, listOf(cover, typo)))
+        }
+
+    @Test
     fun equivalentAlbumReleasesAgreeButCompetingVersionsStayUnmatched() =
         runTest {
             val source = CsvTrack("Blackest Eyes", "Porcupine Tree", null)

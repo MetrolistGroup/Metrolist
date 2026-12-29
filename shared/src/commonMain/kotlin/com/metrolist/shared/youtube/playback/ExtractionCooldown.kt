@@ -185,6 +185,14 @@ private class ExtractionAttempt(
     companion object Key : CoroutineContext.Key<ExtractionAttempt>
 }
 
+/** InnerTubeX discards error bodies before throwing. Keep only the block signal for this lookup. */
+internal class AutomaticLookup : AbstractCoroutineContextElement(Key) {
+    companion object Key : CoroutineContext.Key<AutomaticLookup>
+
+    var automatedQueries = false
+    var retryAfterMs: Long? = null
+}
+
 /**
  * Applies the cooldown to every client on this engine. InnerTubeX sends anonymous requests through clients that share only
  * the engine of ours, so a client plugin would miss them.
@@ -204,10 +212,22 @@ internal class ExtractionCooldownEngine(
         // The engine itself runs outside the caller's coroutine context, which carries the attempt.
         client.sendPipeline.intercept(HttpSendPipeline.Before) {
             val cooldown = currentCoroutineContext()[ExtractionAttempt]?.cooldown
+            val lookup = currentCoroutineContext()[AutomaticLookup]
+            if (cooldown == null && lookup == null) return@intercept
             val host = context.url.host
-            if (cooldown == null || !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
+            if (!(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
                 return@intercept
             }
+            if (lookup != null) {
+                val response = (proceed() as? HttpClientCall)?.response ?: return@intercept
+                if (response.isAutomatedQueriesPage()) lookup.automatedQueries = true
+                if (response.status == HttpStatusCode.TooManyRequests || lookup.automatedQueries) {
+                    lookup.retryAfterMs =
+                        retryAfterDelayMs(response.headers[HttpHeaders.RetryAfter], Clock.System.now().toEpochMilliseconds())
+                }
+                return@intercept
+            }
+            if (cooldown == null) return@intercept
             cooldown.beforeRequest()
             val playerClient =
                 context.headers["X-YouTube-Client-Name"].takeIf { context.url.encodedPath.endsWith("/player") }

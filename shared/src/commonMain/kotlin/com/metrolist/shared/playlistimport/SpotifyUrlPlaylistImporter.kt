@@ -240,16 +240,8 @@ object SpotifyUrlPlaylistImporter {
             entityTitle
                 ?: (if (type == "playlist") fallbackTitles?.playlist else fallbackTitles?.album)
                 ?: getString(if (type == "playlist") Res.string.playlist else Res.string.album)
-        val coverUrl =
-            entity["coverArt"]
-                ?.jsonObject
-                ?.get("sources")
-                ?.jsonArray
-                ?.firstOrNull()
-                ?.jsonObject
-                ?.get("url")
-                ?.jsonPrimitive
-                ?.contentOrNull
+        val artwork = entity["coverArt"] as? JsonObject
+        val coverUrl = (artwork?.get("sources") as? JsonArray)?.firstNotNullOfOrNull { (it as? JsonObject)?.trackText("url") }
 
         val trackList = entity["trackList"]?.jsonArray ?: JsonArray(emptyList())
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()

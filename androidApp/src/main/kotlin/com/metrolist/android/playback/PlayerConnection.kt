@@ -200,6 +200,14 @@ class PlayerConnection(
     }
 
     private var musicService: MusicService? = null
+    private var recordingPreviewMuted = false
+    internal val recordingPreviewVolume: Float get() = musicService?.player?.localVolume?.value ?: Settings.shared.volume
+
+    internal fun setRecordingPreviewMuted(muted: Boolean) {
+        recordingPreviewMuted = muted
+        musicService?.player?.setRecordingPreviewMuted(muted)
+    }
+
     val playbackCommandGeneration: Long get() = musicService?.playbackCommandGeneration ?: 0L
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -486,6 +494,7 @@ class PlayerConnection(
         observationScope?.cancel()
         observationScope = null
         musicService?.player?.removePlayerListener(readinessListener)
+        if (recordingPreviewMuted) musicService?.player?.setRecordingPreviewMuted(false)
         musicService = null
         pendingCommands.disconnected()
         crossfadeStateValue.value = null
@@ -509,6 +518,10 @@ class PlayerConnection(
                         s.awaitPlaybackRestore()
                         observationScope?.cancel()
                         musicService?.player?.removePlayerListener(readinessListener)
+                        if (recordingPreviewMuted) {
+                            musicService?.player?.setRecordingPreviewMuted(false)
+                            s.player.setRecordingPreviewMuted(true)
+                        }
                         musicService = s
                         observationScope = CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext[Job]))
                         observeService(s)

@@ -106,11 +106,9 @@ import com.metrolist.shared.generated.resources.import_destination_favorites
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
-import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
-import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -164,6 +162,8 @@ import com.metrolist.shared.playlistimport.DuplicatePlaylistActions
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
+import com.metrolist.shared.playlistimport.ImportSongPicker
+import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
@@ -171,6 +171,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.missingImportTracks
 import com.metrolist.shared.playlistimport.readPlaylistText
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -465,6 +466,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             provider = data.provider,
                             sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                             coverUrl = data.coverUrl,
+                            reviewUnmatched = true,
                         ) { state ->
                             liveProgressState = state
                             PlaylistImportStatusManager.updateProgress(statusId, state)
@@ -476,27 +478,24 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             if (completed.importedTracks > 0) {
                                 LibraryContentState.fetchLibraryData(force = true)
                             }
-                            if (completed.unresolvedTracks.isNotEmpty()) {
-                                val summary =
-                                    getString(
-                                        Res.string.import_error_details_summary,
-                                        completed.unresolvedTracks.size,
-                                    )
-                                val reason = if (completed.searchLimited) "\n" + getString(Res.string.import_error_search_limited) else ""
-                                errorDetails = summary + reason to completed.unresolvedTracks
-                            }
                         }.onFailure { err ->
+                            if (err is PlaylistImportManager.IncompleteImportException && err.importedSongCount > 0) {
+                                LibraryContentState.fetchLibraryData(force = true)
+                            }
                             val failMsg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, err))
-                            errorDetails =
-                                failMsg to (err as? PlaylistImportManager.IncompleteImportException)?.missingTracks.orEmpty()
+                            errorDetails = failMsg to err.missingImportTracks()
                         }
-                } catch (e: Exception) {
-                    if (e !is CancellationException) {
-                        val failMsg = importErrorMessage(e)
-                        PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, e))
-                        errorDetails = failMsg to emptyList()
+                } catch (e: CancellationException) {
+                    PlaylistImportStatusManager.finishCancellation(statusId, e)
+                    if (e is PlaylistImportManager.CancelledImportException && e.importedSongCount > 0) {
+                        LibraryContentState.fetchLibraryData(force = true)
                     }
+                    throw e
+                } catch (e: Exception) {
+                    val failMsg = importErrorMessage(e)
+                    PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, e))
+                    errorDetails = failMsg to e.missingImportTracks()
                 } finally {
                     isBusy = false
                     liveProgressState = ImportProgressState.Idle
@@ -1153,6 +1152,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
 
     if (showDestinationPicker && pendingImportData != null && pendingImportData?.csv == null) {
         val data = pendingImportData!!
+        val selection = remember(data) { ImportSongSelection(data.tracks) }
         AlertDialog(
             onDismissRequest = {
                 showDestinationPicker = false
@@ -1168,12 +1168,12 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         fontWeight = FontWeight.SemiBold,
                     )
 
-                    if (data.tracks.size >= 1000) {
+                    if (selection.selectedCount >= 1000) {
                         Text(
                             pluralStringResource(
                                 Res.plurals.import_playlists_notice,
                                 data.sourcePlaylistCount,
-                                pluralStringResource(Res.plurals.n_song, data.tracks.size, data.tracks.size),
+                                pluralStringResource(Res.plurals.n_song, selection.selectedCount, selection.selectedCount),
                                 data.sourcePlaylistCount,
                             ),
                             style = MaterialTheme.typography.bodySmall,
@@ -1181,6 +1181,13 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         )
                     }
 
+                    ImportSongPicker(
+                        selection,
+                        playlistImportManager,
+                        selectedDestinationPlaylist,
+                        enabled = !isBusy,
+                        coverUrl = data.coverUrl,
+                    )
                     OutlinedTextField(
                         value = customPlaylistTitle,
                         onValueChange = { customPlaylistTitle = it },
@@ -1252,7 +1259,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             },
             confirmButton = {
                 Button(
-                    enabled = !isBusy,
+                    enabled = !isBusy && selection.hasSelection,
                     onClick = {
                         val destination =
                             selectedDestinationPlaylist?.let(PlaylistImportManager.Destination::EXISTING)
@@ -1264,7 +1271,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         showDestinationPicker = false
                         pendingImportData = null
                         selectedDestinationPlaylist = null
-                        startUnifiedImport(data, destination)
+                        startUnifiedImport(selection.applyTo(data), destination)
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {

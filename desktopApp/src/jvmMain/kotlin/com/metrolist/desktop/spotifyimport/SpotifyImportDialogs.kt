@@ -72,6 +72,9 @@ import com.metrolist.shared.generated.resources.spotify_import_selected_count
 import com.metrolist.shared.generated.resources.spotify_playlist_count
 import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.generated.resources.spotify_preview_summary
+import com.metrolist.shared.playlistimport.ImportSongPicker
+import com.metrolist.shared.playlistimport.ImportSongSelection
+import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -422,6 +425,8 @@ internal fun SpotifyPlaylistPreviewDialog(
 
 @Composable
 internal fun SpotifyDestinationDialog(
+    selection: ImportSongSelection,
+    manager: PlaylistImportManager,
     playlistName: String,
     existingPlaylists: List<PlaylistEntity>,
     selectedDestination: Destination,
@@ -556,12 +561,17 @@ internal fun SpotifyDestinationDialog(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.End,
                     ) {
+                        ImportSongPicker(selection, manager, (selectedDestination as? Destination.EXISTING)?.playlist)
+                        Spacer(Modifier.weight(1f))
                         OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
                         Spacer(Modifier.width(12.dp))
                         Button(
                             enabled =
-                                (selectedDestination != Destination.NewSynced && selectedDestination != Destination.NewLocal) ||
-                                    playlistName.isNotBlank(),
+                                selection.hasSelection &&
+                                    (
+                                        selectedDestination is Destination.EXISTING || selectedDestination == Destination.Favorites ||
+                                            playlistName.isNotBlank()
+                                    ),
                             onClick = onImport,
                             shapes = ButtonDefaults.shapes(),
                         ) {

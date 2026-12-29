@@ -89,6 +89,14 @@ interface PlaybackController {
     val positionFlow: StateFlow<Long>? get() = null
     val bufferedPositionFlow: StateFlow<Long>? get() = null
     val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
+
+    // Shared and transitioning players keep their timeline. Only this device's normal output is muted.
+    val canPauseForRecordingPreview: Boolean
+    val recordingPreviewVolume: Float
+    val recordingPreviewSharesAudioFocus: Boolean get() = false
+
+    fun setRecordingPreviewMuted(muted: Boolean)
+
     val playbackVolume: StateFlow<Float>? get() = null
 
     fun setPlaybackVolume(volume: Float) = Unit

@@ -933,6 +933,19 @@ internal class IosPlaybackController(
             }
         }.stateIn(scope, SharingStarted.Eagerly, PlaybackUiState())
 
+    override val canPauseForRecordingPreview: Boolean
+        get() {
+            val current = presentationState.value
+            val timer = sleepTimerController.state.value
+            return !castOwnsPlayback && !deviceConnectOwnsPlayback && deviceConnectRemote?.hasActiveOrPendingSession != true &&
+                listenTogether?.hasActiveOrPendingRoom != true && !timer.isActive && !timer.stopAfterCurrentSong &&
+                !current.isReconnecting && !current.isLoading && !isVideoResolving.value
+        }
+
+    override val recordingPreviewVolume: Float get() = player.volume.value
+
+    override fun setRecordingPreviewMuted(muted: Boolean) = player.setRecordingPreviewMuted(muted)
+
     override val positionFlow: StateFlow<Long> =
         combine(pendingPlayback, player.currentPosition, controllerPlayback, castManager.state) { pending, position, remote, cast ->
             remote?.positionMs ?: pending?.startPositionMs

@@ -10,6 +10,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.cookieValue
 import com.metrolist.shared.playlistimport.importJson
 import com.metrolist.shared.playlistimport.tidalTrack
+import com.metrolist.shared.playlistimport.trackText
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -20,6 +21,14 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
+
+private val tidalImageId = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+
+private fun String.tidalCoverUrl(): String? {
+    if (startsWith("https://", ignoreCase = true)) return this
+    if (!matches(tidalImageId)) return null
+    return "https://resources.tidal.com/images/${replace('-', '/')}/640x640.jpg"
+}
 
 class TidalImportManager internal constructor(
     createClient: () -> HttpClient,
@@ -60,9 +69,7 @@ class TidalImportManager internal constructor(
                 val id = obj["uuid"]?.jsonPrimitive?.content ?: continue
                 val title = obj["title"]?.jsonPrimitive?.content ?: continue
                 val numberOfTracks = obj["numberOfTracks"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
-                val imageUrl =
-                    obj["image"]?.jsonPrimitive?.content
-                        ?: obj["squareImage"]?.jsonPrimitive?.content
+                val imageUrl = obj.trackText("squareImage")?.tidalCoverUrl() ?: obj.trackText("image")?.tidalCoverUrl()
                 playlists +=
                     LoadedPlaylist(
                         id = id,
@@ -117,7 +124,7 @@ class TidalImportManager internal constructor(
         }
 
         if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
-        return ImportedPlaylistData(title = playlistName, tracks = tracks, source = "Tidal")
+        return ImportedPlaylistData(title = playlistName, tracks = tracks, source = "Tidal", coverUrl = playlist.image)
     }
 
     private suspend fun fetchPage(

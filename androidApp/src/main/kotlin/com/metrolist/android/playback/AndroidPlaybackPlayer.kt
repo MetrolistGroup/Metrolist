@@ -117,6 +117,8 @@ interface AndroidPlaybackPlayer {
 
     fun setSleepTimerGain(gain: Float)
 
+    fun setRecordingPreviewMuted(muted: Boolean)
+
     fun applyAudioPreferences()
 
     fun setTransitionVolume(level: Float)

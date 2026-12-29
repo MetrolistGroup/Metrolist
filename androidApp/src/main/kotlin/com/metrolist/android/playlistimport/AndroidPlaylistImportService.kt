@@ -16,7 +16,9 @@ import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
+import com.metrolist.shared.playlistimport.UnmatchedSongReview
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.importPlaylistBatch
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -175,6 +177,7 @@ object AndroidPlaylistImportTransfer {
                     tracks = data.tracks,
                     destination = destination,
                     onStateUpdate = update,
+                    reviewUnmatched = true,
                     provider = data.provider,
                     sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                     coverUrl = data.coverUrl,
@@ -194,42 +197,23 @@ object AndroidPlaylistImportTransfer {
                 } else {
                     PlaylistImportManager.Destination.NewLocal
                 }
-            val result =
-                executePlaylistBatch(playlists, title, update) { data, onStateUpdate ->
-                    UnifiedPlaylistImporter.executeImport(
-                        manager = manager,
-                        title = data.title,
-                        tracks = data.tracks,
-                        destination = destination,
-                        provider = data.provider,
-                        coverUrl = data.coverUrl,
-                        onStateUpdate = onStateUpdate,
-                    )
-                }
+            val result = importPlaylistBatch(manager, playlists, title, destination, update)
             if (result.failures.isNotEmpty()) {
                 val summary =
                     context.getString(
                         R.string.spotify_import_imported_partial,
-                        result.completed.size,
+                        result.completedCount,
                         playlists.size,
-                        result.importedTracks,
+                        result.summary.importedTracks,
                         result.failures.size,
                     )
-                val limited = result.completed.any { it.searchLimited }
+                val limited = result.summary.searchLimited
                 val reasons =
                     listOfNotNull(context.getString(R.string.import_error_search_limited).takeIf { limited }) +
                         result.failures.map { (name, error) -> "$name: ${importErrorMessage(error)}" }
-                throw IllegalStateException(summary + "\n\n" + reasons.joinToString("\n"))
+                throw result.exception(summary + "\n\n" + reasons.joinToString("\n"))
             }
-            ImportProgressState.Completed(
-                playlistTitle = title,
-                totalSourceTracks = playlists.sumOf { it.tracks.size },
-                resolvedTracks = result.completed.sumOf { it.resolvedTracks },
-                importedTracks = result.importedTracks,
-                destinationName = title,
-                unresolvedTracks = result.completed.flatMap { it.unresolvedTracks },
-                searchLimited = result.completed.any { it.searchLimited },
-            )
+            result.summary
         }
     }
 
@@ -605,6 +589,10 @@ class AndroidPlaylistImportService : Service() {
                     resolved,
                     total,
                 )
+            }
+
+            is UnmatchedSongReview -> {
+                getString(R.string.import_review_songs)
             }
 
             is ImportProgressState.SavingToLibrary -> {

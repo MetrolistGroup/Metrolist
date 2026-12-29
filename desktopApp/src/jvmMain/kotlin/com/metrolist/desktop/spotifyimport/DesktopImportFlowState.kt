@@ -19,13 +19,12 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.spotify_import_alert_title
 import com.metrolist.shared.generated.resources.spotify_import_all_already_in_destination
-import com.metrolist.shared.generated.resources.spotify_import_canceled
 import com.metrolist.shared.generated.resources.spotify_import_error_import_failed
-import com.metrolist.shared.generated.resources.spotify_import_error_no_matched_songs
 import com.metrolist.shared.generated.resources.spotify_import_imported_all
 import com.metrolist.shared.generated.resources.spotify_import_imported_none
 import com.metrolist.shared.generated.resources.spotify_import_imported_partial
 import com.metrolist.shared.playlistimport.ImportProgressState
+import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
@@ -161,12 +160,10 @@ internal fun DesktopImportStages(
             logger = logger,
             onDismissRequest = onDismissRequest,
             onStatus = onStatus,
-            noMatchedSongs = stringResource(Res.string.spotify_import_error_no_matched_songs),
             importFailed = stringResource(Res.string.spotify_import_error_import_failed),
             importedAll = stringResource(Res.string.spotify_import_imported_all),
             importedPartial = stringResource(Res.string.spotify_import_imported_partial),
             importedNone = stringResource(Res.string.spotify_import_imported_none),
-            canceled = stringResource(Res.string.spotify_import_canceled),
             allAlreadyInDestination = stringResource(Res.string.spotify_import_all_already_in_destination),
         )
 
@@ -200,14 +197,18 @@ internal fun DesktopImportStages(
         }
 
         DesktopImportStage.DESTINATION -> {
+            val source = state.previewPlaylists.single()
+            val selection = remember(source) { ImportSongSelection(source.importTracks()) }
             SpotifyDestinationDialog(
+                selection = selection,
+                manager = playlistManager,
                 playlistName = state.destinationName,
-                existingPlaylists = playlists.filter { it.isEditable && !it.isLocal && !it.browseId.isNullOrBlank() },
+                existingPlaylists = playlists.filter { it.isEditable && (it.isLocal || !it.browseId.isNullOrBlank()) },
                 selectedDestination = state.destination,
                 includeFavorites = includeFavorites,
                 onNameChange = { state.destinationName = it },
                 onDestinationSelected = { state.destination = it },
-                onImport = { importExecutor.importSingle(state.previewPlaylists, state.destination, state.destinationName) },
+                onImport = { importExecutor.importSingle(source, selection.selectedTracks, state.destination, state.destinationName) },
                 onBack = { state.stage = DesktopImportStage.PREVIEW },
                 onDismissRequest = onDismissRequest,
             )

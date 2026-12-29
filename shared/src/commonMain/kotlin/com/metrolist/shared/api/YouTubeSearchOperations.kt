@@ -110,6 +110,7 @@ internal class YouTubeSearchOperations(
         recordSearchHistory: Boolean,
         filter: SearchFilter? = null,
         continuation: SearchContinuation? = null,
+        reuseVisitor: Boolean = false,
     ): SearchResponse {
         suspend fun InnerTube.request(login: Boolean): HttpResponse =
             search(
@@ -126,7 +127,7 @@ internal class YouTubeSearchOperations(
             ensureVisitorForAuthenticatedSearch(recordSearchHistory)
             return SearchResponse(innerTube.request(recordSearchHistory).bodyLimited(FEED_RESPONSE_LIMIT), useAccount)
         }
-        if (session.cookie.isNullOrBlank() && continuation == null) {
+        if (continuation == null && (reuseVisitor || session.cookie.isNullOrBlank())) {
             return SearchResponse(innerTube.request(false).bodyLimited(FEED_RESPONSE_LIMIT), authenticated = false)
         }
 
@@ -616,6 +617,16 @@ internal class YouTubeSearchOperations(
         }
     }
 
+    suspend fun searchSongsForReview(query: String): List<SongItem> =
+        withContext(responseDecodeDispatcher) {
+            // Keep the app's existing visitor across the playlist without writing queries to search history.
+            val page =
+                searchFilteredOnCaller(SearchFilter.SONG, continuation = null, throwOnFailure = true, applyContentFilters = true) {
+                    requestSearch(query, recordSearchHistory = false, filter = SearchFilter.SONG, reuseVisitor = true)
+                }
+            page.items.filterIsInstance<SongItem>()
+        }
+
     suspend fun searchFiltered(
         query: String,
         filter: SearchFilter,
@@ -625,19 +636,20 @@ internal class YouTubeSearchOperations(
         applyContentFilters: Boolean = true,
     ): SearchResultPage? =
         withContext(responseDecodeDispatcher) {
-            searchFilteredOnCaller(query, filter, continuation, recordSearchHistory, throwOnFailure, applyContentFilters)
+            searchFilteredOnCaller(filter, continuation, throwOnFailure, applyContentFilters) {
+                requestSearch(query, recordSearchHistory, filter, continuation)
+            }
         }
 
     private suspend fun searchFilteredOnCaller(
-        query: String,
         filter: SearchFilter,
         continuation: SearchContinuation?,
-        recordSearchHistory: Boolean,
-        throwOnFailure: Boolean = false,
-        applyContentFilters: Boolean = true,
-    ): SearchResultPage? =
+        throwOnFailure: Boolean,
+        applyContentFilters: Boolean,
+        request: suspend () -> SearchResponse,
+    ): SearchResultPage =
         try {
-            val page = requestSearch(query, recordSearchHistory, filter, continuation)
+            val page = request()
             val response = page.body
             val items = mutableListOf<YTItem>()
 

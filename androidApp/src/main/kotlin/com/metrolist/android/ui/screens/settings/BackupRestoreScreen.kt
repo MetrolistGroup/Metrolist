@@ -203,12 +203,15 @@ import com.metrolist.shared.playlistimport.DuplicatePlaylistActions
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
+import com.metrolist.shared.playlistimport.ImportSongPicker
+import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.missingImportTracks
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.spotifyimport.toLoadedPlaylist
@@ -343,7 +346,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var csvMapping by remember { mutableStateOf<CsvColumnMapping?>(null) }
     var returnToImportInput by remember { mutableStateOf<(() -> Unit)?>(null) }
     var destinationType by remember { mutableStateOf(DestinationType.LOCAL) }
-    var selectedDestinationPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
     val customPlaylistTitle = remember { TextFieldState() }
 
     var errorDetails by remember { mutableStateOf<Pair<String, List<PlaylistImportManager.CsvTrack>>?>(null) }
@@ -584,6 +586,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 if (!ignoreDuplicate) {
                     val dup = UnifiedPlaylistImporter.checkForDuplicate(database, targetTitle, destination)
                     if (dup != null) {
+                        pendingImportData = data
                         duplicateWarning = dup
                         pendingDuplicateDestination = destination
                         return@launch
@@ -597,10 +600,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 AndroidPlaylistImportTransfer
                     .start(context, playlistImportManager, data, targetTitle, destination)
                     .onSuccess { showMissingTracks(it) }
-                    .onFailure { error ->
-                        val missing = (error as? PlaylistImportManager.IncompleteImportException)?.missingTracks.orEmpty()
-                        errorDetails = importErrorMessage(error) to missing
-                    }
+                    .onFailure { error -> errorDetails = importErrorMessage(error) to error.missingImportTracks() }
             } finally {
                 isBusy = false
             }
@@ -620,7 +620,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 AndroidPlaylistImportTransfer
                     .startBatch(context, playlistImportManager, imports)
                     .onSuccess { showMissingTracks(it) }
-                    .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
+                    .onFailure { error -> errorDetails = importErrorMessage(error) to error.missingImportTracks() }
             } finally {
                 isBusy = false
             }
@@ -1165,6 +1165,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 },
             )
         } else if (showDestinationPicker) {
+            var selectedDestinationPlaylist by remember(data) { mutableStateOf<PlaylistEntity?>(null) }
+            val selection = remember(data) { ImportSongSelection(data.tracks) }
             val canManagePlaylists = GlobalYouTubeRepository.instance.canManagePlaylists()
             val onBack = {
                 showDestinationPicker = false
@@ -1194,7 +1196,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             pluralStringResource(
                                 Res.plurals.import_playlists_notice,
                                 data.sourcePlaylistCount,
-                                pluralStringResource(Res.plurals.n_song, data.tracks.size, data.tracks.size),
+                                pluralStringResource(Res.plurals.n_song, selection.selectedCount, selection.selectedCount),
                                 data.sourcePlaylistCount,
                             ),
                             style = MaterialTheme.typography.bodySmall,
@@ -1276,6 +1278,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     }
                 }
                 HorizontalDivider()
+                ImportSongPicker(selection, playlistImportManager, selectedDestinationPlaylist, coverUrl = data.coverUrl)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1288,10 +1291,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     Button(
                         modifier = Modifier.tvFocusHighlight(CircleShape),
                         enabled =
-
-                            selectedDestinationPlaylist != null ||
-                                destinationType == DestinationType.FAVORITES ||
-                                customPlaylistTitle.text.isNotBlank(),
+                            selection.hasSelection &&
+                                (
+                                    selectedDestinationPlaylist != null ||
+                                        destinationType == DestinationType.FAVORITES ||
+                                        customPlaylistTitle.text.isNotBlank()
+                                ),
                         onClick = {
                             val destination =
                                 when {
@@ -1312,7 +1317,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                     }
                                 }
                             showDestinationPicker = false
-                            startUnifiedImport(data, destination)
+                            startUnifiedImport(selection.applyTo(data), destination)
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {
