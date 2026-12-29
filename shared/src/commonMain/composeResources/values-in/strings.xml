@@ -15,13 +15,6 @@
     <string name="offline_mode_sign_in">Login butuh internet. Matikan mode offline untuk lanjut.</string>
     <string name="playback_error_offline_mode">Lagu ini tak disimpan di perangkat. Matikan mode offline untuk memutarnya.</string>
     <string name="offline_mode_turn_off">Matikan</string>
-    <string name="offline_lyrics_download">Download lirik</string>
-    <string name="offline_lyrics_desc">Simpan lirik untuk lagu terdownload dan tercache sebelum kamu offline.</string>
-    <string name="offline_lyrics_progress">%1$d dari %2$d lagu diperiksa</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="other">Lirik untuk %1$d lagu disimpan</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Tak dapat mendownload lirik. Coba lagi.</string>
     <string name="songs">Lagu</string>
     <string name="artists">Artis</string>
     <string name="verified_artists">Artis terverifikasi</string>
