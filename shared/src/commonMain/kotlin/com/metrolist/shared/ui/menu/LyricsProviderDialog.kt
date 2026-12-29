@@ -20,7 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -72,6 +71,7 @@ import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
 import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.supportedTimingKinds
+import com.metrolist.shared.ui.components.LinearWavyProgressIndicator
 import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.GroupedListItem

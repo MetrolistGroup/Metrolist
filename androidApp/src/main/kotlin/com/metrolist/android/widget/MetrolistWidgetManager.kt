@@ -29,6 +29,7 @@ import coil3.toBitmap
 import com.metrolist.android.R
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.ui.theme.extractThemeColor
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,8 +58,35 @@ class MetrolistWidgetManager(
     private var cachedPillArt: Bitmap? = null
     private var cachedWideCardArt: Bitmap? = null
     private var cachedArtworkSeed: Color? = null
-    private val cookie12DefaultIcon by lazy { getCookieBitmap(appIconBitmap()) }
-    private val cookie9DefaultIcon by lazy { getCookie9Bitmap(appIconBitmap()) }
+    private var cachedSquigglyShapes: Boolean? = null
+    private val defaultAppIcon by lazy { appIconBitmap() }
+    private var cookie12DefaultIconSquiggly: Bitmap? = null
+    private var cookie12DefaultIconPlain: Bitmap? = null
+    private var cookie9DefaultIconSquiggly: Bitmap? = null
+    private var cookie9DefaultIconPlain: Bitmap? = null
+
+    private fun cookie12DefaultIcon(): Bitmap =
+        if (squigglyShapesEnabled) {
+            cookie12DefaultIconSquiggly ?: getCookieBitmap(defaultAppIcon).also { cookie12DefaultIconSquiggly = it }
+        } else {
+            cookie12DefaultIconPlain ?: getCircleBitmap(defaultAppIcon).also { cookie12DefaultIconPlain = it }
+        }
+
+    private fun cookie9DefaultIcon(): Bitmap =
+        if (squigglyShapesEnabled) {
+            cookie9DefaultIconSquiggly ?: getCookie9Bitmap(defaultAppIcon).also { cookie9DefaultIconSquiggly = it }
+        } else {
+            cookie9DefaultIconPlain ?: getRoundedCornerBitmap(defaultAppIcon).also { cookie9DefaultIconPlain = it }
+        }
+
+    private fun ensureShapeCacheValid() {
+        val enabled = squigglyShapesEnabled
+        if (cachedSquigglyShapes != enabled) {
+            cachedCookie12Art = null
+            cachedCookie9Art = null
+            cachedSquigglyShapes = enabled
+        }
+    }
 
     private val progressDemand = MutableStateFlow(false)
     internal val hasProgressWidgets = progressDemand.asStateFlow()
@@ -671,7 +699,7 @@ class MetrolistWidgetManager(
         val views = RemoteViews(context.packageName, R.layout.widget_music_player)
         views.setTextViewText(R.id.widget_song_title, title)
         views.setTextViewText(R.id.widget_artist_name, artist)
-        views.setImageViewBitmap(R.id.widget_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon())
         if (duration > 0) {
             views.setViewVisibility(R.id.widget_progress_container, View.VISIBLE)
             views.setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
@@ -734,7 +762,7 @@ class MetrolistWidgetManager(
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
         views.setViewVisibility(R.id.widget_wide_artist_name, if (policy.showArtist) View.VISIBLE else View.GONE)
-        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie12Art(albumArt) ?: cookie12DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie12Art(albumArt) ?: cookie12DefaultIcon())
         if (duration > 0 && policy.showProgress) {
             views.setViewVisibility(R.id.widget_progress_container, View.VISIBLE)
             views.setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
@@ -756,7 +784,7 @@ class MetrolistWidgetManager(
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
         views.setViewVisibility(R.id.widget_wide_artist_name, if (policy.showArtist) View.VISIBLE else View.GONE)
-        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon())
         views.setOnClickPendingIntent(R.id.widget_wide_album_art, getOpenAppIntent())
         return views
     }
@@ -849,7 +877,7 @@ class MetrolistWidgetManager(
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ): RemoteViews {
-        val artwork = cookieAlbumArt ?: cookie12DefaultIcon
+        val artwork = cookieAlbumArt ?: cookie12DefaultIcon()
         return remoteViewsForSizes(options) { width, height ->
             createTurntableRemoteViews(artwork, controls, isLiked, schemes).apply {
                 val (horizontal, vertical) = turntableWidgetPadding(width, height)
@@ -868,7 +896,7 @@ class MetrolistWidgetManager(
         schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_turntable)
-        views.setImageViewBitmap(R.id.widget_turntable_album_art, cookieAlbumArt ?: cookie12DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_turntable_album_art, cookieAlbumArt ?: cookie12DefaultIcon())
         views.setImageViewBitmap(R.id.widget_turntable_play_bg, cookie12MaskBitmap())
         if (isLiked) {
             views.setImageViewBitmap(R.id.widget_turntable_like_bg, cookie9MaskBitmap())
@@ -945,11 +973,15 @@ class MetrolistWidgetManager(
         return albumArt
     }
 
-    private fun getCachedCookie12Art(albumArt: Bitmap?): Bitmap? =
-        cachedCookie12Art ?: albumArt?.let(::getCookieBitmap)?.also { cachedCookie12Art = it }
+    private fun getCachedCookie12Art(albumArt: Bitmap?): Bitmap? {
+        ensureShapeCacheValid()
+        return cachedCookie12Art ?: albumArt?.let(::getCookieBitmap)?.also { cachedCookie12Art = it }
+    }
 
-    private fun getCachedCookie9Art(albumArt: Bitmap?): Bitmap? =
-        cachedCookie9Art ?: albumArt?.let(::getCookie9Bitmap)?.also { cachedCookie9Art = it }
+    private fun getCachedCookie9Art(albumArt: Bitmap?): Bitmap? {
+        ensureShapeCacheValid()
+        return cachedCookie9Art ?: albumArt?.let(::getCookie9Bitmap)?.also { cachedCookie9Art = it }
+    }
 
     private fun getCachedPillArtwork(albumArt: Bitmap?): Bitmap? =
         cachedPillArt ?: albumArt?.let { getPillArtworkBitmap(it, addPlayScrim = true) }?.also { cachedPillArt = it }

@@ -24,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -56,6 +55,7 @@ import com.metrolist.shared.api.lyrics.LyricsTranslationClient
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.lyricsTranslationFailure
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.ui.components.LoadingIndicator
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.canonicalAppLanguageTag
 import com.metrolist.shared.ui.icons.MetrolistIcons

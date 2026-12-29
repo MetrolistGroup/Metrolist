@@ -25,7 +25,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -82,6 +81,7 @@ import com.metrolist.shared.generated.resources.mixing_move_forward_beat
 import com.metrolist.shared.generated.resources.mixing_preview
 import com.metrolist.shared.generated.resources.mixing_stop_preview
 import com.metrolist.shared.generated.resources.mixing_time_position
+import com.metrolist.shared.ui.components.LoadingIndicator
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.metrolist.shared.playback.automix.MixPreviewPlayhead

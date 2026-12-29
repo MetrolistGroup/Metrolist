@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import org.jetbrains.compose.resources.stringResource
@@ -46,7 +47,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import androidx.compose.material3.ContainedLoadingIndicator as MaterialContainedLoadingIndicator
+import com.metrolist.shared.ui.components.ContainedLoadingIndicator as MaterialContainedLoadingIndicator
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -118,7 +119,7 @@ fun WavyCircularProgressIndicator(
     // and respect disabled system animations / reduced motion.
     val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
     val motionEnabled = motionScale > 0f && !rememberReducedMotion()
-    val waveAnimating = animate && motionEnabled
+    val waveAnimating = animate && motionEnabled && squigglyShapesEnabled
     val phase = rememberWavePhase(running = waveAnimating, cycleMillis = 1_000L)
     val amplitudeFactor =
         animateFloatAsState(

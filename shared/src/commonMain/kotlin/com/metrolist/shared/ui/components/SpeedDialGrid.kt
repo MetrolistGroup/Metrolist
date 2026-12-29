@@ -112,6 +112,8 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.ui.utils.orPlain
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
@@ -617,10 +619,11 @@ private fun Dice(
         } else {
             val cornerPx = with(LocalDensity.current) { DiceCornerRadius.toPx() }
             val morph =
-                remember(diceWidthPx, cornerPx) {
+                remember(diceWidthPx, cornerPx, squigglyShapesEnabled) {
                     // The rectangle spans 2 units before normalizing, so the rounding is the corner's share of half the width.
                     val rounding = if (diceWidthPx > 0) (cornerPx * 2f / diceWidthPx).coerceAtMost(1f) else 0f
-                    Morph(RoundedPolygon.rectangle(rounding = CornerRounding(rounding)).normalized(), MaterialShapes.Cookie4Sided)
+                    val rolling = MaterialShapes.Cookie4Sided.orPlain(MaterialShapes.Square)
+                    Morph(RoundedPolygon.rectangle(rounding = CornerRounding(rounding)).normalized(), rolling)
                 }
             remember(morph, rollFrame.morph) {
                 GenericShape { size, _ ->

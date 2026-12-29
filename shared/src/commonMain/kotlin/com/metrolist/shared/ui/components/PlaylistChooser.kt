@@ -25,7 +25,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,6 +58,7 @@ import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.sortedForPlaylistPicker
+import com.metrolist.shared.ui.components.LinearWavyProgressIndicator
 import com.metrolist.shared.settings.LibraryContentSort
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings

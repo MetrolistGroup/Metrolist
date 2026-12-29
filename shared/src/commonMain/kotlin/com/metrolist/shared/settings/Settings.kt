@@ -247,6 +247,7 @@ import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
+import com.metrolist.shared.constants.SquigglyShapesKey
 import com.metrolist.shared.constants.SongShareLinkKey
 import com.metrolist.shared.constants.SonosphereEnabledKey
 import com.metrolist.shared.constants.SonosphereTokenKey
@@ -442,6 +443,7 @@ class Settings(
         get() = settings.hasKey(AppIconKey)
 
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
+    var squigglyShapes by preference(SquigglyShapesKey, true)
 
     var appLayout by preference(AppLayout.EXPRESS)
     var showMiniplayer by preference(false)

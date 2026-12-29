@@ -86,6 +86,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
+import com.metrolist.shared.ui.utils.orPlain
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberDecorativeAnimationPhase
@@ -752,7 +754,7 @@ internal fun WrappedShapedArtwork(
     turnMillis: Int = 0,
     tilt: Float = 0f,
 ) {
-    val morph = remember(polygon) { Morph(MaterialShapes.Circle, polygon) }
+    val morph = remember(polygon, squigglyShapesEnabled) { Morph(MaterialShapes.Circle, polygon.orPlain()) }
     val reveal = rememberWrappedReveal(visible, motionEnabled, delayMillis, Spring.StiffnessLow, 0.48f)
     val turn = rememberDecorativeAnimationPhase(cycleMillis = turnMillis, running = visible && motionEnabled && turnMillis > 0)
     val poke = remember { Animatable(0f) }
@@ -814,7 +816,7 @@ internal fun WrappedRankBadge(
 ) {
     val reveal = rememberWrappedReveal(visible, motionEnabled, 520, Spring.StiffnessMedium, 0.4f)
     val turn = rememberDecorativeAnimationPhase(cycleMillis = 14_000, running = visible && motionEnabled)
-    val morph = remember { Morph(MaterialShapes.SoftBurst, MaterialShapes.SoftBurst) }
+    val morph = remember(squigglyShapesEnabled) { MaterialShapes.SoftBurst.orPlain().let { Morph(it, it) } }
     Box(
         modifier
             .graphicsLayer {

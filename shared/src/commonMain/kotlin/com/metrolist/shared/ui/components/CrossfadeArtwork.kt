@@ -58,6 +58,8 @@ import coil3.compose.rememberConstraintsSizeResolver
 import coil3.decode.DataSource
 import coil3.request.ImageRequest
 import coil3.size.Scale
+import com.metrolist.shared.ui.utils.orPlain
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
 import com.metrolist.shared.ui.player.ShareMiniPlayerArtwork
@@ -120,7 +122,7 @@ private class MixCovers(
     private val morph =
         Morph(
             RoundedPolygon.rectangle(width = 1f, height = 1f, rounding = CornerRounding(0.06f)).normalized(),
-            MaterialShapes.Cookie12Sided,
+            MaterialShapes.Cookie12Sided.orPlain(MaterialShapes.Square),
         )
 
     fun place(
@@ -164,7 +166,7 @@ private class CookieShape(
 private fun rememberMixCovers(progress: () -> Float): MixCovers {
     val latest by rememberUpdatedState(progress)
     val reducedMotion = rememberReducedMotion()
-    val covers = remember { MixCovers(Animatable(if (progress() < 0.1f) 0f else 1f)) }
+    val covers = remember(squigglyShapesEnabled) { MixCovers(Animatable(if (progress() < 0.1f) 0f else 1f)) }
     LaunchedEffect(covers, reducedMotion) {
         snapshotFlow { if (latest() < 0.9f) 1f else 2f }.collectLatest { target ->
             covers.stage.animateTo(target, if (reducedMotion) snap() else tween(MIX_MOVE_MS, easing = FastOutSlowInEasing))

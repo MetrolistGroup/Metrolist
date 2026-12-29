@@ -1247,6 +1247,10 @@
     <string name="appearance_enable_haptic_feedback">Haptic feedback</string>
     <!-- Translators: Supporting text beneath the enable haptic feedback option in the Appearance settings. -->
     <string name="appearance_enable_haptic_feedback_description">Vibrate on button presses and interactions</string>
+    <!-- Translators: Switch in the Appearance settings for the wavy, scalloped shapes used around the app. -->
+    <string name="appearance_squiggly_shapes">Squiggly shapes</string>
+    <!-- Translators: Supporting text beneath the squiggly shapes switch in the Appearance settings. -->
+    <string name="appearance_squiggly_shapes_description">Wavy edges on artwork, badges and loading indicators. Turn off for normal edges.</string>
     <!-- Translators: Option or section label for auto playlists in the Appearance settings. -->
     <string name="appearance_auto_playlists">Auto playlists</string>
     <!-- Translators: Imperative action label for show liked playlist in the Appearance settings. -->

@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.queue_current_paused
 import com.metrolist.shared.generated.resources.queue_current_playing
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
@@ -78,7 +79,7 @@ fun animatedCurrentSongArtworkShape(
     val initialCurrent = remember { isCurrent }
     var hasBeenCurrent by remember { mutableStateOf(initialCurrent) }
     if (isCurrent) hasBeenCurrent = true
-    if (!hasBeenCurrent) return inactiveShape
+    if (!hasBeenCurrent || !squigglyShapesEnabled) return inactiveShape
     val reducedMotion = rememberReducedMotion()
     val spec = if (reducedMotion) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val progressState = remember { Animatable(if (initialCurrent) 1f else 0f) }
@@ -143,6 +144,7 @@ internal fun rememberArtworkShapeRotation(
     spinning: Boolean,
     motionEnabled: Boolean,
 ): State<Float> {
+    if (!squigglyShapesEnabled) return ZeroFloatState
     var hasAnimated by remember { mutableStateOf(spinning && motionEnabled) }
     if (spinning && motionEnabled) hasAnimated = true
     if (!hasAnimated) return ZeroFloatState

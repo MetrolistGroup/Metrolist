@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
+import com.metrolist.shared.ui.utils.orPlain
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
@@ -66,6 +68,7 @@ private val artistArtworkShapeCache = arrayOfNulls<Shape>(artistArtworkPolygons.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun artistArtworkShape(seed: String): Shape {
+    if (!squigglyShapesEnabled) return MaterialShapes.Circle.toPolygonShape()
     val hash = seed.hashCode() and Int.MAX_VALUE
     val polygonIndex = hash % artistArtworkPolygons.size
     val rotationStep = (hash / artistArtworkPolygons.size) % 8
@@ -86,9 +89,10 @@ private val polygonShapeCache = mutableMapOf<Pair<RoundedPolygon, Int>, Shape>()
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RoundedPolygon.toPolygonShape(startAngle: Int = 0): Shape {
-    val key = this to startAngle
+    val polygon = orPlain()
+    val key = polygon to startAngle
     synchronized(polygonShapeLock) { polygonShapeCache[key] }?.let { return it }
-    val sourcePath = toPath(startAngle = startAngle)
+    val sourcePath = polygon.toPath(startAngle = startAngle)
     val shape = FittedPolygonShape(Path().apply { addPath(sourcePath) }.settled())
     synchronized(polygonShapeLock) {
         if (polygonShapeCache.size < 64) polygonShapeCache[key] = shape

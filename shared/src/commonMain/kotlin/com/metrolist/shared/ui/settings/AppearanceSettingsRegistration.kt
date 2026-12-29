@@ -604,6 +604,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.appearance_enable_haptic_feedback_description),
                     checked = settings.enableHapticFeedback,
                 ) { settings.enableHapticFeedback = it }
+                switch(
+                    id = "squigglyShapes",
+                    title = stringResource(Res.string.appearance_squiggly_shapes),
+                    description = stringResource(Res.string.appearance_squiggly_shapes_description),
+                    checked = settings.squigglyShapes,
+                ) { settings.squigglyShapes = it }
             }
         }
     }
@@ -1003,8 +1009,9 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         id = "expressiveMiniPlayerCookieArtwork",
                         title = stringResource(Res.string.mini_player_cookie_artwork),
                         checked = settings.expressiveMiniPlayerCookieArtwork,
+                        enabled = settings.squigglyShapes,
                     ) { settings.expressiveMiniPlayerCookieArtwork = it }
-                    if (settings.expressiveMiniPlayerCookieArtwork) {
+                    if (settings.expressiveMiniPlayerCookieArtwork && settings.squigglyShapes) {
                         switch(
                             id = "expressiveMiniPlayerShapeMotion",
                             title = stringResource(Res.string.mini_player_shape_motion),

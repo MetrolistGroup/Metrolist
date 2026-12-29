@@ -3432,7 +3432,7 @@ class MusicService :
                 player.isPlaying,
                 player.duration,
                 SongMetadataState.revision,
-                snapshotFlow { Settings.shared.artistNameAliasesJson to Settings.shared.podcastSeekOnSkip },
+                snapshotFlow { Triple(Settings.shared.artistNameAliasesJson, Settings.shared.podcastSeekOnSkip, Settings.shared.squigglyShapes) },
             ) { songState, _, _, _, _ -> songState }
                 .collectLatest { (song, liked, requested) -> updateWidgetsSnapshot(song, liked, requested) }
         }

@@ -28,6 +28,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -51,6 +52,7 @@ private const val WIDE_CARD_ARTWORK_HEIGHT = 160
 
 private val cookie12Mask: Bitmap by lazy { createMaterialShapeMask(cookie12Polygon()) }
 private val cookie9Mask: Bitmap by lazy { createMaterialShapeMask(cookie9Polygon()) }
+private val circleMask: Bitmap by lazy { createCircleMask() }
 private val pillMask: Bitmap by lazy { createPillMask() }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -59,9 +61,9 @@ private fun cookie12Polygon(): RoundedPolygon = MaterialShapes.Cookie12Sided
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun cookie9Polygon(): RoundedPolygon = MaterialShapes.Cookie9Sided
 
-internal fun cookie12MaskBitmap(): Bitmap = cookie12Mask
+internal fun cookie12MaskBitmap(): Bitmap = if (squigglyShapesEnabled) cookie12Mask else circleMask
 
-internal fun cookie9MaskBitmap(): Bitmap = cookie9Mask
+internal fun cookie9MaskBitmap(): Bitmap = if (squigglyShapesEnabled) cookie9Mask else circleMask
 
 internal fun pillMaskBitmap(): Bitmap = pillMask
 
@@ -80,11 +82,33 @@ internal fun getRoundedCornerBitmap(bitmap: Bitmap): Bitmap {
     return output
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun getCookieBitmap(bitmap: Bitmap): Bitmap = getPolygonBitmap(bitmap, MaterialShapes.Cookie12Sided)
+internal fun getCircleBitmap(bitmap: Bitmap): Bitmap {
+    val size = minOf(bitmap.width, bitmap.height, MAX_WIDGET_ARTWORK_SIZE)
+    val output = createBitmap(size, size)
+    val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            shader = widgetArtworkShader(bitmap, size, size)
+        }
+    val radius = size / 2f
+    Canvas(output).drawCircle(radius, radius, radius, paint)
+    return output
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun getCookie9Bitmap(bitmap: Bitmap): Bitmap = getPolygonBitmap(bitmap, MaterialShapes.Cookie9Sided)
+internal fun getCookieBitmap(bitmap: Bitmap): Bitmap =
+    if (squigglyShapesEnabled) {
+        getPolygonBitmap(bitmap, MaterialShapes.Cookie12Sided)
+    } else {
+        getCircleBitmap(bitmap)
+    }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun getCookie9Bitmap(bitmap: Bitmap): Bitmap =
+    if (squigglyShapesEnabled) {
+        getPolygonBitmap(bitmap, MaterialShapes.Cookie9Sided)
+    } else {
+        getRoundedCornerBitmap(bitmap)
+    }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun getPolygonBitmap(
@@ -148,6 +172,18 @@ private fun createMaterialShapeMask(polygon: RoundedPolygon): Bitmap {
             style = Paint.Style.FILL
         }
     Canvas(output).drawPath(path, paint)
+    return output
+}
+
+private fun createCircleMask(): Bitmap {
+    val output = createBitmap(SHAPE_MASK_SIZE, SHAPE_MASK_SIZE)
+    val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+    val radius = SHAPE_MASK_SIZE / 2f
+    Canvas(output).drawCircle(radius, radius, radius, paint)
     return output
 }
 
