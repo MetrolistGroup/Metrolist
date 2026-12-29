@@ -1326,6 +1326,8 @@
     <string name="skip">Pomiń</string>
     <string name="skipped_duplicate">Pominięto duplikat</string>
     <string name="small_album_art">Mała okładka albumu</string>
+    <string name="show_album_art">Pokaż okładkę albumu</string>
+    <string name="show_canvas">Pokaż Canvas</string>
     <string name="solid_black">Czysta czerń</string>
     <string name="song_already_in_playlist">%1$s znajduje się już na tej playliście.</string>
     <string name="song_already_in_named_playlist">%1$s znajduje się już na playliście %2$s.</string>
