@@ -1553,7 +1553,7 @@
     <string name="automatic_backup_directory">Backup directory</string>
     <string name="automatic_backup_directory_choose">Choose folder</string>
     <string name="automatic_backup_directory_default">Default (app data folder)</string>
-    <string name="automatic_backup_directory_invalid">The selected folder could not be used. Backups will use the default location.</string>
+    <string name="automatic_backup_directory_invalid">The selected folder could not be used. The backup directory was not changed.</string>
     <string name="backup_directory_saved">Backup directory saved</string>
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>

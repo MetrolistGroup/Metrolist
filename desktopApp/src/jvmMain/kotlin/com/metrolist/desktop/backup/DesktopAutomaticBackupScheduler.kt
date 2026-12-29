@@ -94,7 +94,7 @@ object DesktopAutomaticBackupScheduler {
 
     fun listBackups(): List<File> =
         backupDirectory()
-            .listFiles { file -> file.isFile && file.extension == "zip" }
+            .listFiles { file -> isOwnedBackupZip(file) }
             .orEmpty()
             .sortedByDescending(File::lastModified)
 
@@ -110,15 +110,21 @@ object DesktopAutomaticBackupScheduler {
     private fun pruneBackups(directory: File) =
         DesktopBackupRestoreManager.backupLock.withLock {
             directory
-                .listFiles { file -> file.isFile && (file.extension == "tmp" || file.name.endsWith(".tmp")) }
+                .listFiles { file -> isOwnedTempFile(file) }
                 ?.forEach { it.delete() }
             directory
-                .listFiles { file -> file.isFile && file.extension == "zip" }
+                .listFiles { file -> isOwnedBackupZip(file) }
                 .orEmpty()
                 .sortedByDescending(File::lastModified)
                 .drop(MAX_RETAINED_BACKUPS)
                 .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
         }
+
+    private fun isOwnedBackupZip(file: File): Boolean =
+        file.isFile && file.name.startsWith("$BACKUP_FILENAME_PREFIX-") && file.extension == "zip"
+
+    private fun isOwnedTempFile(file: File): Boolean =
+        file.isFile && file.name.startsWith(".$BACKUP_FILENAME_PREFIX-") && file.name.endsWith(".tmp")
 
     private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L

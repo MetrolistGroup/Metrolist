@@ -23,12 +23,16 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.context.GlobalContext
+import timber.log.Timber
 import java.io.File
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
 
 data class AutomaticBackupEntry(
     val name: String,
-    val lastModified: Long,
+    val lastModified: Long?,
     val file: File? = null,
     val uri: Uri? = null,
 )
@@ -58,12 +62,12 @@ class AutomaticBackupWorker(
 
     private suspend fun doWorkLocked(): Result {
         if (inputData.getBoolean(PRUNE_ONLY_KEY, false)) {
-            val customDirectory = Settings.shared.autoBackupDirectory
+            val targetDirectory = inputData.getString(PRUNE_DIRECTORY_KEY) ?: Settings.shared.autoBackupDirectory
             return runCatching {
-                if (customDirectory.startsWith("content://")) {
-                    pruneSafBackups(applicationContext, customDirectory.toUri())
+                if (targetDirectory.startsWith("content://")) {
+                    pruneSafBackups(applicationContext, targetDirectory.toUri())
                 } else {
-                    pruneBackups(defaultOrCustomFileDirectory(applicationContext, customDirectory))
+                    pruneBackups(defaultOrCustomFileDirectory(applicationContext, targetDirectory))
                 }
             }.fold({ Result.success() }, { Result.retry() })
         }
@@ -76,17 +80,15 @@ class AutomaticBackupWorker(
 
         if (customDirectory.startsWith("content://")) {
             val treeUri = customDirectory.toUri()
-            val targetUri =
-                runCatching { createSafBackupDocument(applicationContext, treeUri, filename) }
-                    .getOrElse { return Result.retry() }
-            val backupResult = manager.backup(targetUri)
-            if (backupResult.isFailure) {
-                val _ = runCatching { DocumentsContract.deleteDocument(applicationContext.contentResolver, targetUri) }
-                return Result.retry()
+            val writeResult = runCatching { writeSafBackup(applicationContext, treeUri, filename, manager) }
+            if (writeResult.isFailure) {
+                val error = writeResult.exceptionOrNull()
+                Timber.w(error, "Automatic backup to custom folder failed")
+                return if (error is SecurityException) Result.failure() else Result.retry()
             }
             val pruneResult = runCatching { pruneSafBackups(applicationContext, treeUri) }
             if (pruneResult.isFailure) {
-                enqueuePruneWork()
+                enqueuePruneWork(customDirectory)
             }
         } else {
             val directory = defaultOrCustomFileDirectory(applicationContext, customDirectory)
@@ -99,7 +101,7 @@ class AutomaticBackupWorker(
             if (backupResult.isFailure) return Result.retry()
             val pruneResult = runCatching { pruneBackups(directory) }
             if (pruneResult.isFailure) {
-                enqueuePruneWork()
+                enqueuePruneWork(customDirectory)
             }
         }
 
@@ -108,24 +110,28 @@ class AutomaticBackupWorker(
         return Result.success()
     }
 
-    private fun enqueuePruneWork() {
+    private fun enqueuePruneWork(targetDirectory: String) {
         WorkManager
             .getInstance(applicationContext)
             .enqueueUniqueWork(
                 PRUNE_WORK_NAME,
                 ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<AutomaticBackupWorker>()
-                    .setInputData(workDataOf(PRUNE_ONLY_KEY to true))
-                    .build(),
+                    .setInputData(
+                        workDataOf(
+                            PRUNE_ONLY_KEY to true,
+                            PRUNE_DIRECTORY_KEY to targetDirectory,
+                        ),
+                    ).build(),
             )
     }
 
     private fun pruneBackups(directory: File) {
         directory
-            .listFiles { file -> file.isFile && (file.extension == "tmp" || file.name.endsWith(".tmp")) }
+            .listFiles { file -> isOwnedTempFile(file) }
             ?.forEach { it.delete() }
         directory
-            .listFiles { file -> file.isFile && file.extension == "zip" }
+            .listFiles { file -> isOwnedBackupZip(file) }
             .orEmpty()
             .sortedByDescending(File::lastModified)
             .drop(MAX_RETAINED_BACKUPS)
@@ -140,6 +146,8 @@ class AutomaticBackupWorker(
         private const val WORK_NAME = "automatic-backup"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"
         private const val PRUNE_ONLY_KEY = "pruneOnly"
+        private const val PRUNE_DIRECTORY_KEY = "pruneDirectory"
+        private val BACKUP_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
 
         fun listBackups(context: Context): List<AutomaticBackupEntry> {
             val customDirectory = Settings.shared.autoBackupDirectory
@@ -147,11 +155,17 @@ class AutomaticBackupWorker(
                 return runCatching { listSafBackups(context, customDirectory.toUri()) }.getOrDefault(emptyList())
             }
             return defaultOrCustomFileDirectory(context, customDirectory)
-                .listFiles { file -> file.isFile && file.extension == "zip" }
+                .listFiles { file -> isOwnedBackupZip(file) }
                 .orEmpty()
                 .sortedByDescending(File::lastModified)
                 .map { file -> AutomaticBackupEntry(name = file.name, lastModified = file.lastModified(), file = file) }
         }
+
+        private fun isOwnedBackupZip(file: File): Boolean =
+            file.isFile && file.name.startsWith("$BACKUP_FILENAME_PREFIX-") && file.extension == "zip"
+
+        private fun isOwnedTempFile(file: File): Boolean =
+            file.isFile && file.name.startsWith(".$BACKUP_FILENAME_PREFIX-") && file.name.endsWith(".tmp")
 
         private fun defaultOrCustomFileDirectory(
             context: Context,
@@ -163,9 +177,40 @@ class AutomaticBackupWorker(
                 File(context.filesDir, BACKUP_DIRECTORY)
             }
 
-        private fun createSafBackupDocument(
+        private suspend fun writeSafBackup(
             context: Context,
             treeUri: Uri,
+            filename: String,
+            manager: BackupRestoreManager,
+        ) {
+            val stagingName = ".$filename.tmp"
+            val stagingUri = createSafDocument(context, treeUri, "application/octet-stream", stagingName)
+            val backupResult = manager.backup(stagingUri)
+            if (backupResult.isFailure) {
+                val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, stagingUri) }
+                backupResult.getOrThrow()
+            }
+            val publishedUri =
+                try {
+                    DocumentsContract.renameDocument(context.contentResolver, stagingUri, filename)
+                } catch (_: UnsupportedOperationException) {
+                    null
+                }
+            if (publishedUri == null) {
+                val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, stagingUri) }
+                val targetUri = createSafDocument(context, treeUri, "application/zip", filename)
+                val directResult = manager.backup(targetUri)
+                if (directResult.isFailure) {
+                    val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, targetUri) }
+                    directResult.getOrThrow()
+                }
+            }
+        }
+
+        private fun createSafDocument(
+            context: Context,
+            treeUri: Uri,
+            mimeType: String,
             filename: String,
         ): Uri {
             val parentDocUri =
@@ -176,7 +221,7 @@ class AutomaticBackupWorker(
             return DocumentsContract.createDocument(
                 context.contentResolver,
                 parentDocUri,
-                "application/zip",
+                mimeType,
                 filename,
             ) ?: error("Could not create automatic backup in selected folder")
         }
@@ -184,6 +229,7 @@ class AutomaticBackupWorker(
         private fun listSafBackups(
             context: Context,
             treeUri: Uri,
+            deleteStaleTempFiles: Boolean = false,
         ): List<AutomaticBackupEntry> {
             val childrenUri =
                 DocumentsContract.buildChildDocumentsUriUsingTree(
@@ -209,20 +255,44 @@ class AutomaticBackupWorker(
                     val name = cursor.getString(nameIdx) ?: continue
                     val mimeType = if (mimeIdx >= 0) cursor.getString(mimeIdx) else null
                     if (mimeType == DocumentsContract.Document.MIME_TYPE_DIR) continue
-                    if (!name.startsWith("$BACKUP_FILENAME_PREFIX-") || !name.endsWith(".zip", ignoreCase = true)) continue
-                    val lastModified = if (modifiedIdx >= 0) cursor.getLong(modifiedIdx) else 0L
                     val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+                    if (deleteStaleTempFiles && name.startsWith(".$BACKUP_FILENAME_PREFIX-") && name.endsWith(".tmp")) {
+                        val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
+                        continue
+                    }
+                    if (!name.startsWith("$BACKUP_FILENAME_PREFIX-") || !name.endsWith(".zip", ignoreCase = true)) continue
+                    val lastModified =
+                        if (modifiedIdx >= 0 && !cursor.isNull(modifiedIdx)) {
+                            cursor.getLong(modifiedIdx).takeIf { it > 0L }
+                        } else {
+                            null
+                        }
                     entries += AutomaticBackupEntry(name = name, lastModified = lastModified, uri = docUri)
                 }
             }
-            return entries.sortedByDescending(AutomaticBackupEntry::lastModified)
+            return entries.sortedWith(
+                compareByDescending<AutomaticBackupEntry> { entry ->
+                    entry.lastModified ?: parseBackupTimestampMillis(entry.name) ?: Long.MAX_VALUE
+                }.thenByDescending(AutomaticBackupEntry::name),
+            )
         }
+
+        private fun parseBackupTimestampMillis(name: String): Long? =
+            runCatching {
+                val stem = name.removePrefix("$BACKUP_FILENAME_PREFIX-").removeSuffix(".zip")
+                LocalDateTime
+                    .parse(stem, BACKUP_TIMESTAMP_FORMATTER)
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            }.getOrNull()
 
         private fun pruneSafBackups(
             context: Context,
             treeUri: Uri,
         ) {
-            listSafBackups(context, treeUri)
+            listSafBackups(context, treeUri, deleteStaleTempFiles = true)
+                .filter { it.lastModified != null || parseBackupTimestampMillis(it.name) != null }
                 .drop(MAX_RETAINED_BACKUPS)
                 .forEach { entry ->
                     val docUri = entry.uri ?: return@forEach

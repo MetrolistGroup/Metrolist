@@ -1936,6 +1936,15 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         description =
                             if (appSettings.autoBackupDirectory.isBlank()) {
                                 stringResource(Res.string.automatic_backup_directory_default)
+                            } else if (
+                                appSettings.autoBackupDirectory.startsWith("content://") &&
+                                context.contentResolver.persistedUriPermissions.none {
+                                    it.uri.toString() == appSettings.autoBackupDirectory &&
+                                        it.isReadPermission &&
+                                        it.isWritePermission
+                                }
+                            ) {
+                                directoryInvalidMessage
                             } else {
                                 AudioCacheManager.formatDocumentTreeUriLabel(
                                     appSettings.autoBackupDirectory,
