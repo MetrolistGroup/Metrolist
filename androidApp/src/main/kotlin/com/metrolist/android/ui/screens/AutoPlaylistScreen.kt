@@ -229,7 +229,7 @@ fun AutoPlaylistScreen(
 
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    val isUploading = currentType == "uploaded" && SongUploadQueue.active.collectAsState(SongUploadQueue.state.value.active).value
+    val isUploading = currentType == "uploaded" && SongUploadQueue.active.collectAsState(false).value
     var showClearConfirmation by remember { mutableStateOf(false) }
     var showCollectionMenu by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }

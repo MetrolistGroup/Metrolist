@@ -305,7 +305,7 @@ private fun UploadedPlaylistScreen() {
     val fileFilterLabel = stringResource(Res.string.local_file)
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    val showUploads by SongUploadQueue.visible.collectAsState(SongUploadQueue.state.value.total > 0)
+    val showUploads by SongUploadQueue.visible.collectAsState(false)
     var loadFailed by remember { mutableStateOf(false) }
 
     suspend fun refresh(force: Boolean = true) {

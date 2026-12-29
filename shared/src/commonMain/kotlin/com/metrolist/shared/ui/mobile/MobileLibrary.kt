@@ -436,7 +436,7 @@ internal fun MobileSongCollectionScreen(
     val isStoredCollection = localPlaylistId == null && type in setOf("downloaded", "cached")
     val uploaded = localPlaylistId == null && type == "uploaded"
     val uploadAction = if (uploaded) rememberUploadAction({ onSwipeFeedback(it) }) { onUploadSongs(it) } else null
-    val showUploads = uploaded && SongUploadQueue.visible.collectAsState(SongUploadQueue.state.value.total > 0).value
+    val showUploads = uploaded && SongUploadQueue.visible.collectAsState(false).value
     val isCachedCollection = localPlaylistId == null && type == "cached"
     val isLikedCollection = localPlaylistId == null && type == "liked"
     val isTopCollection = localPlaylistId == null && type == "top100"
