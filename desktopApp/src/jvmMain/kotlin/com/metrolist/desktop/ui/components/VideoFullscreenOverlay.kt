@@ -958,7 +958,7 @@ private fun FullscreenVideoControls(
                             toggleWindowFullscreen()
                             if (leavingFullscreen) PlayerState.closeFullscreenPlayer()
                         },
-                        isFullscreen = PlayerState.isFullscreen,
+                        isFullscreen = PlayerState.isFullscreen || UiState.isNativeFullscreen,
                         showFullscreenShortcut = !(PlayerState.isFullscreen || UiState.isNativeFullscreen),
                         onShuffleClick =
                             if (!isListenTogetherGuest) {
