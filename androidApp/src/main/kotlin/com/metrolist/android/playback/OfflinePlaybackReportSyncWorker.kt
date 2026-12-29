@@ -55,6 +55,7 @@ class OfflinePlaybackReportSyncWorker(
                 YouTubePlaybackReporter.drainPendingOnce(
                     scope = CoroutineScope(currentCoroutineContext()),
                     repository = GlobalYouTubeRepository.instance,
+                    maxTotalWaitMs = MAX_REPLAY_WAIT_MS,
                 )
             if (nextRetryDelayMs != null && YouTubePlaybackReporter.hasPendingReports()) {
                 Result.retry()
@@ -86,6 +87,7 @@ class OfflinePlaybackReportSyncWorker(
     companion object {
         private const val TAG = "OfflineReportSyncWorker"
         private const val WORK_NAME = "offline-playback-report-sync"
+        private const val MAX_REPLAY_WAIT_MS = 5L * 60L * 1000L
 
         fun observeAndSchedule(
             context: Context,
@@ -94,7 +96,6 @@ class OfflinePlaybackReportSyncWorker(
             val appContext = context.applicationContext
             val settings = Settings.shared
             scope.launch {
-                var lastScheduledNetworkType: NetworkType? = null
                 var cancelled = false
                 combine(
                     YouTubePlaybackReporter.pendingReportChanges.onStart { emit(Unit) },
@@ -114,50 +115,29 @@ class OfflinePlaybackReportSyncWorker(
                         }
                     },
                 ) { _, _ ->
-                    val enabled =
-                        settings.queueYouTubeHistoryWhenOffline &&
-                            settings.offlineMode != OfflineMode.NO_INTERNET &&
-                            !settings.pauseListenHistory &&
-                            settings.ytmSync &&
-                            settings.innerTubeCookie.isNotBlank()
-                    if (enabled && YouTubePlaybackReporter.hasPendingReports()) {
-                        if (settings.offlineMode == OfflineMode.WIFI_ONLY) {
-                            NetworkType.UNMETERED
-                        } else {
-                            NetworkType.CONNECTED
-                        }
-                    } else {
-                        null
-                    }
-                }.collect { requiredNetworkType ->
-                    if (requiredNetworkType != null) {
-                        val policy =
-                            if (lastScheduledNetworkType != null && lastScheduledNetworkType != requiredNetworkType) {
-                                ExistingWorkPolicy.UPDATE
-                            } else {
-                                ExistingWorkPolicy.KEEP
-                            }
-                        enqueue(appContext, requiredNetworkType, policy)
-                        lastScheduledNetworkType = requiredNetworkType
+                    settings.queueYouTubeHistoryWhenOffline &&
+                        settings.offlineMode != OfflineMode.NO_INTERNET &&
+                        !settings.pauseListenHistory &&
+                        settings.ytmSync &&
+                        settings.innerTubeCookie.isNotBlank() &&
+                        YouTubePlaybackReporter.hasPendingReports()
+                }.collect { shouldSchedule ->
+                    if (shouldSchedule) {
+                        enqueue(appContext)
                         cancelled = false
                     } else if (!cancelled) {
                         cancel(appContext)
-                        lastScheduledNetworkType = null
                         cancelled = true
                     }
                 }
             }
         }
 
-        private fun enqueue(
-            context: Context,
-            networkType: NetworkType,
-            policy: ExistingWorkPolicy,
-        ) {
+        private fun enqueue(context: Context) {
             val constraints =
                 Constraints
                     .Builder()
-                    .setRequiredNetworkType(networkType)
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
                     .build()
             val request =
                 OneTimeWorkRequestBuilder<OfflinePlaybackReportSyncWorker>()
@@ -166,7 +146,7 @@ class OfflinePlaybackReportSyncWorker(
                     .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 WORK_NAME,
-                policy,
+                ExistingWorkPolicy.KEEP,
                 request,
             )
         }

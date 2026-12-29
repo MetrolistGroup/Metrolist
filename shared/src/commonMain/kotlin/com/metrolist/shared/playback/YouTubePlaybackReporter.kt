@@ -700,86 +700,110 @@ class YouTubePlaybackReporter internal constructor(
         }
     }
 
-    private suspend fun drainPending(): Long? = drainExecutionMutex.withLock { drainPendingUnlocked() }
+    private suspend fun drainPending(maxTotalWaitMs: Long? = null): Long? {
+        drainExecutionMutex.lock()
+        var held = true
+        try {
+            suspend fun waitOutsideLock(waitMs: Long) {
+                held = false
+                drainExecutionMutex.unlock()
+                replayDelay(waitMs)
+                drainExecutionMutex.lock()
+                held = true
+            }
 
-    private suspend fun drainPendingUnlocked(): Long? {
-        if (!PlaybackNetworkStateStore.current.connected) return null
-        val accountKey = repository.playbackReportingAccountKey() ?: return null
-        if (!Settings.shared.queueYouTubeHistoryWhenOffline || !repository.isPlaybackReportingEnabled()) return null
-        if (isDelegatedSessionLookupPending()) {
-            requestDelegatedSessionResolution()
-            return BASE_RETRY_MS
-        }
-        for (report in PendingYouTubePlaybackReportStore.all()) {
-            if (report.accountKey != accountKey) continue
-            if (report.pings.isEmpty()) {
-                if (pendingDrainLock.withLock { report.id !in activePendingIds }) {
-                    PendingYouTubePlaybackReportStore.removeIfEmpty(report.id)
-                }
-                continue
+            if (!PlaybackNetworkStateStore.current.connected) return null
+            val accountKey = repository.playbackReportingAccountKey() ?: return null
+            if (!Settings.shared.queueYouTubeHistoryWhenOffline || !repository.isPlaybackReportingEnabled()) return null
+            if (isDelegatedSessionLookupPending()) {
+                requestDelegatedSessionResolution()
+                return BASE_RETRY_MS
             }
-            if (report.nextAttemptAtMs > epochTimeMs()) continue
-            val playbackSession = repository.playbackTrackingSession()
-            if (!isReplayCurrent(accountKey, playbackSession)) return null
-            if (!canReplayPending(report.id, playbackSession)) continue
-            val tracking =
-                try {
-                    repository.getPlaybackTracking(
-                        videoId = report.videoId,
-                        clientPlaybackNonce = report.clientPlaybackNonce,
-                        playbackSession = playbackSession,
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    null
+            var remainingWaitBudgetMs = maxTotalWaitMs
+            for (report in PendingYouTubePlaybackReportStore.all()) {
+                if (report.accountKey != accountKey) continue
+                if (report.pings.isEmpty()) {
+                    if (pendingDrainLock.withLock { report.id !in activePendingIds }) {
+                        PendingYouTubePlaybackReportStore.removeIfEmpty(report.id)
+                    }
+                    continue
                 }
-            if (!isReplayCurrent(accountKey, playbackSession)) return null
-            if (!canReplayPending(report.id, playbackSession)) continue
-            if (tracking?.playbackUrl == null) {
-                PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
-                break
-            }
-            var opened = report.pings.none { it is PendingYouTubePlaybackPing.Start }
-            var previousOffset = report.lastAcknowledgedOffsetMs
-            for (ping in report.pings) {
-                val waitMs = (ping.offsetMs - previousOffset).coerceAtLeast(0L)
-                if (waitMs > 0L) replayDelay(waitMs)
-                previousOffset = ping.offsetMs
+                if (report.nextAttemptAtMs > epochTimeMs()) continue
+                val playbackSession = repository.playbackTrackingSession()
                 if (!isReplayCurrent(accountKey, playbackSession)) return null
-                if (!canReplayPending(report.id, playbackSession)) break
-                val stillQueued = PendingYouTubePlaybackReportStore.all().any { it.id == report.id && ping in it.pings }
-                if (!stillQueued) break
-                val success =
+                if (!canReplayPending(report.id, playbackSession)) continue
+                val tracking =
                     try {
-                        submitPendingPing(report, ping, tracking, opened, playbackSession)
+                        repository.getPlaybackTracking(
+                            videoId = report.videoId,
+                            clientPlaybackNonce = report.clientPlaybackNonce,
+                            playbackSession = playbackSession,
+                        )
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        false
+                        null
                     }
                 if (!isReplayCurrent(accountKey, playbackSession)) return null
-                if (!canReplayPending(report.id, playbackSession)) break
-                if (!success) {
+                if (!canReplayPending(report.id, playbackSession)) continue
+                if (tracking?.playbackUrl == null) {
                     PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
                     break
                 }
-                if (ping is PendingYouTubePlaybackPing.Start) opened = true
-                PendingYouTubePlaybackReportStore.removePing(
-                    report.id,
-                    ping,
-                    retainEmpty = pendingDrainLock.withLock { report.id in activePendingIds },
-                )
-                Logger.i(
-                    REPORTING_TAG,
-                    "replay outcome=success phase=${if (ping is PendingYouTubePlaybackPing.Start) "start" else "watchtime"}",
-                )
+                var previousOffset = report.lastAcknowledgedOffsetMs
+                for (ping in report.pings) {
+                    val waitMs = (ping.offsetMs - previousOffset).coerceAtLeast(0L)
+                    if (waitMs > 0L) {
+                        if (remainingWaitBudgetMs != null && waitMs > remainingWaitBudgetMs) {
+                            PendingYouTubePlaybackReportStore.deferPing(
+                                id = report.id,
+                                offsetMs = ping.offsetMs,
+                                nextAttemptAtMs = epochTimeMs() + waitMs,
+                            )
+                            break
+                        }
+                        remainingWaitBudgetMs = remainingWaitBudgetMs?.minus(waitMs)
+                        waitOutsideLock(waitMs)
+                    }
+                    previousOffset = ping.offsetMs
+                    if (!PlaybackNetworkStateStore.current.connected) return null
+                    if (!isReplayCurrent(accountKey, playbackSession)) return null
+                    if (!canReplayPending(report.id, playbackSession)) break
+                    val latestReport = PendingYouTubePlaybackReportStore.all().firstOrNull { it.id == report.id }
+                    if (latestReport == null || latestReport.nextAttemptAtMs > epochTimeMs() || ping !in latestReport.pings) break
+                    val opened = latestReport.pings.none { it is PendingYouTubePlaybackPing.Start }
+                    val success =
+                        try {
+                            submitPendingPing(latestReport, ping, tracking, opened, playbackSession)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            false
+                        }
+                    if (!isReplayCurrent(accountKey, playbackSession)) return null
+                    if (!canReplayPending(report.id, playbackSession)) break
+                    if (!success) {
+                        PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
+                        break
+                    }
+                    PendingYouTubePlaybackReportStore.removePing(
+                        report.id,
+                        ping,
+                        retainEmpty = pendingDrainLock.withLock { report.id in activePendingIds },
+                    )
+                    Logger.i(
+                        REPORTING_TAG,
+                        "replay outcome=success phase=${if (ping is PendingYouTubePlaybackPing.Start) "start" else "watchtime"}",
+                    )
+                }
             }
+            return PendingYouTubePlaybackReportStore
+                .all()
+                .filter { it.accountKey == accountKey && it.pings.isNotEmpty() }
+                .minOfOrNull { (it.nextAttemptAtMs - epochTimeMs()).takeIf { remaining -> remaining > 0L } ?: BASE_RETRY_MS }
+        } finally {
+            if (held) drainExecutionMutex.unlock()
         }
-        return PendingYouTubePlaybackReportStore
-            .all()
-            .filter { it.accountKey == accountKey && it.pings.isNotEmpty() }
-            .minOfOrNull { (it.nextAttemptAtMs - epochTimeMs()).takeIf { remaining -> remaining > 0L } ?: BASE_RETRY_MS }
     }
 
     private fun canReplayPending(
@@ -852,12 +876,13 @@ class YouTubePlaybackReporter internal constructor(
         suspend fun drainPendingOnce(
             scope: CoroutineScope,
             repository: YouTubeRepository,
+            maxTotalWaitMs: Long? = null,
         ): Long? =
             YouTubePlaybackReporter(
                 scope = CoroutineScope(scope.coroutineContext + Dispatchers.IO),
                 repository = repository,
                 startBackgroundDrain = false,
-            ).drainPending()
+            ).drainPending(maxTotalWaitMs = maxTotalWaitMs)
 
         private val monotonicTimeOrigin = TimeSource.Monotonic.markNow()
         private const val REPORTING_TAG = "YouTubeReporter"

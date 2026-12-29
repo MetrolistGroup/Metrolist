@@ -100,6 +100,34 @@ internal object PendingYouTubePlaybackReportStore {
         nowMs: Long,
     ) = synchronized(lock) { write(read().map { if (it.id == id) it.nextAttempt(nowMs) else it }) }
 
+    fun deferPing(
+        id: String,
+        offsetMs: Long,
+        nextAttemptAtMs: Long,
+    ) = synchronized(lock) {
+        val entries = read()
+        var changed = false
+        val updated =
+            entries.map { report ->
+                if (report.id != id) {
+                    report
+                } else {
+                    val nextOffset = maxOf(report.lastAcknowledgedOffsetMs, offsetMs)
+                    val nextAttempt = maxOf(report.nextAttemptAtMs, nextAttemptAtMs)
+                    if (nextOffset == report.lastAcknowledgedOffsetMs && nextAttempt == report.nextAttemptAtMs) {
+                        report
+                    } else {
+                        changed = true
+                        report.copy(
+                            lastAcknowledgedOffsetMs = nextOffset,
+                            nextAttemptAtMs = nextAttempt,
+                        )
+                    }
+                }
+            }
+        if (changed) write(updated)
+    }
+
     fun remove(
         id: String,
         expectedGeneration: Long = generation,
