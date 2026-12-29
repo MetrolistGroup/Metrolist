@@ -4,7 +4,7 @@
     tools:targetApi="s"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="130dp"
+    android:minResizeWidth="160dp"
     android:minResizeHeight="110dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"

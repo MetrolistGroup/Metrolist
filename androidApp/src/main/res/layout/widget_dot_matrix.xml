@@ -9,6 +9,7 @@
     tools:ignore="UseAppTint">
 
     <LinearLayout
+        android:id="@+id/widget_dot_card"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/widget_dot_card"
