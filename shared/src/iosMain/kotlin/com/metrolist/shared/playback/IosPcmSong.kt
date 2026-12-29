@@ -74,6 +74,9 @@ internal class IosPcmSong(
     private var endingOffset = Long.MAX_VALUE
     private val decodedBytes = MutableStateFlow(0L)
 
+    /** Whether the player was told to start this song without waiting for more of it. */
+    var hasStarted = false
+
     val asset: AVURLAsset =
         AVURLAsset(uRL = checkNotNull(NSURL.URLWithString("metrolist-pcm://${NSUUID.UUID().UUIDString}/audio")), options = null).also {
             it.resourceLoader.setDelegate(this, loaderQueue)
@@ -110,7 +113,7 @@ internal class IosPcmSong(
             val endingSeconds = (seconds - PCM_ENDING_SECONDS).coerceAtLeast(0.0)
             val ending = decodeTail(url, endingSeconds, PCM_ENDING_SECONDS)
             if (ending != null) {
-                val endingFrame = (ending.startSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).roundToLong()
+                val endingFrame = (ending.startSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).roundToLong().coerceAtLeast(0L)
                 if (!write(output, ending.samples, ending.frames * BRIDGE_CHANNELS, endingFrame, frames)) return false
                 endingOffset = byteOffset((endingSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).roundToLong())
             }

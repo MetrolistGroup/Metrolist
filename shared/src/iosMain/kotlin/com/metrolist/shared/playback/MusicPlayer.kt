@@ -775,10 +775,12 @@ class MusicPlayer internal constructor(
                             } else {
                                 PlaybackReadiness.BUFFERING
                             }
-                        // A song decoded on this phone arrives far faster than it plays, so waiting for more of it gains nothing.
-                        if (currentItem.status == AVPlayerItemStatusReadyToPlay && _isWaitingToPlay.value &&
-                            !currentItem.playbackBufferEmpty && pcmSongs.any { it.first == currentItem }
+                        // A song decoded on this phone arrives far faster than it plays, so its start need not wait for more of it.
+                        val pcmSong = currentPcmSong()
+                        if (pcmSong?.hasStarted == false && wantsPlayback && _isWaitingToPlay.value &&
+                            currentItem.status == AVPlayerItemStatusReadyToPlay && !currentItem.playbackBufferEmpty
                         ) {
+                            pcmSong.hasStarted = true
                             activePlayer.playImmediatelyAtRate(_playbackSpeed.value)
                         }
                         if (currentItem.status == AVPlayerItemStatusReadyToPlay && isRendering) resourceReloadFallback = null
@@ -1062,7 +1064,9 @@ class MusicPlayer internal constructor(
                     // A song that waits for the car to connect can change its format without being heard.
                     val song = _currentSong.value
                     val resource = _currentPlaybackResource.value
-                    if (!wantsPlayback && bridgeFile == null && song != null && resource != null && playsAsPcm(song, resource)) {
+                    if (!wantsPlayback && !isQueueTransitionPending && bridgeFile == null && currentPcmSong() == null &&
+                        song != null && resource != null && playsAsPcm(song, resource)
+                    ) {
                         val _ = replacePlaybackResource(song, resource)
                     }
                 }
@@ -2612,14 +2616,26 @@ class MusicPlayer internal constructor(
         return seconds * 1000 <= CROSSFADE_BRIDGE_MAX_SONG_MS && hasSpaceForIosCrossfadeBridge(seconds.toDouble())
     }
 
+    private fun currentPcmSong(): IosPcmSong? {
+        val item = player.currentItem ?: return null
+        return pcmSongs.firstOrNull { it.first == item }?.second
+    }
+
+    /** Whether the current song plays as PCM, which takes a complete download. */
+    internal fun playsPcm(): Boolean = bridgeFile != null || currentPcmSong() != null
+
     /** Plays a song that can't be decoded ahead from its own stream. */
     private fun replaceFailedPcmSong(): Boolean {
         val song = _currentSong.value ?: return false
         val resource = _currentPlaybackResource.value ?: return false
-        if (pcmSongs.none { it.first == player.currentItem }) return false
+        if (currentPcmSong() == null) return false
+        // Leaving a song ends its download, and the next song is about to replace it.
+        if (isQueueTransitionPending) return true
         undecodableSongId = song.id
+        // The failed item is nothing to fall back to, but an earlier one still is.
+        val fallback = resourceReloadFallback
         val replaced = play(song, resource.url, resource.headers, resource, preservePlaybackInstance = true)
-        if (replaced) resourceReloadFallback = null
+        if (replaced) resourceReloadFallback = fallback
         return replaced
     }
 
