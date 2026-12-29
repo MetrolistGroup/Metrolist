@@ -3658,6 +3658,10 @@
     <string name="widget_track_description">%1$s, %2$s</string>
     <!-- Translators: Accessibility label for a playlist widget's play button. -->
     <string name="widget_play_item">Play %1$s</string>
+    <!-- Translators: Accessibility label for the widget shuffle button when shuffle is enabled. -->
+    <string name="widget_shuffle_on">Shuffle on</string>
+    <!-- Translators: Accessibility label for the widget shuffle button when shuffle is disabled. -->
+    <string name="widget_shuffle_off">Shuffle off</string>
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
     <string name="widget_turntable">Turntable</string>
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->

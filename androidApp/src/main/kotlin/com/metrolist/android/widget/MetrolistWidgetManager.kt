@@ -426,7 +426,7 @@ class MetrolistWidgetManager(
                         createPlayerRemoteViews(title, artist, albumArt, duration, currentPosition)
                     }
                 }
-            bindMusicControls(views, policy.layout, controls, isLiked)
+            bindMusicControls(views, policy.layout, controls, isLiked, policy.showExtraControls)
             bindMusicColors(views, policy.layout, controls, isLiked, schemes)
             applyResponsiveInsetPadding(views, policy.layout, width, height)
             return views
@@ -521,6 +521,7 @@ class MetrolistWidgetManager(
         layout: MusicWidgetLayout,
         controls: WidgetControls,
         isLiked: Boolean,
+        showExtraControls: Boolean = true,
     ) {
         fun bind(
             id: Int,
@@ -553,8 +554,23 @@ class MetrolistWidgetManager(
                 MusicWidgetReceiver.ACTION_LIKE,
                 4,
             )
-            bind(R.id.widget_shuffle_container, R.string.shuffle, controls.canShuffle, MusicWidgetReceiver.ACTION_SHUFFLE, 10)
-            bind(R.id.widget_repeat_container, R.string.repeat, controls.canRepeat, MusicWidgetReceiver.ACTION_REPEAT, 11)
+            val extraVisibility = if (showExtraControls) View.VISIBLE else View.GONE
+            views.setViewVisibility(R.id.widget_shuffle_container, extraVisibility)
+            views.setViewVisibility(R.id.widget_repeat_container, extraVisibility)
+            bind(
+                R.id.widget_shuffle_container,
+                if (controls.isShuffleEnabled) R.string.widget_shuffle_on else R.string.widget_shuffle_off,
+                controls.canShuffle,
+                MusicWidgetReceiver.ACTION_SHUFFLE,
+                10,
+            )
+            val repeatLabel =
+                when (controls.repeatMode) {
+                    Player.REPEAT_MODE_ONE -> R.string.repeat_mode_one
+                    Player.REPEAT_MODE_ALL -> R.string.repeat_mode_all
+                    else -> R.string.repeat_mode_off
+                }
+            bind(R.id.widget_repeat_container, repeatLabel, controls.canRepeat, MusicWidgetReceiver.ACTION_REPEAT, 11)
             views.setImageViewResource(
                 R.id.widget_repeat,
                 if (controls.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,

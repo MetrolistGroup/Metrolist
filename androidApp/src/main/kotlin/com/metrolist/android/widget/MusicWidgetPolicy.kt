@@ -29,6 +29,7 @@ internal data class MusicWidgetSizePolicy(
     val showSkipButtons: Boolean = true,
     val showArtist: Boolean = true,
     val showProgress: Boolean = true,
+    val showExtraControls: Boolean = true,
 ) {
     // Whether this widget actually draws a progress bar, so playback only samples progress when one is shown.
     val rendersProgress: Boolean get() = layout.showsProgress && showProgress
@@ -73,7 +74,8 @@ internal fun musicWidgetSizePolicy(
     val showArtist = !isRow || height >= artistRowHeight
     // The compact progress row adds 6dp plus a 4dp margin.
     val showProgress = layout != MusicWidgetLayout.COMPACT || height >= artistRowHeight + 10
-    return MusicWidgetSizePolicy(layout, width >= artworkWidth, showSkipButtons, showArtist, showProgress)
+    val showExtraControls = layout != MusicWidgetLayout.PLAYER || width >= 300
+    return MusicWidgetSizePolicy(layout, width >= artworkWidth, showSkipButtons, showArtist, showProgress, showExtraControls)
 }
 
 internal data class WidgetControls(

@@ -101,6 +101,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     }
 
                     MusicWidgetReceiver.ACTION_REPEAT -> {
+                        connection.awaitConnected()
                         connection.cycleRepeatMode()
                     }
 
