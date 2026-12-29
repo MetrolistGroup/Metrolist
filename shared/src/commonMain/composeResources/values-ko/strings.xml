@@ -15,13 +15,6 @@
     <string name="offline_mode_sign_in">로그인하려면 인터넷이 필요합니다. 계속하려면 오프라인 모드를 끄세요.</string>
     <string name="playback_error_offline_mode">이 노래는 기기에 저장되어 있지 않습니다. 재생하려면 오프라인 모드를 끄세요.</string>
     <string name="offline_mode_turn_off">끄기</string>
-    <string name="offline_lyrics_download">가사 다운로드</string>
-    <string name="offline_lyrics_desc">오프라인으로 전환하기 전에, 다운로드했거나 캐시된 노래의 가사를 저장해 두세요.</string>
-    <string name="offline_lyrics_progress">%2$d곡 중 %1$d곡 확인됨</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="other">%1$d곡의 가사를 저장했습니다</item>
-    </plurals>
-    <string name="offline_lyrics_failed">가사를 다운로드하지 못했습니다. 다시 시도하세요.</string>
     <string name="songs">노래</string>
     <string name="artists">아티스트</string>
     <string name="verified_artists">인증된 아티스트</string>
