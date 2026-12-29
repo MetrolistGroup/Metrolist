@@ -106,7 +106,7 @@
     <string name="downloads_empty_hint">Songs, die du zum Offline-Hören speicherst, werden hier angezeigt, während sie heruntergeladen werden.</string>
     <string name="remove_download">Download entfernen</string>
     <string name="remove_all_downloads">Alle Downloads entfernen</string>
-    <string name="add_to_playlist">Zur Playlist hinzufügen</string>
+    <string name="add_to_playlist">Zu Playlist hinzufügen</string>
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Künstler ansehen</string>
     <string name="view_artists">Künstler ansehen</string>
@@ -133,16 +133,16 @@
     <string name="volume">Lautstärke</string>
     <string name="file_size">Dateigröße</string>
     <string name="unknown">Unbekannt</string>
-    <string name="copied">In die Zwischenablage kopiert</string>
+    <string name="copied">In Zwischenablage kopiert</string>
     <string name="clipboard_copy_failed">Konnte nicht zur Zwischenablage kopiert werden</string>
     <string name="edit_lyrics">Lyrics bearbeiten</string>
-    <string name="lyrics_song_artist">Song-Künstler</string>
+    <string name="lyrics_song_artist">Songkünstler</string>
     <string name="lyrics_capability_line_syllable">Zeile und Silbe</string>
     <string name="lyrics_capability_line_syllable_unsynced">Zeile, Silbe und nicht synchronisiert</string>
     <string name="lyrics_capability_line_unsynced">Zeile und nicht synchronisiert</string>
     <string name="lyrics_capability_line">Zeile</string>
     <string name="lyrics_capability_unsynced">Nicht synchronisiert</string>
-    <string name="lyrics_youtube_captions">Youtube-Untertitel</string>
+    <string name="lyrics_youtube_captions">YouTube-Untertitel</string>
     <string name="search_lyrics">Lyrics suchen</string>
     <string name="lyrics_search_online_query">%1$s %2$s Lyrics</string>
     <string name="select_songs">Songs auswählen</string>
@@ -189,7 +189,7 @@
     <string name="lyrics_not_found">Lyrics nicht gefunden</string>
     <string name="sleep_timer">Schlaf-Timer</string>
     <string name="sleep_timer_end_current_song">Ende des aktuellen Songs</string>
-    <string name="sleep_timer_fade_out_enabled">Audio wird während der letzten Minute langsam ausgeblendet.</string>
+    <string name="sleep_timer_fade_out_enabled">Audio wird während der letzten Minute langsam ausgeblendet</string>
     <string name="sleep_timer_remaining">Verbleibend: %1$s</string>
     <string name="sleep_timer_cancel">Timer abbrechen</string>
     <string name="sleep_timer_hour">Stunde</string>
@@ -213,8 +213,8 @@
     <string name="queue_loading">Lade Warteschlange…</string>
     <string name="calculating">Berechne…</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="one">%1$d Titel · %2$s</item>
-        <item quantity="other">%1$d Titel · %2$s</item>
+        <item quantity="one">%1$d Song · %2$s</item>
+        <item quantity="other">%1$d Songs · %2$s</item>
     </plurals>
     <string name="suggested_tracks">Empfohlen</string>
     <!-- Notification name -->
@@ -226,22 +226,22 @@
     <string name="lyrics_provided_by">Lyrics bereitgestellt von %1$s</string>
     <string name="lyrics_curated_by">(eingereicht von %1$s)</string>
     <string name="lyrics_written_by">Geschrieben von %1$s</string>
-    <string name="lyrics_auto_scroll_btn">Automatisches Scrollen</string>
+    <string name="lyrics_auto_scroll_btn">Autom. Scrollen</string>
     <string name="squiggly">Schnörkelig</string>
     <string name="action_logout">Abmelden</string>
     <string name="action_login">Anmelden</string>
     <string name="action_not_now">Nicht jetzt</string>
     <string name="youtube_session_expired_title">Du wurdest möglicherweise abgemeldet</string>
-    <string name="youtube_session_expired_message">Melde dich erneut an, um YouTube-Konto-Funktionen wiederherzustellen. Du kannst weiterhin heruntergeladene und gecachte Inhalte offline nutzen.</string>
+    <string name="youtube_session_expired_message">Melde dich erneut an, um YouTube-Konto-Funktionen wiederherzustellen. Du kannst heruntergeladene und gecachte Inhalte weiterhin offline nutzen.</string>
     <string name="audio_quality">Audioqualität</string>
     <string name="audio_quality_auto">Autom.</string>
     <string name="audio_quality_high">Hoch</string>
     <string name="audio_quality_low">Niedrig</string>
     <string name="queue">Warteschlange</string>
     <string name="now_playing">Derzeitige Wiedergabe</string>
-    <string name="persistent_queue">Warteschlange beim Starten wiederherstellen</string>
+    <string name="persistent_queue">Warteschlange beim Start wiederherstellen</string>
     <string name="persistent_queue_desc">Wiederherstellung der letzten Warteschlange beim Starten der App</string>
-    <string name="auto_load_more">Ähnliche Songs automatisch laden</string>
+    <string name="auto_load_more">Ähnliche Songs automatisch hinzufügen</string>
     <string name="auto_load_more_desc">Automatisch ähnliche Songs zu Radio- oder Mixwarteschlangen hinzufügen, wenn sie sich dem Ende nähern</string>
     <string name="classic_recommendations">Klassische Empfehlungen</string>
     <string name="classic_recommendations_desc">Baue die Kurzwahl basierend auf deinem eigenen Hörverlauf und spiele deine persönliche YouTube „Als nächstes“ der Reihe nach ab. Wie bei Metrolist 13</string>
@@ -252,7 +252,7 @@
     <string name="skip_silence">Stille überspringen</string>
     <string name="audio_normalization">Audio-Normalisierung</string>
     <string name="auto_skip_next_on_error">Bei Fehlern zum nächsten Song springen</string>
-    <string name="auto_skip_next_on_error_desc">Bei einem Fehler den nächsten Song abspielen</string>
+    <string name="auto_skip_next_on_error_desc">Wiedergabe fortsetzen, wenn ein Song nicht abgespielt werden kann</string>
     <string name="stop_music_on_task_clear">Musik stoppen, wenn die App aus dem Hintergrund geschlossen wird</string>
     <string name="storage">Speicher</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">Musikvideoqualität</string>
