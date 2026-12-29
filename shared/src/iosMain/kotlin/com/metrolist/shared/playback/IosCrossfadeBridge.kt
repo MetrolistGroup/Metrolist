@@ -45,8 +45,10 @@ import platform.posix.fwrite
 import kotlin.math.roundToInt
 
 internal const val IOS_CROSSFADE_BRIDGE_SAMPLE_RATE = 48_000
-private const val BRIDGE_CHANNELS = 2
-private const val BRIDGE_BYTES_PER_FRAME = BRIDGE_CHANNELS * Float.SIZE_BYTES
+internal const val BRIDGE_CHANNELS = 2
+internal const val BRIDGE_BYTES_PER_FRAME = BRIDGE_CHANNELS * Float.SIZE_BYTES
+
+internal const val WAV_HEADER_BYTES = 44L
 
 // WAVE_FORMAT_IEEE_FLOAT: the mix can exceed full scale, and the audio tap's preamp may still bring it back down.
 private const val BRIDGE_WAV_FORMAT_FLOAT = 3L
@@ -63,7 +65,7 @@ internal class IosCrossfadeBridgeSource(
     val path: String? = null,
 )
 
-private class IosCrossfadeTail(
+internal class IosCrossfadeTail(
     val samples: FloatArray,
     val frames: Int,
     val startSeconds: Double,
@@ -110,7 +112,7 @@ internal suspend fun renderIosCrossfadeBridge(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private suspend fun <T> withLocalAudio(
+internal suspend fun <T> withLocalAudio(
     source: IosCrossfadeBridgeSource,
     block: suspend (NSURL) -> T?,
 ): T? {
@@ -137,7 +139,7 @@ private suspend fun <T> withLocalAudio(
  * decoded frame. Returns false when decoding fails or [onSamples] rejects a buffer.
  */
 @OptIn(ExperimentalForeignApi::class)
-private suspend fun decodePcm(
+internal suspend fun decodePcm(
     url: NSURL,
     fromSeconds: Double,
     maxSeconds: Double?,
@@ -199,7 +201,7 @@ private suspend fun decodePcm(
     }
 }
 
-private suspend fun decodeTail(
+internal suspend fun decodeTail(
     url: NSURL,
     fromSeconds: Double,
     maxSeconds: Double,
@@ -308,12 +310,12 @@ private suspend fun writeBridge(
     }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun writeWavHeader(
+internal fun writeWavHeader(
     file: CPointer<FILE>,
     frames: Long,
 ): Boolean {
     val dataBytes = frames * BRIDGE_BYTES_PER_FRAME
-    val header = ByteArray(44)
+    val header = ByteArray(WAV_HEADER_BYTES.toInt())
 
     fun text(
         offset: Int,
