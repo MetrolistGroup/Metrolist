@@ -12,6 +12,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +30,7 @@ import com.metrolist.shared.generated.resources.add_to_queue
 import com.metrolist.shared.generated.resources.play_next
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlist.PlaylistSaveNotice
 import com.metrolist.shared.playlist.PlaylistSaves
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -37,6 +39,10 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.theme.gridCellShape
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import me.saket.swipe.SwipeAction
 import me.saket.swipe.SwipeableActionsBox
 import me.saket.swipe.rememberSwipeableActionsState
@@ -60,17 +66,36 @@ private class SwipeFeedbackVisuals(
     override val duration = SnackbarDuration.Short
 }
 
-/**
- * Replaces earlier swipe feedback and is skipped while any other snackbar is visible: closing that one could lose an
- * undo or retry button, and waiting behind it would replay stale confirmations.
- */
+/** Swipe confirmations can replace each other, but must never wait behind an action prompt. */
 suspend fun SnackbarHostState.showSwipeFeedback(message: String) {
-    // PlaylistSnackbarHost shows Cancel and Retry outside currentSnackbarData.
-    if (PlaylistSaves.notices.value.any { it.progress != null || it.error != null }) return
+    fun needsPlaylistControls(notices: List<PlaylistSaveNotice>) = notices.any { it.progress != null || it.error != null }
+
+    if (needsPlaylistControls(PlaylistSaves.notices.value)) return
     val current = currentSnackbarData
-    if (current != null && current.visuals !is SwipeFeedbackVisuals) return
-    current?.dismiss()
-    showSnackbar(SwipeFeedbackVisuals(message))
+    if (current != null) {
+        if (current.visuals !is SwipeFeedbackVisuals) return
+        current.dismiss()
+        snapshotFlow { currentSnackbarData }.first { it !== current }
+    }
+
+    coroutineScope {
+        val visuals = SwipeFeedbackVisuals(message)
+        // Start inline so we can cancel a queued confirmation before it appears after an unrelated prompt.
+        val feedback = launch(start = CoroutineStart.UNDISPATCHED) { showSnackbar(visuals) }
+        if (currentSnackbarData?.visuals !== visuals) {
+            feedback.cancel()
+            return@coroutineScope
+        }
+
+        // PlaylistSnackbarHost renders Cancel and Retry separately when the snackbar slot is free.
+        val playlistWatcher =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                PlaylistSaves.notices.first(::needsPlaylistControls)
+                feedback.cancel()
+            }
+        feedback.join()
+        playlistWatcher.cancel()
+    }
 }
 
 @Composable
