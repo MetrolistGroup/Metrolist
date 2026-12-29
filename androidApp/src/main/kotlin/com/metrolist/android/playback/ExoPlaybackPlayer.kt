@@ -1268,7 +1268,9 @@ class ExoPlaybackPlayer(
                     playback to crossfade
                 }.combine(sleepingForOffloadState) { state, sleeping ->
                     state to sleeping
-                }.collectLatest { (state, sleeping) ->
+                }.combine(offloadSleepStallTracker.needsUrgentCheckFlow) { (state, sleeping), urgentOffload ->
+                    Triple(state, sleeping, urgentOffload)
+                }.collectLatest { (state, sleeping, urgentOffload) ->
                     val (playback, crossfade) = state
                     val (sampleProgress, visible, speed) = playback
                     updateProgressState(reportSample = true)
@@ -1278,7 +1280,7 @@ class ExoPlaybackPlayer(
                         val urgentBackgroundCheck =
                             !visible &&
                                 (
-                                    (sleeping && offloadSleepStallTracker.needsUrgentCheck) ||
+                                    (sleeping && urgentOffload) ||
                                         positionMs < NEXT_TRACK_PRELOAD_DELAY_MS + 1_000L ||
                                         (
                                             currentResource?.let(TokenlessStreamRenewal::needsRenewal) == true &&

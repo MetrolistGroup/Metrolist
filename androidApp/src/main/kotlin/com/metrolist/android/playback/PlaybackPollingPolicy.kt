@@ -6,6 +6,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -64,9 +65,17 @@ internal class OffloadSleepStallTracker(
     private var lastProgressAtMs = 0L
     private var lastOutputPosition: Long? = null
     private var progressConfirmed = false
+    private val _needsUrgentCheck = MutableStateFlow(false)
+
+    val needsUrgentCheckFlow: StateFlow<Boolean>
+        get() = _needsUrgentCheck
 
     val needsUrgentCheck: Boolean
-        get() = sleepingForOffload && !progressConfirmed
+        get() = _needsUrgentCheck.value
+
+    private fun updateUrgentCheck() {
+        _needsUrgentCheck.value = sleepingForOffload && !progressConfirmed
+    }
 
     fun onSleepingForOffload(nowMs: Long) {
         if (sleepingForOffload) return
@@ -74,6 +83,7 @@ internal class OffloadSleepStallTracker(
         lastProgressAtMs = nowMs
         lastOutputPosition = null
         progressConfirmed = false
+        updateUrgentCheck()
     }
 
     fun shouldDisableOffload(
@@ -87,6 +97,7 @@ internal class OffloadSleepStallTracker(
             lastProgressAtMs = nowMs
             lastOutputPosition = null
             progressConfirmed = false
+            updateUrgentCheck()
             return false
         }
         if (!wasExpectingProgress) {
@@ -99,10 +110,12 @@ internal class OffloadSleepStallTracker(
             if (lastOutputPosition != null) progressConfirmed = true
             lastOutputPosition = sample.frames
             lastProgressAtMs = sample.sampledAtMs
+            updateUrgentCheck()
             return false
         }
         if (sample.sampledAtMs - lastProgressAtMs < timeoutMs) {
             progressConfirmed = false
+            updateUrgentCheck()
             return false
         }
         reset()
@@ -115,6 +128,7 @@ internal class OffloadSleepStallTracker(
         lastProgressAtMs = 0L
         lastOutputPosition = null
         progressConfirmed = false
+        updateUrgentCheck()
     }
 }
 
