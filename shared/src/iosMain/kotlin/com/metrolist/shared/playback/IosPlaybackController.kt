@@ -852,7 +852,9 @@ internal class IosPlaybackController(
             override val isAvailable: Boolean
                 get() = player.currentSong.value != null
             override val isLiveStream: Boolean
-                get() = player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true
+                get() =
+                    pendingPlayback.value?.song?.isLive
+                        ?: (player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true)
             override val currentPositionMs: Long
                 get() = currentPositionMs()
             override val durationMs: Long
@@ -865,8 +867,8 @@ internal class IosPlaybackController(
             override var pauseAtEndOfMediaItems: Boolean = false
 
             override fun pause() {
+                pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
                 if (castOwnsPlayback) {
-                    pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
                     scope.launch { castManager.pause() }
                 } else {
                     player.pause()
