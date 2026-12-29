@@ -323,9 +323,12 @@ class CredentialPersistenceTest {
             repeat(2) {
                 file.writeBytes(original)
                 val store = WindowsEncryptedSecretStore(file, encrypt = { it }, decrypt = { error("DPAPI unavailable") })
-                assertTrue(store.keys().isEmpty())
+                assertTrue(store.isPending)
+                assertContentEquals(original, file.readBytes())
                 store.put("innerTubeCookie", "new session")
                 store.flush()
+                assertTrue(store.recover())
+                assertEquals("new session", store.get("innerTubeCookie"))
                 assertTrue(file.readText().contains("new session"))
             }
             val backups = directory.listFiles()!!.filter { it.extension == "bak" }
@@ -349,8 +352,69 @@ class CredentialPersistenceTest {
             val locked = WindowsEncryptedSecretStore(file, { it }, { it }, read)
             locked.put("visitorData", "new")
             assertFailsWith<IllegalStateException> { locked.flush() }
+            locked.put("innerTubeCookie", "new session")
+            assertFailsWith<IOException> { locked.flush() }
             assertEquals("innerTubeCookie=saved", file.readText())
             assertEquals(listOf(file.name), directory.list()!!.toList())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun windowsRestoresCredentialsAfterDpapiBecomesAvailable() {
+        val directory = createTempDirectory("metrolist-windows-recovery").toFile()
+        try {
+            val file = File(directory, "secrets.properties").apply { writeText("innerTubeCookie=saved\nvisitorData=original") }
+            var locked = true
+            val store =
+                WindowsEncryptedSecretStore(file, encrypt = { it }, decrypt = {
+                    check(!locked)
+                    it
+                })
+            val public =
+                Properties().apply {
+                    setProperty("desktopLegacySecretCleanupV2", "true")
+                    setProperty("desktopLegacyPreferencesMigrated", "true")
+                    setProperty("desktopAutoCacheDefaultEnabledV1", "true")
+                }
+            val backing = DesktopFileSettings(File(directory, "settings.properties"), public, store)
+            val settings = Settings(backing)
+            assertTrue(settings.credentialsPending)
+            assertEquals("", settings.innerTubeCookie)
+            assertFailsWith<IllegalStateException> { backing.putString("visitorData", "anonymous") }
+            assertEquals(false, backing.recoverSecrets())
+            assertEquals(listOf(file.name), directory.list()!!.toList())
+
+            locked = false
+            assertEquals(true, backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            settings.refreshStoredValues()
+            assertFalse(settings.credentialsPending)
+            assertEquals("saved", settings.innerTubeCookie)
+            assertEquals("original", settings.visitorData)
+            settings.visitorData = "updated"
+            assertEquals("saved", WindowsEncryptedSecretStore(file, { it }, { it }).get("innerTubeCookie"))
+            assertNull(backing.recoverSecrets())
+            backing.flush()
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun windowsSignInDuringRecoveryKeepsOtherCredentialsAndDoesNotRestoreTheOldLogin() {
+        val directory = createTempDirectory("metrolist-windows-sign-in").toFile()
+        try {
+            val file = File(directory, "secrets.properties").apply { writeText("innerTubeCookie=old\nlastFmSession=retained") }
+            var locked = true
+            val store = WindowsEncryptedSecretStore(file, { it }, { it }, { if (locked) throw IOException("locked") else it.readBytes() })
+            locked = false
+            store.put("innerTubeCookie", "new")
+            store.flush()
+            assertTrue(store.recover())
+            val restored = WindowsEncryptedSecretStore(file, { it }, { it })
+            assertEquals("new", restored.get("innerTubeCookie"))
+            assertEquals("retained", restored.get("lastFmSession"))
         } finally {
             directory.deleteRecursively()
         }
