@@ -10,6 +10,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteFullException
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
@@ -25,6 +26,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.daos.CachedAudioPath
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
@@ -311,7 +313,8 @@ class AudioCacheManager(
     ): Boolean =
         withContext(Dispatchers.IO) {
             val entry = database.dao().cachedAudio(songId) ?: return@withContext false
-            entry.kind == KIND_DOWNLOAD && downloadAvailable(entry.filePath, readSpanProbe = readSpanProbe)
+            entry.kind == KIND_DOWNLOAD && downloadAvailable(entry.filePath, readSpanProbe = readSpanProbe) &&
+                true.also { if (entry.fileMissing) markDownloadFound(entry) }
         }
 
     suspend fun hasCachedAudio(songId: String): Boolean =
@@ -328,6 +331,7 @@ class AudioCacheManager(
                 .chunked(900)
                 .flatMap { database.dao().cachedAudioCandidates(it, KIND_DOWNLOAD) }
                 .filter { downloadAvailable(it.filePath, readSpanProbe = true) }
+                .onEach { if (it.fileMissing) markDownloadFound(it) }
                 .mapTo(mutableSetOf()) { it.songId }
         }
 
@@ -510,13 +514,10 @@ class AudioCacheManager(
             val entry = database.dao().cachedAudio(songId) ?: return@withContext null
             val fileSize = audioSize(entry.filePath, readSpanProbe = readSpanProbe)
             if (!audioAvailable(entry.filePath, readSpanProbe = readSpanProbe)) {
-                if (!audioMissing(entry.filePath)) return@withContext null
-                storageLock.song(songId) {
-                    val current = database.dao().cachedAudio(songId)
-                    if (current == entry && audioMissing(entry.filePath)) deleteEntry(entry)
-                }
+                reconcileEntry(entry)
                 return@withContext null
             }
+            if (entry.fileMissing) markDownloadFound(entry)
 
             if (touch) {
                 try {
@@ -658,7 +659,10 @@ class AudioCacheManager(
         }
         if (removedAtInstance != null) manuallyRemovedCacheSongs.remove(targetSong.id, removedAtInstance)
         val existing = database.dao().cachedAudio(targetSong.id)
-        if (existing != null && audioAvailable(existing.filePath, readSpanProbe = true)) return@withContext
+        // A song has one record, so caching a download whose file is unavailable would drop it from the downloads.
+        if (existing != null && (existing.kind == KIND_DOWNLOAD || audioAvailable(existing.filePath, readSpanProbe = true))) {
+            return@withContext
+        }
 
         synchronized(activeDownloads) {
             if (!activeDownloads.add(targetSong.id)) return@withContext
@@ -729,7 +733,7 @@ class AudioCacheManager(
         withContext(Dispatchers.IO) {
             storageLock.all {
                 val failed = database.dao().cachedAudioByLastAccessed(kind).filterNot { deleteEntry(it) }
-                val swept = sweepInternalAudio(kind)
+                val swept = sweepInternalAudio(kind, includeDownloads = true)
                 if (kind == KIND_DOWNLOAD) pruneDownloadedArtwork()
                 failed.isEmpty() && swept
             }
@@ -765,7 +769,8 @@ class AudioCacheManager(
         }
 
     private suspend fun deleteEntry(entry: CachedAudioEntity): Boolean {
-        if (!deleteAudio(entry.filePath)) {
+        // The user can always drop a download whose file is missing or belongs to an earlier installation.
+        if (!deleteAudio(entry.filePath) && !entry.fileMissing) {
             Timber.tag(TAG).w("Could not delete audio songId=%s", entry.songId)
             return false
         }
@@ -796,27 +801,149 @@ class AudioCacheManager(
                     error
                 }
             DirectPlaybackCache.reconcileDirectory(playbackCaptureDirectory(context))
-            listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { kind ->
-                database.dao().cachedAudioByLastAccessed(kind).forEach { candidate ->
-                    if (audioMissing(candidate.filePath)) {
-                        storageLock.song(candidate.songId) {
-                            val entry = database.dao().cachedAudio(candidate.songId) ?: return@song
-                            if (entry == candidate && audioMissing(entry.filePath)) deleteEntry(entry)
-                        }
-                    }
-                }
-            }
+            database.dao().cachedAudioByLastAccessed(KIND_CACHE).forEach { reconcileEntry(it) }
+            reconcileDownloads()
+            storageLock.all { indexStoredDownloads() }
             migrateSharedCacheWebm()
-            migrateDownloadsToConfiguredLocation()
+            // One unreadable download must not keep the cleanup below from running on every start.
+            val migrationFailure =
+                try {
+                    migrateDownloadsToConfiguredLocation()
+                    null
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    error
+                }
             storageLock.all {
                 listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { sweepInternalAudio(it) }
                 pruneDownloadedArtwork()
             }
-            // Fail the audit so the next startup retries the remaining legacy downloads.
-            legacyImportFailure?.let { throw it }
+            // Fail the audit so the next startup retries the remaining downloads.
+            (legacyImportFailure ?: migrationFailure)?.let { throw it }
         }
 
-    private suspend fun sweepInternalAudio(kind: String): Boolean {
+    /** Marks downloads whose file is gone and unmarks those whose file is back. [missingOnly] checks only marked ones. */
+    suspend fun reconcileDownloads(missingOnly: Boolean = false) =
+        withContext(Dispatchers.IO) {
+            database
+                .dao()
+                .cachedAudioByLastAccessed(KIND_DOWNLOAD)
+                .filter { it.fileMissing || !missingOnly }
+                .forEach { reconcileEntry(it) }
+        }
+
+    // Losing sight of a file is not a request to remove it, so a download keeps its record and any remaining audio.
+    private suspend fun reconcileEntry(candidate: CachedAudioEntity) {
+        if (candidate.fileMissing) {
+            if (downloadAvailable(candidate.filePath)) return markDownloadFound(candidate)
+        } else if (!audioMissing(candidate.filePath)) {
+            return
+        }
+        storageLock.song(candidate.songId) {
+            if (database.dao().cachedAudio(candidate.songId) != candidate) return@song
+            if (candidate.kind == KIND_CACHE) {
+                if (audioMissing(candidate.filePath)) deleteEntry(candidate)
+                return@song
+            }
+            val moved = movedDownload(candidate)
+            if (moved != null) {
+                skipWhenDatabaseIsFull { saveDownload(candidate.copy(filePath = moved.path, fileSize = moved.length())) }
+            } else if (!candidate.fileMissing && audioMissing(candidate.filePath)) {
+                Timber.tag(TAG).w("Downloaded audio is missing songId=%s", candidate.songId)
+                skipWhenDatabaseIsFull { saveDownload(candidate.copy(fileSize = 0L)) }
+            }
+        }
+    }
+
+    // The app's private folder has another path after a move to adopted storage or a restore under another Android user.
+    private fun movedDownload(entry: CachedAudioEntity): File? {
+        val path = entry.filePath
+        if (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null) return null
+        // Files outside that folder are named after the title, which could be another song's ID.
+        if (File(path).nameWithoutExtension != entry.songId.replace(UNSAFE_FILE_ID_CHARACTER, "_")) return null
+        return File(internalDirectory(KIND_DOWNLOAD), File(path).name)
+            .takeIf { it.path != path && it.isFile && it.length() >= MIN_AUDIO_BYTES }
+    }
+
+    private suspend fun markDownloadFound(entry: CachedAudioEntity) =
+        markDownloadFound(CachedAudioPath(entry.songId, entry.filePath, entry.fileSize))
+
+    private suspend fun markDownloadFound(entry: CachedAudioPath) {
+        // Some providers never report a size. The file can also disappear after the caller's check.
+        val size = audioSize(entry.filePath)
+        if (size < MIN_AUDIO_BYTES && !audioAvailable(entry.filePath)) return
+        skipWhenDatabaseIsFull {
+            database.withDatabaseTransaction {
+                val current = database.dao().cachedAudio(entry.songId)
+                if (current?.filePath == entry.filePath && current.fileMissing) {
+                    saveDownload(current.copy(fileSize = size.coerceAtLeast(MIN_AUDIO_BYTES)))
+                }
+            }
+        }
+    }
+
+    // Playback and downloads must not fail because a record cannot be updated. The next check tries again.
+    private suspend fun skipWhenDatabaseIsFull(update: suspend () -> Unit) {
+        try {
+            update()
+        } catch (e: SQLiteFullException) {
+            Timber.tag(TAG).w(e, "Could not update a download record")
+        }
+    }
+
+    private suspend fun saveDownload(entry: CachedAudioEntity) {
+        database.withDatabaseTransaction {
+            database.dao().upsert(entry)
+            database.dao().updateDownloadedInfo(
+                entry.songId,
+                !entry.fileMissing,
+                Instant.fromEpochMilliseconds(entry.cachedAt).toLocalDateTime(TimeZone.UTC),
+            )
+        }
+    }
+
+    // Restoring an older backup can leave finished downloads that the database does not know about.
+    private suspend fun indexStoredDownloads() {
+        val indexed =
+            database
+                .dao()
+                .cachedAudio()
+                .first()
+                .mapTo(mutableSetOf()) { it.filePath }
+        for (file in internalDirectory(KIND_DOWNLOAD).listFiles().orEmpty()) {
+            if (!file.isFile || file.path in indexed || file.extension == "tmp" || file.length() < MIN_AUDIO_BYTES) continue
+            if (!hasIntactAudioContainer(file)) continue
+            // Private downloads are named after their song ID.
+            val song = database.dao().song(file.nameWithoutExtension).first() ?: continue
+            val existing = database.dao().cachedAudio(song.id)
+            if (existing?.kind == KIND_DOWNLOAD && !existing.fileMissing) continue
+            saveDownload(
+                CachedAudioEntity(
+                    songId = song.id,
+                    title = song.title,
+                    artist = song.orderedArtists.joinToString(", ") { it.name }.ifBlank { getString(Res.string.unknown_artist) },
+                    album = song.album?.title ?: song.song.albumName,
+                    thumbnailUrl = song.thumbnailUrl,
+                    filePath = file.path,
+                    mimeType = mimeTypeForExtension(file.extension),
+                    fileSize = file.length(),
+                    cachedAt = existing?.takeIf { it.kind == KIND_DOWNLOAD }?.cachedAt ?: file.lastModified(),
+                    lastAccessedAt = file.lastModified(),
+                    cacheLocation = "DOWNLOAD_$LOCATION_INTERNAL",
+                    kind = KIND_DOWNLOAD,
+                ),
+            )
+            database.dao().updateCachedInfo(song.id, false)
+            if (existing?.kind == KIND_CACHE) deleteAudio(existing.filePath)
+        }
+    }
+
+    // Finished downloads without a record stay on disk, because a restored database may only know them later.
+    private suspend fun sweepInternalAudio(
+        kind: String,
+        includeDownloads: Boolean = false,
+    ): Boolean {
         val indexed =
             database.dao().cachedAudio().first().mapNotNullTo(mutableSetOf()) {
                 if (isContentUri(it.filePath)) null else runCatching { File(it.filePath).canonicalFile }.getOrNull()
@@ -828,6 +955,7 @@ class AudioCacheManager(
                 .flatMap { it.listFiles().orEmpty().toList() }
                 .map { file ->
                     if (!file.isFile || file.name == ".nomedia" || file.canonicalFile in indexed ||
+                        (kind == KIND_DOWNLOAD && !includeDownloads && file.extension != "tmp") ||
                         file.canonicalFile in activeAudioFiles
                     ) {
                         true
@@ -1028,7 +1156,7 @@ class AudioCacheManager(
         withContext(Dispatchers.IO) {
             storageLock.all {
                 var failure: Exception? = null
-                database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).forEach { entry ->
+                database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).filterNot { it.fileMissing }.forEach { entry ->
                     val targetCustom = isCustom(KIND_DOWNLOAD)
                     val targetShared = isShared(KIND_DOWNLOAD)
                     val alreadyMigrated =
@@ -1192,7 +1320,7 @@ class AudioCacheManager(
                 return
             }
         }
-        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
+        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD) return
 
         val cacheDir = audioDirectory(kind)
         val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
@@ -1925,16 +2053,57 @@ class AudioCacheManager(
     ): Boolean = audioAvailable(path, readSpanProbe = readSpanProbe) && (isContentUri(path) || File(path).canRead())
 
     // Keep unreadable files indexed so restored permissions or remounted storage can recover them.
-    private fun audioMissing(path: String): Boolean {
+    private fun audioMissing(path: String): Boolean =
+        try {
+            if (isContentUri(path)) {
+                if (DocumentsContract.isTreeUri(path.toUri())) treeAudioMissing(path.toUri()) else mediaAudioMissing(path)
+            } else {
+                val legacy = LegacyAudioFile.fromPath(context, path)
+                val spans = legacy?.takeIf(File::exists)?.let { LegacyAudioFile.read(it).spans }
+                when {
+                    spans != null -> spans.isEmpty() || spans.any { isConfirmedMissing(File(it.path)) }
+                    File(path).exists() -> File(path).run { canRead() && length() < MIN_AUDIO_BYTES }
+                    else -> isConfirmedMissing(File(path))
+                }
+            }
+        } catch (_: Exception) {
+            false
+        }
+
+    private fun isConfirmedMissing(file: File): Boolean =
+        isConfirmedMissing(file, File(context.applicationInfo.dataDir)) {
+            Environment.getExternalStorageState(it) in setOf(Environment.MEDIA_MOUNTED, Environment.MEDIA_MOUNTED_READ_ONLY)
+        }
+
+    private fun mediaAudioMissing(path: String): Boolean {
         val size =
             try {
                 audioSize(path, throwOnError = true)
             } catch (_: FileNotFoundException) {
                 return audioAbsent(path)
-            } catch (_: Exception) {
-                return false
+            } catch (_: SecurityException) {
+                // After a reinstall, MediaStore no longer treats these files as the app's own.
+                return true
             }
         return if (size < 0L) audioAbsent(path) else size < MIN_AUDIO_BYTES
+    }
+
+    // A reinstall drops the folder permission, and picking the same folder again brings these documents back.
+    private fun treeAudioMissing(uri: Uri): Boolean {
+        val treeId = DocumentsContract.getTreeDocumentId(uri)
+        val resolver = context.contentResolver
+        val permitted =
+            resolver.persistedUriPermissions.any {
+                it.isReadPermission && it.uri.authority == uri.authority && DocumentsContract.getTreeDocumentId(it.uri) == treeId
+            }
+        if (!permitted) return true
+
+        // Null means the provider failed, which is also how it reports a document that does not exist.
+        fun exists(document: Uri): Boolean =
+            resolver.query(document, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use {
+                it.moveToFirst()
+            } == true
+        return !exists(uri) && exists(DocumentsContract.buildDocumentUriUsingTree(uri, treeId))
     }
 
     private fun deleteAudio(path: String): Boolean =
@@ -2005,6 +2174,16 @@ class AudioCacheManager(
             }.onFailure { Timber.tag(TAG).w(it, "failed to publish downloaded audio metadata songId=%s", song.id) }
         }
     }
+
+    private fun mimeTypeForExtension(extension: String): String? =
+        when (extension) {
+            "webm" -> "audio/webm"
+            "mp3" -> "audio/mpeg"
+            "m4a" -> "audio/mp4"
+            "opus" -> "audio/ogg"
+            "flac" -> "audio/flac"
+            else -> null
+        }
 
     private fun extensionForMimeType(mimeType: String?): String =
         when (mimeType?.lowercase()) {

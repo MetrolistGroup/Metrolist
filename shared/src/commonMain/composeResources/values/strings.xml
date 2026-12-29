@@ -182,6 +182,15 @@
         <item quantity="one">%1$d download failed</item>
         <item quantity="other">%1$d downloads failed</item>
     </plurals>
+    <!-- Translators: Pluralized heading of a notice on the downloaded songs playlist. %1$d is the number of downloaded songs whose files the app can no longer find or open. -->
+    <plurals name="downloads_missing_title">
+        <item quantity="one">%1$d download is unavailable</item>
+        <item quantity="other">%1$d downloads are unavailable</item>
+    </plurals>
+    <!-- Translators: Explains why downloads are unavailable. Shown under their count, above Remove and Download again. -->
+    <string name="downloads_missing_description">Metrolist cannot find or open their files. Backups do not include downloaded audio.</string>
+    <!-- Translators: Button that downloads the unavailable songs a second time. -->
+    <string name="download_again">Download again</string>
     <!-- Translators: Pluralized heading of the download queue on the downloaded songs playlist. %1$d is the number of songs still waiting or downloading. -->
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d song in download queue</item>

@@ -71,6 +71,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.utils.downloadAllWithToast
 import com.metrolist.android.utils.displayName
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
@@ -1061,11 +1062,30 @@ fun AutoPlaylistScreen(
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {
-                                DownloadQueuePanel(
-                                    manager = songDownloadManager,
-                                    onSeeAll = onOpenDownloadQueue,
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                )
+                                Column {
+                                    DownloadQueuePanel(
+                                        manager = songDownloadManager,
+                                        onSeeAll = onOpenDownloadQueue,
+                                        modifier = Modifier.padding(vertical = 8.dp),
+                                    )
+                                    val missingIds =
+                                        remember(collectionEntries) {
+                                            collectionEntries.filter { it.fileMissing }.mapTo(mutableSetOf()) { it.songId }
+                                        }
+                                    MissingDownloadsPanel(
+                                        manager = songDownloadManager,
+                                        missingIds = missingIds,
+                                        onDownloadAgain = { ids ->
+                                            requireDownloadNotifications {
+                                                scope.launch {
+                                                    songDownloadManager.downloadAllWithToast(context, songs.filter { it.id in ids })
+                                                }
+                                            }
+                                        },
+                                        onRemove = { pendingRemovalIds = it },
+                                        modifier = Modifier.padding(vertical = 8.dp),
+                                    )
+                                }
                             }
                         } else {
                             null

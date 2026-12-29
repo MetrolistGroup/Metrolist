@@ -8,9 +8,14 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -81,6 +86,70 @@ class AudioCacheCorruptionTest {
                 database.close()
                 cacheFile.delete()
                 downloadFile.delete()
+            }
+        }
+
+    @Test
+    fun auditNeverDropsDownloadsWhoseFilesOrRecordsAreMissing() =
+        runBlocking {
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            val context = RuntimeEnvironment.getApplication()
+            val database = Room.inMemoryDatabaseBuilder(context, MusicDatabase::class.java).setDriver(AndroidSQLiteDriver()).build()
+            val downloads = File(context.filesDir, "downloads").apply { mkdirs() }
+            val audio = ByteArray(2048)
+            val gone = File(downloads, "gone.webm")
+            val unindexed = File(downloads, "unindexed.webm").apply { writeBytes(audio) }
+            val unknown = File(downloads, "unknown.webm").apply { writeBytes(audio) }
+            val abandoned = File(downloads, "abandoned-1.tmp").apply { writeBytes(audio) }
+            File(downloads, "moved.webm").writeBytes(audio)
+            try {
+                val dao = database.dao()
+                val paths =
+                    mapOf(
+                        "gone" to gone.path,
+                        "moved" to "/data/user/99/${context.packageName}/files/downloads/moved.webm",
+                        "othername" to "/data/user/99/${context.packageName}/files/downloads/unindexed.webm",
+                        "unmounted" to "/storage/0000-0000/Music/unmounted.webm",
+                        "reinstalled" to "content://com.example.documents/tree/music/document/music%2Freinstalled",
+                    )
+                (paths.keys + "unindexed").forEach { dao.insert(SongEntity(it, it)) }
+                paths.forEach { (id, path) ->
+                    dao.upsert(
+                        CachedAudioEntity(
+                            id,
+                            id,
+                            "Artist",
+                            filePath = path,
+                            fileSize = 2048,
+                            cachedAt = 1,
+                            lastAccessedAt = 1,
+                            cacheLocation = "DOWNLOAD_INTERNAL",
+                            kind = KIND_DOWNLOAD,
+                        ),
+                    )
+                }
+                val manager = AudioCacheManager(context, database)
+
+                // An unreadable download cannot be moved, which leaves the audit pending.
+                repeat(2) { runCatching { manager.reconcileStorage() } }
+
+                assertEquals(paths.keys + "unindexed", dao.cachedAudioByKind(KIND_DOWNLOAD).first().mapTo(mutableSetOf()) { it.songId })
+                assertEquals(setOf("moved", "unindexed", "unmounted"), dao.cachedAudioIdsByKind(KIND_DOWNLOAD).first().toSet())
+                assertEquals(setOf("moved", "unindexed"), manager.downloadedIds(paths.keys + "unindexed"))
+                assertTrue(unindexed.exists())
+                assertTrue(unknown.exists())
+                assertFalse(abandoned.exists())
+
+                gone.writeBytes(audio)
+                manager.reconcileDownloads(missingOnly = true)
+
+                assertEquals(2048L, dao.cachedAudio("gone")?.fileSize)
+                assertTrue(manager.removeDownload("reinstalled"))
+                assertNull(dao.cachedAudio("reinstalled"))
+            } finally {
+                database.close()
+                downloads.deleteRecursively()
+                Settings.replaceSharedForTest(null)
             }
         }
 }
