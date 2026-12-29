@@ -63,12 +63,17 @@ internal class OffloadSleepStallTracker(
     private var wasExpectingProgress = true
     private var lastProgressAtMs = 0L
     private var lastOutputPosition: Long? = null
+    private var progressConfirmed = false
+
+    val needsUrgentCheck: Boolean
+        get() = sleepingForOffload && !progressConfirmed
 
     fun onSleepingForOffload(nowMs: Long) {
         if (sleepingForOffload) return
         sleepingForOffload = true
         lastProgressAtMs = nowMs
         lastOutputPosition = null
+        progressConfirmed = false
     }
 
     fun shouldDisableOffload(
@@ -80,6 +85,8 @@ internal class OffloadSleepStallTracker(
         if (!expectProgress) {
             wasExpectingProgress = false
             lastProgressAtMs = nowMs
+            lastOutputPosition = null
+            progressConfirmed = false
             return false
         }
         if (!wasExpectingProgress) {
@@ -89,6 +96,7 @@ internal class OffloadSleepStallTracker(
         // The main thread can consume a sample much later than the playback thread captured it.
         if (sample == null || sample.sampledAtMs < lastProgressAtMs) return false
         if (sample.frames != lastOutputPosition) {
+            if (lastOutputPosition != null) progressConfirmed = true
             lastOutputPosition = sample.frames
             lastProgressAtMs = sample.sampledAtMs
             return false
@@ -103,6 +111,7 @@ internal class OffloadSleepStallTracker(
         wasExpectingProgress = true
         lastProgressAtMs = 0L
         lastOutputPosition = null
+        progressConfirmed = false
     }
 }
 
