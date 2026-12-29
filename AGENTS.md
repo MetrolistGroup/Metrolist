@@ -123,6 +123,7 @@ If a change breaks an existing test that falls outside the list, delete that tes
 ## Verify and report
 
 - Follow [Tests](#tests). Do not add or maintain coded UI tests.
+- Every performance PR must include before-and-after benchmarks. Compare the base branch and the proposed change on the same hardware under the same conditions. Report the workload, results for both revisions and any measured tradeoffs.
 - Build affected code and run relevant [checks](docs/checks.md) before review. Fix failures you introduce; report unrelated blockers without expanding scope.
 - After pushing, check the PR's CI jobs. A failing job is a real result: fix it, or report the job, failing step and log excerpt. Do not describe a failing or unfinished job as passing, absent or irrelevant, even when the failure comes from the base branch.
 - Format changed Kotlin with `ktlint --format`. Documentation-only edits need link checks and `git diff --check`, not an app rebuild.
