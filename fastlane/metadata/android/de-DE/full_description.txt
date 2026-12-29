@@ -6,7 +6,7 @@
 <li>Keine Werbung</li>
 <li>Gemeinsam Hören mit anderen Leuten online in Echtzeit</li>
 <li>Casting an Google Cast, F-Cast, Lautsprecher von Sonos und über DLNA</li>
-<li>Importieren von Backups/Playlist aus über 30 anderen Clients und 6 verschiedenen Diensten</li>
+<li>Importieren von Back-ups/Playlists aus über 30 anderen Clients und 6 verschiedenen Diensten</li>
 <li>Musikerkennung mit Shazam</li>
 <li>Schneller Anbieter von benutzerdefinierten Lyrics, Lyricsübersetzungen und Transkriptionen</li>
 <li>Übersetzungen in über 15 Sprachen</li>
