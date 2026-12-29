@@ -93,6 +93,7 @@ import platform.Foundation.create
 import platform.Foundation.fileHandleForUpdatingAtPath
 import platform.Foundation.fileHandleForWritingAtPath
 import platform.Foundation.seekToFileOffset
+import platform.Foundation.writeToFile
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationState
