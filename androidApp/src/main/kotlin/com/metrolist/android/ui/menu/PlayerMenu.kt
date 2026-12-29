@@ -682,18 +682,13 @@ private fun VideoResolutionPage(
             PlayerMenuActionGroup(
                 actions =
                     selectableQualities.map { quality ->
+                        val isCurrent =
+                            quality == selectedQuality ||
+                                (quality.targetHeight != null && quality.targetHeight == currentHeight)
                         PlayerMenuAction(
-                            icon = MetrolistIcons.Outlined.Tune,
+                            icon = if (quality == selectedQuality) MetrolistIcons.Outlined.CheckCircle else MetrolistIcons.Filled.Movie,
                             title = quality.displayName(),
-                            description =
-                                if (
-                                    quality == selectedQuality ||
-                                    (quality.targetHeight != null && quality.targetHeight == currentHeight)
-                                ) {
-                                    stringResource(Res.string.music_video_resolution_current)
-                                } else {
-                                    null
-                                },
+                            description = if (isCurrent) stringResource(Res.string.music_video_resolution_current) else null,
                             onClick = { onSelect(quality) },
                         )
                     },
