@@ -7,6 +7,15 @@
     <!-- Bottom navigation -->
     <string name="home">ホーム</string>
     <string name="offline_mode">オフラインモード</string>
+    <string name="offline_mode_desc">Metrolistのモバイルデータ通信とインターネット接続を無効にする</string>
+    <string name="offline_mode_off">オフ</string>
+    <string name="offline_mode_wifi_only">Wi-Fiのみ</string>
+    <string name="offline_mode_wifi_only_desc">お使いの端末がモバイルデータ通信を使用している間、Metrolistはオフラインになります。</string>
+    <string name="offline_mode_no_internet">インターネット接続がありません</string>
+    <string name="offline_mode_no_internet_desc">ダウンロード済みとキャッシュ済みの曲のみ再生します。ローカルネットワーク上のデバイスは引き続き利用できます。</string>
+    <string name="offline_mode_sign_in">サインインにはインターネット接続が必要です。続行するにはオフラインモードをオフにしてください。</string>
+    <string name="playback_error_offline_mode">この曲は端末に保存されていません。再生するにはオフラインモードをオフにしてください。</string>
+    <string name="offline_mode_turn_off">オフにする</string>
     <string name="songs">曲</string>
     <string name="artists">アーティスト</string>
     <string name="verified_artists">認証済みアーティスト</string>
@@ -53,6 +62,7 @@
     <string name="downloaded_songs">ダウンロードした曲</string>
     <!-- Button -->
     <string name="retry">再試行</string>
+    <string name="retry_all">すべてを再試行</string>
     <string name="shuffle">シャッフル再生</string>
     <string name="reset">リセット</string>
     <string name="settings_reset_to_default">デフォルトにリセット</string>
@@ -226,6 +236,9 @@
     <string name="classic_recommendations">従来のおすすめ</string>
     <string name="classic_recommendations_desc">再生履歴からクイックピックを作成し、Metrolist 13と同様にYouTubeの次に再生を順番に再生します</string>
     <string name="classic_recommendations_desc_desktop">Metrolist 13と同様に、YouTubeの次に再生を順番に再生します</string>
+    <string name="audio_output_device">オーディオ出力デバイス</string>
+    <string name="audio_output_system_default">システムのデフォルト</string>
+    <string name="audio_output_disconnected">%1$s (未接続)</string>
     <string name="skip_silence">無音部分をスキップ</string>
     <string name="audio_normalization">音量を均一化</string>
     <string name="auto_skip_next_on_error">エラー発生時に自動で次の曲を再生</string>
@@ -330,6 +343,7 @@
     <string name="backup_create_success">バックアップの作成に成功しました</string>
     <string name="backup_create_failed">バックアップを作成できませんでした</string>
     <string name="restore_failed">バックアップの復元に失敗しました</string>
+    <string name="restore_credentials_recovering">別のバックアップを復元する前に、Metrolistが保存済みのログイン情報を復元するのをお待ちください。</string>
     <string name="dismiss">非表示</string>
     <string name="bottom_sheet_pane_title">ボトムシート</string>
     <string name="preview">プレビュー</string>
@@ -402,6 +416,7 @@
     <string name="track_transition_fade_desc">現在の曲と次の曲の間を滑らかにフェードします</string>
     <string name="settings_content_title">コンテンツ</string>
     <string name="settings_content_description">言語、フィード、発見</string>
+    <string name="settings_network">ネットワーク</string>
     <string name="settings_lyrics_description">歌詞の取得と翻訳</string>
     <string name="settings_privacy_security">プライバシー&amp;セキュリティ</string>
     <string name="settings_privacy_description">履歴、スクリーンショットの制限</string>
@@ -453,6 +468,7 @@
     <string name="theme_palette_fruit_salad">フルーツサラダ</string>
     <string name="theme_palette_monochrome">モノクローム</string>
     <string name="theme_palette_neutral">ニュートラル</string>
+    <string name="app_icon_christmas">クリスマス</string>
     <string name="app_font_choose">フォントファイルを選択</string>
     <string name="app_font_picker_desc">TTFまたはOTFファイルを選択してください。Metrolistがアプリのプライベートストレージにコピーします。</string>
     <string name="app_font_system">システムに従う</string>
@@ -526,6 +542,9 @@
     <string name="lyrics_provider_kugou_description">再生時間の照合に対応した行同期LRC（中国語やアジアの楽曲に特に有効）</string>
     <string name="lyrics_provider_paxsenix_description">PaxsenixがApple Musicを検索し、単語同期歌詞、バックグラウンドボーカル、翻字を取得します</string>
     <string name="lyrics_provider_lyrics_plus_description">単語または行のタイミング、歌唱パート、バックグラウンドボーカル、翻字に対応したマルチバックエンドソース</string>
+    <string name="lyrics_provider_youtube_captions_description">YouTube動画の字幕（可能な場合は、単語ごとの表示タイミングを含む）</string>
+    <string name="lyrics_provider_youtube_music_description">YouTube Musicの同期歌詞または通常の歌詞を使用</string>
+    <string name="lyrics_provider_simpmusic_description">YouTube IDで照合したコミュニティ提供の歌詞。自動検索はミュージックビデオのみを対象とします。</string>
     <string name="lyrics_provider_unknown_description">追加の歌詞ソース</string>
     <string name="lyrics_text_position_left">左</string>
     <string name="lyrics_text_position_center">中央</string>
@@ -651,6 +670,8 @@
     <string name="automatic_backup_restore">自動バックアップを復元</string>
     <string name="automatic_backup_restore_empty">利用できる自動バックアップがありません。</string>
     <string name="automatic_backup_restore_desc">復元する保存済みの自動バックアップを選択します。</string>
+    <string name="metrolist_merge_title">Metrolistのバックアップを統合</string>
+    <string name="metrolist_merge_desc">別のデバイスから高評価した曲、プレイリスト、フォロー中のアーティスト、保存済みのアルバム、再生履歴を取り込みます。現在のライブラリと設定はそのまま保持されます。</string>
     <string name="foreign_import_title">別のアプリからインポート</string>
     <string name="foreign_import_desc">ArchiveTune、VIVI Music、InnerTune、OuterTune、ViMusic、RiMusic、Kreate、SimpMusic、Prism、および互換アプリから高評価、プレイリスト、履歴を統合します。BitChordおよび互換性のあるReplay JSONバックアップから再生履歴をインポートします。</string>
     <string name="legacy_recovery_export_title">古いライブラリをエクスポート</string>
@@ -702,6 +723,7 @@
     <string name="listenbrainz_invalid_server_url">httpまたはhttpsのアドレスを入力してください</string>
     <string name="scrobble_create_account">アカウントを作成</string>
     <string name="scrobbling">Scrobbling</string>
+    <string name="scrobbling_description">再生した曲を、有効にしたすべてのサービスに送信する</string>
     <string name="scrobble_connected_as">%1$sとして接続済み</string>
     <string name="sonosphere_enable_description">再生した曲をSonosphereに送信します</string>
     <string name="sonosphere_now_playing_description">現在再生中の曲をSonosphereに表示します</string>
@@ -840,6 +862,7 @@
     <string name="updates_changelogs">変更履歴</string>
     <string name="updates_last_check">最後に成功した更新確認</string>
     <string name="updates_pending_title">保留中の更新</string>
+    <string name="updates_downloading_title">アップデートをダウンロード中</string>
     <string name="updates_installing_title">更新をインストール中</string>
     <string name="updates_installing_description">更新をダウンロードしてインストールしています</string>
     <string name="updates_installing_prompt_description">OSの更新画面が表示された場合は承認してください。Androidが更新を適用する間、Metrolistは一時的に終了します。</string>
@@ -903,6 +926,7 @@
     <string name="device_connect_pair_code_accessibility">ペアリングコード: %1$s</string>
     <string name="device_connect_waiting_peer">相手のデバイスを待機中…</string>
     <string name="device_connect_forget">ペアリング解除</string>
+    <string name="device_connect_forget_failed">デバイスの登録解除を保存できませんでした。Metrolistを再起動し、ペアリングが解除されていることを確認してください。</string>
     <string name="device_connect_forget_message">再接続するには、このデバイスをもう一度ペアリングする必要があります。</string>
     <string name="device_connect_offline">オフライン</string>
     <string name="device_connect_device_type_android_phone">Androidスマートフォン</string>
@@ -939,6 +963,9 @@
     <string name="ai_openrouter_oauth_active">OpenRouterでログイン済みです。ログイン中は以下のAPIキーは無視されます。</string>
     <string name="ai_model_same_as_translation">翻訳モデルと同じ</string>
     <string name="ai_model_search">モデルを検索</string>
+    <string name="ai_model_recommended">歌詞におすすめ</string>
+    <string name="ai_model_others">その他のモデル（歌詞での動作は未検証）</string>
+    <string name="ai_model_show_all">すべてのモデルを表示</string>
     <string name="ai_model_custom_id">カスタムモデルIDを使用</string>
     <string name="ai_model_price">入力 %1$s / 出力 %2$s（100万トークンあたり）</string>
     <string name="ai_model_free">無料</string>
@@ -967,6 +994,7 @@
     <string name="ai_api_key_optional">任意です。無料モデルはキーなしで利用できます</string>
     <string name="ai_system_prompt_label">システムプロンプト</string>
     <string name="ai_translation_enable">歌詞を翻訳</string>
+    <string name="ai_translation_enable_online_description">元の歌詞の下に、使用言語に翻訳した歌詞を表示します。Metrolistは、歌詞のテキストをオンラインのAIサービスに送信します。</string>
     <string name="ai_translation_mode_literal">翻訳</string>
     <string name="ai_translation_mode_transcribed">文字起こし</string>
     <string name="device_language">デバイスの言語</string>
@@ -1207,6 +1235,8 @@
     <string name="skip">スキップ</string>
     <string name="skipped_duplicate">重複をスキップしました</string>
     <string name="small_album_art">小さいアルバムアート</string>
+    <string name="show_album_art">アルバムアートを表示</string>
+    <string name="show_canvas">キャンバスを表示</string>
     <string name="solid_black">ブラック</string>
     <string name="song_already_in_playlist">「%1$s」はすでにこのプレイリストに含まれています。</string>
     <string name="song_already_in_named_playlist">「%1$s」はすでに「%2$s」に含まれています。</string>
@@ -1255,6 +1285,7 @@
     <string name="theme_mode_light">ライト</string>
     <string name="tv_sign_in_warning">Googleのログインページはリモコンでは操作しづらい場合があります。方向キーで入力欄に移動できない場合は、キーボードやマウスを接続してください。</string>
     <string name="unable_to_load_podcast">ポッドキャストを読み込めませんでした</string>
+    <string name="podcast_unavailable_signed_out">YouTube Musicからこのポッドキャストの情報を取得できませんでした。一部のポッドキャストは、ログインしている場合にのみ読み込めます。</string>
     <string name="unable_to_update_podcast">ポッドキャストを更新できませんでした</string>
     <string name="unavailable">利用不可</string>
     <string name="unknown_artist">不明なアーティスト</string>
@@ -1273,6 +1304,7 @@
     <string name="library_sort_updated">更新日時</string>
     <string name="library_empty">ライブラリは空です</string>
     <string name="library_albums_liked_empty">高評価したアルバムはありません。ライブラリ内の曲のアルバムを表示するには、「ライブラリ」を選択してください。</string>
+    <string name="library_artists_subscribed_empty">フォロー中のアーティストはいません。ライブラリを選択すると、ライブラリ内の曲に含まれるアーティストを確認できます。</string>
     <string name="new_playlist">新しいプレイリスト</string>
     <string name="new_label">新着</string>
     <string name="sort_options">並べ替えオプション</string>
@@ -1374,6 +1406,8 @@
     <string name="podcast_skip_previous_episode">前のエピソードにスキップ</string>
     <string name="seek_feedback_description">%1$s、%2$s</string>
     <string name="gradient">グラデーション</string>
+    <string name="add_to_queue_before_upcoming">追加した曲を優先して再生する</string>
+    <string name="add_to_queue_before_upcoming_desc">キューに追加すると、アルバム・プレイリスト・ラジオの残りの曲より先に再生されます。</string>
     <string name="prevent_duplicate_tracks_in_queue">キュー内のトラック重複を防止</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">すでにキューにあるトラックを追加したとき、古い項目を削除します</string>
     <string name="skip_silence_desc">曲の無音部分を早送りします</string>
@@ -1398,6 +1432,21 @@
     <string name="remember_shuffle_and_repeat_desc">アプリを再起動してもシャッフルとリピートのモードを保持します</string>
     <string name="export_playlist">プレイリストをエクスポート</string>
     <string name="sync_playlist">プレイリストを同期</string>
+    <string name="collaborate">共同作業</string>
+    <string name="collaboration_description">招待リンクから参加した人は誰でも、曲を追加・削除できます。</string>
+    <string name="collaboration_private">このプレイリストは非公開です。他の人を招待するには、限定公開にしてください。リンクを知っている人なら誰でもアクセスできるようになります。</string>
+    <string name="collaboration_owner_only">このプレイリストに他の人を招待できるのは、所有者のみです。</string>
+    <string name="collaboration_people">協力者: %1$s</string>
+    <string name="collaboration_make_unlisted">限定公開にしてリンクを作成</string>
+    <string name="collaboration_create_link">招待リンクを作成</string>
+    <string name="collaboration_unlisted_without_link">プレイリストは限定公開になりましたが、招待リンクを作成できませんでした。プレイリストのリンクを知っている人は誰でもアクセスできます。もう一度お試しいただくか、YouTube Musicでプレイリストを再び非公開にしてください。</string>
+    <string name="collaboration_stop">共同作業を終了</string>
+    <string name="collaboration_stop_description">共同作業者はこのプレイリストを編集できなくなり、招待リンクも無効になります。</string>
+    <string name="collaboration_channel_required">YouTubeでは、チャンネルを作成済みのアカウントでのみプレイリストを限定公開にできます。YouTubeでチャンネルを作成してから、もう一度お試しください。</string>
+    <string name="collaboration_join_title">このプレイリストに参加しますか？</string>
+    <string name="collaboration_join_description">曲の追加や削除ができます。他の共同作業者には、あなたのYouTubeでの名前とプロフィール画像が表示されます。</string>
+    <string name="collaboration_join_sign_in">このプレイリストの編集に招待されています。YouTube Musicにログインしてから、もう一度リンクを開いて参加してください。</string>
+    <string name="collaboration_join">参加</string>
     <string name="export_failed">プレイリストのエクスポートに失敗しました</string>
     <string name="auto_download_on_like">高評価時に自動ダウンロード</string>
     <string name="auto_download_saved_collections">保存したアルバムやプレイリストを自動ダウンロード</string>
