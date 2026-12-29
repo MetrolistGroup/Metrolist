@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">Accueil</string>
     <string name="offline_mode">Hors ligne</string>
+    <string name="offline_mode_desc">Désactiver les données mobiles et l'accès internet de Metrolist.</string>
     <string name="offline_mode_off">Désactivé</string>
     <string name="offline_mode_wifi_only">Wi-Fi uniquement</string>
     <string name="offline_mode_wifi_only_desc">Metrolist se déconnecte lorsque votre appareil utilise les données mobiles.</string>
@@ -362,6 +363,7 @@
     <string name="backup_create_success">Sauvegarde créée</string>
     <string name="backup_create_failed">Impossible de créer une sauvegarde</string>
     <string name="restore_failed">Échec de la restauration de la sauvegarde</string>
+    <string name="restore_credentials_recovering">Attendez que Metrolist récupère vos identifiants enregistrés avant de restaurer une autre sauvegarde.</string>
     <string name="dismiss">Masquer</string>
     <string name="bottom_sheet_pane_title">Panneau inférieur</string>
     <string name="preview">Prévisualisation</string>
@@ -436,6 +438,7 @@
     <string name="track_transition_fade_desc">Effectuez une transition en fondu enchaîné entre le titre en cours et le suivant</string>
     <string name="settings_content_title">Contenu</string>
     <string name="settings_content_description">Langue, flux, découverte</string>
+    <string name="settings_network">Réseau</string>
     <string name="settings_lyrics_description">Récupération et traduction des paroles</string>
     <string name="settings_privacy_security">Confidentialité et sécurité</string>
     <string name="settings_privacy_description">Historique, restrictions relatives aux captures d'écran</string>
@@ -599,17 +602,17 @@
     <string name="lyrics_source_preference">Gérer les sources de paroles</string>
     <string name="lyrics_hide_status_bar_fullscreen">Masquer les commandes multimédia en mode plein écran</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Masquez les commandes multimédia lorsque les paroles sont affichées en plein écran</string>
-    <string name="lyrics_change_on_tap">Appuyer pour changer</string>
+    <string name="lyrics_change_on_tap">Appuyer sur les paroles pour changer</string>
     <string name="lyrics_change_on_tap_desc">Quand l'option est activée, appuyer sur une ligne de paroles déplace la lecture à cet endroit.</string>
     <string name="lyrics_auto_scroll">Défilement automatique</string>
     <string name="lyrics_auto_scroll_desc">Les paroles synchronisées défilent automatiquement avec la lecture</string>
     <string name="lyrics_show_on_player">Afficher dans le lecteur</string>
-    <string name="lyrics_show_on_player_desc">Affiche les paroles une ligne à la fois dans le lecteur</string>
+    <string name="lyrics_show_on_player_desc">Afficher la ligne de paroles en cours dans le lecteur</string>
     <string name="lyrics_active_line_above_artwork">Paroles au-dessus de la pochette</string>
-    <string name="lyrics_active_line_above_artwork_desc">Affichez la ligne de paroles en cours au-dessus de la pochette de l'album plutôt qu'en dessous</string>
+    <string name="lyrics_active_line_above_artwork_desc">Afficher la ligne de paroles en cours au-dessus de la pochette de l'album plutôt qu'en dessous</string>
     <string name="lyrics_display">Affichage</string>
     <string name="lyrics_accessibility">Accessibilité</string>
-    <string name="lyrics_active_by_real_timing">Mettre en surbrillance les paroles en fonction de leur horodatage</string>
+    <string name="lyrics_active_by_real_timing">Mettre en surbrillance les paroles en fonction de leurs horodatages</string>
     <string name="lyrics_active_by_real_timing_description">Met en surbrillance chaque ligne uniquement pendant sa propre durée, même lorsque les lignes se chevauchent</string>
     <string name="lyrics_progressive_blur">Flou progressif des paroles</string>
     <string name="lyrics_progressive_blur_description">Ajoute un effet de flou progressif aux paroles suivant et précédent la ligne en cours de lecture</string>
@@ -697,7 +700,7 @@
     </plurals>
     <string name="spotify_login_page_failed">Échec du chargement de la page de connexion à Spotify : %1$s</string>
     <string name="import_playlist">Importer une playlist</string>
-    <string name="playlist_url">URL ou ID de playlist</string>
+    <string name="playlist_url">URL ou ID de la playlist</string>
     <string name="playlist_name">Nom de la playlist</string>
     <string name="load_playlist">Charger une playlist</string>
     <string name="local_playlist">Playlist locale</string>
@@ -816,6 +819,8 @@
     <string name="hide_podcasts_desc">Masquez les podcasts et les épisodes lors de la navigation, de la recherche et de la lecture</string>
     <string name="hide_playlist_recommendations">Masquer les suggestions dans les playlists</string>
     <string name="hide_playlist_recommendations_desc">Masque les suggestions de titres en bas des playlists</string>
+    <string name="hide_home_genre_chips">Masquer les puces de genres de la page d'accueil</string>
+    <string name="hide_home_genre_chips_desc">Masquer la rangée de puces de genres et d'ambiances en haut de l'écran d'accueil</string>
     <string name="hide_short_songs">Masquer les titres courts</string>
     <string name="hide_short_songs_desc">Masquez les extraits, les « Shorts » audio et les autres titres dont la durée est inférieure à celle définie</string>
     <string name="minimum_song_duration">Durée minimale des titres</string>
@@ -2173,6 +2178,7 @@
     <string name="more_options_for">Plus d'options pour %1$s</string>
     <string name="keyboard_shortcuts_sheet">Liste des raccourcis clavier</string>
     <string name="keyboard_shortcuts">Raccourcis clavier</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">Appuyez sur %1$s + ` ou Échap pour quitter</string>
     <string name="search_shortcuts">Recherche dans les raccourcis…</string>
     <string name="no_shortcuts_matching">Aucun raccourci correspondant à %1$s</string>
