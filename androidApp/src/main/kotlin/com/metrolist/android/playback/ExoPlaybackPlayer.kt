@@ -409,7 +409,7 @@ internal fun effectivePlaybackVolume(
 @OptIn(ExperimentalSabrApi::class)
 class ExoPlaybackPlayer(
     context: Context,
-    private val onPlaybackCommand: () -> Unit = {},
+    private val onPlaybackCommand: (Boolean) -> Unit = {},
     private val onAudioFocusLost: () -> Unit = {},
     private val isVideoTransitionPending: () -> Boolean = { false },
     private val isCasting: () -> Boolean = { false },
@@ -1314,7 +1314,7 @@ class ExoPlaybackPlayer(
         resource: PlaybackResource,
         startPlaying: Boolean,
     ) {
-        onPlaybackCommand()
+        onPlaybackCommand(true)
         requestCounter++
         outputRecoveryState = outputRecoveryState.cancelUserRecovery()
         playbackTransitions.clear()
@@ -1372,7 +1372,7 @@ class ExoPlaybackPlayer(
     }
 
     override fun pause() {
-        onPlaybackCommand()
+        onPlaybackCommand(true)
         logCommand("pause")
         finishFadingOut()
         exo.pause()
@@ -1381,7 +1381,7 @@ class ExoPlaybackPlayer(
     }
 
     override fun resume() {
-        onPlaybackCommand()
+        onPlaybackCommand(true)
         logCommand("resume")
         if (currentResource == null && retryPendingQueuePlayback()) return
         if (currentSong.value?.isLive == true) {
@@ -1395,7 +1395,7 @@ class ExoPlaybackPlayer(
     }
 
     override fun stop() {
-        onPlaybackCommand()
+        onPlaybackCommand(true)
         outputRecoveryState = outputRecoveryState.cancelUserRecovery()
         controllerClock = null
         displayVolumeState.value = _volume.value
@@ -1448,7 +1448,8 @@ class ExoPlaybackPlayer(
         source: PlaybackSeekSource,
     ) {
         if (currentSong.value?.isLive == true) return
-        onPlaybackCommand()
+        // Restoring the saved queue is not a user transport command.
+        onPlaybackCommand(source.name != "queue_restore")
         finishFadingOut()
         if (nextStarted) cancelNextInternal()
         val target = position.coerceAtLeast(0L)

@@ -403,6 +403,8 @@ class MusicService :
     private val roomForegroundOwner = RoomForegroundOwner()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var headsetClickCount = 0
+    private var headsetClickGeneration = 0L
+    private var headsetResumeJob: Job? = null
     private val headsetClickRunnable = Runnable { dispatchHeadsetClick() }
     private var mediaNotificationProvider: PromotedMediaNotificationProvider? = null
     private var foregroundStartCleanupJob: Job? = null
@@ -1081,8 +1083,8 @@ class MusicService :
         player.setTempoPitch(speed, pitch)
     }
 
-    internal fun onPlaybackCommand() {
-        playbackCommandEvents.update { it + 1 }
+    internal fun onPlaybackCommand(isUserCommand: Boolean = true) {
+        if (isUserCommand) playbackCommandEvents.update { it + 1 }
         playbackBenchmark.cancel()
         pauseOnMute.cancelResume()
     }
@@ -4241,12 +4243,12 @@ class MusicService :
         val keyEvent = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
         val isHeadsetClick = keyEvent.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
         if (!isHeadsetClick) {
-            if (keyEvent.action == KeyEvent.ACTION_DOWN) flushHeadsetClick()
+            if (keyEvent.action == KeyEvent.ACTION_DOWN) clearHeadsetClick()
             return false
         }
         // Media notification buttons also arrive as media button events. Keep them on Media3's path.
         if (session.isMediaNotificationController(controllerInfo)) {
-            flushHeadsetClick()
+            clearHeadsetClick()
             return false
         }
         if (keyEvent.action != KeyEvent.ACTION_DOWN) return true
@@ -4254,24 +4256,32 @@ class MusicService :
             clearHeadsetClick()
             return true
         }
+        // A newer user command invalidates a pending headset gesture.
+        val generation = playbackCommandGeneration
+        if (headsetClickCount > 0 && headsetClickGeneration != generation) clearHeadsetClick()
+        if (headsetClickCount == 0) {
+            headsetClickGeneration = generation
+            headsetResumeJob?.cancel()
+            headsetResumeJob = null
+        }
         headsetClickCount = (headsetClickCount + 1).coerceAtMost(3)
         mainHandler.removeCallbacks(headsetClickRunnable)
         mainHandler.postDelayed(headsetClickRunnable, ViewConfiguration.getDoubleTapTimeout().toLong())
         return true
     }
 
-    private fun flushHeadsetClick() {
-        if (headsetClickCount == 0) return
-        mainHandler.removeCallbacks(headsetClickRunnable)
-        dispatchHeadsetClick()
-    }
-
     private fun clearHeadsetClick() {
         headsetClickCount = 0
         mainHandler.removeCallbacks(headsetClickRunnable)
+        headsetResumeJob?.cancel()
+        headsetResumeJob = null
     }
 
     private fun dispatchHeadsetClick() {
+        if (headsetClickGeneration != playbackCommandGeneration) {
+            headsetClickCount = 0
+            return
+        }
         val clickCount = headsetClickCount
         headsetClickCount = 0
         val mediaPlayer = media3Player ?: return
@@ -4281,11 +4291,21 @@ class MusicService :
                     mediaPlayer.pause()
                 } else {
                     // A click can arrive before the saved queue is restored or while the service is in the background.
-                    serviceScope.launch {
-                        awaitPlaybackRestore()
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && !promotePlaybackToForeground()) return@launch
-                        media3Player?.play()
-                    }
+                    val generation = playbackCommandGeneration
+                    headsetResumeJob =
+                        serviceScope.launch {
+                            awaitPlaybackRestore()
+                            if (generation != playbackCommandGeneration) return@launch
+                            val target = media3Player ?: return@launch
+                            // Promotion only works for a prepared player. An idle restored player is prepared by play().
+                            val needsPromotion =
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+                                    player.currentPlaybackResource.value != null &&
+                                    player.playbackStateFlow.value != Player.STATE_IDLE
+                            if (needsPromotion && !promotePlaybackToForeground()) return@launch
+                            if (generation != playbackCommandGeneration) return@launch
+                            target.play()
+                        }
                 }
             }
 
