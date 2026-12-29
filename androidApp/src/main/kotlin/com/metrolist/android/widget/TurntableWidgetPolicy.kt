@@ -24,6 +24,10 @@ internal fun expressivePlayPadding(contentSize: Int): Float = expressiveRowHeigh
 internal fun expressiveButtonSize(
     contentSize: Int,
     buttons: Int,
-): Float = minOf(expressiveRowHeight(contentSize), contentSize.toFloat() / buttons.coerceAtLeast(1))
+    groups: Int,
+): Float {
+    val available = contentSize - BUTTON_GAP_DP * (groups - 1).coerceAtLeast(0)
+    return minOf(expressiveRowHeight(contentSize), available.coerceAtLeast(0).toFloat() / buttons.coerceAtLeast(1))
+}
 
 internal fun expressiveButtonPadding(buttonSize: Float): Float = buttonSize * (1f - 28f / 72f) / 2f

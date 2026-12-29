@@ -259,8 +259,8 @@ struct WidgetLayout: Decodable {
     var showsProgress: Bool { !hidden.contains("PROGRESS") }
     var showsTimes: Bool { showsProgress && !hidden.contains("TIMES") }
 
-    fileprivate init(_ groups: [[String]]) {
-        small = groups
+    fileprivate init(_ groups: [[String]], compact: [[String]]? = nil) {
+        small = compact ?? groups
         medium = groups
         large = groups
         hidden = []
@@ -283,10 +283,10 @@ struct WidgetLayouts: Decodable {
     }
 
     private static let initial = WidgetLayouts(
-        music: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]]),
+        music: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"], ["LIKE"]], compact: [["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]]),
         expressive: WidgetLayout([["PREVIOUS"], ["NEXT"]]),
         turntable: WidgetLayout([["PREVIOUS", "NEXT"], ["PLAY_PAUSE"], ["LIKE"], []]),
-        playlists: WidgetLayout([["PLAY_PAUSE"]])
+        playlists: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]], compact: [["PLAY_PAUSE"]])
     )
 
     static func load() -> WidgetLayouts {

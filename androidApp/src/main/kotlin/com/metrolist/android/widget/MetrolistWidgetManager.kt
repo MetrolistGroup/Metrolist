@@ -76,7 +76,7 @@ class MetrolistWidgetManager(
     internal val hasProgressWidgets = progressDemand.asStateFlow()
     private var publishedPlayback: Pair<String?, Long>? = null
     private val progressBuckets = mutableMapOf<Int, Long>()
-    private val musicWidgetViews = mutableMapOf<Int, MusicWidgetRemoteViews>()
+    private val musicWidgetViews = mutableMapOf<Int, PlaybackWidgetRemoteViews>()
 
     @Volatile
     private var lastControls = WidgetControls()
@@ -97,6 +97,7 @@ class MetrolistWidgetManager(
 
     /** Changes whenever the widgets show something new, so previews can follow them. */
     internal val revision = mutableRevision.asStateFlow()
+    internal val previewCount = mutableRevision.subscriptionCount
 
     private suspend fun publishWidgets(block: suspend () -> Unit) = updateMutex.withLock { withContext(Dispatchers.IO) { block() } }
 
@@ -130,7 +131,10 @@ class MetrolistWidgetManager(
         val ids = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
         progressBuckets.keys.retainAll(ids.toSet())
         musicWidgetViews.keys.retainAll(ids.toSet())
-        lastWidgetState = lastWidgetState.copy(duration = duration, currentPosition = position)
+        if (lastWidgetState.duration != duration || lastWidgetState.currentPosition != position) {
+            lastWidgetState = lastWidgetState.copy(duration = duration, currentPosition = position)
+            mutableRevision.value++
+        }
         val bucket = position.coerceAtLeast(0L) / 1000L
         ids.forEach { id ->
             val previous = progressBuckets[id] ?: return@forEach
@@ -393,7 +397,7 @@ class MetrolistWidgetManager(
         albumArt: Bitmap?,
         controls: WidgetControls,
         schemes: WidgetColorSchemes,
-    ): MusicWidgetRemoteViews {
+    ): PlaybackWidgetRemoteViews {
         val groups = Settings.shared.widgetLayout(WidgetKind.MUSIC).groups
 
         fun create(
@@ -497,9 +501,9 @@ class MetrolistWidgetManager(
     private fun remoteViewsForSizes(
         options: Bundle,
         create: (Int, Int) -> RemoteViews,
-    ): MusicWidgetRemoteViews {
+    ): PlaybackWidgetRemoteViews {
         val sizes = appWidgetSizes(options)
-        return MusicWidgetRemoteViews(
+        return PlaybackWidgetRemoteViews(
             context,
             sizes,
             sizes.map { (width, height) -> create(width, height) },
@@ -687,7 +691,7 @@ class MetrolistWidgetManager(
             createExpressiveRemoteViews(pillArt.takeIf { layout.shows(WidgetContent.ARTWORK) }, controls, schemes).apply {
                 applySquarePadding(width, height)
                 val density = context.resources.displayMetrics.density
-                val buttonSize = expressiveButtonSize(contentSize, groups.sumOf { it.size })
+                val buttonSize = expressiveButtonSize(contentSize, groups.sumOf { it.size }, groups.size)
                 val playPx = (expressivePlayPadding(contentSize) * density).roundToInt()
                 setViewPadding(R.id.widget_play_pause, playPx, playPx, playPx, playPx)
                 bindWidgetButtons(
@@ -791,15 +795,22 @@ class MetrolistWidgetManager(
         width: Int,
         height: Int,
     ): RemoteViews =
-        updateMutex.withLock {
-            withContext(Dispatchers.IO) {
-                val playing = MusicService.isRunning && lastControls.canLike
-                val state = if (playing) lastWidgetState else sampleWidgetState()
-                val controls = if (playing) lastControls else sampleControls
-                val options = widgetOptions(width, height)
-                if (kind == WidgetKind.PLAYLISTS) {
-                    return@withContext playlistWidgetManager.createPreview(options, state, controls)
+        withContext(Dispatchers.IO) {
+            val options = widgetOptions(width, height)
+            val (state, controls) =
+                updateMutex.withLock {
+                    if (MusicService.isRunning &&
+                        lastControls.canLike
+                    ) {
+                        lastWidgetState to lastControls
+                    } else {
+                        sampleWidgetState() to sampleControls
+                    }
                 }
+            if (kind == WidgetKind.PLAYLISTS) {
+                return@withContext playlistWidgetManager.createPreview(options, state, controls)
+            }
+            updateMutex.withLock {
                 val albumArt = getCachedAlbumArt(state.artworkUri)
                 val schemes = resolveSchemesForArtwork(albumArt)
                 when (kind) {

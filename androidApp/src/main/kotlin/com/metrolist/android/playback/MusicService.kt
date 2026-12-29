@@ -3533,8 +3533,12 @@ class MusicService :
                 val session = media3Player
                 Triple(session?.isPlaying == true, session?.playbackState == Player.STATE_READY, player.currentSong.value != null)
             }
+        val demand =
+            combine(widgetManager.hasProgressWidgets, widgetManager.previewCount) { installed, previews ->
+                installed || previews > 0
+            }.distinctUntilChanged().onEach { if (it) updateWidgetProgressNow() }
         val active =
-            combine(playback, interactive, widgetManager.hasProgressWidgets) { (playing, ready, hasSong), screenOn, hasWidget ->
+            combine(playback, interactive, demand) { (playing, ready, hasSong), screenOn, hasWidget ->
                 shouldSampleWidgetProgress(playing, ready, hasSong, widgetDuration(), screenOn, hasWidget)
             }
         serviceScope.launch {
@@ -3564,7 +3568,7 @@ class MusicService :
     }
 
     private suspend fun updateWidgetProgress() {
-        if (!widgetManager.hasProgressWidgets.value) return
+        if (!widgetManager.hasProgressWidgets.value && widgetManager.previewCount.value == 0) return
         val song = player.currentSong.value ?: return
         val duration = widgetDuration()
         if (duration <= 0) return

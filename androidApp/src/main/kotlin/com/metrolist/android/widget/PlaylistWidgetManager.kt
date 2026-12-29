@@ -94,6 +94,7 @@ class PlaylistWidgetManager(
     private var lastControls = WidgetControls()
 
     private val updateMutex = Mutex()
+    private val progressViews = mutableMapOf<Int, PlaybackWidgetRemoteViews>()
     private val progressBuckets = mutableMapOf<Int, Long>()
 
     private var observation: Job? = null
@@ -173,13 +174,9 @@ class PlaylistWidgetManager(
         val bucket = position.coerceAtLeast(0L) / 1000L
         ids.forEach { id ->
             if (progressBuckets[id] == null || progressBuckets[id] == bucket) return@forEach
-            val options = manager.getAppWidgetOptions(id)
-            if (options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP) return@forEach
-            val views =
-                RemoteViews(context.packageName, R.layout.widget_playlist).apply {
-                    setWidgetProgress(playlistWidgetProgressIds, duration, position)
-                }
-            manager.partiallyUpdateAppWidget(id, views)
+            val snapshot = progressViews[id] ?: return@forEach
+            if (snapshot.sizes != appWidgetSizes(manager.getAppWidgetOptions(id))) return@forEach
+            manager.updateAppWidget(id, snapshot.create(duration, position))
             progressBuckets[id] = bucket
         }
     }
@@ -201,6 +198,8 @@ class PlaylistWidgetManager(
             val appWidgetManager = getAppWidgetManager() ?: return@withLock
             val widgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
             updateObservation()
+            progressViews.keys.retainAll(widgetIds.toSet())
+            progressBuckets.keys.retainAll(widgetIds.toSet())
             if (widgetIds.isEmpty()) return@withLock
             val (state, controls) = synchronized(this) { lastWidgetState to lastControls }
             val picks = quickPickSnapshot
@@ -222,10 +221,14 @@ class PlaylistWidgetManager(
                     )
                 synchronized(this) {
                     if (lastWidgetState === state && quickPickSnapshot === picks) {
-                        appWidgetManager.updateAppWidget(widgetId, views)
-                        if (state.duration > 0) {
+                        appWidgetManager.updateAppWidget(widgetId, views.create())
+                        if (state.duration > 0 && views.sizes.minOf { it.first } >= PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP &&
+                            Settings.shared.widgetLayout(WidgetKind.PLAYLISTS).shows(WidgetContent.PROGRESS)
+                        ) {
+                            progressViews[widgetId] = views
                             progressBuckets[widgetId] = state.currentPosition.coerceAtLeast(0L) / 1000L
                         } else {
+                            progressViews.remove(widgetId)
                             progressBuckets.remove(widgetId)
                         }
                     }
@@ -244,7 +247,7 @@ class PlaylistWidgetManager(
         currentPosition: Long,
         quickPicks: List<QuickPick>,
         schemes: WidgetColorSchemes,
-    ): RemoteViews {
+    ): PlaybackWidgetRemoteViews {
         val layout = Settings.shared.widgetLayout(WidgetKind.PLAYLISTS)
         val showArtwork = layout.shows(WidgetContent.ARTWORK)
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
@@ -280,20 +283,25 @@ class PlaylistWidgetManager(
 
         views.setOnClickPendingIntent(android.R.id.background, getOpenAppIntent())
         views.setOnClickPendingIntent(R.id.widget_playlist_album_art, getOpenAppIntent())
-        views.bindWidgetButtons(
-            context,
-            R.id.widget_playlist_controls,
-            layout.groups.fitting(WidgetButtonSize.MEDIUM.slots(width - if (showArtwork) 104 else 40)),
-            controls,
-            schemes,
-            WidgetButtonSize.MEDIUM,
-            WidgetButtonColors.Secondary,
-        )
         bindQuickPicks(views, options, quickPicks, schemes)
-        return views
+        val sizes = appWidgetSizes(options)
+        val layouts =
+            sizes.map { (availableWidth, _) ->
+                views.copyRemoteViews().apply {
+                    bindWidgetButtons(
+                        context,
+                        R.id.widget_playlist_controls,
+                        layout.groups.fitting(WidgetButtonSize.MEDIUM.slots(availableWidth - if (showArtwork) 104 else 40)),
+                        controls,
+                        schemes,
+                        WidgetButtonSize.MEDIUM,
+                        WidgetButtonColors.Secondary,
+                    )
+                }
+            }
+        return PlaybackWidgetRemoteViews(context, sizes, layouts, hasExactAppWidgetSizes(options))
     }
 
-    /** Renders the widget for the settings preview, which has no placed widget to observe quick picks for. */
     internal suspend fun createPreview(
         options: Bundle,
         state: WidgetState,
@@ -302,7 +310,8 @@ class PlaylistWidgetManager(
         val source =
             quickPickSnapshot
                 ?: database.widgetQuickPickSource(flowOf(quickPickCapacity(options)), ::needsTopWidgetSong).first()
-        return updateMutex.withLock {
+        // Preview artwork must never hold the installed widgets' lock or mutate their bitmap cache.
+        return with(PlaylistWidgetManager(context, database, applicationScope, imageLoader)) {
             val albumArt = getCachedAlbumArt(state.artworkUri)
             createRemoteViews(
                 options = options,
@@ -314,7 +323,7 @@ class PlaylistWidgetManager(
                 currentPosition = state.currentPosition,
                 quickPicks = buildQuickPicks(source),
                 schemes = resolveSchemes(albumArt),
-            )
+            ).create()
         }
     }
 
@@ -345,7 +354,7 @@ class PlaylistWidgetManager(
         controls: WidgetControls,
         quickPicks: List<QuickPick>,
         schemes: WidgetColorSchemes,
-    ): RemoteViews {
+    ): PlaybackWidgetRemoteViews {
         val sizes = appWidgetSizes(options)
         val artwork = albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon()
         val currentScheme = schemes.current(context)
@@ -372,7 +381,7 @@ class PlaylistWidgetManager(
                     schemes,
                 )
             }
-        return sizedRemoteViews(sizes, views, hasExactAppWidgetSizes(options))
+        return PlaybackWidgetRemoteViews(context, sizes, views, hasExactAppWidgetSizes(options))
     }
 
     private fun createCompactRemoteViews(

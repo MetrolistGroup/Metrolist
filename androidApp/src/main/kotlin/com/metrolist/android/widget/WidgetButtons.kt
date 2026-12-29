@@ -14,7 +14,7 @@ import com.metrolist.android.R
 import com.metrolist.shared.widget.WidgetControl
 import com.metrolist.shared.widget.WidgetControlGroups
 
-private const val BUTTON_GAP_DP = 6
+internal const val BUTTON_GAP_DP = 6
 private const val WIDE_PLAY_UNIT_DP = 44
 private const val DISABLED_ALPHA = 97
 

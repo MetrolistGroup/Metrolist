@@ -450,16 +450,23 @@ struct ExpressivePlayerWidgetView: View {
                 }
                 .clipShape(Capsule())
             }
-            HStack(spacing: 8) {
-                ForEach(Array(entry.layouts.expressive.groups(family).enumerated()), id: \.offset) { _, group in
-                    HStack(spacing: 0) {
-                        ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
-                    }
-                    .background {
-                        if group.count > 1 {
-                            // As tall as the scalloped buttons beside it.
-                            Capsule().fill(theme.secondaryContainer)
-                                .aspectRatio(CGFloat(group.count), contentMode: .fit)
+            GeometryReader { proxy in
+                let groups = entry.layouts.expressive.groups(family)
+                let gaps = CGFloat(max(0, groups.count - 1)) * 8
+                let count = groups.reduce(0) { $0 + $1.count }
+                let unit = max(0, proxy.size.width - gaps) / CGFloat(max(1, count))
+                HStack(spacing: 8) {
+                    ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                        HStack(spacing: 0) {
+                            ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
+                        }
+                        .frame(width: unit * CGFloat(group.count))
+                        .background {
+                            if group.count > 1 {
+                                // As tall as the scalloped buttons beside it.
+                                Capsule().fill(theme.secondaryContainer)
+                                    .aspectRatio(CGFloat(group.count), contentMode: .fit)
+                            }
                         }
                     }
                 }
