@@ -767,6 +767,7 @@
     <string name="backup_create_failed">Couldn\u0027t create backup</string>
     <!-- Translators: Error message about restore in the Backup & Restore. -->
     <string name="restore_failed">Failed to restore backup</string>
+    <string name="restore_credentials_recovering">Wait for Metrolist to recover your saved logins before restoring another backup.</string>
 
     <!-- Translators: Imperative action label for dismiss in the playlist import and integration settings. -->
     <string name="dismiss">Dismiss</string>
@@ -4000,6 +4001,7 @@
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
+    <string name="account_windows_restore_pending">Metrolist is retrying your saved logins. If Windows still cannot decrypt them when you sign in again, Metrolist will back them up and start a new file.</string>
     <string name="account_keyring_required">Unlock your system keyring to restore your account.</string>
     <string name="account_linux_keyring_required">To restore your account, install secret-tool (libsecret) and unlock your keyring.</string>
     <!-- Translators: Account menu message after the user closed the prompt to unlock or create the system keyring. -->

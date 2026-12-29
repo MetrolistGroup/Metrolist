@@ -2,6 +2,7 @@ package com.metrolist.desktop.backup
 
 import androidx.room3.Room
 import com.metrolist.desktop.history.HistoryRepository
+import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.utils.windowsDelayedRestartCommand
@@ -31,11 +32,18 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.backup_create_failed
+import com.metrolist.shared.generated.resources.restore_credentials_recovering
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.recoverDesktopCredentials
+import com.metrolist.shared.settings.refreshRecoveredDesktopCredentials
+import com.metrolist.shared.settings.restoreDesktopCredentials
+import com.metrolist.shared.settings.withoutDesktopSecrets
 import com.metrolist.shared.state.restoreDatabaseLikes
+import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -49,7 +57,10 @@ import java.io.FileOutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.PosixFilePermission
 import java.sql.Connection
 import java.sql.DriverManager
@@ -67,7 +78,20 @@ object DesktopBackupRestoreManager {
     internal var restoreDirOverride: File? = null
     internal val backupLock = ReentrantLock()
     private val databaseFile get() = databaseFileOverride ?: File(XdgUtils.getXdgDataHome(), "metrolist/metrolist.db")
-    private val restoreDir get() = restoreDirOverride ?: File(XdgUtils.getXdgStateHome(), "metrolist/pending-restore")
+
+    // Both imported settings and the rollback snapshot can contain credentials.
+    private val restoreDir get() = restoreDirOverride ?: restoreDirectory(XdgUtils.getSystemXdgStateHome(), PortableMode.id)
+
+    internal fun restoreDirectory(
+        systemStateHome: File,
+        portableId: String?,
+    ): File {
+        val state = File(systemStateHome, "metrolist")
+        val profile = if (portableId == null) state else File(state, "portable-$portableId")
+        return File(profile, "pending-restore")
+    }
+
+    private val credentialRollback get() = File(restoreDir, "credential-rollback.json")
 
     fun backup(destination: File): Result<Unit> =
         backupLock.withLock {
@@ -129,6 +153,7 @@ object DesktopBackupRestoreManager {
         arm: Boolean,
     ): Result<Unit> =
         runCatching {
+            check(Files.notExists(credentialRollback.toPath())) { runBlocking { getString(Res.string.restore_credentials_recovering) } }
             val manifest = preflightManifest(source)
             restoreDir.parentFile?.let { check(it.mkdirs() || it.isDirectory) { "Could not create restore directory" } }
             restoreDir.deleteRecursively()
@@ -207,32 +232,153 @@ object DesktopBackupRestoreManager {
                 prepareStagedDatabase(staged, manifest)
             }
             if (arm) markRestoreReady()
-        }.onFailure { restoreDir.deleteRecursively() }
+        }.onFailure {
+            if (Files.notExists(credentialRollback.toPath())) restoreDir.deleteRecursively()
+        }
 
     fun applyPendingRestore(settings: Settings): Boolean =
-        applyPendingRestore(settings) { verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile)) }
+        applyPendingRestore(settings, portableRoot = PortableMode.directory) {
+            verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile))
+        }
+
+    private fun legacyPortableRestore(root: File): Path? {
+        val legacy = root.toPath().resolve("state/metrolist/pending-restore")
+        // Never follow a link or junction from portable media into another directory.
+        for (path in listOf(root.toPath(), legacy.parent.parent, legacy.parent, legacy)) {
+            if (Files.notExists(path, NOFOLLOW_LINKS)) return null
+            val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
+            if (!attributes.isDirectory || attributes.isOther) return null
+        }
+        return legacy
+    }
+
+    private fun discardLegacyPortableRestore(
+        legacy: Path,
+        keepMarkers: Boolean,
+    ) {
+        val stagedFiles =
+            setOf(
+                BACKUP_SETTINGS_ENTRY,
+                LEGACY_SETTINGS_ENTRY,
+                ArtistNameAliases.BACKUP_FILENAME,
+                "previous-settings.json",
+                "credential-rollback.json",
+                MARKER,
+                "installation-started",
+                "database-preserved",
+                BACKUP_DATABASE_ENTRY,
+                "$BACKUP_DATABASE_ENTRY-wal",
+                "$BACKUP_DATABASE_ENTRY-shm",
+                "$BACKUP_DATABASE_ENTRY-journal",
+                "converted-$BACKUP_DATABASE_ENTRY",
+            )
+        // A locked file must not prevent removing the remaining credentials.
+        var failed = false
+        Files.newDirectoryStream(legacy).use { entries ->
+            for (entry in entries) {
+                val name = entry.fileName.toString()
+                if (keepMarkers && (name == MARKER || name == "database-preserved")) continue
+                val temporary = name.startsWith(".previous-settings.") && name.endsWith(".tmp")
+                if (name !in stagedFiles && !temporary) continue
+                if (!entry.toFile().delete()) failed = true
+            }
+        }
+        check(!failed) { "Could not delete all staged restore files" }
+        if (!keepMarkers) legacy.toFile().delete()
+    }
+
+    private fun recoverPortableDatabase(
+        legacy: Path?,
+        portableMarker: File?,
+    ) {
+        val original = File(databaseFile.path + ".restore-backup")
+        val preserved = portableMarker?.takeUnless { Files.notExists(it.toPath(), NOFOLLOW_LINKS) }
+        if (preserved == null && Files.notExists(original.toPath(), NOFOLLOW_LINKS)) return
+        val legacyPreserved =
+            legacy != null &&
+                listOf(MARKER, "database-preserved").all { name ->
+                    val marker = legacy.resolve(name)
+                    !Files.notExists(marker, NOFOLLOW_LINKS) &&
+                        Files.readAttributes(marker, BasicFileAttributes::class.java, NOFOLLOW_LINKS).isRegularFile
+                }
+        val promoted = preserved != null || legacyPreserved
+        // Without a preservation marker, only recover a database missing after a drive move.
+        if (!promoted && !Files.notExists(databaseFile.toPath())) return
+        check(Files.isRegularFile(original.toPath(), NOFOLLOW_LINKS)) { "Missing original database for interrupted restore" }
+        for (suffix in listOf("-wal", "-shm")) {
+            val current = File(databaseFile.path + suffix)
+            val backup = File(original.path + suffix)
+            if (Files.notExists(backup.toPath(), NOFOLLOW_LINKS)) {
+                if (promoted) Files.deleteIfExists(current.toPath())
+            } else {
+                check(Files.isRegularFile(backup.toPath(), NOFOLLOW_LINKS)) { "Invalid database sidecar for interrupted restore" }
+                Files.copy(backup.toPath(), current.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+        if (preserved != null) {
+            // A second profile can finish rollback. Keep the original until the shared marker is retired.
+            val staged = File(databaseFile.path + ".restore-staged")
+            Files.copy(original.toPath(), staged.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            atomicMove(staged, databaseFile)
+            Files.delete(preserved.toPath())
+        } else {
+            atomicMove(original, databaseFile)
+        }
+    }
+
+    private fun credentialsReadyForRestore(settings: Settings): Boolean {
+        if (!OsUtil.isWindows || !settings.credentialsPending) return true
+        if (recoverDesktopCredentials() == true) refreshRecoveredDesktopCredentials()
+        return !settings.credentialsPending
+    }
 
     internal fun applyPendingRestore(
         settings: Settings,
+        credentialsReady: (Settings) -> Boolean = ::credentialsReadyForRestore,
+        portableRoot: File? = null,
         verifyRestored: () -> List<SongItem>,
     ): Boolean {
-        if (!File(restoreDir, MARKER).exists()) {
-            if (databaseFile.exists()) cleanupDatabaseRecoveryFiles()
+        val rollbackPending = !Files.notExists(credentialRollback.toPath())
+        val readyMarker = File(restoreDir, MARKER)
+        val restorePending = readyMarker.exists()
+        val legacy = portableRoot?.let(::legacyPortableRestore)
+        // Only the database recovery marker follows a portable drive. Settings stay in the initiating profile.
+        val portableMarker = portableRoot?.let { File(databaseFile.path + ".restore-preserved") }
+        val preservedMarker = portableMarker ?: File(restoreDir, "database-preserved")
+        val installationMarker = File(restoreDir, "installation-started")
+        var recoveryPending = !restorePending || (portableMarker != null && (rollbackPending || !installationMarker.exists()))
+        try {
+            if (recoveryPending) {
+                recoverPortableDatabase(legacy, portableMarker)
+                if (databaseFile.exists()) cleanupDatabaseRecoveryFiles()
+            }
+            recoveryPending = false
+        } finally {
+            // Database recovery needs the markers, never the old profile's credentials.
+            if (legacy != null) {
+                runCatching { discardLegacyPortableRestore(legacy, keepMarkers = recoveryPending) }
+                    .onFailure { AppLogger.warning("Backup", "Could not clear the old portable restore. Will retry at next startup.", it) }
+            }
+        }
+        if (rollbackPending) {
+            val snapshot = json.decodeFromString(PortableSettings.serializer(), credentialRollback.readText())
+            finishRollback(settings, snapshot)
             return false
         }
+        if (!restorePending) return false
         val restoredSettings =
             File(restoreDir, BACKUP_SETTINGS_ENTRY).takeIf(File::exists)?.let {
                 json.decodeFromString(PortableSettings.serializer(), it.readText())
             }
         val settingsSnapshot = File(restoreDir, "previous-settings.json")
-        val preservedMarker = File(restoreDir, "database-preserved")
-        val installationMarker = File(restoreDir, "installation-started")
         val previousDatabase = File(databaseFile.path + ".restore-backup")
         val previousWal = File(databaseFile.path + ".restore-backup-wal")
         val previousShm = File(databaseFile.path + ".restore-backup-shm")
         val installationStarted =
             installationMarker.exists() || preservedMarker.exists() ||
                 listOf(previousDatabase, previousWal, previousShm, File(databaseFile.path + ".restore-staged")).any(File::exists)
+        val ready = credentialsReady(settings)
+        if (!ready && !installationStarted) return false
         val savedSettings =
             try {
                 settingsSnapshot.takeIf(File::exists)?.let { json.decodeFromString(PortableSettings.serializer(), it.readText()) }
@@ -266,11 +412,33 @@ object DesktopBackupRestoreManager {
                     }
                 }
             }
-        installationMarker.writeText("1")
         val interrupted = previousDatabase.exists()
         val hadDatabase = interrupted || databaseFile.exists()
         val hadWal = previousWal.exists() || (!preservedMarker.exists() && File(databaseFile.path + "-wal").exists())
         val hadShm = previousShm.exists() || (!preservedMarker.exists() && File(databaseFile.path + "-shm").exists())
+        // Another profile may already have rolled back and updated the live library.
+        val recoveredElsewhere =
+            portableMarker != null && installationMarker.exists() && File(restoreDir, BACKUP_DATABASE_ENTRY).exists() &&
+                !preservedMarker.exists() && !interrupted && databaseFile.exists()
+        if (recoveredElsewhere && ready) {
+            settings.restoreBackupSettingsSnapshot(previousSettings)
+            Files.deleteIfExists(readyMarker.toPath())
+            restoreDir.deleteRecursively()
+            return false
+        }
+        if (!ready) {
+            // Never open a promoted database with the original account or leave the app in a startup loop.
+            if (preservedMarker.exists()) check(interrupted) { "Missing original database for interrupted restore" }
+            if (interrupted || previousWal.exists() || previousShm.exists()) {
+                restoreDatabaseFiles(previousDatabase, previousWal, previousShm, hadDatabase, hadWal, hadShm, preservedMarker.exists())
+            }
+            portableMarker?.let { Files.deleteIfExists(it.toPath()) }
+            settings.restoreBackupSettingsSnapshot(previousSettings.withoutDesktopSecrets())
+            atomicMove(settingsSnapshot, credentialRollback)
+            finishRollback(settings, previousSettings)
+            return false
+        }
+        installationMarker.writeText("1")
         var databasePreserved = interrupted
         var databasePromoted = false
         var databaseLikedSongs = emptyList<SongItem>()
@@ -284,7 +452,7 @@ object DesktopBackupRestoreManager {
                 if (!preservedMarker.exists()) {
                     if (!previousWal.exists()) moveIfExists(File(databaseFile.path + "-wal"), previousWal)
                     if (!previousShm.exists()) moveIfExists(File(databaseFile.path + "-shm"), previousShm)
-                    preservedMarker.writeText("1")
+                    Files.createFile(preservedMarker.toPath())
                 }
                 Files.deleteIfExists(File(databaseFile.path + "-wal").toPath())
                 Files.deleteIfExists(File(databaseFile.path + "-shm").toPath())
@@ -300,7 +468,8 @@ object DesktopBackupRestoreManager {
             if (databasePromoted) {
                 settings.restoreDatabaseLikes(databaseLikedSongs, restoredSettings?.entries?.mapTo(mutableSetOf()) { it.key })
             }
-            Files.deleteIfExists(File(restoreDir, MARKER).toPath())
+            portableMarker?.let { Files.deleteIfExists(it.toPath()) }
+            Files.deleteIfExists(readyMarker.toPath())
             val _ =
                 runCatching {
                     restoreDir.deleteRecursively()
@@ -317,7 +486,8 @@ object DesktopBackupRestoreManager {
                 }
             rollback.onFailure(error::addSuppressed)
             if (rollback.isSuccess) {
-                Files.deleteIfExists(File(restoreDir, MARKER).toPath())
+                portableMarker?.let { Files.deleteIfExists(it.toPath()) }
+                Files.deleteIfExists(readyMarker.toPath())
                 val _ =
                     runCatching {
                         restoreDir.deleteRecursively()
@@ -326,6 +496,16 @@ object DesktopBackupRestoreManager {
             }
             throw error
         }
+    }
+
+    private fun finishRollback(
+        settings: Settings,
+        previousSettings: PortableSettings,
+    ) {
+        Files.deleteIfExists(File(restoreDir, MARKER).toPath())
+        cleanupDatabaseRecoveryFiles()
+        restoreDir.listFiles()?.filterNot { it == credentialRollback }?.forEach { it.deleteRecursively() }
+        settings.restoreDesktopCredentials(previousSettings, credentialRollback)
     }
 
     private fun cleanupDatabaseRecoveryFiles() {

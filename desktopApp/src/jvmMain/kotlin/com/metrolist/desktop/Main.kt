@@ -1328,10 +1328,10 @@ private fun runDesktopApp(args: Array<String>) {
 
         AuthState.loadSession()
         PlayerState.onDependenciesReady()
-        if (!settings.credentialsPending || (!isLinux && !OsUtil.isMac)) {
+        if (!settings.credentialsPending) {
             PlayerState.onSessionReady()
         }
-        if (isLinux || OsUtil.isMac) {
+        if (isLinux || settings.credentialsPending) {
             applicationScope.launch(Dispatchers.IO) {
                 var retryDelayMs = 1_000L
                 while (true) {

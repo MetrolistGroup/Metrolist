@@ -41,10 +41,7 @@ internal fun String.sessionCookieSummary(): String {
 internal fun isExpiredYouTubeSessionResponse(
     statusCode: Int,
     hasAuthenticatedSession: Boolean,
-    forbiddenExpiresSession: Boolean = false,
-): Boolean =
-    hasAuthenticatedSession &&
-        (statusCode == 401 || (forbiddenExpiresSession && statusCode == 403))
+): Boolean = hasAuthenticatedSession && statusCode == 401
 
 fun InnerTube.SessionSnapshot.isDelegationInstallationOf(previous: InnerTube.SessionSnapshot): Boolean {
     val visitorPublished = previous.visitorData == null && visitorData != null

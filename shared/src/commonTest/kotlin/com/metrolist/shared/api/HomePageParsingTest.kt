@@ -261,17 +261,19 @@ class HomePageParsingTest {
     @Test
     fun onlyAccountMenuRejectionEndsTheSession() =
         runBlocking {
-            for ((menuStatus, menuType, kept) in listOf(
-                Triple(HttpStatusCode.OK, "application/json", true),
-                Triple(HttpStatusCode.Forbidden, "text/html; charset=utf-8", true),
-                Triple(HttpStatusCode.Forbidden, "application/json", false),
-                Triple(HttpStatusCode.Unauthorized, "application/json", false),
+            for ((menuStatus, menuBody, kept) in listOf(
+                Triple(HttpStatusCode.OK, "{}", true),
+                Triple(HttpStatusCode.OK, SIGNED_OUT_HOME_RESPONSE, false),
+                Triple(HttpStatusCode.Forbidden, "<html>Access denied</html>", true),
+                Triple(HttpStatusCode.Forbidden, """{"error":{"code":403,"status":"PERMISSION_DENIED"}}""", true),
+                Triple(HttpStatusCode.Unauthorized, "{}", false),
             )) {
                 val client =
                     HttpClient(
                         MockEngine { request ->
                             if (request.url.encodedPath.endsWith("account_menu")) {
-                                respond("{}", menuStatus, headersOf(HttpHeaders.ContentType, menuType))
+                                val menuType = if (menuBody.startsWith("<")) "text/html; charset=utf-8" else "application/json"
+                                respond(menuBody, menuStatus, headersOf(HttpHeaders.ContentType, menuType))
                             } else {
                                 respond("{}", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.ContentType, "application/json"))
                             }
@@ -281,7 +283,7 @@ class HomePageParsingTest {
                     InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=session", "visitor", "sync", "0", true) }
                 try {
                     assertTrue(YouTubeRepository(innerTube).getAccountsList(publishExpiredSessionNotice = false).isEmpty())
-                    assertEquals(kept, innerTube.hasSapCookieAuth(), "account menu $menuStatus $menuType")
+                    assertEquals(kept, innerTube.hasSapCookieAuth(), "account menu $menuStatus $menuBody")
                 } finally {
                     innerTube.close()
                     client.close()

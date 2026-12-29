@@ -49,6 +49,7 @@ import com.metrolist.shared.generated.resources.account_retry_cleanup
 import com.metrolist.shared.generated.resources.account_unlock_keyring
 import com.metrolist.shared.generated.resources.account_update_available
 import com.metrolist.shared.generated.resources.account_webview_remove_failed
+import com.metrolist.shared.generated.resources.account_windows_restore_pending
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.desktopKeyringPromptClosed
 import com.metrolist.shared.settings.requestDesktopKeyringPrompt
@@ -127,6 +128,7 @@ fun AccountMenu(onDismiss: () -> Unit) {
                         stringResource(
                             when {
                                 !credentialsPending -> Res.string.account_keyring_save_required
+                                OsUtil.isWindows -> Res.string.account_windows_restore_pending
                                 OsUtil.isLinux -> Res.string.account_linux_keyring_required
                                 else -> Res.string.account_keyring_required
                             },

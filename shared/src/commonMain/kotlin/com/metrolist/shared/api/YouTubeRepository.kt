@@ -118,9 +118,6 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
-import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.cancel
@@ -418,18 +415,16 @@ class YouTubeRepository(
         val response = innerTube.accountMenu(YouTubeClient.WEB_REMIX)
         requireCurrentSession(session)
         val status = response.status
-        // Google blocks a network address with an HTML 403 page, which says nothing about the account.
-        val addressBlocked = status == HttpStatusCode.Forbidden && response.contentType()?.match(ContentType.Text.Html) == true
         YtLogger.w(
             TAG,
-            "Account menu status=${status.value} addressBlocked=$addressBlocked authUser=${session.authUser} " +
+            "Account menu status=${status.value} authUser=${session.authUser} " +
                 "hasDataSyncId=${!session.dataSyncId.isNullOrBlank()}",
         )
         val authenticated = innerTube.hasSapCookieAuth(session)
         if (!status.isSuccess()) {
             response.bodyAsChannel().cancel()
-            val rejected =
-                !addressBlocked && isExpiredYouTubeSessionResponse(status.value, authenticated, forbiddenExpiresSession = true)
+            // A 403 can deny this request even when the account is still signed in.
+            val rejected = isExpiredYouTubeSessionResponse(status.value, authenticated)
             return AccountMenu(body = null, rejection = "HTTP ${status.value}".takeIf { rejected })
         }
         val body = response.bodyAsTextLimited(SMALL_RESPONSE_LIMIT)

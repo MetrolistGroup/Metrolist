@@ -9,6 +9,7 @@ import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
 import com.metrolist.shared.backup.BackupArchiveLimits
 import com.metrolist.shared.backup.BackupManifest
 import com.metrolist.shared.backup.BackupPlatform
+import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.SongEntity
@@ -144,6 +145,177 @@ class DesktopBackupRestoreManagerTest {
     }
 
     @Test
+    fun portableRestoreKeepsStagedLoginsInSeparateUserAndCopyDirectories() {
+        val profile = File(root, "profile")
+        val otherProfile = File(root, "other-profile")
+        val manager = DesktopBackupRestoreManager
+        val copy = manager.restoreDirectory(profile, "first")
+        val archive = File(root, "settings.zip")
+        val settings = Settings.shared
+        settings.innerTubeCookie = "staged"
+        ZipOutputStream(archive.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry(BACKUP_SETTINGS_ENTRY))
+            zip.write(Json.encodeToString(settings.exportBackupSettings()).encodeToByteArray())
+            zip.closeEntry()
+        }
+        settings.innerTubeCookie = "current"
+        manager.restoreDirOverride = copy
+        manager.stageRestore(archive).getOrThrow()
+        assertTrue(File(copy, BACKUP_SETTINGS_ENTRY).canonicalFile.toPath().startsWith(profile.canonicalFile.toPath()))
+        for (other in listOf(
+            manager.restoreDirectory(profile, null),
+            manager.restoreDirectory(profile, "second"),
+            manager.restoreDirectory(otherProfile, "first"),
+        )) {
+            manager.restoreDirOverride = other
+            assertFalse(manager.applyPendingRestore(settings) { error("no database") })
+            assertEquals("current", settings.innerTubeCookie)
+        }
+        manager.restoreDirOverride = copy
+        assertTrue(manager.applyPendingRestore(settings) { error("no database") })
+        assertEquals("staged", settings.innerTubeCookie)
+    }
+
+    @Test
+    fun portableUpgradeDiscardsExtractedCredentialsWithoutImportingThemOrFollowingLinks() {
+        val portable = File(root, ".metrolist")
+        val legacy = File(portable, "state/metrolist/pending-restore").apply { mkdirs() }
+        val backups = File(root, "backups").apply { mkdirs() }
+        val archive = File(backups, "backup.zip").apply { writeText("original backup") }
+        val otherSettings = File(backups, BACKUP_SETTINGS_ENTRY).apply { writeText("unrelated") }
+        val settings = Settings.shared
+        settings.innerTubeCookie = "old"
+        File(legacy, BACKUP_SETTINGS_ENTRY).writeText(Json.encodeToString(settings.exportBackupSettings()))
+        File(legacy, LEGACY_SETTINGS_ENTRY).writeText("legacy")
+        File(legacy, "previous-settings.json").writeText("previous")
+        File(legacy, ".previous-settings.123.tmp").writeText("partial")
+        File(legacy, "ready").writeText("1")
+        settings.innerTubeCookie = "current"
+
+        fun start() {
+            assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, portableRoot = portable) { error("untrusted backup") })
+            assertEquals("current", settings.innerTubeCookie)
+            assertEquals("original backup", archive.readText())
+            assertEquals("unrelated", otherSettings.readText())
+        }
+        start()
+        assertFalse(legacy.exists())
+        if (Files.getFileStore(root.toPath()).supportsFileAttributeView("posix")) {
+            Files.createSymbolicLink(legacy.toPath(), backups.toPath())
+            try {
+                start()
+            } finally {
+                Files.deleteIfExists(legacy.toPath())
+            }
+        }
+    }
+
+    @Test
+    fun portableUpgradeRollsBackAnUnverifiedReplacementBeforeDiscardingLegacySettings() {
+        val portable = File(root, ".metrolist")
+        val legacy = File(portable, "state/metrolist/pending-restore").apply { mkdirs() }
+        File(legacy, "ready").writeText("1")
+        File(legacy, "database-preserved").writeText("1")
+        File(legacy, "previous-settings.json").writeText("another profile")
+        database.parentFile.mkdirs()
+        database.writeText("unverified replacement")
+        File(database.path + "-shm").writeText("replacement shm")
+        val original = File(database.path + ".restore-backup").apply { writeText("original database") }
+        val wal = File(database.path + ".restore-backup-wal").apply { writeText("original wal") }
+        val settings = Settings.shared
+        settings.innerTubeCookie = "current"
+
+        val blocked = File(database.path + "-wal").apply { mkdir() }
+        val lock = File(blocked, "locked").apply { writeText("busy") }
+        assertFailsWith<IOException> {
+            DesktopBackupRestoreManager.applyPendingRestore(settings, portableRoot = portable) { error("must roll back") }
+        }
+        assertTrue(File(legacy, "ready").exists())
+        assertTrue(File(legacy, "database-preserved").exists())
+        assertFalse(File(legacy, "previous-settings.json").exists())
+        assertEquals("original database", original.readText())
+        assertEquals("original wal", wal.readText())
+        assertTrue(lock.delete())
+        assertTrue(blocked.delete())
+
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, portableRoot = portable) { error("must roll back") })
+        assertEquals("original database", database.readText())
+        assertEquals("original wal", File(database.path + "-wal").readText())
+        assertFalse(File(database.path + "-shm").exists())
+        assertEquals("current", settings.innerTubeCookie)
+        assertFalse(original.exists())
+        assertFalse(wal.exists())
+        assertFalse(legacy.exists())
+    }
+
+    @Test
+    fun lockedCredentialsLeaveRestoreStagedUntilTheOriginalSettingsAreAvailable() {
+        restore.mkdirs()
+        val ready = File(restore, "ready").apply { writeText("1") }
+        val staged = File(restore, BACKUP_SETTINGS_ENTRY)
+        staged.writeText(
+            Json.encodeToString(PortableSettings(entries = listOf(PortableSetting("lastFmSession", SettingType.STRING, "restored")))),
+        )
+        val settings = Settings(PropertiesSettings(Properties()))
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, credentialsReady = { false }) { emptyList() })
+        assertTrue(ready.exists())
+        assertTrue(staged.exists())
+        assertFalse(File(restore, "previous-settings.json").exists())
+        assertFalse(File(restore, "installation-started").exists())
+
+        settings.innerTubeCookie = "previous"
+        assertTrue(DesktopBackupRestoreManager.applyPendingRestore(settings) { emptyList() })
+        assertFalse(ready.exists())
+        assertEquals("restored", settings.lastFmSession)
+        assertEquals("", settings.innerTubeCookie)
+    }
+
+    @Test
+    fun lockedCredentialsRollBackAnInterruptedInstallBeforeOpeningTheDatabase() {
+        restore.mkdirs()
+        val settings = Settings(PropertiesSettings(Properties()))
+        settings.innerTubeCookie = "original"
+        settings.persistentQueue = false
+        File(restore, "previous-settings.json").writeText(Json.encodeToString(settings.exportBackupSettings()))
+        File(restore, "ready").writeText("1")
+        File(restore, "database-preserved").writeText("1")
+        database.parentFile.mkdirs()
+        File(database.path + ".restore-backup").writeText("original database")
+        File(database.path + ".restore-backup-wal").writeText("original wal")
+        database.writeText("interrupted replacement")
+        File(database.path + "-shm").writeText("replacement shm")
+        settings.persistentQueue = true
+        settings.innerTubeCookie = "replacement"
+
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, credentialsReady = { false }) { error("must roll back") })
+        assertEquals("original database", database.readText())
+        assertEquals("original wal", File(database.path + "-wal").readText())
+        assertFalse(File(database.path + "-shm").exists())
+        assertFalse(settings.persistentQueue)
+        assertEquals("original", settings.innerTubeCookie)
+        assertFalse(File(restore, "ready").exists())
+        assertFalse(File(restore, "credential-rollback.json").exists())
+    }
+
+    @Test
+    fun restartingDuringCredentialRollbackKeepsLaterPublicChanges() {
+        restore.mkdirs()
+        val settings = Settings(PropertiesSettings(Properties()))
+        settings.innerTubeCookie = "original"
+        settings.persistentQueue = false
+        val rollback = File(restore, "credential-rollback.json")
+        rollback.writeText(Json.encodeToString(settings.exportBackupSettings()))
+        settings.innerTubeCookie = "replacement"
+        settings.persistentQueue = true
+        assertTrue(DesktopBackupRestoreManager.stageRestore(File(root, "other.zip")).isFailure)
+        assertTrue(rollback.exists())
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings) { error("already rolled back") })
+        assertEquals("original", settings.innerTubeCookie)
+        assertTrue(settings.persistentQueue)
+        assertFalse(rollback.exists())
+    }
+
+    @Test
     fun incompleteSettingsSnapshotCanRecoverBeforeInstallationStarts() {
         restore.mkdirs()
         File(restore, "ready").writeText("1")
@@ -175,6 +347,57 @@ class DesktopBackupRestoreManagerTest {
             assertTrue(File(restore, "ready").exists())
             boundary.delete()
             restore.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun missingProfileDuringPortableRestoreRecoversTheOnlyDatabaseAndItsSidecars() {
+        database.parentFile.mkdirs()
+        File(database.path + ".restore-backup").writeText("original database")
+        File(database.path + ".restore-backup-wal").writeText("preserved wal")
+        File(database.path + "-shm").writeText("original shm")
+        File(database.path + ".restore-staged").writeText("partial replacement")
+
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(Settings.shared) { error("no staged restore in this profile") })
+        assertEquals("original database", database.readText())
+        assertEquals("preserved wal", File(database.path + "-wal").readText())
+        assertEquals("original shm", File(database.path + "-shm").readText())
+        assertFalse(File(database.path + ".restore-staged").exists())
+    }
+
+    @Test
+    fun portableRollbackSurvivesAnotherProfileOpeningTheDriveBeforeTheOwnerCanUnlock() {
+        val portable = File(root, ".metrolist").apply { mkdirs() }
+        val manager = DesktopBackupRestoreManager
+        val owner = Settings(PropertiesSettings(Properties()))
+        val other = Settings(PropertiesSettings(Properties())).apply { innerTubeCookie = "other" }
+        database.parentFile.mkdirs()
+        for (promoted in listOf(false, true)) {
+            restore.mkdirs()
+            owner.innerTubeCookie = "owner"
+            File(restore, "previous-settings.json").writeText(Json.encodeToString(owner.exportBackupSettings()))
+            File(restore, "ready").writeText("1")
+            File(restore, "installation-started").writeText("1")
+            File(restore, BACKUP_DATABASE_ENTRY).writeText("replacement")
+            File(database.path + ".restore-preserved").createNewFile()
+            File(database.path + ".restore-backup").writeText("original")
+            File(database.path + ".restore-backup-wal").writeText("original wal")
+            if (promoted) database.writeText("replacement") else database.delete()
+            owner.innerTubeCookie = ""
+
+            manager.restoreDirOverride = File(root, "other-profile")
+            assertFalse(manager.applyPendingRestore(other, portableRoot = portable) { error("private restore") })
+            assertEquals("original", database.readText())
+            assertEquals("original wal", File(database.path + "-wal").readText())
+            assertEquals("other", other.innerTubeCookie)
+            database.writeText("updated after recovery")
+            assertFalse(manager.applyPendingRestore(other, portableRoot = portable) { error("already recovered") })
+
+            manager.restoreDirOverride = restore
+            assertFalse(manager.applyPendingRestore(owner, credentialsReady = { false }, portableRoot = portable) { error("locked") })
+            assertEquals("updated after recovery", database.readText())
+            assertEquals("owner", owner.innerTubeCookie)
+            assertFalse(File(restore, "ready").exists())
         }
     }
 

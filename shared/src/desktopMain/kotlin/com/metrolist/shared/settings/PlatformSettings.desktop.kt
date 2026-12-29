@@ -223,6 +223,24 @@ fun refreshRecoveredDesktopCredentials() {
     Settings.shared.refreshStoredValues()
 }
 
+private val desktopBackupSecrets = Settings.backupCredentialKeys.intersect(secretKeys)
+
+fun PortableSettings.withoutDesktopSecrets(): PortableSettings = copy(entries = entries.filterNot { it.key in secretKeys })
+
+fun Settings.restoreDesktopCredentials(
+    snapshot: PortableSettings,
+    rollbackFile: File,
+) {
+    validatePortableSettings(snapshot)
+    val entries = snapshot.entries.filter { it.key in desktopBackupSecrets }
+    val desktop = settings as? DesktopFileSettings
+    if (desktop?.deferCredentialRollback(entries, rollbackFile) != true) {
+        settings.applyBatch(entries, desktopBackupSecrets)
+        Files.deleteIfExists(rollbackFile.toPath())
+    }
+    refreshStoredValues()
+}
+
 internal fun migratePublicSecrets(
     publicProperties: Properties,
     secretStore: SecretStore,
@@ -411,6 +429,16 @@ internal class DesktopFileSettings(
         }
     }
 
+    internal fun deferCredentialRollback(
+        entries: List<PortableSetting>,
+        file: File,
+    ): Boolean {
+        val windows = secretStore as? WindowsEncryptedSecretStore ?: return false
+        windows.deferRollback(entries.associate { it.key to it.value }, file)
+        secretValues.clear()
+        return true
+    }
+
     internal suspend fun awaitPendingSecrets(): Boolean {
         val linux = secretStore as? LinuxSecretServiceStore ?: return false
         linux.awaitPendingChanges()
@@ -438,6 +466,7 @@ internal class DesktopFileSettings(
                 when (val current = secretStore) {
                     is LinuxSecretServiceStore -> current
                     is UnavailableSecretStore -> current.recover() ?: return false
+                    is WindowsEncryptedSecretStore -> if (current.recover()) current else return false
                     else -> return null
                 }
             secretStore = recovered
@@ -476,6 +505,10 @@ internal class DesktopFileSettings(
         removedKeys: Set<String>,
     ) {
         updateSecrets {
+            // A replacement batch cannot infer removals from the empty view of a locked store.
+            if (secretStore is WindowsEncryptedSecretStore && secretRecoveryPending) {
+                check(removedKeys.none { it in secretKeys }) { "Cannot replace credentials until Windows unlocks them" }
+            }
             removedKeys.filter { it in secretKeys }.forEach(::remove)
             entries.filter { it.key in secretKeys }.forEach { put(it.key, it.value) }
         }
@@ -1227,21 +1260,61 @@ internal class WindowsEncryptedSecretStore(
 ) : SecretStore {
     private val properties = Properties()
 
-    init {
-        if (!Files.notExists(file.toPath())) {
-            try {
-                // Virus scanners can hold the file, and DPAPI can fail while Windows is still signing the user in.
-                val payload = retryCredentialRead { decrypt(read(file)) }
-                payload.inputStream().use { properties.load(it) }
-            } catch (error: IOException) {
-                // The credentials may be intact, so moving the file aside would sign the user out for good.
-                keepUnreadableFile(file, error)
-                credentialWarning("Windows credentials could not be read (${error.javaClass.simpleName}); keeping the file.")
-            } catch (error: Exception) {
-                preserveUnreadableSecrets(file, error, "Windows")
-                properties.clear()
-            }
+    internal var isPending = !Files.notExists(file.toPath()) && !load()
+        private set
+    private var needsRead = isPending
+    private var rollback: Pair<Map<String, String>, File>? = null
+    private var rollbackSource: Properties? = null
+
+    internal fun deferRollback(
+        values: Map<String, String>,
+        snapshot: File,
+    ) {
+        if (!needsRead) {
+            rollbackSource = properties.clone() as Properties
+            properties.clear()
         }
+        rollback = values to snapshot
+        needsRead = true
+        isPending = true
+    }
+
+    private fun load(): Boolean {
+        val payload =
+            try {
+                retryWindowsCredentialAccess { decrypt(read(file)) }
+            } catch (error: Exception) {
+                // Both a file lock and an unavailable DPAPI key can outlast the startup retries.
+                credentialWarning("Windows credentials unavailable (${error.javaClass.simpleName}), retrying in the background.")
+                return false
+            }
+        try {
+            payload.inputStream().use { properties.load(it) }
+        } catch (error: IllegalArgumentException) {
+            properties.clear()
+            preserveUnreadableSecrets(file, error, "Windows")
+        }
+        return true
+    }
+
+    internal fun recover(): Boolean {
+        if (needsRead && rollbackSource == null && !load()) return false
+        if (rollback != null) {
+            // Preservation can remove a malformed source. Keep the candidate private until the write succeeds.
+            val previous = rollbackSource ?: (properties.clone() as Properties)
+            properties.clear()
+            rollbackSource = previous
+            try {
+                finishRollback(previous)
+            } catch (error: Exception) {
+                credentialWarning("Windows credential rollback failed (${error.javaClass.simpleName}), retrying.")
+                return false
+            }
+            properties.putAll(previous)
+        }
+        needsRead = false
+        isPending = false
+        return true
     }
 
     override fun get(key: String): String? = properties.getProperty(key)
@@ -1265,31 +1338,68 @@ internal class WindowsEncryptedSecretStore(
 
     override fun keys(): Set<String> = properties.stringPropertyNames()
 
+    private fun finishRollback(previous: Properties) {
+        val (values, snapshot) = rollback ?: return
+        desktopBackupSecrets.forEach { previous.remove(it) }
+        previous.putAll(values)
+        // Until the snapshot is gone, a restart may replay it. Commit only the rollback before that point.
+        persist(previous)
+        Files.deleteIfExists(snapshot.toPath())
+        rollback = null
+        rollbackSource = null
+    }
+
     override fun flush() {
+        if (needsRead) {
+            check(!get("innerTubeCookie").isNullOrBlank()) { "Windows credentials are still being restored" }
+            val previous = rollbackSource ?: readBeforeSignIn()
+            finishRollback(previous)
+            previous.forEach { (key, value) -> properties.putIfAbsent(key, value) }
+        }
+        persist(properties)
+        // Keep recovery pending until the desktop has refreshed its cached settings and session.
+        needsRead = false
+    }
+
+    private fun readBeforeSignIn(): Properties {
+        val original = retryWindowsCredentialAccess { read(file) }
+        return try {
+            val payload = retryWindowsCredentialAccess { decrypt(original) }
+            Properties().apply { payload.inputStream().use { load(it) } }
+        } catch (_: Exception) {
+            backupSettingsFile(file)
+            Properties()
+        }
+    }
+
+    private fun persist(values: Properties) {
         val payload =
             ByteArrayOutputStream().use { output ->
-                properties.store(output, "Metrolist desktop secrets")
+                values.store(output, "Metrolist desktop secrets")
                 output.toByteArray()
             }
-        atomicWrite(file, encrypt(payload))
+        val encrypted = retryWindowsCredentialAccess { encrypt(payload) }
+        atomicWrite(file, encrypted) { source, target ->
+            retryWindowsCredentialAccess { moveReplacing(source, target) }
+        }
     }
 
     override fun asMutableMap(): MutableMap<String, String> = properties.asMutableStringMap()
 }
 
-private fun <T> retryCredentialRead(read: () -> T): T {
-    repeat(CREDENTIAL_READ_ATTEMPTS - 1) {
+private fun <T> retryWindowsCredentialAccess(access: () -> T): T {
+    repeat(CREDENTIAL_ACCESS_ATTEMPTS - 1) {
         try {
-            return read()
+            return access()
         } catch (_: Exception) {
-            Thread.sleep(CREDENTIAL_READ_RETRY_MS)
+            Thread.sleep(CREDENTIAL_ACCESS_RETRY_MS)
         }
     }
-    return read()
+    return access()
 }
 
-private const val CREDENTIAL_READ_ATTEMPTS = 4
-private const val CREDENTIAL_READ_RETRY_MS = 100L
+private const val CREDENTIAL_ACCESS_ATTEMPTS = 4
+private const val CREDENTIAL_ACCESS_RETRY_MS = 100L
 
 private fun preserveUnreadableSecrets(
     file: File,
@@ -1336,6 +1446,7 @@ private val SecretStore.recoveryPending: Boolean
         when (this) {
             is LinuxSecretServiceStore -> isPending
             is UnavailableSecretStore -> isPending
+            is WindowsEncryptedSecretStore -> isPending
             else -> false
         }
 
@@ -1440,19 +1551,24 @@ private fun settingsRecoveryWarning(message: String) {
     System.err.println(message)
 }
 
+private fun backupSettingsFile(file: File): Path {
+    val backup = Files.createTempFile(settingsPath(file).parent, "${file.name}.corrupt-${System.currentTimeMillis()}-", ".bak")
+    restrictToOwner(backup.toFile(), false)
+    file.inputStream().use { input ->
+        backup.toFile().outputStream().use { output ->
+            input.copyTo(output)
+            output.fd.sync()
+        }
+    }
+    return backup
+}
+
 private fun preserveCorruptSettingsFile(
     file: File,
     error: Exception,
 ) {
     try {
-        val backup = Files.createTempFile(settingsPath(file).parent, "${file.name}.corrupt-${System.currentTimeMillis()}-", ".bak")
-        restrictToOwner(backup.toFile(), false)
-        file.inputStream().use { input ->
-            backup.toFile().outputStream().use { output ->
-                input.copyTo(output)
-                output.fd.sync()
-            }
-        }
+        val backup = backupSettingsFile(file)
         Files.delete(file.toPath())
         unpreservedSettingsFiles.remove(settingsPath(file))
         settingsRecoveryWarning("Preserved unreadable ${file.name} as ${backup.fileName} (${error.javaClass.simpleName}).")
