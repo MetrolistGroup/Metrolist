@@ -1487,6 +1487,7 @@
     <string name="crossfade_gapless_desc">アルバムがギャップレスの場合はクロスフェードしません</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">翻訳を表示</string>
+    <string name="lyrics_translation_again">もう一度翻訳する</string>
     <string name="lyrics_romanize_title">ローマ字表記</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">歌詞のオフセット</string>
