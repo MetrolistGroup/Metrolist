@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -60,6 +62,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -134,12 +137,14 @@ internal fun PodcastLibraryScreen(
     onNavigateToPodcast: (String) -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onNavigateToAutoPlaylist: (String) -> Unit = {},
+    topPadding: Dp = 0.dp,
+    listState: LazyListState = rememberLazyListState(),
+    header: (@Composable () -> Unit)? = null,
 ) {
     val database: MusicDatabase = koinInject()
     val playerConnection = LocalPlayerConnection.current
     val currentSong by playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying by playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
-    val listState = rememberLazyListState()
     var previousSelectedTab by remember { mutableStateOf(selectedTab) }
     LaunchedEffect(selectedTab) {
         if (previousSelectedTab != selectedTab) {
@@ -228,10 +233,13 @@ internal fun PodcastLibraryScreen(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding =
-                androidx.compose.foundation.layout
-                    .PaddingValues(bottom = bottomInset + 96.dp),
+            contentPadding = PaddingValues(top = topPadding, bottom = bottomInset + 96.dp),
         ) {
+            header?.let {
+                item(key = "podcast_library_header") {
+                    Box(Modifier.padding(bottom = 4.dp)) { it() }
+                }
+            }
             val showEpisodes = selectedTab == null || selectedTab == PodcastLibraryTab.EPISODES
             val showChannels = selectedTab == null || selectedTab == PodcastLibraryTab.CHANNELS
             val showDownloaded = selectedTab == null || selectedTab == PodcastLibraryTab.DOWNLOADED

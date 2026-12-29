@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
@@ -208,6 +209,7 @@ fun LibraryScreen(
     val scope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
     val libraryGridState = rememberLazyGridState()
+    val podcastListState = rememberLazyListState()
     val activeLibraryGridState = rememberLibrarySearchScrollState(searchQuery, libraryGridState)
     val currentLibraryGridState by rememberUpdatedState(activeLibraryGridState)
     val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
@@ -216,14 +218,6 @@ fun LibraryScreen(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
 
     var lastScrollToTopEvent by rememberSaveable { mutableLongStateOf(-1L) }
-    LaunchedEffect(scrollToTopEvents) {
-        scrollToTopEvents.collect { event ->
-            if (event != lastScrollToTopEvent) {
-                lastScrollToTopEvent = event
-                currentLibraryGridState.scrollToItem(0)
-            }
-        }
-    }
     var showNewPlaylistMenu by remember { mutableStateOf(false) }
     var selectedFilter by
         remember {
@@ -264,6 +258,20 @@ fun LibraryScreen(
             )
         }
     var selectedPodcastTab by rememberSaveable { mutableStateOf<PodcastLibraryTab?>(null) }
+    val showingPodcastLibrary = selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts
+    val currentShowingPodcastLibrary by rememberUpdatedState(showingPodcastLibrary)
+    LaunchedEffect(scrollToTopEvents) {
+        scrollToTopEvents.collect { event ->
+            if (event != lastScrollToTopEvent) {
+                lastScrollToTopEvent = event
+                if (currentShowingPodcastLibrary) {
+                    podcastListState.scrollToItem(0)
+                } else {
+                    currentLibraryGridState.scrollToItem(0)
+                }
+            }
+        }
+    }
     var lastRegularLibraryFilter by
         remember {
             mutableStateOf(selectedFilter.takeUnless { it == LibraryFilter.PODCASTS })
@@ -480,41 +488,37 @@ fun LibraryScreen(
     val motionScheme = MaterialTheme.motionScheme
     val content: @Composable () -> Unit = {
         AnimatedContent(
-            targetState = selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts,
+            targetState = showingPodcastLibrary,
             transitionSpec = {
                 fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
             },
             label = "libraryPodcastContent",
         ) { showingPodcastLibrary ->
             if (showingPodcastLibrary) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(top = topPadding),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    val text = libraryContentText()
-                    ChipShelf(
-                        options = listOf(LibraryFilter.PODCASTS),
-                        selectedOption = selectedFilter,
-                        onSelectionChange = onFilterChange,
-                        label = { text.filterLabels.getValue(it) },
-                        modifier = Modifier.padding(top = 1.dp),
-                        trailingContent = {
-                            PodcastLibraryTabChips(
-                                selectedTab = selectedPodcastTab,
-                                onSelected = { selectedPodcastTab = it },
-                            )
-                        },
-                    )
-                    PodcastLibraryScreen(
-                        selectedTab = selectedPodcastTab,
-                        onNavigateToPodcast = onNavigateToPodcast,
-                        onNavigateToArtist = onNavigateToArtist,
-                        onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
-                    )
-                }
+                val text = libraryContentText()
+                PodcastLibraryScreen(
+                    selectedTab = selectedPodcastTab,
+                    onNavigateToPodcast = onNavigateToPodcast,
+                    onNavigateToArtist = onNavigateToArtist,
+                    onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
+                    topPadding = topPadding,
+                    listState = podcastListState,
+                    header = {
+                        ChipShelf(
+                            options = listOf(LibraryFilter.PODCASTS),
+                            selectedOption = selectedFilter,
+                            onSelectionChange = onFilterChange,
+                            label = { text.filterLabels.getValue(it) },
+                            modifier = Modifier.padding(top = 1.dp),
+                            trailingContent = {
+                                PodcastLibraryTabChips(
+                                    selectedTab = selectedPodcastTab,
+                                    onSelected = { selectedPodcastTab = it },
+                                )
+                            },
+                        )
+                    },
+                )
             } else {
                 LibraryContent(
                     presentation = viewModel.shared.presentation,
