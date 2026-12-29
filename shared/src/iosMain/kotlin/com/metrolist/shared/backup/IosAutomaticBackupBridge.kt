@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.backup
 
+import com.metrolist.shared.db.iosDatabaseFilePath
 import com.metrolist.shared.settings.Settings
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
@@ -12,10 +13,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import platform.Foundation.NSDate
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSFileModificationDate
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
@@ -37,8 +39,18 @@ fun iosAutomaticBackupNeedsCleanup(): Boolean {
             .contentsOfDirectoryAtPath(directory, error = null)
             .orEmpty()
             .filterIsInstance<String>()
-    return entries.any { it.endsWith(".tmp") } || entries.count { it.endsWith(".zip") } > MAX_RETAINED_AUTOMATIC_BACKUPS
+    return entries.any { it.endsWith(".tmp") } ||
+        runCatching { automaticBackupArchives(directory, entries).size > MAX_RETAINED_AUTOMATIC_BACKUPS }.getOrDefault(false)
 }
+
+private fun automaticBackupArchives(
+    directory: String,
+    entries: List<String>,
+): List<Pair<String, Long>> =
+    entries.filter { it.endsWith(".zip") }.mapNotNull { filename ->
+        val metadata = FileSystem.SYSTEM.metadataOrNull(directory.toPath() / filename)
+        if (metadata?.isRegularFile == true) filename to (metadata.lastModifiedAtMillis ?: 0L) else null
+    }
 
 fun iosAutomaticBackupEnabled(): Boolean = Settings.shared.autoBackupEnabled
 
@@ -83,17 +95,15 @@ fun createIosAutomaticBackup(completion: (Boolean) -> Unit) {
                                 error = null,
                             ),
                         )
+                        val record = checkNotNull(iosDatabaseFilePath().toPath().parent) / "automatic-backup-retention"
+                        val retention = AutomaticBackupRetention(FileSystem.SYSTEM, record)
                         if (isAutoBackupDue(
                                 Settings.shared.autoBackupLastSuccessEpochMillis,
                                 (NSDate().timeIntervalSince1970 * 1000).toLong(),
                                 AutoBackupFrequency.fromSetting(Settings.shared.autoBackupFrequency),
                             )
                         ) {
-                            val existingNames =
-                                checkNotNull(fileManager.contentsOfDirectoryAtPath(backupDirectory, error = null)) {
-                                    "Could not list automatic backups"
-                                }.filterIsInstance<String>()
-                            val filename = nextAutomaticBackupFilename(existingNames)
+                            val filename = retention.prepareBackup(backupDirectory.toPath())
                             IosBackupRestoreManager().backup("$backupDirectory/$filename").getOrThrow()
                             Settings.shared.autoBackupLastSuccessEpochMillis = (NSDate().timeIntervalSince1970 * 1000).toLong()
                             Settings.shared.flush()
@@ -107,16 +117,9 @@ fun createIosAutomaticBackup(completion: (Boolean) -> Unit) {
                             entries
                                 .filter { it.endsWith(".tmp") }
                                 .forEach { filename -> check(fileManager.removeItemAtPath("$backupDirectory/$filename", error = null)) }
-                            val files = entries.filter { it.endsWith(".zip") }
-                            files
-                                .map { filename ->
-                                    val path = "$backupDirectory/$filename"
-                                    val modifiedAt =
-                                        (fileManager.attributesOfItemAtPath(path, error = null)?.get(NSFileModificationDate) as? NSDate)
-                                            ?.timeIntervalSince1970 ?: 0.0
-                                    filename to modifiedAt
-                                }.sortedByDescending { it.second }
-                                .let { expiredAutomaticBackups(it) { (filename, _) -> filename } }
+                            automaticBackupArchives(backupDirectory, entries)
+                                .sortedByDescending { it.second }
+                                .let { retention.expiredBackups(it) { (filename, _) -> filename } }
                                 .forEach { (filename, _) ->
                                     check(fileManager.removeItemAtPath("$backupDirectory/$filename", error = null))
                                 }
