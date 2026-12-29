@@ -54,6 +54,7 @@ import com.metrolist.android.ui.GlobalPlaybackNetworkMonitor
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
+import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.createAppImageLoader
 import com.metrolist.android.utils.isAndroidCrashReportingAvailable
@@ -80,6 +81,7 @@ import com.metrolist.shared.network.cancelCallsInOfflineMode
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.DisplayProfiles
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -208,6 +210,20 @@ class App :
     @OptIn(ExperimentalResourceApi::class)
     private fun initializeMainProcess() {
         setResourceReaderAndroidContext(applicationContext)
+        DisplayProfiles.androidFontRestoreHandler = { fontId, targetSettings ->
+            when {
+                fontId.isEmpty() || fontId == QuickFontManager.SYSTEM_ID -> {
+                    targetSettings.androidActiveFontId = fontId
+                    true
+                }
+                fontId == QuickFontManager.CUSTOM_ID -> false
+                QuickFontManager.isSupportedId(fontId) && QuickFontManager.isDownloaded(this, fontId) -> {
+                    targetSettings.androidActiveFontId = fontId
+                    true
+                }
+                else -> false
+            }
+        }
         appStart = SystemClock.elapsedRealtime()
         val hasPendingRestore = BackupRestoreManager.hasPendingRestore(this)
         restoringBackup = hasPendingRestore

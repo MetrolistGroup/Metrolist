@@ -6,6 +6,13 @@
 package com.metrolist.shared.settings
 
 import com.russhwolf.settings.MapSettings
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -98,9 +105,9 @@ class DisplayProfilesTest {
             libraryGridColumns = 2
             slimNavBar = false
             floatingNavBar = false
-            playerType = PlayerType.DEFAULT
-            playerThumbnailStyle = PlayerThumbnailStyle.DEFAULT
-            playerBackgroundStyle = PlayerBackgroundStyle.DEFAULT
+            playerType = PlayerType.MODERN
+            playerThumbnailStyle = PlayerThumbnailStyle.COMPACT
+            playerBackgroundStyle = PlayerBackgroundStyle.SOLID
             sliderStyle = SliderStyle.DEFAULT
             sliderTrackThicknessDp = 3f
             monochromePlayerControls = false
@@ -146,17 +153,49 @@ class DisplayProfilesTest {
     }
 
     @Test
-    fun malformedCatalogIsNotOverwrittenOnWrite() {
-        val malformed = """[{"id":"broken","name":"Missing snapshot"}]"""
-        val settings = Settings(MapSettings()).apply { displayProfilesJson = malformed }
+    fun malformedEntryIsPreservedWithoutBlockingValidProfiles() {
+        val raw =
+            """
+            [
+              {
+                "id": "display_valid",
+                "name": "Valid",
+                "updatedAtEpochMs": 1000,
+                "snapshot": { "themeMode": "DARK" }
+              },
+              {
+                "id": "broken",
+                "name": "Missing snapshot"
+              }
+            ]
+            """.trimIndent()
+        val settings = Settings(MapSettings()).apply { displayProfilesJson = raw }
 
+        assertFalse(DisplayProfiles.isCatalogUnreadable(settings))
+        assertEquals(listOf("display_valid"), DisplayProfiles.profiles(settings).map { it.id })
+        assertNotNull(DisplayProfiles.rename("display_valid", "Valid Renamed", settings))
+        val added = assertNotNull(DisplayProfiles.saveCurrent("Added", settings))
+        DisplayProfiles.delete("display_valid", settings)
+
+        val entries = Json.parseToJsonElement(settings.displayProfilesJson).jsonArray
+        assertTrue(entries.any { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull == added.id })
+        assertTrue(entries.any { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull == "broken" })
+        assertFalse(entries.any { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull == "display_valid" })
+    }
+
+    @Test
+    fun corruptCatalogIsNotOverwrittenOnWrite() {
+        val corrupt = "{not-valid-json"
+        val settings = Settings(MapSettings()).apply { displayProfilesJson = corrupt }
+
+        assertTrue(DisplayProfiles.isCatalogUnreadable(settings))
         assertTrue(DisplayProfiles.profiles(settings).isEmpty())
         assertNull(DisplayProfiles.saveCurrent("Replacement", settings))
-        assertEquals(malformed, settings.displayProfilesJson)
+        assertEquals(corrupt, settings.displayProfilesJson)
         assertEquals("", settings.activeDisplayProfileId)
 
         DisplayProfiles.delete("broken", settings)
-        assertEquals(malformed, settings.displayProfilesJson)
+        assertEquals(corrupt, settings.displayProfilesJson)
     }
 
     @Test
@@ -179,12 +218,20 @@ class DisplayProfilesTest {
         val settings = Settings(MapSettings()).apply { displayProfilesJson = raw }
 
         assertNotNull(DisplayProfiles.rename("display_future", "Future Renamed", settings))
-        assertTrue(settings.displayProfilesJson.contains("futureTopLevelField"))
-        assertTrue(settings.displayProfilesJson.contains("keep-me"))
+        val afterRename = Json.parseToJsonElement(settings.displayProfilesJson).jsonArray.single().jsonObject
+        assertEquals(true, (afterRename["futureTopLevelField"] as? JsonPrimitive)?.booleanOrNull)
+        assertEquals(
+            "keep-me",
+            (afterRename["snapshot"]?.jsonObject?.get("futureSnapshotField") as? JsonPrimitive)?.contentOrNull,
+        )
 
         settings.themeMode = ThemeMode.LIGHT
         assertNotNull(DisplayProfiles.overwrite("display_future", settings))
-        assertTrue(settings.displayProfilesJson.contains("futureTopLevelField"))
-        assertTrue(settings.displayProfilesJson.contains("keep-me"))
+        val afterOverwrite = Json.parseToJsonElement(settings.displayProfilesJson).jsonArray.single().jsonObject
+        assertEquals(true, (afterOverwrite["futureTopLevelField"] as? JsonPrimitive)?.booleanOrNull)
+        assertEquals(
+            "keep-me",
+            (afterOverwrite["snapshot"]?.jsonObject?.get("futureSnapshotField") as? JsonPrimitive)?.contentOrNull,
+        )
     }
 }

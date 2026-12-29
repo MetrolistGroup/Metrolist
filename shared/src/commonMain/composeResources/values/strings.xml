@@ -6354,4 +6354,8 @@
     <!-- Translators: %1$s is the name of the display profile to delete. -->
     <string name="display_profiles_delete_message">Delete "%1$s"? This cannot be undone.</string>
     <string name="display_profiles_more_options">Profile options</string>
+    <string name="display_profiles_catalog_unreadable">Saved display profiles could not be read. Existing data was kept unchanged.</string>
+    <string name="display_profiles_save_failed">Could not save profile because the existing profile data could not be read.</string>
+    <!-- Translators: %1$s is the font identifier that is not available on this device. -->
+    <string name="display_profiles_font_unavailable">Font "%1$s" is not downloaded on this device, so the current font was kept.</string>
 </resources>

@@ -48,16 +48,19 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.display_profiles_active
+import com.metrolist.shared.generated.resources.display_profiles_catalog_unreadable
 import com.metrolist.shared.generated.resources.display_profiles_delete_message
 import com.metrolist.shared.generated.resources.display_profiles_delete_title
 import com.metrolist.shared.generated.resources.display_profiles_description
 import com.metrolist.shared.generated.resources.display_profiles_empty
+import com.metrolist.shared.generated.resources.display_profiles_font_unavailable
 import com.metrolist.shared.generated.resources.display_profiles_modified
 import com.metrolist.shared.generated.resources.display_profiles_more_options
 import com.metrolist.shared.generated.resources.display_profiles_name_label
 import com.metrolist.shared.generated.resources.display_profiles_rename
 import com.metrolist.shared.generated.resources.display_profiles_rename_title
 import com.metrolist.shared.generated.resources.display_profiles_save_current
+import com.metrolist.shared.generated.resources.display_profiles_save_failed
 import com.metrolist.shared.generated.resources.display_profiles_save_title
 import com.metrolist.shared.generated.resources.display_profiles_update_current
 import com.metrolist.shared.generated.resources.save
@@ -70,12 +73,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
     val settings = Settings.shared
+    val catalogUnreadable = DisplayProfiles.isCatalogUnreadable(settings)
     val profiles = DisplayProfiles.profiles(settings)
     val activeId = settings.activeDisplayProfileId
 
     var showSaveDialog by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<DisplayProfile?>(null) }
+    var renameError by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<DisplayProfile?>(null) }
+    var unavailableFontId by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -87,7 +94,21 @@ internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        if (profiles.isEmpty()) {
+        unavailableFontId?.let { fontId ->
+            Text(
+                text = stringResource(Res.string.display_profiles_font_unavailable, fontId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
+        if (catalogUnreadable) {
+            Text(
+                text = stringResource(Res.string.display_profiles_catalog_unreadable),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        } else if (profiles.isEmpty()) {
             Text(
                 text = stringResource(Res.string.display_profiles_empty),
                 style = MaterialTheme.typography.bodyMedium,
@@ -102,9 +123,15 @@ internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
                         profile = profile,
                         isActive = isActive,
                         isModified = isModified,
-                        onApply = { DisplayProfiles.apply(profile, settings) },
+                        onApply = {
+                            val result = DisplayProfiles.apply(profile, settings)
+                            unavailableFontId = result.unavailableAndroidFontId
+                        },
                         onUpdate = { DisplayProfiles.overwrite(profile.id, settings) },
-                        onRename = { renameTarget = profile },
+                        onRename = {
+                            renameError = false
+                            renameTarget = profile
+                        },
                         onDelete = { deleteTarget = profile },
                     )
                 }
@@ -116,7 +143,10 @@ internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.End,
         ) {
             FilledTonalButton(
-                onClick = { showSaveDialog = true },
+                onClick = {
+                    saveError = false
+                    showSaveDialog = true
+                },
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -134,11 +164,19 @@ internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
             title = stringResource(Res.string.display_profiles_save_title),
             initialName = "",
             confirmLabel = stringResource(Res.string.save),
+            errorMessage = if (saveError) stringResource(Res.string.display_profiles_save_failed) else null,
             onConfirm = { name ->
-                DisplayProfiles.saveCurrent(name, settings)
+                if (DisplayProfiles.saveCurrent(name, settings) != null) {
+                    saveError = false
+                    showSaveDialog = false
+                } else {
+                    saveError = true
+                }
+            },
+            onDismiss = {
+                saveError = false
                 showSaveDialog = false
             },
-            onDismiss = { showSaveDialog = false },
         )
     }
 
@@ -147,11 +185,19 @@ internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
             title = stringResource(Res.string.display_profiles_rename_title),
             initialName = target.name,
             confirmLabel = stringResource(Res.string.save),
+            errorMessage = if (renameError) stringResource(Res.string.display_profiles_save_failed) else null,
             onConfirm = { newName ->
-                DisplayProfiles.rename(target.id, newName, settings)
+                if (DisplayProfiles.rename(target.id, newName, settings) != null) {
+                    renameError = false
+                    renameTarget = null
+                } else {
+                    renameError = true
+                }
+            },
+            onDismiss = {
+                renameError = false
                 renameTarget = null
             },
-            onDismiss = { renameTarget = null },
         )
     }
 
@@ -291,6 +337,7 @@ private fun DisplayProfileNameDialog(
     title: String,
     initialName: String,
     confirmLabel: String,
+    errorMessage: String? = null,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -307,6 +354,8 @@ private fun DisplayProfileNameDialog(
                 state = textFieldState,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(Res.string.display_profiles_name_label)) },
+                isError = errorMessage != null,
+                supportingText = errorMessage?.let { { Text(it) } },
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
             Row(

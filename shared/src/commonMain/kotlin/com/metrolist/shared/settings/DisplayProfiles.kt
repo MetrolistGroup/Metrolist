@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -82,6 +83,13 @@ data class DisplayProfile(
 
 object DisplayProfiles {
     private const val CUSTOM_ANDROID_FONT_ID = "CUSTOM"
+    private const val SYSTEM_ANDROID_FONT_ID = "SYSTEM"
+
+    data class ApplyResult(
+        val unavailableAndroidFontId: String? = null,
+    )
+
+    @Volatile var androidFontRestoreHandler: ((fontId: String, settings: Settings) -> Boolean)? = null
 
     private val json =
         Json {
@@ -89,10 +97,16 @@ object DisplayProfiles {
             encodeDefaults = true
         }
 
-    private data class CatalogEntry(
-        val profile: DisplayProfile,
-        val raw: JsonObject,
-    )
+    private sealed interface CatalogEntry {
+        data class Valid(
+            val profile: DisplayProfile,
+            val raw: JsonObject,
+        ) : CatalogEntry
+
+        data class Raw(
+            val element: JsonElement,
+        ) : CatalogEntry
+    }
 
     private sealed interface DecodeResult {
         data class Ok(
@@ -110,6 +124,9 @@ object DisplayProfiles {
         get() = profiles(Settings.shared)
 
     fun profiles(settings: Settings): List<DisplayProfile> = decode(settings.displayProfilesJson)
+
+    fun isCatalogUnreadable(settings: Settings = Settings.shared): Boolean =
+        decodeCatalog(settings.displayProfilesJson) is DecodeResult.Failed
 
     fun activeProfile(settings: Settings = Settings.shared): DisplayProfile? {
         val activeId = settings.activeDisplayProfileId
@@ -173,8 +190,9 @@ object DisplayProfiles {
     fun apply(
         profile: DisplayProfile,
         settings: Settings = Settings.shared,
-    ) {
+    ): ApplyResult {
         val snapshot = profile.snapshot
+        var unavailableAndroidFontId: String? = null
         snapshot.themeMode?.let { name ->
             ThemeMode.entries.firstOrNull { it.name == name }?.let { settings.themeMode = it }
         }
@@ -189,8 +207,19 @@ object DisplayProfiles {
         snapshot.appFont?.let { name ->
             FontOption.entries.firstOrNull { it.name == name }?.let { settings.appFont = it }
         }
-        snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let {
-            settings.androidActiveFontId = it
+        snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let { fontId ->
+            if (fontId.isEmpty() || fontId == SYSTEM_ANDROID_FONT_ID) {
+                settings.androidActiveFontId = fontId
+            } else {
+                val handler = androidFontRestoreHandler
+                if (handler == null || handler(fontId, settings)) {
+                    if (handler == null) {
+                        settings.androidActiveFontId = fontId
+                    }
+                } else {
+                    unavailableAndroidFontId = fontId
+                }
+            }
         }
         snapshot.multilineSongTitles?.let { settings.multilineSongTitles = it }
         snapshot.densityScaleFactor?.let { settings.densityScaleFactor = it }
@@ -247,6 +276,7 @@ object DisplayProfiles {
         snapshot.showMiniPlayerLikeButton?.let { settings.showMiniPlayerLikeButton = it }
         snapshot.showMiniPlayerSubscribeButton?.let { settings.showMiniPlayerSubscribeButton = it }
         settings.activeDisplayProfileId = profile.id
+        return ApplyResult(unavailableAndroidFontId = unavailableAndroidFontId)
     }
 
     fun saveCurrent(
@@ -266,7 +296,7 @@ object DisplayProfiles {
             synchronized(writeLock) {
                 val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized false
                 val raw = json.encodeToJsonElement(DisplayProfile.serializer(), profile).jsonObject
-                persistEntries(listOf(CatalogEntry(profile, raw)) + catalog.entries, settings)
+                persistEntries(listOf(CatalogEntry.Valid(profile, raw)) + catalog.entries, settings)
                 settings.activeDisplayProfileId = profile.id
                 true
             }
@@ -279,7 +309,11 @@ object DisplayProfiles {
     ): DisplayProfile? =
         synchronized(writeLock) {
             val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized null
-            val existing = catalog.entries.firstOrNull { it.profile.id == id } ?: return@synchronized null
+            val existing =
+                catalog.entries
+                    .filterIsInstance<CatalogEntry.Valid>()
+                    .firstOrNull { it.profile.id == id }
+                    ?: return@synchronized null
             val snapshot = captureCurrent(settings)
             val now = Clock.System.now().toEpochMilliseconds()
             val updatedProfile = existing.profile.copy(snapshot = snapshot, updatedAtEpochMs = now)
@@ -297,7 +331,13 @@ object DisplayProfiles {
                     put("updatedAtEpochMs", JsonPrimitive(now))
                 }
             persistEntries(
-                catalog.entries.map { if (it.profile.id == id) CatalogEntry(updatedProfile, updatedRaw) else it },
+                catalog.entries.map {
+                    if (it is CatalogEntry.Valid && it.profile.id == id) {
+                        CatalogEntry.Valid(updatedProfile, updatedRaw)
+                    } else {
+                        it
+                    }
+                },
                 settings,
             )
             settings.activeDisplayProfileId = id
@@ -313,7 +353,11 @@ object DisplayProfiles {
         if (trimmed.isEmpty()) return null
         return synchronized(writeLock) {
             val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized null
-            val existing = catalog.entries.firstOrNull { it.profile.id == id } ?: return@synchronized null
+            val existing =
+                catalog.entries
+                    .filterIsInstance<CatalogEntry.Valid>()
+                    .firstOrNull { it.profile.id == id }
+                    ?: return@synchronized null
             val now = Clock.System.now().toEpochMilliseconds()
             val updatedProfile = existing.profile.copy(name = trimmed, updatedAtEpochMs = now)
             val updatedRaw =
@@ -323,7 +367,13 @@ object DisplayProfiles {
                     put("updatedAtEpochMs", JsonPrimitive(now))
                 }
             persistEntries(
-                catalog.entries.map { if (it.profile.id == id) CatalogEntry(updatedProfile, updatedRaw) else it },
+                catalog.entries.map {
+                    if (it is CatalogEntry.Valid && it.profile.id == id) {
+                        CatalogEntry.Valid(updatedProfile, updatedRaw)
+                    } else {
+                        it
+                    }
+                },
                 settings,
             )
             updatedProfile
@@ -336,7 +386,7 @@ object DisplayProfiles {
     ) {
         synchronized(writeLock) {
             val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized
-            val remaining = catalog.entries.filterNot { it.profile.id == id }
+            val remaining = catalog.entries.filterNot { it is CatalogEntry.Valid && it.profile.id == id }
             persistEntries(remaining, settings)
             if (settings.activeDisplayProfileId == id) {
                 settings.activeDisplayProfileId = ""
@@ -444,7 +494,11 @@ object DisplayProfiles {
     internal fun encode(profiles: List<DisplayProfile>): String = json.encodeToString(profiles)
 
     internal fun decode(raw: String): List<DisplayProfile> =
-        (decodeCatalog(raw) as? DecodeResult.Ok)?.entries?.map { it.profile }.orEmpty()
+        (decodeCatalog(raw) as? DecodeResult.Ok)
+            ?.entries
+            ?.filterIsInstance<CatalogEntry.Valid>()
+            ?.map { it.profile }
+            .orEmpty()
 
     private fun decodeCatalog(raw: String): DecodeResult {
         cache.let { (cachedRaw, cachedResult) -> if (cachedRaw == raw) return cachedResult }
@@ -456,9 +510,11 @@ object DisplayProfiles {
                     val array = json.parseToJsonElement(raw) as? JsonArray ?: return@runCatching DecodeResult.Failed
                     val entries =
                         array.map { element ->
-                            val obj = element as? JsonObject ?: return@runCatching DecodeResult.Failed
-                            val profile = json.decodeFromJsonElement(DisplayProfile.serializer(), obj)
-                            CatalogEntry(profile, obj)
+                            val obj = element as? JsonObject ?: return@map CatalogEntry.Raw(element)
+                            runCatching {
+                                val profile = json.decodeFromJsonElement(DisplayProfile.serializer(), obj)
+                                CatalogEntry.Valid(profile, obj)
+                            }.getOrElse { CatalogEntry.Raw(element) }
                         }
                     DecodeResult.Ok(entries)
                 }.getOrDefault(DecodeResult.Failed)
@@ -471,8 +527,10 @@ object DisplayProfiles {
         entries: List<CatalogEntry>,
         settings: Settings,
     ) {
-        val sorted = entries.sortedByDescending { it.profile.updatedAtEpochMs }
-        settings.displayProfilesJson = json.encodeToString(JsonArray.serializer(), JsonArray(sorted.map { it.raw }))
+        val valid = entries.filterIsInstance<CatalogEntry.Valid>().sortedByDescending { it.profile.updatedAtEpochMs }
+        val raw = entries.filterIsInstance<CatalogEntry.Raw>()
+        settings.displayProfilesJson =
+            json.encodeToString(JsonArray.serializer(), JsonArray(valid.map { it.raw } + raw.map { it.element }))
     }
 
     private fun <T : Enum<T>> enumDiffers(
