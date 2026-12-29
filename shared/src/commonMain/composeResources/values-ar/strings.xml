@@ -1936,27 +1936,125 @@
     <string name="save_podcast">حفظ البودكاست</string>
     <string name="select_to_cancel">حدّد للإلغاء</string>
     <string name="show_interval_indicator">مؤشر الفاصل</string>
+    <string name="show_lyrics">عرض الكلمات</string>
+    <string name="show_queue">عرض قائمة التشغيل</string>
+    <string name="sleep_label">النوم</string>
+    <string name="stopping_after_current_song">الإيقاف بعد الأغنية الحالية</string>
+    <string name="stop_music_after_set_time">إيقاف الموسيقى بعد وقت محدد</string>
     <string name="unsubscribe">إلغاء الاشتراك</string>
     <!-- Desktop media details dialog -->
+    <string name="detail_add_token">إضافة رمز</string>
+    <string name="detail_available">متاح</string>
+    <string name="detail_in_library">في المكتبة</string>
+    <string name="detail_remove_token">إزالة الرمز</string>
+    <string name="dislike_this_song_on_youtube_music">عدم الإعجاب بهذه الأغنية على YouTube Music</string>
+    <string name="technical_information">معلومات تقنية</string>
     <!-- Desktop queue / context menu descriptions -->
+    <string name="song_count_with_hidden">%1$s، %2$s</string>
     <!-- Desktop: misc additions for i18n -->
+    <string name="app_data">بيانات التطبيق</string>
+    <string name="backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
+    <string name="create_backup_dialog_title">إنشاء نسخة Metrolist احتياطية</string>
+    <string name="backup_created">أُنشئت النسخة الاحتياطية</string>
+    <string name="backup_failed">فشلت النسخة الاحتياطية: %1$s</string>
+    <string name="could_not_open_file_picker">تعذّر فتح منتقي الملفات: %1$s</string>
+    <string name="restore_replaces_data">سيستبدل هذا إعداداتك وبيانات اعتمادك وحساباتك وبيانات مكتبتك الحالية. ستُعاد Metrolist تلقائيًا.</string>
+    <string name="create_backup_countdown">إنشاء نسخة احتياطية (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
+    <string name="listen_together_how_it_works">كيف يعمل</string>
+    <string name="listen_together_how_it_works_body">استمع إلى الموسيقى بالتزامن مع أصدقائك. يتحكم المضيف بالتشغيل ويتبع الضيوف تلقائيًا.</string>
+    <string name="listen_together_how_it_works_bullets">• أنشئ غرفة لتصبح المضيف\n• شارك رمز غرفتك مع أصدقائك\n• يمكن للضيوف الانضمام برمز الغرفة\n• المضيف وحده يستطيع التحكم بالتشغيل</string>
+    <string name="remove_server">إزالة الخادم</string>
     <!-- Desktop: integrations overlay -->
+    <string name="discord_disconnected">غير متصل</string>
+    <string name="discord_logged_in">مسجّل الدخول</string>
+    <string name="lastfm_logged_in_as">مسجّل الدخول باسم %1$s</string>
+    <string name="lastfm_scrobble_percentage">النسبة: %1$d%2$s</string>
+    <string name="lastfm_invalid_credentials">اسم مستخدم أو كلمة مرور غير صالحة. تحقّق من بيانات اعتماد Last.fm.</string>
     <string name="lastfm_session_expired_title">انتهت صلاحية تسجيل الدخول إلى Last.fm</string>
     <string name="lastfm_session_expired">سجّل الدخول إلى Last.fm مرة أخرى</string>
     <string name="lastfm_session_expired_description">لم يعد تسجيل دخولك إلى Last.fm صالحًا. تُحفظ عمليات التشغيل وتُرسل بعد تسجيل الدخول.</string>
+    <string name="lastfm_login_session_invalid">استجابة جلسة غير صالحة</string>
+    <string name="listenbrainz_description">اربط ListenBrainz واضبط إعدادات التسجيل</string>
+    <string name="listenbrainz_connected_as">متصل باسم %1$s</string>
+    <string name="update_downloading_manager">تنزيل مدير التحديثات</string>
+    <string name="update_failed">فشل التحديث</string>
+    <string name="listenbrainz_connect_failed">فشل الاتصال</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
+    <string name="monthly_audience_short">مستمعون شهريًا</string>
     <string name="top_tracks">أشهر المقاطع</string>
     <string name="radio">راديو</string>
+    <string name="artist_actions">إجراءات الفنان</string>
     <!-- Desktop: library screen -->
+    <string name="create_playlist_dialog_title">إنشاء قائمة تشغيل</string>
+    <string name="playlist_create_action">إنشاء</string>
     <!-- Desktop: local playlist screens -->
+    <string name="liked_songs_title">الأغاني المعجب بها</string>
+    <string name="liked_songs_subtitle">أغانيك المفضلة</string>
+    <string name="liked_songs_empty">لا أغانٍ معجب بها</string>
+    <string name="liked_songs_empty_hint">ستظهر هنا الأغاني التي تعجبك.\nاضغط أيقونة القلب في أي أغنية لإضافتها إلى أغانيك المعجب بها.</string>
+    <string name="top_playlist_title">أفضل 100 عندي</string>
+    <string name="top_playlist_subtitle">بناءً على سجل تشغيلك</string>
+    <string name="top_playlist_empty">لا أغانٍ بعد</string>
+    <string name="top_playlist_empty_hint">شغّل بعض الموسيقى لبناء أفضل 100 عندك.</string>
+    <string name="downloaded_songs_title">الأغاني المنزّلة</string>
+    <string name="downloaded_songs_subtitle">متاح دون اتصال</string>
+    <string name="downloaded_songs_empty">لا أغانٍ منزّلة</string>
+    <string name="downloaded_songs_empty_hint">اضغط زر التنزيل في أي أغنية لحفظها للتشغيل دون اتصال.</string>
+    <string name="cached_songs_title">الأغاني المخزّنة مؤقتًا</string>
+    <string name="cached_songs_subtitle">%1$s ميغابايت مخزّنة أثناء البث</string>
+    <string name="cached_songs_empty">لا أغانٍ مخزّنة مؤقتًا</string>
+    <string name="cached_songs_empty_hint">ستظهر هنا الأغاني المخزّنة أثناء التشغيل.</string>
+    <string name="uploaded_songs_title">الأغاني المرفوعة</string>
+    <string name="uploaded_songs_subtitle">الأغاني التي رفعتها إلى YouTube Music</string>
+    <string name="uploaded_songs_empty">لا أغانٍ مرفوعة</string>
+    <string name="uploaded_songs_empty_hint">ستظهر هنا الأغاني التي ترفعها إلى YouTube Music.</string>
+    <string name="upload_action">رفع</string>
+    <string name="uploading_action">جارٍ الرفع</string>
+    <string name="menu">القائمة</string>
+    <string name="remove_from_device_desc">إزالة من الجهاز</string>
     <!-- Desktop: podcast screen -->
+    <string name="podcast_actions">إجراءات البودكاست</string>
+    <string name="no_episode_description">لا وصف متاح لهذه الحلقة.</string>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <string name="tray_unknown">غير معروف</string>
+    <string name="tray_unknown_title">عنوان غير معروف</string>
+    <string name="tray_by">بواسطة %1$s</string>
+    <string name="tray_tooltip_playing">قيد التشغيل: %1$s • %2$s</string>
+    <string name="tray_tooltip_paused">متوقف مؤقتًا: %1$s • %2$s</string>
+    <string name="window_title_now_playing">%1$s • %2$s</string>
+    <string name="tray_pause">إيقاف مؤقت</string>
+    <string name="tray_play">تشغيل</string>
+    <string name="tray_next_track">المقطع التالي</string>
+    <string name="tray_previous_track">المقطع السابق</string>
+    <string name="tray_hide_window">إخفاء النافذة</string>
+    <string name="tray_show_window">عرض النافذة</string>
+    <string name="desktop_minimize_to_tray">التصغير إلى شريط النظام</string>
+    <string name="desktop_minimize_to_tray_desc">سيؤدي إغلاق النافذة إلى تصغير Metrolist إلى شريط النظام بدلًا من ذلك</string>
+    <string name="desktop_tray_toggle_on_click">الإخفاء أو العرض عند النقر على شريط النظام</string>
+    <string name="desktop_tray_toggle_on_click_desc">النقر بالزر الأيسر على أيقونة شريط النظام يفتح نافذة Metrolist أو يغلقها</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">النقر بالزر الأيمن على أيقونة شريط النظام يفتح نافذة Metrolist أو يغلقها</string>
+    <string name="desktop_show_taskbar_progress">إظهار تقدم التشغيل على شريط المهام</string>
+    <string name="desktop_show_taskbar_progress_desc">اعرض تقدم المقطع الحالي على أيقونة شريط المهام</string>
+    <string name="tray_show_miniplayer">عرض المشغّل الصغير</string>
     <string name="tray_hide_miniplayer">إخفاء المشغّل المصغّر</string>
+    <string name="tray_settings">الإعدادات</string>
+    <string name="tray_quit_metrolist">إنهاء Metrolist</string>
     <!-- Desktop: Discord login -->
+    <string name="sign_in_discord">تسجيل الدخول إلى Discord</string>
+    <string name="discord_continue_in_browser">تابع تسجيل الدخول إلى Discord في متصفحك. ارجع إلى Metrolist عند الانتهاء.</string>
+    <string name="discord_open_browser_again">الفتح مجددًا</string>
+    <string name="discord_browser_open_failed">تعذّر فتح المتصفح. حاول فتحه مجددًا.</string>
+    <string name="discord_sign_in_unavailable">تسجيل الدخول إلى Discord غير متاح</string>
     <!-- Desktop: YouTube login -->
+    <string name="sign_in_youtube_music">تسجيل الدخول إلى YouTube Music</string>
+    <string name="webview_cleanup_failed">تعذّر حذف ملف تعريف الدخول في WebView.</string>
+    <string name="clearing_signin_session">جارٍ مسح جلسة الدخول غير المكتملة…</string>
+    <string name="signin_cleanup_failed">فشل تنظيف جلسة الدخول.</string>
+    <string name="channel_switch_unavailable">تبديل القناة غير متاح</string>
+    <string name="channel_switch_recovery_hint">تعذّر تحميل قنوات YouTube. سجّل الدخول مجددًا لتحديث جلستك، ثم اختر قناة.</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <!-- Shared UI components -->
