@@ -355,7 +355,7 @@
     <string name="restore_failed">Wiederherstellen des Back-ups fehlgeschlagen</string>
     <string name="restore_credentials_recovering">Warte bis Metrolist deine gespeicherten Anmeldedaten wiederhergestellt hat, bevor du ein weiteres Back-up wiederherstellst.</string>
     <string name="dismiss">Ablehnen</string>
-    <string name="bottom_sheet_pane_title">Bottom-Sheet-Dialog</string>
+    <string name="bottom_sheet_pane_title">Bottom-Sheet</string>
     <string name="preview">Vorschau</string>
     <string name="about">Über</string>
     <string name="credits_android_lead">Lead Android-Entwickler</string>
@@ -373,7 +373,7 @@
     <string name="open_github_profile">GitHub-Profil öffnen</string>
     <string name="sponsor_developer">Entwickler unterstützen</string>
     <string name="support_prompt_title">Gefällt dir die App?</string>
-    <string name="support_prompt_message">Unterstütze die Weiterentwicklung von Metrolist, indem du die Entwickler hinter dem Projekt unterstützst. Tippe auf einen Namen, um dessen Unterstützungsseite zu öffnen.</string>
+    <string name="support_prompt_message">Unterstütze die Weiterentwicklung von Metrolist, indem du die Entwickler hinter dem Projekt unterstützt. Tippe auf einen Namen, um dessen Unterstützungsseite zu öffnen.</string>
     <string name="support_prompt_never_show">Dies nicht mehr anzeigen</string>
     <string name="credits_license_name">Lizenz</string>
     <string name="credits_license_desc">Metrolist ist unter GPL-3.0 lizenziert</string>
@@ -398,8 +398,8 @@
     <string name="discord_error_no_browser">Keine App verfügbar, um die Discord-Autorisierung zu öffnen.</string>
     <string name="discord_browsing">Stöbern</string>
     <string name="discord_error_token_exchange_failed">Token-Austausch fehlgeschlagen. Versuche es erneut.</string>
-    <string name="discord_error_token_refresh_failed">Token-Aktualisierung fehlgeschlagen. Erneut anmelden.</string>
-    <string name="discord_error_invalid_scope">Ungültiger Berechtigungsumfang. Erneut anmelden.</string>
+    <string name="discord_error_token_refresh_failed">Token-Aktualisierung fehlgeschlagen. Melde dich erneut an.</string>
+    <string name="discord_error_invalid_scope">Ungültiger Berechtigungsumfang. Melde dich erneut an.</string>
     <string name="discord_error_timeout">Autorisierung abgelaufen. Versuche es erneut.</string>
     <string name="discord_error_missing_code">Autorisierungscode in Discord-Antwort fehlt.</string>
     <string name="discord_button1_label">Schaltfläche 1 - Beschriftung</string>
@@ -408,7 +408,7 @@
     <string name="discord_button2_url">Schaltfläche 2 - URL</string>
     <string name="discord_refresh_rpc">RPC aktualisieren</string>
     <string name="discord_refresh_rpc_description">Deinen aktuellen Status erneut an Discord senden</string>
-    <string name="discord_refresh_rate_limited">Bitte warte einen Moment, bevor du erneut aktualisierst</string>
+    <string name="discord_refresh_rate_limited">Warte einen Moment, bevor du erneut aktualisierst</string>
     <string name="discord_refresh_error">Konnte Status nicht aktualisieren</string>
     <!-- Integrations Screen -->
     <string name="advanced">Fortgeschritten</string>
@@ -416,7 +416,7 @@
     <string name="integration_off">Aus</string>
     <string name="integration_on_account">An · %1$s</string>
     <string name="integration_on_signed_out">An · nicht angemeldet</string>
-    <string name="discord_integration_description">Zeige deine gespielte Musik in deinem Discord-Profil</string>
+    <string name="discord_integration_description">Deine gespielte Musik in deinem Discord-Profil anzeigen</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrationen</string>
@@ -425,17 +425,17 @@
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_player_audio_description">Audio, Übergänge, Warteschlange</string>
     <string name="settings_sound">Sound</string>
-    <string name="track_transition_fade_desc">Sanft zwischen dem aktuellen und dem nächsten Titel überblenden</string>
+    <string name="track_transition_fade_desc">Sanft zwischen dem aktuellen und dem nächsten Song überblenden</string>
     <string name="settings_content_title">Inhalt</string>
     <string name="settings_content_description">Sprache, Feed, Entdecken</string>
     <string name="settings_network">Netzwerk</string>
-    <string name="settings_lyrics_description">Abrufen und Übersetzen von Lyrics</string>
+    <string name="settings_lyrics_description">Lyricsabrufung und Übersetzung</string>
     <string name="settings_privacy_security">Privatsphäre &amp; Sicherheit</string>
     <string name="settings_privacy_description">Verlauf, Screenshot-Beschränkung</string>
     <string name="settings_storage_data">Speicher &amp; Daten</string>
     <string name="settings_backup_restore_description">Deine Bibliothek sichern oder aus anderen Apps importieren</string>
-    <string name="settings_application_about">Applikation &amp; Über Metrolist</string>
-    <string name="settings_open_supported_links_title">Öffne unterstützte Links</string>
+    <string name="settings_application_about">Applikation &amp; Über</string>
+    <string name="settings_open_supported_links_title">Unterstützte Links öffnen</string>
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_available_description">Ein neues Metrolist-Update ist verfügbar</string>
     <string name="settings_about_title">Über Metrolist</string>
@@ -455,9 +455,9 @@
     <string name="devtools_playback_log_cleared">Anwendungsprotokoll gelöscht</string>
     <string name="devtools_playback_log_export_failed">Das Anwendungsprotokoll konnte nicht exportiert werden</string>
     <string name="devtools_playback_log_share_title">Anwendungsprotokoll exportieren</string>
-    <string name="settings_search_placeholder">Einstellungen suchen</string>
+    <string name="settings_search_placeholder">Einstellungen durchsuchen</string>
     <string name="settings_search_no_results">Keine Einstellungen gefunden</string>
-    <string name="settings_search_no_results_desc">Keine Ergebnisse für %1$s</string>
+    <string name="settings_search_no_results_desc">Keine Ergebnisse für „%1$s“</string>
     <string name="search_no_results">Keine Ergebnisse gefunden</string>
     <string name="back">Zurück</string>
     <!-- Appearance Settings -->
@@ -466,9 +466,9 @@
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">App-Icon</string>
     <string name="appearance_app_icon_credit">Alternative Symbole von Kayé (@thy_k) und Tenzor (@tenzor_kaelith)</string>
-    <string name="material_you_description">Nutze ein generiertes Material You Farbschema</string>
+    <string name="material_you_description">Ein generiertes Material You-Farbschema nutzen</string>
     <string name="song_artwork_colors">Farben vom Song Cover</string>
-    <string name="song_artwork_colors_description">Überschreibe die App-Farben mit den Farben des derzeitigen Song-Covers, wenn verfügbar</string>
+    <string name="song_artwork_colors_description">Die App-Farben mit den Farben des derzeitigen Song-Covers überschreiben, wenn verfügbar</string>
     <string name="matugen_colors">Matugen-Farben</string>
     <string name="matugen_colors_description">Verwende die von Matugen erstellte Hintergrundbild-Palette, die in ~/.config/metrolist/matugen.properties gespeichert ist.</string>
     <string name="theme_palette_content">Inhalt</string>
@@ -527,14 +527,14 @@
     <string name="app_font_downloading">Lade %1$s herunter…</string>
     <string name="app_font_active">Aktiv</string>
     <string name="app_font_installed">Installiert · Zum Verwenden antippen</string>
-    <string name="app_font_download_and_use">Antippen zum Herunterladen und Verwenden</string>
+    <string name="app_font_download_and_use">Zum Herunterladen und Verwenden antippen</string>
     <string name="app_font_download_error">Konnte %1$s nicht herunterladen. Überprüfe deine Netzwerkverbindung und versuche es erneut.</string>
     <string name="app_font_import_custom">Importiere eine TTF- oder OTF-Datei</string>
     <string name="appearance_mini_player">Mini-Player</string>
-    <string name="appearance_mini_player_type">Mini-Player Typ</string>
+    <string name="appearance_mini_player_type">Mini-Player-Typ</string>
     <string name="appearance_player">Player</string>
     <string name="appearance_player_style">Player-Stil</string>
-    <string name="appearance_player_style_description">Player, Cover, Hintergründe, Slider, Schaltflächen</string>
+    <string name="appearance_player_style_description">Player, Cover, Hintergründe, Slider, Schaltflächenfarben</string>
     <string name="layout">Layout</string>
     <string name="background">Hintergrund</string>
     <string name="progress_bar">Fortschrittsbalken</string>
