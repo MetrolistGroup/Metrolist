@@ -15,13 +15,6 @@
     <string name="offline_mode_sign_in">登入需要連網路。請關閉離線模式以繼續。</string>
     <string name="playback_error_offline_mode">這首歌沒有保存到你的裝置上。請關閉離線模式以播放。</string>
     <string name="offline_mode_turn_off">關閉</string>
-    <string name="offline_lyrics_download">下載歌詞</string>
-    <string name="offline_lyrics_desc">離線前，請儲存已下載和快取歌曲的歌詞。</string>
-    <string name="offline_lyrics_progress">已檢查 %2$d 中的 %1$d 首歌</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="other">已儲存 %1$d 首歌的歌詞</item>
-    </plurals>
-    <string name="offline_lyrics_failed">歌詞下載失敗，請重試。</string>
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
     <string name="verified_artists">已驗證的藝人</string>
