@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,7 +61,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import androidx.work.WorkManager
 import com.metrolist.android.R
 import com.metrolist.android.backup.AutomaticBackupEntry
 import com.metrolist.android.backup.AutomaticBackupWorker
@@ -239,6 +239,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -473,17 +474,23 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         if (appSettings.customDownloadPath == previousDirectory) return
         if (isBusy || showAutomaticBackupPicker || automaticBackupToRestore != null) return
         scope.launch(Dispatchers.IO) {
-            val hasPendingPrune =
+            if (AutomaticBackupWorker.isDirectoryInUse(context, previousDirectory)) return@launch
+            val treeUri = previousDirectory.toUri()
+            val targetTreeId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
+            val hasCachedAudioInTree =
                 runCatching {
-                    WorkManager
-                        .getInstance(context)
-                        .getWorkInfosForUniqueWork(AutomaticBackupWorker.pruneWorkName(previousDirectory))
-                        .get()
-                        .any { !it.state.isFinished }
+                    database.dao().cachedAudio().first().any { entry ->
+                        if (!entry.filePath.startsWith("content://")) return@any false
+                        if (entry.filePath.startsWith(previousDirectory)) return@any true
+                        val entryUri = entry.filePath.toUri()
+                        entryUri.authority == treeUri.authority &&
+                            targetTreeId != null &&
+                            runCatching { DocumentsContract.getTreeDocumentId(entryUri) == targetTreeId }.getOrDefault(false)
+                    }
                 }.getOrDefault(true)
-            if (!hasPendingPrune) {
+            if (!hasCachedAudioInTree) {
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                val _ = runCatching { context.contentResolver.releasePersistableUriPermission(previousDirectory.toUri(), flags) }
+                val _ = runCatching { context.contentResolver.releasePersistableUriPermission(treeUri, flags) }
             }
         }
     }

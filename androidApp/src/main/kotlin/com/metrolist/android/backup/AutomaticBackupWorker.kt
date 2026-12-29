@@ -9,6 +9,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -63,51 +64,61 @@ class AutomaticBackupWorker(
     private suspend fun doWorkLocked(): Result {
         if (inputData.getBoolean(PRUNE_ONLY_KEY, false)) {
             val targetDirectory = inputData.getString(PRUNE_DIRECTORY_KEY) ?: Settings.shared.autoBackupDirectory
-            return runCatching {
-                if (targetDirectory.startsWith("content://")) {
-                    pruneSafBackups(applicationContext, targetDirectory.toUri())
-                } else {
-                    pruneBackups(defaultOrCustomFileDirectory(applicationContext, targetDirectory))
-                }
-            }.fold({ Result.success() }, { Result.retry() })
+            activeBackupDirectory = targetDirectory
+            return try {
+                runCatching {
+                    if (targetDirectory.startsWith("content://")) {
+                        pruneSafBackups(applicationContext, targetDirectory.toUri())
+                    } else {
+                        pruneBackups(defaultOrCustomFileDirectory(applicationContext, targetDirectory))
+                    }
+                }.fold({ Result.success() }, { Result.retry() })
+            } finally {
+                activeBackupDirectory = null
+            }
         }
         val settings = Settings.shared
         if (!settings.autoBackupEnabled) return Result.success()
 
         val customDirectory = settings.autoBackupDirectory
-        val filename = "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip"
-        val manager = BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
+        activeBackupDirectory = customDirectory
+        try {
+            val filename = "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip"
+            val manager = BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
 
-        if (customDirectory.startsWith("content://")) {
-            val treeUri = customDirectory.toUri()
-            val writeResult = runCatching { writeSafBackup(applicationContext, treeUri, filename, manager) }
-            if (writeResult.isFailure) {
-                val error = writeResult.exceptionOrNull()
-                Timber.w(error, "Automatic backup to custom folder failed")
-                return if (error is SecurityException) Result.failure() else Result.retry()
-            }
-            val pruneResult = runCatching { pruneSafBackups(applicationContext, treeUri) }
-            if (pruneResult.isFailure) {
-                enqueuePruneWork(customDirectory)
-            }
-        } else {
-            val directory = defaultOrCustomFileDirectory(applicationContext, customDirectory)
-            val destination = File(directory, filename)
-            val backupResult =
-                runCatching {
-                    check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
-                    manager.backup(destination).getOrThrow()
+            if (customDirectory.startsWith("content://")) {
+                val treeUri = customDirectory.toUri()
+                val writeResult = runCatching { writeSafBackup(applicationContext, treeUri, filename, manager) }
+                if (writeResult.isFailure) {
+                    val error = writeResult.exceptionOrNull()
+                    Timber.w(error, "Automatic backup to custom folder failed")
+                    return if (error is SecurityException) Result.failure() else Result.retry()
                 }
-            if (backupResult.isFailure) return Result.retry()
-            val pruneResult = runCatching { pruneBackups(directory) }
-            if (pruneResult.isFailure) {
-                enqueuePruneWork(customDirectory)
+                val pruneResult = runCatching { pruneSafBackups(applicationContext, treeUri) }
+                if (pruneResult.isFailure) {
+                    enqueuePruneWork(customDirectory)
+                }
+            } else {
+                val directory = defaultOrCustomFileDirectory(applicationContext, customDirectory)
+                val destination = File(directory, filename)
+                val backupResult =
+                    runCatching {
+                        check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
+                        manager.backup(destination).getOrThrow()
+                    }
+                if (backupResult.isFailure) return Result.retry()
+                val pruneResult = runCatching { pruneBackups(directory) }
+                if (pruneResult.isFailure) {
+                    enqueuePruneWork(customDirectory)
+                }
             }
-        }
 
-        settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
-        val _ = runCatching { settings.flush() }
-        return Result.success()
+            settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
+            val _ = runCatching { settings.flush() }
+            return Result.success()
+        } finally {
+            activeBackupDirectory = null
+        }
     }
 
     private fun enqueuePruneWork(targetDirectory: String) {
@@ -140,6 +151,9 @@ class AutomaticBackupWorker(
 
     companion object {
         private val backupMutex = Mutex()
+
+        @Volatile
+        private var activeBackupDirectory: String? = null
         private const val BACKUP_DIRECTORY = "automatic-backups"
         private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
         private const val MAX_RETAINED_BACKUPS = 10
@@ -151,6 +165,28 @@ class AutomaticBackupWorker(
 
         fun pruneWorkName(targetDirectory: String): String =
             "$PRUNE_WORK_NAME-${targetDirectory.ifBlank { "default" }.hashCode().toUInt().toString(16)}"
+
+        fun isDirectoryInUse(
+            context: Context,
+            targetDirectory: String,
+        ): Boolean {
+            if (activeBackupDirectory == targetDirectory) return true
+            val workManager = WorkManager.getInstance(context)
+            val hasPendingPrune =
+                runCatching {
+                    workManager
+                        .getWorkInfosForUniqueWork(pruneWorkName(targetDirectory))
+                        .get()
+                        .any { !it.state.isFinished }
+                }.getOrDefault(true)
+            if (hasPendingPrune) return true
+            return runCatching {
+                workManager
+                    .getWorkInfosForUniqueWork(WORK_NAME)
+                    .get()
+                    .any { it.state == WorkInfo.State.RUNNING }
+            }.getOrDefault(true)
+        }
 
         fun listBackups(context: Context): List<AutomaticBackupEntry> {
             val customDirectory = Settings.shared.autoBackupDirectory
