@@ -389,6 +389,7 @@ fun MobileApp(
     storageTotalBytes: Long?,
     storageFreeBytes: Long?,
     onRemoveDownloads: suspend (List<String>) -> Int,
+    onUploadSongs: (String) -> Unit,
     onDownloadSongs: suspend (List<SongItem>) -> Int,
     onDownloadPlaylist: suspend (String) -> Int,
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
@@ -1891,6 +1892,7 @@ fun MobileApp(
 
                             is MobileRoute.SongCollection -> {
                                 MobileSongCollectionScreen(
+                                    onUploadSongs = onUploadSongs,
                                     bottomContentPadding = playerContentPadding,
                                     onDownload = downloadSongs,
                                     onRemoveDownloads = removeDownloads,
@@ -1978,6 +1980,7 @@ fun MobileApp(
                                     )
                                 } else if (route.id.isLikedMusicPlaylistId()) {
                                     MobileSongCollectionScreen(
+                                        onUploadSongs = onUploadSongs,
                                         bottomContentPadding = playerContentPadding,
                                         onDownload = downloadSongs,
                                         onRemoveDownloads = removeDownloads,

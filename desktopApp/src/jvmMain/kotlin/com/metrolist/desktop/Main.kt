@@ -241,6 +241,7 @@ import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.state.SongUploadQueue
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
@@ -840,7 +841,10 @@ private fun shutdownApp(onComplete: () -> Unit) {
             val _ = runCatching { DiscordRpcManager.destroy() }
             // Bounded: after a fatal error the composition may never dispose, and cleanup must still run.
             withTimeoutOrNull(UI_DISPOSE_TIMEOUT_MS) {
-                withContext(Dispatchers.Main) { uiVisible = false }
+                withContext(Dispatchers.Main) {
+                    SongUploadQueue.cancel()
+                    uiVisible = false
+                }
                 uiDisposed.await()
             }
             // Bounded: work that never ends would keep this process and its instance lock, and the next launch would only signal it.

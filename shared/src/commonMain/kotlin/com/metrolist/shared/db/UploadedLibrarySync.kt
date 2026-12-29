@@ -19,16 +19,21 @@ suspend fun MusicDatabase.refreshUploadedSongs(
     return dao().uploadedSongsByNameAsc().first().map { it.toSongItem() }
 }
 
-suspend fun MusicDatabase.synchronizeUploadedSongs(songs: List<SongItem>) {
+suspend fun MusicDatabase.synchronizeUploadedSongs(
+    songs: List<SongItem>,
+    requireCurrentAccount: () -> Unit = {},
+) {
     val current = songs.filterNot { LibraryDeletionTracker.isDeleted(it) }
     val currentIds = current.mapTo(mutableSetOf()) { it.id }
     withDatabaseTransaction {
+        requireCurrentAccount()
         syncRemoteLibraryItems(current, Clock.System.now().toLocalDateTime(TimeZone.UTC))
         dao().uploadedSongsByNameAsc().first().forEach { stored ->
             if (!stored.song.isLocal && stored.id !in currentIds) {
                 dao().inLibrary(stored.id, null)
             }
         }
+        requireCurrentAccount()
     }
 }
 

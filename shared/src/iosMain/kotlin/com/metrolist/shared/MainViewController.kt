@@ -91,6 +91,7 @@ import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.state.SongUploadQueue
 import com.metrolist.shared.state.closestContentCountry
 import com.metrolist.shared.state.contentCountryCodes
 import com.metrolist.shared.storage.IosAudioDownloadManager
@@ -178,7 +179,9 @@ import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.localeIdentifier
 import platform.Foundation.preferredLanguages
+import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidReceiveMemoryWarningNotification
+import platform.UIKit.UIBackgroundTaskInvalid
 import platform.UIKit.UIViewController
 import platform.darwin.NSObjectProtocol
 import kotlin.coroutines.resume
@@ -246,6 +249,33 @@ private fun MetrolistIOSContent() {
         SongLikeState.recoverDatabaseLikes(database)
         SongMetadataState.bind(database, appScope)
         PendingPlaylistAdds.bind(database, appScope)
+    }
+    LaunchedEffect(database) {
+        var task = UIBackgroundTaskInvalid
+
+        fun endTask() {
+            if (task != UIBackgroundTaskInvalid) {
+                UIApplication.sharedApplication.endBackgroundTask(task)
+                task = UIBackgroundTaskInvalid
+            }
+        }
+        try {
+            SongUploadQueue.active.collect { active ->
+                if (active) {
+                    task =
+                        UIApplication.sharedApplication.beginBackgroundTaskWithName("MetrolistSongUpload") {
+                            SongUploadQueue.interrupt()
+                            endTask()
+                        }
+                    if (task == UIBackgroundTaskInvalid) SongUploadQueue.interrupt()
+                } else {
+                    endTask()
+                }
+            }
+        } finally {
+            endTask()
+            SongUploadQueue.cancel()
+        }
     }
     val downloadManager = remember(database, appScope) { IosAudioDownloadManager(database, appScope) }
     val playbackController =
@@ -392,6 +422,7 @@ private fun MetrolistIOSContent() {
         runCatching { listenTogetherManager.leaveRoomAndWait() }.onFailure { shutdownFailure = it }
         listenTogetherManager.close()
         listenTogetherClient.close()
+        SongUploadQueue.cancel()
         runCatching { downloadManager.pauseAll() }.onFailure { shutdownFailure = it }
         downloadManager.close()
         player.stop()
@@ -666,6 +697,9 @@ private fun MetrolistIOSContent() {
                     storageTotalBytes = storageUsage?.totalBytes,
                     storageFreeBytes = storageUsage?.freeBytes,
                     onRemoveDownloads = { ids -> appScope.async { ids.count { downloadManager.removeDownload(it) } }.await() },
+                    onUploadSongs = { account ->
+                        IosNativeFiles.pickSongs(presenter) { files -> SongUploadQueue.enqueue(account, database, files) }
+                    },
                     onDownloadSongs = { songs -> appScope.async { downloadManager.downloadAll(songs) }.await() },
                     onDownloadPlaylist = { playlistId -> appScope.async { downloadManager.downloadPlaylist(playlistId) }.await() },
                     onRemovePlaylistDownloads = { playlistId, ids ->
