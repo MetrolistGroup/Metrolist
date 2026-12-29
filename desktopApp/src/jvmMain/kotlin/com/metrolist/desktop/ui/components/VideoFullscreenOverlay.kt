@@ -143,7 +143,8 @@ fun VideoFullscreenOverlay(
     val visible = PlayerState.isExpanded && UiState.showVideoFullscreen && PlayerState.isVideoAvailable && PlayerState.currentTrack != null
     val visibility = remember { MutableTransitionState(false) }
     visibility.targetState = visible
-    SideEffect { UiState.videoFullscreenObscuresPlayer = visibility.isIdle && visibility.currentState && visible }
+    val obscuresPlayer = visibility.isIdle && visibility.currentState && visible
+    SideEffect { UiState.videoFullscreenObscuresPlayer = obscuresPlayer }
     DisposableEffect(Unit) { onDispose { UiState.videoFullscreenObscuresPlayer = false } }
     val showQueue = UiState.showVideoFullscreenQueue
     val showLyrics = UiState.showVideoFullscreenLyrics
