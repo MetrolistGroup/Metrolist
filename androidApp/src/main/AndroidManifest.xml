@@ -332,6 +332,12 @@
             android:stopWithTask="false" />
 
         <service
+            android:name="com.metrolist.android.playback.SongUploadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            android:stopWithTask="false" />
+
+        <service
             android:name="com.metrolist.android.playback.MusicService"
             android:enabled="true"
             android:exported="true"
