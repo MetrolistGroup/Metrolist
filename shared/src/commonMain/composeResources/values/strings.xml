@@ -3644,6 +3644,10 @@
     <string name="turntable_widget_description">Circular artwork widget with playback controls</string>
     <!-- Translators: Label for music player in the Android home-screen widget. -->
     <string name="widget_music_player">Music player</string>
+    <!-- Translators: Label for the mini player widget in the Android home-screen widget picker. -->
+    <string name="widget_mini_player">Mini player</string>
+    <!-- Translators: Supporting text beneath the mini player widget in the Android home-screen widget picker. -->
+    <string name="widget_mini_player_description">One-row player that adapts from 4x1 down to 1x1</string>
     <!-- Translators: Label for the expressive pill-and-controls widget in the Android home-screen widget picker. -->
     <string name="widget_expressive_player">Expressive player</string>
     <!-- Translators: Supporting text beneath the expressive pill-and-controls widget in the Android home-screen widget picker. -->

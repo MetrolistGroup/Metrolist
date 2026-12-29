@@ -3401,6 +3401,10 @@ class MusicService :
                 MusicWidgetReceiver.ACTION_PREVIOUS -> {
                     media3Player?.seekToPrevious()
                 }
+
+                MusicWidgetReceiver.ACTION_SHUFFLE -> {
+                    player.toggleShuffle()
+                }
             }
         }
     }
@@ -3496,6 +3500,8 @@ class MusicService :
                                 ),
                         ),
                     canLike = currentSong != null,
+                    canShuffle = currentSong != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    isShuffleEnabled = player.isShuffleEnabled,
                     playbackRequested = playbackRequested,
                 ),
         )

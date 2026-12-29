@@ -35,6 +35,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 MusicWidgetReceiver.ACTION_LIKE,
                 MusicWidgetReceiver.ACTION_NEXT,
                 MusicWidgetReceiver.ACTION_PREVIOUS,
+                MusicWidgetReceiver.ACTION_SHUFFLE,
                 MusicWidgetReceiver.ACTION_UPDATE_WIDGET,
                 PlaylistWidgetReceiver.ACTION_PLAY_TARGET,
                 -> intent.action
@@ -68,6 +69,9 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         }
                         val manager = GlobalContext.get().get<MetrolistWidgetManager>()
                         manager.updateIdleMusicWidgets(widgets.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java)))
+                        manager.updateIdleMiniPlayerWidgets(
+                            widgets.getAppWidgetIds(ComponentName(context, MiniPlayerWidgetReceiver::class.java)),
+                        )
                         manager.updateIdleExpressiveWidgets(
                             widgets.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java)),
                         )
@@ -92,6 +96,10 @@ class WidgetActionReceiver : BroadcastReceiver() {
 
                     MusicWidgetReceiver.ACTION_PREVIOUS -> {
                         connection.skipToPrevious()
+                    }
+
+                    MusicWidgetReceiver.ACTION_SHUFFLE -> {
+                        connection.toggleShuffle()
                     }
 
                     MusicWidgetReceiver.ACTION_LIKE -> {

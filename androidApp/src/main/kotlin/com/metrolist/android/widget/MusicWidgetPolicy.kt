@@ -81,5 +81,7 @@ internal data class WidgetControls(
     val canPrevious: Boolean = false,
     val canNext: Boolean = false,
     val canLike: Boolean = false,
+    val canShuffle: Boolean = false,
+    val isShuffleEnabled: Boolean = false,
     val playbackRequested: Boolean = false,
 )
