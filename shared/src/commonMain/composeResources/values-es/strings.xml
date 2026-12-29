@@ -1309,6 +1309,8 @@
     <string name="skip">Saltar</string>
     <string name="skipped_duplicate">Duplicado omitido</string>
     <string name="small_album_art">Portada de álbum pequeña</string>
+    <string name="show_album_art">Mostrar la portada del álbum</string>
+    <string name="show_canvas">Mostrar lienzo</string>
     <string name="solid_black">Negro sólido</string>
     <string name="song_already_in_playlist">%1$s ya está en esta lista de reproducción.</string>
     <string name="song_already_in_named_playlist">%1$s ya está en %2$s.</string>
