@@ -2,6 +2,7 @@ package com.metrolist.desktop.backup
 
 import androidx.room3.Room
 import com.metrolist.desktop.history.HistoryRepository
+import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.utils.windowsDelayedRestartCommand
@@ -56,7 +57,9 @@ import java.io.FileOutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.PosixFilePermission
 import java.sql.Connection
 import java.sql.DriverManager
@@ -233,7 +236,47 @@ object DesktopBackupRestoreManager {
         }
 
     fun applyPendingRestore(settings: Settings): Boolean =
-        applyPendingRestore(settings) { verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile)) }
+        applyPendingRestore(settings, portableRoot = PortableMode.directory) {
+            verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile))
+        }
+
+    private fun discardLegacyPortableRestore(root: File) {
+        val legacy = root.toPath().resolve("state/metrolist/pending-restore")
+        // Never follow a link or junction from portable media into another directory.
+        for (path in listOf(root.toPath(), legacy.parent.parent, legacy.parent, legacy)) {
+            if (Files.notExists(path, NOFOLLOW_LINKS)) return
+            val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
+            if (!attributes.isDirectory || attributes.isOther) return
+        }
+        val stagedFiles =
+            setOf(
+                BACKUP_SETTINGS_ENTRY,
+                LEGACY_SETTINGS_ENTRY,
+                ArtistNameAliases.BACKUP_FILENAME,
+                "previous-settings.json",
+                "credential-rollback.json",
+                MARKER,
+                "installation-started",
+                "database-preserved",
+                BACKUP_DATABASE_ENTRY,
+                "$BACKUP_DATABASE_ENTRY-wal",
+                "$BACKUP_DATABASE_ENTRY-shm",
+                "$BACKUP_DATABASE_ENTRY-journal",
+                "converted-$BACKUP_DATABASE_ENTRY",
+            )
+        // A locked file must not prevent removing the remaining credentials.
+        var failed = false
+        Files.newDirectoryStream(legacy).use { entries ->
+            for (entry in entries) {
+                val name = entry.fileName.toString()
+                val temporary = name.startsWith(".previous-settings.") && name.endsWith(".tmp")
+                if (name !in stagedFiles && !temporary) continue
+                if (!entry.toFile().delete()) failed = true
+            }
+        }
+        check(!failed) { "Could not delete all staged restore files" }
+        legacy.toFile().delete()
+    }
 
     private fun credentialsReadyForRestore(settings: Settings): Boolean {
         if (!OsUtil.isWindows || !settings.credentialsPending) return true
@@ -244,8 +287,13 @@ object DesktopBackupRestoreManager {
     internal fun applyPendingRestore(
         settings: Settings,
         credentialsReady: (Settings) -> Boolean = ::credentialsReadyForRestore,
+        portableRoot: File? = null,
         verifyRestored: () -> List<SongItem>,
     ): Boolean {
+        if (portableRoot != null) {
+            runCatching { discardLegacyPortableRestore(portableRoot) }
+                .onFailure { AppLogger.warning("Backup", "Could not clear the old portable restore. Will retry at next startup.", it) }
+        }
         if (!Files.notExists(credentialRollback.toPath())) {
             val snapshot = json.decodeFromString(PortableSettings.serializer(), credentialRollback.readText())
             finishRollback(settings, snapshot)

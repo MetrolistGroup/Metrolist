@@ -9,6 +9,7 @@ import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
 import com.metrolist.shared.backup.BackupArchiveLimits
 import com.metrolist.shared.backup.BackupManifest
 import com.metrolist.shared.backup.BackupPlatform
+import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.SongEntity
@@ -173,6 +174,40 @@ class DesktopBackupRestoreManagerTest {
         manager.restoreDirOverride = copy
         assertTrue(manager.applyPendingRestore(settings) { error("no database") })
         assertEquals("staged", settings.innerTubeCookie)
+    }
+
+    @Test
+    fun portableUpgradeDiscardsExtractedCredentialsWithoutImportingThemOrFollowingLinks() {
+        val portable = File(root, ".metrolist")
+        val legacy = File(portable, "state/metrolist/pending-restore").apply { mkdirs() }
+        val backups = File(root, "backups").apply { mkdirs() }
+        val archive = File(backups, "backup.zip").apply { writeText("original backup") }
+        val otherSettings = File(backups, BACKUP_SETTINGS_ENTRY).apply { writeText("unrelated") }
+        val settings = Settings.shared
+        settings.innerTubeCookie = "old"
+        File(legacy, BACKUP_SETTINGS_ENTRY).writeText(Json.encodeToString(settings.exportBackupSettings()))
+        File(legacy, LEGACY_SETTINGS_ENTRY).writeText("legacy")
+        File(legacy, "previous-settings.json").writeText("previous")
+        File(legacy, ".previous-settings.123.tmp").writeText("partial")
+        File(legacy, "ready").writeText("1")
+        settings.innerTubeCookie = "current"
+
+        fun start() {
+            assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, portableRoot = portable) { error("untrusted backup") })
+            assertEquals("current", settings.innerTubeCookie)
+            assertEquals("original backup", archive.readText())
+            assertEquals("unrelated", otherSettings.readText())
+        }
+        start()
+        assertFalse(legacy.exists())
+        if (Files.getFileStore(root.toPath()).supportsFileAttributeView("posix")) {
+            Files.createSymbolicLink(legacy.toPath(), backups.toPath())
+            try {
+                start()
+            } finally {
+                Files.deleteIfExists(legacy.toPath())
+            }
+        }
     }
 
     @Test
