@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.nfc.NfcAdapter
 import android.os.Build
+import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -145,6 +146,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -425,7 +427,7 @@ fun MetrolistApp(
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val authManager = remember { AuthManager() }
-    val playbackNetworkState by PlaybackNetworkStateStore.state.collectAsState()
+    val playbackNetworkState by PlaybackNetworkStateStore.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(Unit) {
         App.instance.playbackNetworkMonitor.refresh()
         onStopOrDispose { }
@@ -474,7 +476,7 @@ fun MetrolistApp(
 
     val artworkSeedColor =
         playbackViewModel.seedColor
-            .collectAsState()
+            .collectAsStateWithLifecycle()
             .value
             .takeIf { songArtworkColorsEnabled }
     MetrolistTheme(
@@ -493,7 +495,7 @@ fun MetrolistApp(
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
-        val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsState()
+        val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsStateWithLifecycle()
         SendspinPairingHost()
         DeviceConnectPairingHost(
             state = deviceConnectState,
@@ -659,7 +661,7 @@ fun MetrolistApp(
             }
         }
 
-        LaunchedEffect(Unit) {
+        LaunchedEffect(lifecycleOwner) {
             // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
             val pending =
                 when (val state = AppUpdateManager.state.value) {
@@ -673,16 +675,21 @@ fun MetrolistApp(
                 }
             }
             // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
-            while (true) {
-                delay(1.hours)
-                if (!Settings.shared.checkForUpdates) continue
-                AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
-                    updateScope.launch {
-                        AppUpdateManager.autoInstall(
-                            context,
-                            release,
-                            playbackViewModel.playerConnection.playbackActive(),
-                        )
+            var nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
+            lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    val remainingMs = (nextCheckAtMs - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+                    if (remainingMs > 0L) delay(remainingMs)
+                    nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
+                    if (!Settings.shared.checkForUpdates) continue
+                    AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
+                        updateScope.launch {
+                            AppUpdateManager.autoInstall(
+                                context,
+                                release,
+                                playbackViewModel.playerConnection.playbackActive(),
+                            )
+                        }
                     }
                 }
             }
@@ -779,8 +786,8 @@ fun MetrolistApp(
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
 
-        val currentSong by playerConnection.currentSong.collectAsState(initial = null)
-        val isPlaying by playerConnection.isPlaying.collectAsState()
+        val currentSong by playerConnection.currentSong.collectAsStateWithLifecycle()
+        val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
         val hasMedia = currentSong != null
         LaunchedEffect(Unit) {
             PlaybackSnackbarEvents.messages.collect { message ->
@@ -1029,7 +1036,7 @@ fun MetrolistApp(
                         runCatching { selectedRailFocusRequester.requestFocus() }.getOrDefault(false)
                 }
             }
-        val isGuestPlaybackLocked by AndroidListenTogetherManager.isGuestPlaybackLockedFlow.collectAsState()
+        val isGuestPlaybackLocked by AndroidListenTogetherManager.isGuestPlaybackLockedFlow.collectAsStateWithLifecycle()
         NavigationContentProvider(
             miniPlayerTargetContentInset,
             LocalTvAppHasFocus provides tvAppHasFocusProvider,
