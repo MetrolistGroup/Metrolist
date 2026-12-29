@@ -7,6 +7,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
         when (page) {
             SettingsPageId.APPEARANCE -> {
                 listOf(
+                    "displayProfiles",
                     "theme",
                     "playerAppearance",
                     "tabs",

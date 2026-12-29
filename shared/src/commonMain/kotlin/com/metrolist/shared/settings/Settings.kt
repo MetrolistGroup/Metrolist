@@ -16,6 +16,7 @@ import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
+import com.metrolist.shared.constants.ActiveDisplayProfileIdKey
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
 import com.metrolist.shared.constants.ActiveLyricsTextPositionKey
 import com.metrolist.shared.constants.AddToQueueBeforeUpcomingKey
@@ -103,6 +104,7 @@ import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DisplayProfilesJsonKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -503,6 +505,8 @@ class Settings(
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")
     var equalizerCurrentProfileJson by preference(EqualizerCurrentProfileJsonKey, "")
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")
+    var displayProfilesJson by preference(DisplayProfilesJsonKey, "[]")
+    var activeDisplayProfileId by preference(ActiveDisplayProfileIdKey, "")
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
     var playerType by preference(PlayerType.MODERN)

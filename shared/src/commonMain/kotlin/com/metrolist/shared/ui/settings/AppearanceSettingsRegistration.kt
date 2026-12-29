@@ -88,6 +88,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         tone = SettingsTone.ORANGE,
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
+        group("displayProfiles", stringResource(Res.string.display_profiles_title)) {
+            custom(
+                id = "displayProfiles",
+                title = stringResource(Res.string.display_profiles_title),
+                description = stringResource(Res.string.display_profiles_description),
+            ) {
+                DisplayProfilesSetting()
+            }
+        }
         group("theme", stringResource(Res.string.appearance_theme)) {
             choice(
                 id = "themeMode",
