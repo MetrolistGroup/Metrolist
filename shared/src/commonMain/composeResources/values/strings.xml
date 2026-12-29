@@ -3664,6 +3664,56 @@
     <string name="widget_play_item">Play %1$s</string>
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
     <string name="widget_turntable">Turntable</string>
+    <!-- Translators: Title of the settings page for home-screen widgets. -->
+    <string name="settings_widgets">Widgets</string>
+    <!-- Translators: Supporting text beneath the Widgets settings page. -->
+    <string name="settings_widgets_description">Choose the buttons and details on your home screen widgets</string>
+    <!-- Translators: Heading above the list of playback buttons in a widget's settings. -->
+    <string name="widget_settings_buttons">Buttons</string>
+    <!-- Translators: Explains the button list in a widget's settings. -->
+    <string name="widget_settings_buttons_description">Drag to reorder. Link a button to the one before it to share a background.</string>
+    <!-- Translators: Explains the button list in the turntable widget's settings. -->
+    <string name="widget_settings_corners_description">Drag to reorder. Each group sits in one corner, and up to two linked buttons share it.</string>
+    <!-- Translators: Explains the button list of the widget whose artwork is the play button. -->
+    <string name="widget_settings_expressive_description">The artwork plays and pauses. Drag to reorder up to four buttons under it.</string>
+    <!-- Translators: Note under the button list in a widget's settings. -->
+    <string name="widget_settings_buttons_footer">A widget that is too small for every button hides Repeat first, then Shuffle, Like, Previous and Next.</string>
+    <!-- Translators: Heading above switches for the artwork, artist and progress in a widget's settings. -->
+    <string name="widget_settings_content">Content</string>
+    <!-- Translators: Accessibility label of the toggle that puts a widget button in the same group as the button before it. The argument is the button's name. -->
+    <string name="widget_settings_link">Group %1$s with the button before it</string>
+    <!-- Translators: Shown under a widget button that shares a group with the button before it. -->
+    <string name="widget_settings_linked">Grouped with the button before it</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_top_left">Top left corner</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_top_right">Top right corner</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_bottom_left">Bottom left corner</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_bottom_right">Bottom right corner</string>
+    <!-- Translators: Switch that shows the song's progress bar on a widget. -->
+    <string name="widget_content_progress">Progress bar</string>
+    <!-- Translators: Switch that shows elapsed and total time on a widget. -->
+    <string name="widget_content_times">Elapsed and total time</string>
+    <!-- Translators: Action that restores a widget's default buttons and content. -->
+    <string name="widget_settings_reset">Reset to default</string>
+    <!-- Translators: Widget size in home-screen grid cells. Arguments are columns and rows. -->
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <!-- Translators: Label of a widget preview that uses the size of a widget the user has placed. -->
+    <string name="widget_size_placed">On your home screen</string>
+    <!-- Translators: Smallest home-screen widget size on iOS. -->
+    <string name="widget_size_small">Small</string>
+    <!-- Translators: Medium home-screen widget size on iOS. -->
+    <string name="widget_size_medium">Medium</string>
+    <!-- Translators: Largest home-screen widget size on iOS. -->
+    <string name="widget_size_large">Large</string>
+    <!-- Translators: Accessibility label of the widget preview in settings. The argument is the widget's name. -->
+    <string name="widget_preview_description">Preview of the %1$s widget</string>
+    <!-- Translators: Accessibility label of a widget button that turns shuffle on. -->
+    <string name="widget_shuffle_enable">Turn on shuffle</string>
+    <!-- Translators: Accessibility label of a widget button that turns shuffle off. -->
+    <string name="widget_shuffle_disable">Turn off shuffle</string>
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
     <string name="widget_recognizer_name">Music recognizer</string>
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->

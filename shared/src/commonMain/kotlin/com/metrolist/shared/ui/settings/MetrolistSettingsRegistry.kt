@@ -31,6 +31,7 @@ fun rememberMetrolistSettingsRegistry(
     val builder = SettingsUiRegistryBuilder()
     builder.registerAppearanceSettings(host, contentBlurAvailability)
     builder.registerAccessibilitySettings()
+    builder.registerWidgetSettings(host)
     builder.registerPlaybackSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)

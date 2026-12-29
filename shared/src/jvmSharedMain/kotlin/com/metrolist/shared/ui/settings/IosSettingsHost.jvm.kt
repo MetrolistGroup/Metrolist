@@ -30,5 +30,7 @@ actual fun rememberIosLogExportAction(
     description: String,
 ): SettingsHostAction = SettingsHostAction("iosExportLogs", title, description, enabled = false, onClick = {})
 
+actual fun iosWidgetPreviews(): WidgetPreviews? = null
+
 @Suppress("UNUSED_PARAMETER")
 actual fun applyIosAppLanguage(language: String) = Unit

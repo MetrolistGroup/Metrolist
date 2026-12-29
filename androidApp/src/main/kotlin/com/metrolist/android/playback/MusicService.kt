@@ -80,6 +80,7 @@ import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.WidgetControls
+import com.metrolist.android.widget.WidgetRepeat
 import com.metrolist.android.widget.sampleWidgetProgress
 import com.metrolist.android.widget.shouldSampleWidgetProgress
 import com.metrolist.android.widget.widgetScreenInteractive
@@ -3423,7 +3424,7 @@ class MusicService :
                         widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
                         widgetPlaybackRequested(player.wantsPlaybackState, castManager.state),
                     ) { (song, liked), requested -> Triple(song, liked, requested) },
-                    player.queueSnapshots,
+                    combine(player.queueSnapshots, _shuffleModeEnabled) { _, _ -> },
                     _repeatMode,
                     AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
                     combine(
@@ -3500,7 +3501,11 @@ class MusicService :
                                 ),
                         ),
                     canLike = currentSong != null,
+                    canShuffle = currentSong != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    canRepeat = currentSong != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
                     playbackRequested = playbackRequested,
+                    isShuffled = player.isShuffleEnabled,
+                    repeat = WidgetRepeat.entries.getOrElse(_repeatMode.value) { WidgetRepeat.OFF },
                 ),
         )
     }

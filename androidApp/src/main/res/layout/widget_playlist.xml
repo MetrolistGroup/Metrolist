@@ -76,124 +76,14 @@
                     android:textSize="12sp" />
 
                 <LinearLayout
+                    android:id="@+id/widget_playlist_controls"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="6dp"
                     android:gravity="center_vertical"
                     android:layoutDirection="ltr"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:id="@+id/widget_playlist_prev_container"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:clickable="true"
-                        android:contentDescription="@string/previous"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_prev_bg"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/widget_circle_bg"
-                            android:tint="@color/widget_secondary_container" />
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_prev_icon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_widget_skip_previous"
-                            android:tint="@color/widget_on_secondary_container" />
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/widget_playlist_play_pause_container"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="6dp"
-                        android:layout_marginEnd="6dp"
-                        android:clickable="true"
-                        android:contentDescription="@string/play_pause"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_play_bg"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/widget_circle_bg"
-                            android:tint="@color/widget_primary" />
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_play_pause"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_widget_play"
-                            android:tint="@color/widget_on_primary" />
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/widget_playlist_next_container"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:clickable="true"
-                        android:contentDescription="@string/next"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_next_bg"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/widget_circle_bg"
-                            android:tint="@color/widget_secondary_container" />
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_next_icon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_widget_skip_next"
-                            android:tint="@color/widget_on_secondary_container" />
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/widget_playlist_like_container"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="8dp"
-                        android:clickable="true"
-                        android:contentDescription="@string/action_like"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_like_bg"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/widget_circle_bg"
-                            android:tint="@color/widget_tertiary_container" />
-
-                        <ImageView
-                            android:id="@+id/widget_playlist_like_button"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_widget_heart_outline_nav"
-                            android:tint="@color/widget_on_tertiary_container" />
-                    </FrameLayout>
-                </LinearLayout>
+                    android:baselineAligned="false"
+                    android:orientation="horizontal" />
 
                 <FrameLayout
                     android:id="@+id/widget_playlist_progress_container"

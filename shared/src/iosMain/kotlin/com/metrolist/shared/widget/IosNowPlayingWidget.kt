@@ -50,6 +50,10 @@ private data class WidgetSnapshot(
     val canSkipPrevious: Boolean,
     val canLike: Boolean,
     val isLiked: Boolean,
+    val canShuffle: Boolean,
+    val isShuffled: Boolean,
+    val canRepeat: Boolean,
+    val repeatMode: RepeatMode,
     val artwork: String?,
     val palette: WidgetPalette,
 )
@@ -78,6 +82,14 @@ object IosNowPlayingWidget {
 
             "previous" -> {
                 player?.handleRemoteSkip(next = false)
+            }
+
+            "shuffle" -> {
+                controller?.toggleShuffle()
+            }
+
+            "repeat" -> {
+                controller?.toggleRepeat()
             }
 
             "like" -> {
@@ -216,6 +228,10 @@ private fun PlaybackUiState.toSnapshot(
         canSkipPrevious = controller.canSkipPrevious,
         canLike = song != null,
         isLiked = song != null && song.id in likedIds,
+        canShuffle = song != null && !controller.guestLocked,
+        isShuffled = isShuffled,
+        canRepeat = song != null && !controller.guestLocked,
+        repeatMode = repeatMode,
         // Artwork still loading belongs to the previous song.
         artwork = artwork.file?.takeIf { song != null && artwork.url == song.thumbnail },
         palette = palette,

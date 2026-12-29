@@ -305,6 +305,7 @@ import com.metrolist.shared.ui.settings.SharedMiniPlayerPreview
 import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.applyIosAppLanguage
+import com.metrolist.shared.ui.settings.iosWidgetPreviews
 import com.metrolist.shared.ui.settings.rememberIosAppIconActions
 import com.metrolist.shared.ui.settings.rememberIosFontActions
 import com.metrolist.shared.ui.settings.rememberIosLogExportAction
@@ -1603,6 +1604,7 @@ fun MobileApp(
                                                 durationMs = { playbackState.durationMs },
                                             )
                                         },
+                                        widgetPreviews = iosWidgetPreviews(),
                                         initialPage = route.initialPage,
                                         isAudioProcessingAvailable = playerState.isAudioProcessingAvailable,
                                         onClose = ::back,

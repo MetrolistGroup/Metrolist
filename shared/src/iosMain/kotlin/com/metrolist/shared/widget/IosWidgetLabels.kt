@@ -14,6 +14,9 @@ import com.metrolist.shared.generated.resources.play_pause
 import com.metrolist.shared.generated.resources.playlists
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.recognition_failed
+import com.metrolist.shared.generated.resources.repeat_mode_all
+import com.metrolist.shared.generated.resources.repeat_mode_off
+import com.metrolist.shared.generated.resources.repeat_mode_one
 import com.metrolist.shared.generated.resources.tap_to_play
 import com.metrolist.shared.generated.resources.turntable_widget_description
 import com.metrolist.shared.generated.resources.unlike
@@ -29,6 +32,8 @@ import com.metrolist.shared.generated.resources.widget_recognizer_no_match
 import com.metrolist.shared.generated.resources.widget_recognizer_open_result
 import com.metrolist.shared.generated.resources.widget_recognizer_processing
 import com.metrolist.shared.generated.resources.widget_recognizer_tap_to_search
+import com.metrolist.shared.generated.resources.widget_shuffle_disable
+import com.metrolist.shared.generated.resources.widget_shuffle_enable
 import com.metrolist.shared.generated.resources.widget_turntable
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.settings.iosAppResourceEnvironment
@@ -69,6 +74,11 @@ private data class WidgetLabels(
     val previous: String,
     val like: String,
     val unlike: String,
+    val shuffleOn: String,
+    val shuffleOff: String,
+    val repeatOff: String,
+    val repeatOne: String,
+    val repeatAll: String,
     val tapToIdentify: String,
     val listening: String,
     val identifying: String,
@@ -110,6 +120,11 @@ internal object IosWidgetLabels {
             previous = text(Res.string.previous),
             like = text(Res.string.action_like),
             unlike = text(Res.string.unlike),
+            shuffleOn = text(Res.string.widget_shuffle_enable),
+            shuffleOff = text(Res.string.widget_shuffle_disable),
+            repeatOff = text(Res.string.repeat_mode_off),
+            repeatOne = text(Res.string.repeat_mode_one),
+            repeatAll = text(Res.string.repeat_mode_all),
             tapToIdentify = text(Res.string.widget_recognizer_tap_to_search),
             listening = text(Res.string.listening),
             identifying = text(Res.string.widget_recognizer_processing),

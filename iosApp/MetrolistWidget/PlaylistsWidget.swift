@@ -3,6 +3,7 @@ import SwiftUI
 import WidgetKit
 
 // Written by IosPlaylistWidget in shared/src/iosMain.
+@available(iOS 17.0, *)
 struct PlaylistsSnapshot: Decodable {
     struct Pick: Decodable {
         let key: String
@@ -22,34 +23,38 @@ struct PlaylistsSnapshot: Decodable {
     }
 }
 
+@available(iOS 17.0, *)
 struct PlaylistsEntry: TimelineEntry {
     let date = Date()
     let nowPlaying: NowPlayingSnapshot?
     let playlists: PlaylistsSnapshot?
     let labels: WidgetLabels?
+    let layouts: WidgetLayouts
 }
 
+@available(iOS 17.0, *)
 struct PlaylistsProvider: TimelineProvider {
     func placeholder(in context: Context) -> PlaylistsEntry {
-        PlaylistsEntry(nowPlaying: nil, playlists: nil, labels: nil)
+        PlaylistsEntry(nowPlaying: nil, playlists: nil, labels: nil, layouts: .load())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PlaylistsEntry) -> Void) {
-        completion(PlaylistsEntry(nowPlaying: .load(), playlists: .load(), labels: .load()))
+        completion(PlaylistsEntry(nowPlaying: .load(), playlists: .load(), labels: .load(), layouts: .load()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PlaylistsEntry>) -> Void) {
-        let entry = PlaylistsEntry(nowPlaying: .load(), playlists: .load(), labels: .load())
+        let entry = PlaylistsEntry(nowPlaying: .load(), playlists: .load(), labels: .load(), layouts: .load())
         let policy = entry.nowPlaying?.playingInterval.map { TimelineReloadPolicy.after($0.upperBound) } ?? .never
         completion(Timeline(entries: [entry], policy: policy))
     }
 }
 
+@available(iOS 17.0, *)
 struct PlaylistsWidget: Widget {
     var body: some WidgetConfiguration {
         let labels = WidgetLabels.load()
         return StaticConfiguration(kind: "MetrolistPlaylistsWidget", provider: PlaylistsProvider()) { entry in
-            PlaylistsWidgetView(entry: entry)
+            WidgetFamilyReader { PlaylistsWidgetView(entry: entry, family: $0) }
         }
         .configurationDisplayName(labels?.playlists ?? WidgetStore.appName)
         .description(labels?.playlistsDescription ?? "")
@@ -58,13 +63,15 @@ struct PlaylistsWidget: Widget {
 }
 
 /// A mini player over the library's quick picks: Speed Dial, saved playlists, Liked, Downloaded and My top.
-private struct PlaylistsWidgetView: View {
+@available(iOS 17.0, *)
+struct PlaylistsWidgetView: View {
     let entry: PlaylistsEntry
-    @Environment(\.widgetFamily) private var family
+    let family: WidgetFamily
     @Environment(\.colorScheme) private var colorScheme
 
     private var snapshot: NowPlayingSnapshot? { entry.nowPlaying }
     private var labels: WidgetLabels? { entry.labels }
+    private var layout: WidgetLayout { entry.layouts.playlists }
     private var picks: [PlaylistsSnapshot.Pick] { entry.playlists?.picks ?? [] }
     private var theme: WidgetTheme { snapshot?.palette?.theme(colorScheme) ?? .system }
 
@@ -79,7 +86,7 @@ private struct PlaylistsWidgetView: View {
         case .systemLarge:
             VStack(spacing: 12) {
                 miniPlayer(artwork: 64, play: 48)
-                if let snapshot, snapshot.hasSong {
+                if let snapshot, snapshot.hasSong, layout.showsProgress {
                     VStack(spacing: 2) {
                         PlaybackProgress(snapshot: snapshot, theme: theme)
                         PlaybackTimes(snapshot: snapshot, theme: theme)
@@ -95,11 +102,13 @@ private struct PlaylistsWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    ArtworkView(name: snapshot?.artwork, theme: theme)
-                        .frame(width: 40, height: 40)
-                        .clipShape(CookieShape(lobes: 12))
-                    Spacer(minLength: 0)
-                    playButton(size: 36)
+                    if layout.showsArtwork {
+                        ArtworkView(name: snapshot?.artwork, theme: theme)
+                            .frame(width: 40, height: 40)
+                            .clipShape(CookieShape(lobes: 12))
+                        Spacer(minLength: 0)
+                    }
+                    controls(playSize: 36)
                 }
                 songText(titleFont: .caption.weight(.semibold), subtitleFont: .caption2)
                 Spacer(minLength: 0)
@@ -131,37 +140,42 @@ private struct PlaylistsWidgetView: View {
             theme: theme,
             titleFont: titleFont,
             subtitleFont: subtitleFont,
-            idleSubtitle: picks.isEmpty ? nil : labels?.chooseSomethingBelow
+            idleSubtitle: picks.isEmpty ? nil : labels?.chooseSomethingBelow,
+            showsArtist: layout.showsArtist
         )
     }
 
     private func miniPlayer(artwork: CGFloat, play: CGFloat) -> some View {
         HStack(spacing: 10) {
-            ArtworkView(name: snapshot?.artwork, theme: theme)
-                .frame(width: artwork, height: artwork)
-                .clipShape(CookieShape(lobes: 12))
+            if layout.showsArtwork {
+                ArtworkView(name: snapshot?.artwork, theme: theme)
+                    .frame(width: artwork, height: artwork)
+                    .clipShape(CookieShape(lobes: 12))
+            }
             songText(titleFont: .subheadline.weight(.semibold), subtitleFont: .caption)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 10) {
-                if snapshot?.hasSong == true {
-                    PlaybackButton(.previous, snapshot, labels, foreground: theme.onSurface)
-                        .frame(width: play * 0.7, height: play * 0.7)
-                }
-                playButton(size: play)
-                if snapshot?.hasSong == true {
-                    PlaybackButton(.next, snapshot, labels, foreground: theme.onSurface)
-                        .frame(width: play * 0.7, height: play * 0.7)
-                }
-            }
-            .environment(\.layoutDirection, .leftToRight)
+            controls(playSize: play)
         }
     }
 
-    private func playButton(size: CGFloat) -> some View {
-        PlaybackButton(command: .playPause, snapshot: snapshot, labels: labels, foreground: theme.onPrimaryContainer, iconScale: 0.4) {
-            CookieShape(lobes: 12).fill(theme.primaryContainer)
-        }
-        .frame(width: size, height: size)
+    private func controls(playSize: CGFloat) -> some View {
+        PlaybackButtonRow(
+            groups: visibleGroups,
+            snapshot: snapshot,
+            labels: labels,
+            theme: theme,
+            playSize: playSize,
+            sideSize: playSize * 0.7,
+            spread: false,
+            scallopedPlay: true
+        )
+    }
+
+    // The other buttons need a song, so an idle widget leaves their space to the text.
+    private var visibleGroups: [[PlaybackCommand]] {
+        let groups = layout.groups(family)
+        let hasPlay = groups.contains { $0.contains(.playPause) }
+        return snapshot?.hasSong != true && hasPlay ? [[.playPause]] : groups
     }
 
     // Rows share the height left under the player, and each tile keeps a square cover.

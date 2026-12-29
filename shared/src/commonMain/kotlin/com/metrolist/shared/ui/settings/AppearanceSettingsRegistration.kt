@@ -541,6 +541,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(
                 }
             }
         }
+        if (host.widgetPreviews != null) {
+            group("widgets", "") {
+                navigation(
+                    id = "widgets",
+                    title = stringResource(Res.string.settings_widgets),
+                    destination = SettingsPageId.WIDGETS,
+                    description = stringResource(Res.string.settings_widgets_description),
+                )
+            }
+        }
         if (host.platform == SettingsPlatform.DESKTOP) {
             group("playerAppearance", stringResource(Res.string.appearance_player)) {
                 if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
