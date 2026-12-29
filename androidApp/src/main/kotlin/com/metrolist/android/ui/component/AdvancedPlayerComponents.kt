@@ -5,12 +5,14 @@
 
 package com.metrolist.android.ui.component
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.LocalIsGuestPlaybackLocked
 import com.metrolist.shared.ui.components.SwipeGestureHandler as SharedSwipeGestureHandler
+
+/** Shows swipe feedback in the app snackbar, which moves clear of the playback controls, unlike a toast. */
+val LocalSwipeFeedback = staticCompositionLocalOf<(String) -> Unit> { error("No swipe feedback provided") }
 
 @Composable
 fun SwipeGestureHandler(
@@ -22,14 +24,11 @@ fun SwipeGestureHandler(
     enableSwipeRight: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
     val isGuest = LocalIsGuestPlaybackLocked.current
     SharedSwipeGestureHandler(
         onSwipeLeft = onSwipeLeft,
         onSwipeRight = onSwipeRight,
-        onFeedback = { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        },
+        onFeedback = LocalSwipeFeedback.current,
         modifier = modifier,
         enabled = enabled && !isGuest,
         removeOnSwipeLeft = removeOnSwipeLeft,

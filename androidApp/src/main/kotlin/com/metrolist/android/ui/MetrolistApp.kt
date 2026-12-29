@@ -183,6 +183,7 @@ import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
 import com.metrolist.android.ui.component.FloatingTopAppBar
+import com.metrolist.android.ui.component.LocalSwipeFeedback
 import com.metrolist.android.ui.component.TabTopBarHeight
 import com.metrolist.android.ui.component.TopBarIconButton
 import com.metrolist.android.ui.component.floatingBarCircle
@@ -331,6 +332,7 @@ import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.components.showSwipeFeedback
 import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -778,6 +780,10 @@ fun MetrolistApp(
         }
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
+        val onSwipeFeedback: (String) -> Unit =
+            remember(snackbarHostState, coroutineScope) {
+                { message -> coroutineScope.launch { snackbarHostState.showSwipeFeedback(message) } }
+            }
 
         val currentSong by playerConnection.currentSong.collectAsState(initial = null)
         val isPlaying by playerConnection.isPlaying.collectAsState()
@@ -1478,6 +1484,7 @@ fun MetrolistApp(
                             LocalFloatingNavBar provides useFloatingNavBar,
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
+                            LocalSwipeFeedback provides onSwipeFeedback,
                             LocalImmersiveContent provides immersiveContent,
                         ) {
                             MetrolistNavigationScaffold(
@@ -2113,13 +2120,16 @@ fun MetrolistApp(
                                             .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
                                             .union(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                     } else {
-                                        horizontalSystemBars.only(WindowInsetsSides.Horizontal)
+                                        horizontalSystemBars
+                                            .only(WindowInsetsSides.Horizontal)
+                                            .union(WindowInsets(bottom = miniPlayerCollapsedBound))
+                                            .union(WindowInsets.ime.only(WindowInsetsSides.Bottom))
                                     },
                                 ).padding(
                                     if (isPlayerExpandedOrExpanding) {
                                         PaddingValues(top = 12.dp, start = 16.dp, end = 16.dp)
                                     } else {
-                                        PaddingValues(bottom = miniPlayerCollapsedBound + 16.dp)
+                                        PaddingValues(bottom = 16.dp)
                                     },
                                 ).zIndex(100f),
                     ) { snackbarData ->

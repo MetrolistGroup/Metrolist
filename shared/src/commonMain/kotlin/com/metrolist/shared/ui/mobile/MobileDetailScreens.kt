@@ -137,6 +137,7 @@ internal fun MobileAlbumScreen(
     onMoreOptions: (AlbumItem) -> Unit,
     onSongMenu: (SongItem) -> Unit,
     onSwipeFeedback: (String) -> Unit,
+    onSongSwipeFeedback: (String) -> Unit,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     modifier: Modifier = Modifier,
@@ -213,7 +214,7 @@ internal fun MobileAlbumScreen(
                         null
                     },
                 isTrackSelected = { selection.isSelected(occurrenceKey(it)) },
-                trackContainer = { song, content -> SongSwipeActions(song, onSwipeFeedback, content = content) },
+                trackContainer = { song, content -> SongSwipeActions(song, onSongSwipeFeedback, content = content) },
                 album = page.album,
                 songs = page.songs,
                 text = albumContentText(),
@@ -459,6 +460,7 @@ internal fun MobilePlaylistScreen(
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     onSwipeFeedback: (String) -> Unit,
+    onSongSwipeFeedback: (String) -> Unit,
     modifier: Modifier = Modifier,
     bottomContentPadding: Dp = 0.dp,
 ) {
@@ -771,7 +773,7 @@ internal fun MobilePlaylistScreen(
                     ->
                     SongSwipeActions(
                         song.fromPlaylist(queuePlaylist(playlistId, playlist.title).takeUnless { isSuggestion }),
-                        onSwipeFeedback,
+                        onSongSwipeFeedback,
                         enabled = !reorderMode && !selection.active,
                         onRemoveFromPlaylist =
                             if (!isSuggestion && canEdit && !song.playlistSetVideoId.isNullOrBlank()) {

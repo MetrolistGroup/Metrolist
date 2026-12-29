@@ -179,7 +179,7 @@ internal fun MobileLibrary(
     guestPlaybackLocked: Boolean,
     onItemClick: (YTItem) -> Unit,
     onAutoPlaylistClick: (String, String) -> Unit,
-    onSwipeFeedback: (String) -> Unit,
+    onSongSwipeFeedback: (String) -> Unit,
     modifier: Modifier = Modifier,
     onItemLongClick: ((YTItem) -> Unit)? = null,
     onCreatePlaylist: (() -> Unit)? = null,
@@ -380,7 +380,7 @@ internal fun MobileLibrary(
                     if (ytItem is SongItem && !isGridView) {
                         SongSwipeActions(
                             ytItem,
-                            onSwipeFeedback,
+                            onSongSwipeFeedback,
                             enabled = !guestPlaybackLocked && !ytItem.isUnavailable,
                             content = libraryItemContent,
                         )
@@ -418,6 +418,7 @@ internal fun MobileSongCollectionScreen(
     onRemoveDownloads: (List<String>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     onSwipeFeedback: (String) -> Unit,
+    onSongSwipeFeedback: (String) -> Unit,
     modifier: Modifier = Modifier,
     bottomContentPadding: Dp = 0.dp,
 ) {
@@ -850,7 +851,7 @@ internal fun MobileSongCollectionScreen(
                     val mapping = playlistEntries.firstOrNull { it.second.id == song.playlistLocalMappingId }?.second
                     SongSwipeActions(
                         song.fromPlaylist(queuePlaylist(localPlaylistId, playlist.title).takeUnless { isSuggestion }),
-                        onSwipeFeedback,
+                        onSongSwipeFeedback,
                         enabled = !playlistReorderMode && !selection.active,
                         onRemoveFromPlaylist =
                             if (!isSuggestion && playlist.canEdit && mapping != null) {
