@@ -15,14 +15,6 @@
     <string name="offline_mode_sign_in">Anmelden benötigt das Internet. Schalte Offline-Modus aus, um fortzufahren.</string>
     <string name="playback_error_offline_mode">Dieser Song ist nicht auf deinem Gerät gespeichert. Schalte Offline-Modus auf, um ihn abzuspielen.</string>
     <string name="offline_mode_turn_off">Ausschalten</string>
-    <string name="offline_lyrics_download">Lyrics herunterladen</string>
-    <string name="offline_lyrics_desc">Speichere Lyrics für deine heruntergeladene und gecachte Songs bevor du offline gehst.</string>
-    <string name="offline_lyrics_progress">%1$d von %2$d Songs überprüft</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Lyrics für %1$d Song gespeichert</item>
-        <item quantity="other">Lyrics für %1$d Songs gespeichert</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Konnte die Lyrics nicht herunterladen. Versuche es erneut.</string>
     <string name="songs">Songs</string>
     <string name="artists">Künstler</string>
     <string name="verified_artists">Verifizierte Künstler</string>
