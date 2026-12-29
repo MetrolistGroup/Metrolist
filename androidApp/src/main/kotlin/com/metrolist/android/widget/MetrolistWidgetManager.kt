@@ -195,7 +195,7 @@ class MetrolistWidgetManager(
                 }
 
                 if (miniPlayerWidgetIds.isNotEmpty()) {
-                    val miniArt = albumArt ?: appIconBitmap()
+                    val miniArt = albumArt ?: getMiniDefaultIcon(schemes)
                     miniPlayerWidgetIds.forEach { widgetId ->
                         val options = appWidgetManager.getAppWidgetOptions(widgetId)
                         safeUpdateAppWidget(
@@ -277,7 +277,7 @@ class MetrolistWidgetManager(
                 val state = idleWidgetState()
                 val albumArt = getCachedAlbumArt(state.artworkUri)
                 val schemes = resolveSchemesForArtwork(albumArt)
-                val icon = albumArt ?: appIconBitmap()
+                val icon = albumArt ?: getMiniDefaultIcon(schemes)
                 appWidgetIds.forEach { widgetId ->
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
                     safeUpdateAppWidget(
@@ -1020,6 +1020,15 @@ class MetrolistWidgetManager(
         drawable.draw(canvas)
         return bitmap
     }
+
+    private fun getMiniDefaultIcon(schemes: WidgetColorSchemes): Bitmap =
+        createThemedPlaceholderBitmap(
+            width = 240,
+            height = 240,
+            cornerRadius = 0f,
+            backgroundColor = schemes.current(context).primaryContainer.toArgb(),
+            iconColor = schemes.current(context).onPrimaryContainer.toArgb(),
+        )
 
     private fun getWideCardDefaultIcon(schemes: WidgetColorSchemes): Bitmap =
         createThemedPlaceholderBitmap(
