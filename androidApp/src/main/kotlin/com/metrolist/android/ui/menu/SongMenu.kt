@@ -88,7 +88,9 @@ fun SongMenu(
     val shareSongText = stringResource(Res.string.share_song)
     val database: MusicDatabase = koinInject()
     val playerConnection: PlayerConnection = koinInject()
-    val downloadAction = rememberMediaDownloadAction(song, onDismiss, onDownload)
+    val isMouseInput = LocalContextMenuAnchor.current.isMouseInput
+    val downloadAction = rememberMediaDownloadAction(song, { if (isMouseInput) onDismiss() }, onDownload)
+    val pendingDownload = rememberPendingDownloadPercent(song.id)
     val speedDialToggle = rememberSpeedDialToggle(song)
     val addToPlaylist = LocalPlaylistAdder.current
     val listenTogetherManager = LocalListenTogetherManager.current
@@ -102,7 +104,6 @@ fun SongMenu(
     val scope = rememberCoroutineScope()
     val menuSheetState = rememberModalSheetState(confirmValueChange = { it != SheetValue.Hidden || !downloadAction.isConfirming() })
     val isTv = LocalIsTv.current
-    val isMouseInput = LocalContextMenuAnchor.current.isMouseInput
     val showSongDetails: () -> Unit = {
         if (onShowInfo != null) {
             onShowInfo()
@@ -124,11 +125,12 @@ fun SongMenu(
             isGuest = isGuest,
             isPinned = speedDialToggle.isPinned,
             downloadState =
-                if (downloadAction.isDownloaded) {
-                    MediaDownloadState.DOWNLOADED
-                } else {
-                    MediaDownloadState.NOT_DOWNLOADED
+                when {
+                    downloadAction.isDownloaded -> MediaDownloadState.DOWNLOADED
+                    pendingDownload != null -> MediaDownloadState.DOWNLOADING
+                    else -> MediaDownloadState.NOT_DOWNLOADED
                 },
+            downloadProgress = pendingDownload ?: 0,
             onPlay = onPlay,
             onLike = onLike,
             onDislike = {
@@ -202,6 +204,7 @@ fun SongMenu(
                         }
                     },
                 ) + additionalActions,
+            keepOpenAfterToggle = !isMouseInput,
         )
     if (showDetails) {
         SongDetailsSheet(song = song, onDismiss = onDismiss)

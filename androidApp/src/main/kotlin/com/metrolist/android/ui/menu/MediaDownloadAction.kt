@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
+import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
@@ -51,6 +52,16 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+/** Percentage of the song's queued or running download, or null when none is pending. */
+@Composable
+internal fun rememberPendingDownloadPercent(songId: String?): Int? {
+    val downloadManager: SongDownloadManager = koinInject()
+    val requests by downloadManager.requests.collectAsState()
+    val request = requests.firstOrNull { it.song.id == songId && it.state.isRunnable } ?: return null
+    val total = request.totalBytes?.takeIf { it > 0 } ?: return 0
+    return (request.downloadedBytes * 100 / total).toInt().coerceIn(0, 100)
+}
 
 internal class MediaDownloadAction(
     val isDownloaded: Boolean,

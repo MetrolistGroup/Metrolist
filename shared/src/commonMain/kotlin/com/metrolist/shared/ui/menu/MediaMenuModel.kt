@@ -219,7 +219,10 @@ fun songMediaMenuModel(
     entryActions: List<PlayerMenuAction> = emptyList(),
     deleteUploadAction: PlayerMenuAction? = null,
     showLibraryAction: Boolean = !isGuest,
+    keepOpenAfterToggle: Boolean = false,
 ): MediaMenuModel {
+    // A toggle shows its result in its own row, so a sheet can stay open for the next action.
+    val onToggled: () -> Unit = if (keepOpenAfterToggle) ({}) else onDismiss
     val unlikeLabel = stringResource(Res.string.unlike)
     val libraryAction =
         if (showLibraryAction && SongLibraryState.canToggle(song)) {
@@ -227,7 +230,7 @@ fun songMediaMenuModel(
             action(
                 if (inLibrary) MetrolistIcons.Outlined.LibraryMusic else MetrolistIcons.Outlined.LibraryAdd,
                 stringResource(if (inLibrary) Res.string.remove_from_library else Res.string.add_to_library),
-                onDismiss,
+                onToggled,
                 { SongLibraryState.toggle(song) },
             )
         } else {
@@ -243,7 +246,7 @@ fun songMediaMenuModel(
     val navigation = songMenuNavigation(song)
     val artistAction = artistNavigationMenuAction(navigation.artists, onGoToArtist, onDismiss)
     val download =
-        downloadAction(downloadState, downloadProgress, false, onDismiss, onDownload)?.let {
+        downloadAction(downloadState, downloadProgress, false, onToggled, onDownload)?.let {
             it.copy(enabled = it.enabled && (!song.isUnavailable || downloadState == MediaDownloadState.DOWNLOADED))
         }
 
@@ -321,11 +324,11 @@ fun songMediaMenuModel(
             library =
                 listOfNotNull(
                     download.takeIf { isPlayerMenu },
-                    pinAction(isPinned, onDismiss, onTogglePin),
-                    *pinMoveActions(onDismiss, pinMoves),
+                    pinAction(isPinned, onToggled, onTogglePin),
+                    *pinMoveActions(onToggled, pinMoves),
                     libraryAction,
                     hideAction(onDismiss, onHideFromLibrary),
-                    dislikeMenuAction(isDisliked, onDismiss, onDislike),
+                    dislikeMenuAction(isDisliked, if (isPlayerMenu) onDismiss else onToggled, onDislike),
                     blockArtistMenuAction(onDismiss, onBlockArtist),
                     download.takeUnless { isPlayerMenu },
                     deleteUploadAction,

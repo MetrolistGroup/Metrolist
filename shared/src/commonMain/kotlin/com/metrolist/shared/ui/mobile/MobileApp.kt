@@ -333,6 +333,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
@@ -385,6 +386,7 @@ fun MobileApp(
     storageFreeBytes: Long?,
     onRemoveDownloads: suspend (List<String>) -> Int,
     onDownloadSongs: suspend (List<SongItem>) -> Int,
+    pendingDownloads: StateFlow<Map<String, Int>>,
     onDownloadPlaylist: suspend (String) -> Int,
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
     iosSettingsPageContent: @Composable (SettingsPageId, onDownloads: () -> Unit) -> Unit,
@@ -2063,6 +2065,7 @@ fun MobileApp(
                     playerSession = playerSession,
                     listenTogetherManager = listenTogetherManager,
                     downloadedSongIds = downloadedSongIds,
+                    pendingDownloads = pendingDownloads,
                     onDownloadSong = { song -> downloadSongs(listOf(song)) },
                     onRemoveDownloads = removeDownloads,
                     onDownloadSongs = downloadSongs,
@@ -2292,6 +2295,7 @@ fun MobileApp(
                                 lyricsFilePicker,
                                 deviceConnectManager,
                                 supportsCasting = playbackController.supportsCasting,
+                                pendingDownloads = pendingDownloads,
                             )
                         }
                     val playerUiState by playerViewModel.uiState.collectAsState()
