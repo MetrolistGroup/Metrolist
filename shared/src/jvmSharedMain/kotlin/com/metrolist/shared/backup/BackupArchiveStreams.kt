@@ -22,10 +22,12 @@ import java.io.OutputStream
 fun InputStream.copyLimited(
     output: OutputStream,
     limit: Long,
+    onChunk: () -> Unit = {},
 ): Long {
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var total = 0L
     while (true) {
+        onChunk()
         val read = read(buffer)
         if (read < 0) break
         total += read
