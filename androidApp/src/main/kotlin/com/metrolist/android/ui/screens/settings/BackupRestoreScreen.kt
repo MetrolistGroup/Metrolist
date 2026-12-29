@@ -7,7 +7,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,7 +58,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
-import androidx.core.net.toUri
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.metrolist.android.R
 import com.metrolist.android.backup.AutomaticBackupEntry
@@ -239,7 +237,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -334,6 +331,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
 
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
     var automaticBackups by remember { mutableStateOf(emptyList<AutomaticBackupEntry>()) }
+    var isListingAutomaticBackups by remember { mutableStateOf(false) }
     var showAutomaticBackupPicker by remember { mutableStateOf(false) }
     var automaticBackupToRestore by remember { mutableStateOf<AutomaticBackupEntry?>(null) }
     var restoreError by remember { mutableStateOf<String?>(null) }
@@ -472,26 +470,14 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     ) {
         if (!previousDirectory.startsWith("content://") || previousDirectory == newDirectory) return
         if (appSettings.customDownloadPath == previousDirectory) return
-        if (isBusy || showAutomaticBackupPicker || automaticBackupToRestore != null) return
-        scope.launch(Dispatchers.IO) {
-            if (AutomaticBackupWorker.isDirectoryInUse(context, previousDirectory)) return@launch
-            val treeUri = previousDirectory.toUri()
-            val targetTreeId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
-            val hasCachedAudioInTree =
-                runCatching {
-                    database.dao().cachedAudio().first().any { entry ->
-                        if (!entry.filePath.startsWith("content://")) return@any false
-                        if (entry.filePath.startsWith(previousDirectory)) return@any true
-                        val entryUri = entry.filePath.toUri()
-                        entryUri.authority == treeUri.authority &&
-                            targetTreeId != null &&
-                            runCatching { DocumentsContract.getTreeDocumentId(entryUri) == targetTreeId }.getOrDefault(false)
-                    }
-                }.getOrDefault(true)
-            if (!hasCachedAudioInTree) {
-                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                val _ = runCatching { context.contentResolver.releasePersistableUriPermission(treeUri, flags) }
-            }
+        if (isBusy || isListingAutomaticBackups || showAutomaticBackupPicker || automaticBackupToRestore != null) return
+        applicationScope.launch(Dispatchers.IO) {
+            val _ = runCatching { appSettings.flush() }
+            AutomaticBackupWorker.releaseUnusedSafGrant(
+                context = context.applicationContext,
+                directory = previousDirectory,
+                database = database,
+            )
         }
     }
     val chooseDirectoryLauncher =
@@ -2065,10 +2051,23 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         enabled = controlsEnabled,
                         onClick = {
                             scope.launch {
+                                isListingAutomaticBackups = true
+                                val listedDirectory = appSettings.autoBackupDirectory
                                 val listResult =
-                                    withContext(Dispatchers.IO) {
-                                        runCatching { AutomaticBackupWorker.listBackups(context) }
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            runCatching { AutomaticBackupWorker.listBackups(context) }
+                                        }
+                                    } finally {
+                                        isListingAutomaticBackups = false
                                     }
+                                if (appSettings.autoBackupDirectory != listedDirectory) {
+                                    restoreLauncher.launchSafely(
+                                        context,
+                                        arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                    )
+                                    return@launch
+                                }
                                 listResult
                                     .onSuccess { backups ->
                                         automaticBackups = backups

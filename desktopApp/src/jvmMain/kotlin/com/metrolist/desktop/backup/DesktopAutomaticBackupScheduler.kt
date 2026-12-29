@@ -109,8 +109,9 @@ object DesktopAutomaticBackupScheduler {
 
     private fun pruneBackups(directory: File) =
         DesktopBackupRestoreManager.backupLock.withLock {
+            val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
             directory
-                .listFiles { file -> isOwnedTempFile(file) }
+                .listFiles { file -> isOwnedTempFile(file) && file.lastModified() in 1L..staleBeforeMillis }
                 ?.forEach { it.delete() }
             directory
                 .listFiles { file -> isOwnedBackupZip(file) }
@@ -129,4 +130,5 @@ object DesktopAutomaticBackupScheduler {
     private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
     private const val MAX_RETAINED_BACKUPS = 10
+    private const val STALE_TEMP_AGE_MILLIS = 60 * 60 * 1_000L
 }

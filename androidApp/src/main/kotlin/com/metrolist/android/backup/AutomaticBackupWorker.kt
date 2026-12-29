@@ -1,6 +1,7 @@
 package com.metrolist.android.backup
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
@@ -21,6 +22,7 @@ import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.context.GlobalContext
@@ -29,6 +31,7 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 data class AutomaticBackupEntry(
@@ -75,6 +78,7 @@ class AutomaticBackupWorker(
                 }.fold({ Result.success() }, { Result.retry() })
             } finally {
                 activeBackupDirectory = null
+                drainDeferredGrantReleases(applicationContext)
             }
         }
         val settings = Settings.shared
@@ -118,6 +122,7 @@ class AutomaticBackupWorker(
             return Result.success()
         } finally {
             activeBackupDirectory = null
+            drainDeferredGrantReleases(applicationContext)
         }
     }
 
@@ -138,8 +143,9 @@ class AutomaticBackupWorker(
     }
 
     private fun pruneBackups(directory: File) {
+        val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
         directory
-            .listFiles { file -> isOwnedTempFile(file) }
+            .listFiles { file -> isOwnedTempFile(file) && file.lastModified() in 1L..staleBeforeMillis }
             ?.forEach { it.delete() }
         directory
             .listFiles { file -> isOwnedBackupZip(file) }
@@ -151,12 +157,14 @@ class AutomaticBackupWorker(
 
     companion object {
         private val backupMutex = Mutex()
+        private val deferredGrantReleases = ConcurrentHashMap.newKeySet<String>()
 
         @Volatile
         private var activeBackupDirectory: String? = null
         private const val BACKUP_DIRECTORY = "automatic-backups"
         private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
         private const val MAX_RETAINED_BACKUPS = 10
+        private const val STALE_TEMP_AGE_MILLIS = 60 * 60 * 1_000L
         private const val WORK_NAME = "automatic-backup"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"
         private const val PRUNE_ONLY_KEY = "pruneOnly"
@@ -186,6 +194,56 @@ class AutomaticBackupWorker(
                     .get()
                     .any { it.state == WorkInfo.State.RUNNING }
             }.getOrDefault(true)
+        }
+
+        suspend fun releaseUnusedSafGrant(
+            context: Context,
+            directory: String,
+            database: MusicDatabase,
+        ) {
+            if (!directory.startsWith("content://")) return
+            val settings = Settings.shared
+            if (settings.autoBackupDirectory == directory || settings.customDownloadPath == directory) {
+                deferredGrantReleases.remove(directory)
+                return
+            }
+            if (isDirectoryInUse(context, directory)) {
+                deferredGrantReleases.add(directory)
+                return
+            }
+            deferredGrantReleases.remove(directory)
+            val treeUri = directory.toUri()
+            val targetTreeId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
+            val hasCachedAudioInTree =
+                runCatching {
+                    database.dao().cachedAudio().first().any { entry ->
+                        if (!entry.filePath.startsWith("content://")) return@any false
+                        if (entry.filePath == directory || entry.filePath.startsWith("$directory/")) {
+                            return@any true
+                        }
+                        val entryUri = entry.filePath.toUri()
+                        entryUri.authority == treeUri.authority &&
+                            targetTreeId != null &&
+                            runCatching { DocumentsContract.getTreeDocumentId(entryUri) == targetTreeId }.getOrDefault(false)
+                    }
+                }.getOrDefault(true)
+            if (
+                !hasCachedAudioInTree &&
+                settings.autoBackupDirectory != directory &&
+                settings.customDownloadPath != directory &&
+                !isDirectoryInUse(context, directory)
+            ) {
+                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                val _ = runCatching { context.contentResolver.releasePersistableUriPermission(treeUri, flags) }
+            }
+        }
+
+        private suspend fun drainDeferredGrantReleases(context: Context) {
+            if (deferredGrantReleases.isEmpty()) return
+            val database = runCatching { GlobalContext.get().get<MusicDatabase>() }.getOrNull() ?: return
+            deferredGrantReleases.toList().forEach { dir ->
+                releaseUnusedSafGrant(context, dir, database)
+            }
         }
 
         fun listBackups(context: Context): List<AutomaticBackupEntry> {
@@ -287,6 +345,7 @@ class AutomaticBackupWorker(
                 checkNotNull(context.contentResolver.query(childrenUri, projection, null, null, null)) {
                     "Could not query automatic backup directory"
                 }
+            val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
             cursor.use { c ->
                 val idIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
                 val nameIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
@@ -299,17 +358,19 @@ class AutomaticBackupWorker(
                     val mimeType = if (mimeIdx >= 0) c.getString(mimeIdx) else null
                     if (mimeType == DocumentsContract.Document.MIME_TYPE_DIR) continue
                     val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
-                    if (deleteStaleTempFiles && name.startsWith(".$BACKUP_FILENAME_PREFIX-") && name.endsWith(".tmp")) {
-                        val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
-                        continue
-                    }
-                    if (!name.startsWith("$BACKUP_FILENAME_PREFIX-") || !name.endsWith(".zip", ignoreCase = true)) continue
                     val lastModified =
                         if (modifiedIdx >= 0 && !c.isNull(modifiedIdx)) {
                             c.getLong(modifiedIdx).takeIf { it > 0L }
                         } else {
                             null
                         }
+                    if (deleteStaleTempFiles && name.startsWith(".$BACKUP_FILENAME_PREFIX-") && name.endsWith(".tmp")) {
+                        if (lastModified != null && lastModified <= staleBeforeMillis) {
+                            val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
+                        }
+                        continue
+                    }
+                    if (!name.startsWith("$BACKUP_FILENAME_PREFIX-") || !name.endsWith(".zip", ignoreCase = true)) continue
                     entries += AutomaticBackupEntry(name = name, lastModified = lastModified, uri = docUri)
                 }
             }
