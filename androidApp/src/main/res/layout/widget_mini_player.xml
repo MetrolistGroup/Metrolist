@@ -44,9 +44,8 @@
 
                 <ImageView
                     android:id="@+id/widget_mini_album_art"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
-                    android:layout_gravity="center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:contentDescription="@string/album_art"
                     android:padding="5dp"
                     android:scaleType="fitCenter"
@@ -54,19 +53,19 @@
 
                 <ImageView
                     android:id="@+id/widget_mini_ring_track"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
-                    android:layout_gravity="center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/widget_ring_track"
                     android:visibility="gone" />
 
                 <ImageView
                     android:id="@+id/widget_mini_ring_fill"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
-                    android:layout_gravity="center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/widget_ring_fill"
                     android:visibility="gone" />
             </FrameLayout>
