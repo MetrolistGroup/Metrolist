@@ -258,7 +258,7 @@ fun PlaylistContent(
             playlistTotalDuration(durationSongs, hasMoreSongs, loadedSongCount)
         }
     val exactDuration = duration?.takeUnless { it.isPartial }
-    // A shorter partial total would read "~Less than one minute".
+    // A shorter partial total would read "Less than one minute+".
     val partialDuration = duration?.takeIf { it.isPartial && it.seconds >= 60 }
     // YouTube's own text covers every song, so it is replaced by an exact total but not by a partial one.
     val durationText =
