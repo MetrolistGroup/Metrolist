@@ -401,11 +401,11 @@
     <string name="discord_refresh_rate_limited">再度更新する前にしばらくお待ちください</string>
     <string name="discord_refresh_error">プレゼンスの更新に失敗しました</string>
     <!-- Integrations Screen -->
-    <string name="advanced">詳細設定</string>
+    <string name="advanced">高度</string>
     <string name="integration_on">オン</string>
     <string name="integration_off">オフ</string>
     <string name="integration_on_account">オン · %1$s</string>
-    <string name="integration_on_signed_out">オン · 未ログイン</string>
+    <string name="integration_on_signed_out">オン · ログインしていません</string>
     <string name="discord_integration_description">再生中の音楽を Discord のプロフィールに表示します</string>
     <string name="integrations">連携</string>
     <!-- Settings Screen -->
