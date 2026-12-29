@@ -160,10 +160,11 @@ class MetrolistWidgetManager(
             val controls = lastControls
             val appWidgetManager = getAppWidgetManager() ?: return@withContext
             val musicWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
+            val coverWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, CoverWidgetReceiver::class.java))
             val expressiveWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java))
             val turntableWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, TurntableWidgetReceiver::class.java))
             musicWidgetViews.keys.retainAll(musicWidgetIds.toSet())
-            if (musicWidgetIds.isNotEmpty() || expressiveWidgetIds.isNotEmpty() || turntableWidgetIds.isNotEmpty()) {
+            if (musicWidgetIds.isNotEmpty() || coverWidgetIds.isNotEmpty() || expressiveWidgetIds.isNotEmpty() || turntableWidgetIds.isNotEmpty()) {
                 val albumArt = getCachedAlbumArt(artworkUri)
                 val schemes = resolveSchemesForArtwork(albumArt)
                 progressBuckets.clear()
@@ -190,6 +191,20 @@ class MetrolistWidgetManager(
                         ) {
                             progressBuckets[widgetId] = currentPosition.coerceAtLeast(0L) / 1000L
                         }
+                    }
+                }
+
+                if (coverWidgetIds.isNotEmpty()) {
+                    val coverArt = albumArt ?: appIconBitmap()
+                    coverWidgetIds.forEach { widgetId ->
+                        val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                        safeUpdateAppWidget(
+                            appWidgetManager,
+                            widgetId,
+                            remoteViewsForSizes(options) { width, height ->
+                                createCoverRemoteViews(context, width, height, coverArt, controls)
+                            }.create(),
+                        )
                     }
                 }
 
@@ -251,6 +266,25 @@ class MetrolistWidgetManager(
             publishedPlayback = null
             withContext(Dispatchers.IO) {
                 updateMusicWidgets(appWidgetIds, idleWidgetState())
+            }
+        }
+
+    suspend fun updateIdleCoverWidgets(appWidgetIds: IntArray) =
+        updateMutex.withLock {
+            if (appWidgetIds.isEmpty() || MusicService.isRunning) return@withLock
+            withContext(Dispatchers.IO) {
+                val appWidgetManager = getAppWidgetManager() ?: return@withContext
+                val icon = appIconBitmap()
+                appWidgetIds.forEach { widgetId ->
+                    val options = appWidgetManager.getAppWidgetOptions(widgetId)
+                    safeUpdateAppWidget(
+                        appWidgetManager,
+                        widgetId,
+                        remoteViewsForSizes(options) { width, height ->
+                            createCoverRemoteViews(context, width, height, icon, WidgetControls())
+                        }.create(),
+                    )
+                }
             }
         }
 

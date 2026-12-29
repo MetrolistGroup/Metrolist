@@ -68,6 +68,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         }
                         val manager = GlobalContext.get().get<MetrolistWidgetManager>()
                         manager.updateIdleMusicWidgets(widgets.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java)))
+                        manager.updateIdleCoverWidgets(widgets.getAppWidgetIds(ComponentName(context, CoverWidgetReceiver::class.java)))
                         manager.updateIdleExpressiveWidgets(
                             widgets.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java)),
                         )

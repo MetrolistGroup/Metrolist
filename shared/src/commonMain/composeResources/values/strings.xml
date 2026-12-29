@@ -3644,6 +3644,10 @@
     <string name="turntable_widget_description">Circular artwork widget with playback controls</string>
     <!-- Translators: Label for music player in the Android home-screen widget. -->
     <string name="widget_music_player">Music player</string>
+    <!-- Translators: Label for the song cover widget in the Android home-screen widget picker. -->
+    <string name="widget_cover">Song cover</string>
+    <!-- Translators: Supporting text beneath the song cover widget in the Android home-screen widget picker. -->
+    <string name="widget_cover_description">Tap the song cover to play or pause</string>
     <!-- Translators: Label for the expressive pill-and-controls widget in the Android home-screen widget picker. -->
     <string name="widget_expressive_player">Expressive player</string>
     <!-- Translators: Supporting text beneath the expressive pill-and-controls widget in the Android home-screen widget picker. -->
