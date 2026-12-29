@@ -105,16 +105,17 @@ class MetrolistWidgetManager(
         val manager = getAppWidgetManager() ?: return
         val music = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
         val playlists = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
-        progressDemand.value = music.any { id ->
-            val options = manager.getAppWidgetOptions(id)
-            appWidgetSizes(options).any { (width, height) ->
-                musicSizePolicy(width, height).rendersProgress
+        val musicProgress =
+            music.any { id ->
+                appWidgetSizes(manager.getAppWidgetOptions(id)).any { (width, height) -> musicSizePolicy(width, height).rendersProgress }
             }
-        } ||
+        val playlistProgress =
             Settings.shared.widgetLayout(WidgetKind.PLAYLISTS).shows(WidgetContent.PROGRESS) &&
-            playlists.any { id ->
-                manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP
-            }
+                playlists.any { id ->
+                    manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >=
+                        PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP
+                }
+        progressDemand.value = musicProgress || playlistProgress
     }
 
     internal suspend fun updateProgress(

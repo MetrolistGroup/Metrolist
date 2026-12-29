@@ -50,6 +50,14 @@ Expanded-player artwork swipes show neighboring queue covers in portrait, tablet
 
 Transport buttons, seek bars, playback progress and their time labels stay left to right in RTL layouts in every player, mini-player and widget, because they follow playback time and not reading direction. Use `Arrangement.Absolute` for rows that hold them. `PlaybackProgressSlider` sets its own left-to-right direction.
 
+## Widget layouts
+
+`WidgetLayout.kt` in `shared` holds the buttons, groups and content each home screen widget shows, with the limits of every design. Settings stores only changed layouts. `fitting` and `inCorners` drop buttons that a size cannot hold, in the reverse order of `WidgetControl`, so both platforms hide the same buttons first.
+
+Android turns a launcher size into a number of slots in `musicWidgetSizePolicy` and `WidgetButtonSize`, and `bindWidgetButtons` adds one RemoteViews per button. iOS widgets have fixed families, so `IosWidgetLayouts` computes the buttons for each family and writes them to the app group for the extension.
+
+The settings previews use the same renderers as the home screen. Android applies the widget's RemoteViews, and the iOS app target compiles the WidgetKit views and hosts them through `WidgetPreviewHost.swift`. Pass `WidgetFamily` to those views as a parameter, because only WidgetKit sets the environment value.
+
 ## Android artwork blur
 
 `supportsNativeBlur()` reports RenderEffect support from API 31. Compose blur modifiers do not blur on API 30 or lower, including Android 10, API 29. Artwork backgrounds use the expanded player's `BlurredArtworkBackground` fallback there. API 31 and 32 retain native blur; API 33 and newer retain the existing artwork shader and progressive blur shaders.
