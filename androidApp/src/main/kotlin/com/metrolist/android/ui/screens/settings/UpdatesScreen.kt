@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.LinearWavyProgressIndicator as MaterialLinearWavyProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -711,9 +712,17 @@ fun UpdateDetailsScreen(
                 if (downloading || installing || current is AppUpdateState.Checking) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (current is AppUpdateState.Downloading) {
-                            LinearWavyProgressIndicator(progress = { current.progress / 100f }, modifier = Modifier.fillMaxWidth())
+                            if (crashRecovery) {
+                                MaterialLinearWavyProgressIndicator(progress = { current.progress / 100f }, modifier = Modifier.fillMaxWidth())
+                            } else {
+                                LinearWavyProgressIndicator(progress = { current.progress / 100f }, modifier = Modifier.fillMaxWidth())
+                            }
                         } else {
-                            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            if (crashRecovery) {
+                                MaterialLinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            } else {
+                                LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            }
                         }
                         if (downloading || installing) {
                             val waitingForInstaller = current is AppUpdateState.Downloaded && current.installing

@@ -47,7 +47,6 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import com.metrolist.shared.ui.components.ContainedLoadingIndicator as MaterialContainedLoadingIndicator
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -57,7 +56,7 @@ fun ContainedLoadingIndicator(
     indicatorColor: Color = LoadingIndicatorDefaults.containedIndicatorColor,
     label: String = stringResource(Res.string.loading),
 ) {
-    MaterialContainedLoadingIndicator(
+    SquigglyContainedLoadingIndicator(
         modifier =
             modifier.semantics {
                 contentDescription = label
@@ -77,7 +76,7 @@ fun ContainedLoadingIndicator(
     indicatorColor: Color = LoadingIndicatorDefaults.containedIndicatorColor,
     label: String = stringResource(Res.string.loading),
 ) {
-    MaterialContainedLoadingIndicator(
+    SquigglyContainedLoadingIndicator(
         progress = progress,
         modifier =
             modifier.semantics {

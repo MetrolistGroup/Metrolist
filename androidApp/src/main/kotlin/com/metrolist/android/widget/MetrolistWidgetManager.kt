@@ -67,14 +67,14 @@ class MetrolistWidgetManager(
 
     private fun cookie12DefaultIcon(): Bitmap =
         if (squigglyShapesEnabled) {
-            cookie12DefaultIconSquiggly ?: getCookieBitmap(defaultAppIcon).also { cookie12DefaultIconSquiggly = it }
+            cookie12DefaultIconSquiggly ?: getCookieBitmap(defaultAppIcon, squiggly = true).also { cookie12DefaultIconSquiggly = it }
         } else {
             cookie12DefaultIconPlain ?: getCircleBitmap(defaultAppIcon).also { cookie12DefaultIconPlain = it }
         }
 
     private fun cookie9DefaultIcon(): Bitmap =
         if (squigglyShapesEnabled) {
-            cookie9DefaultIconSquiggly ?: getCookie9Bitmap(defaultAppIcon).also { cookie9DefaultIconSquiggly = it }
+            cookie9DefaultIconSquiggly ?: getCookie9Bitmap(defaultAppIcon, squiggly = true).also { cookie9DefaultIconSquiggly = it }
         } else {
             cookie9DefaultIconPlain ?: getRoundedCornerBitmap(defaultAppIcon).also { cookie9DefaultIconPlain = it }
         }
@@ -257,6 +257,7 @@ class MetrolistWidgetManager(
         }
 
     internal suspend fun refreshWidgetsTheme() {
+        ensureShapeCacheValid()
         publishWidgets {
             if (MusicService.isRunning) {
                 renderPlaybackWidgets()

@@ -68,6 +68,8 @@ class PlaylistWidgetManager(
 
     @Volatile private var cachedCookieSource: Bitmap? = null
 
+    @Volatile private var cachedCookieSquigglyShapes: Boolean? = null
+
     @Volatile private var cachedArtworkSeed: Color? = null
     private val fallbackArtworkCache = LruCache<FallbackArtworkKey, Bitmap>(8)
 
@@ -515,10 +517,22 @@ class PlaylistWidgetManager(
         return cachedAlbumArt
     }
 
+    private fun ensureShapeCacheValid(): Boolean {
+        val enabled = squigglyShapesEnabled
+        if (cachedCookieSquigglyShapes != enabled) {
+            cachedCookieAlbumArt = null
+            cachedCookieSource = null
+            cookieAppIcon = null
+            cachedCookieSquigglyShapes = enabled
+        }
+        return enabled
+    }
+
     private fun getCookieAlbumArt(albumArt: Bitmap): Bitmap {
+        val squiggly = ensureShapeCacheValid()
         val cached = cachedCookieAlbumArt
         if (cached != null && cachedCookieSource === albumArt) return cached
-        return getCookie9Bitmap(albumArt).also {
+        return getCookie9Bitmap(albumArt, squiggly).also {
             cachedCookieSource = albumArt
             cachedCookieAlbumArt = it
         }
@@ -581,13 +595,14 @@ class PlaylistWidgetManager(
     }
 
     private fun getCookieAppIcon(): Bitmap {
+        val squiggly = ensureShapeCacheValid()
         cookieAppIcon?.let { return it }
         val drawable = context.packageManager.getApplicationIcon(context.packageName)
         val bitmap = createBitmap(240, 240)
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, 240, 240)
         drawable.draw(canvas)
-        return getCookie9Bitmap(bitmap).also { cookieAppIcon = it }
+        return getCookie9Bitmap(bitmap, squiggly).also { cookieAppIcon = it }
     }
 
     private fun getOpenAppIntent(): PendingIntent = openAppPendingIntent(context, 500)

@@ -95,16 +95,22 @@ internal fun getCircleBitmap(bitmap: Bitmap): Bitmap {
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun getCookieBitmap(bitmap: Bitmap): Bitmap =
-    if (squigglyShapesEnabled) {
+internal fun getCookieBitmap(
+    bitmap: Bitmap,
+    squiggly: Boolean = squigglyShapesEnabled,
+): Bitmap =
+    if (squiggly) {
         getPolygonBitmap(bitmap, MaterialShapes.Cookie12Sided)
     } else {
         getCircleBitmap(bitmap)
     }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun getCookie9Bitmap(bitmap: Bitmap): Bitmap =
-    if (squigglyShapesEnabled) {
+internal fun getCookie9Bitmap(
+    bitmap: Bitmap,
+    squiggly: Boolean = squigglyShapesEnabled,
+): Bitmap =
+    if (squiggly) {
         getPolygonBitmap(bitmap, MaterialShapes.Cookie9Sided)
     } else {
         getRoundedCornerBitmap(bitmap)

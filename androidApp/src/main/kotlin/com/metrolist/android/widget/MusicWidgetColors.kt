@@ -42,6 +42,7 @@ internal data class WidgetThemeConfig(
     val dynamicTheme: Boolean,
     val selectedThemeColor: Long,
     val paletteStyle: ThemePaletteStyle,
+    val squigglyShapes: Boolean,
 ) {
     companion object {
         fun fromSettings(): WidgetThemeConfig =
@@ -52,6 +53,7 @@ internal data class WidgetThemeConfig(
                 dynamicTheme = Settings.shared.dynamicTheme,
                 selectedThemeColor = Settings.shared.selectedThemeColor,
                 paletteStyle = Settings.shared.themePaletteStyle,
+                squigglyShapes = Settings.shared.squigglyShapes,
             )
     }
 }

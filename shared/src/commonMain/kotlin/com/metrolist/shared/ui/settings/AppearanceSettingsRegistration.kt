@@ -596,21 +596,21 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.swipeToRemoveFromQueue = it }
             }
         }
-        if (host.platform != SettingsPlatform.DESKTOP) {
-            group("misc", stringResource(Res.string.appearance_misc)) {
+        group("misc", stringResource(Res.string.appearance_misc)) {
+            if (host.platform != SettingsPlatform.DESKTOP) {
                 switch(
                     id = "haptics",
                     title = stringResource(Res.string.appearance_enable_haptic_feedback),
                     description = stringResource(Res.string.appearance_enable_haptic_feedback_description),
                     checked = settings.enableHapticFeedback,
                 ) { settings.enableHapticFeedback = it }
-                switch(
-                    id = "squigglyShapes",
-                    title = stringResource(Res.string.appearance_squiggly_shapes),
-                    description = stringResource(Res.string.appearance_squiggly_shapes_description),
-                    checked = settings.squigglyShapes,
-                ) { settings.squigglyShapes = it }
             }
+            switch(
+                id = "squigglyShapes",
+                title = stringResource(Res.string.appearance_squiggly_shapes),
+                description = stringResource(Res.string.appearance_squiggly_shapes_description),
+                checked = settings.squigglyShapes,
+            ) { settings.squigglyShapes = it }
         }
     }
 

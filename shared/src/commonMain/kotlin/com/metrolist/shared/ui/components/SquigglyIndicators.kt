@@ -45,7 +45,7 @@ fun LoadingIndicator(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ContainedLoadingIndicator(
+internal fun SquigglyContainedLoadingIndicator(
     modifier: Modifier = Modifier,
     containerColor: Color = LoadingIndicatorDefaults.containedContainerColor,
     indicatorColor: Color = LoadingIndicatorDefaults.containedIndicatorColor,
@@ -61,7 +61,7 @@ fun ContainedLoadingIndicator(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ContainedLoadingIndicator(
+internal fun SquigglyContainedLoadingIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     containerColor: Color = LoadingIndicatorDefaults.containedContainerColor,
