@@ -31,6 +31,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.backup_create_failed
+import com.metrolist.shared.generated.resources.restore_credentials_recovering
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.PortableSettings
@@ -136,9 +137,7 @@ object DesktopBackupRestoreManager {
         arm: Boolean,
     ): Result<Unit> =
         runCatching {
-            if (!Files.notExists(credentialRollback.toPath())) {
-                return Result.failure(IllegalStateException("A previous restore is still recovering credentials"))
-            }
+            check(Files.notExists(credentialRollback.toPath())) { runBlocking { getString(Res.string.restore_credentials_recovering) } }
             val manifest = preflightManifest(source)
             restoreDir.parentFile?.let { check(it.mkdirs() || it.isDirectory) { "Could not create restore directory" } }
             restoreDir.deleteRecursively()
@@ -217,7 +216,9 @@ object DesktopBackupRestoreManager {
                 prepareStagedDatabase(staged, manifest)
             }
             if (arm) markRestoreReady()
-        }.onFailure { restoreDir.deleteRecursively() }
+        }.onFailure {
+            if (Files.notExists(credentialRollback.toPath())) restoreDir.deleteRecursively()
+        }
 
     fun applyPendingRestore(settings: Settings): Boolean =
         applyPendingRestore(settings) { verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile)) }

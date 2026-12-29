@@ -233,13 +233,12 @@ fun Settings.restoreDesktopCredentials(
 ) {
     validatePortableSettings(snapshot)
     val entries = snapshot.entries.filter { it.key in desktopBackupSecrets }
-    if (credentialsPending) {
-        (settings as DesktopFileSettings).deferCredentialRollback(entries.associate { it.key to it.value }, rollbackFile)
-    } else {
+    val desktop = settings as? DesktopFileSettings
+    if (desktop?.deferCredentialRollback(entries, rollbackFile) != true) {
         settings.applyBatch(entries, desktopBackupSecrets)
-        refreshStoredValues()
         Files.deleteIfExists(rollbackFile.toPath())
     }
+    refreshStoredValues()
 }
 
 internal fun migratePublicSecrets(
@@ -431,10 +430,13 @@ internal class DesktopFileSettings(
     }
 
     internal fun deferCredentialRollback(
-        values: Map<String, String>,
+        entries: List<PortableSetting>,
         file: File,
-    ) {
-        (secretStore as WindowsEncryptedSecretStore).rollback = values to file
+    ): Boolean {
+        val windows = secretStore as? WindowsEncryptedSecretStore ?: return false
+        windows.deferRollback(entries.associate { it.key to it.value }, file)
+        secretValues.clear()
+        return true
     }
 
     internal suspend fun awaitPendingSecrets(): Boolean {
@@ -1261,7 +1263,21 @@ internal class WindowsEncryptedSecretStore(
     internal var isPending = !Files.notExists(file.toPath()) && !load()
         private set
     private var needsRead = isPending
-    internal var rollback: Pair<Map<String, String>, File>? = null
+    private var rollback: Pair<Map<String, String>, File>? = null
+    private var rollbackSource: Properties? = null
+
+    internal fun deferRollback(
+        values: Map<String, String>,
+        snapshot: File,
+    ) {
+        if (!needsRead) {
+            rollbackSource = properties.clone() as Properties
+            properties.clear()
+        }
+        rollback = values to snapshot
+        needsRead = true
+        isPending = true
+    }
 
     private fun load(): Boolean {
         val payload =
@@ -1282,19 +1298,21 @@ internal class WindowsEncryptedSecretStore(
     }
 
     internal fun recover(): Boolean {
-        if (needsRead && !load()) return false
-        needsRead = false
+        if (needsRead && rollbackSource == null && !load()) return false
         if (rollback != null) {
-            applyRollback(properties)
+            // Preservation can remove a malformed source. Keep the candidate private until the write succeeds.
+            val previous = rollbackSource ?: (properties.clone() as Properties)
+            properties.clear()
+            rollbackSource = previous
             try {
-                flush()
+                finishRollback(previous)
             } catch (error: Exception) {
-                properties.clear()
-                needsRead = true
                 credentialWarning("Windows credential rollback failed (${error.javaClass.simpleName}), retrying.")
                 return false
             }
+            properties.putAll(previous)
         }
+        needsRead = false
         isPending = false
         return true
     }
@@ -1320,43 +1338,50 @@ internal class WindowsEncryptedSecretStore(
 
     override fun keys(): Set<String> = properties.stringPropertyNames()
 
-    private fun applyRollback(target: Properties) {
-        val (values, _) = rollback ?: return
-        desktopBackupSecrets.forEach { target.remove(it) }
-        target.putAll(values)
+    private fun finishRollback(previous: Properties) {
+        val (values, snapshot) = rollback ?: return
+        desktopBackupSecrets.forEach { previous.remove(it) }
+        previous.putAll(values)
+        // Until the snapshot is gone, a restart may replay it. Commit only the rollback before that point.
+        persist(previous)
+        Files.deleteIfExists(snapshot.toPath())
+        rollback = null
+        rollbackSource = null
     }
 
     override fun flush() {
-        var backupRequired = false
         if (needsRead) {
-            // Only a new sign-in can replace a permanently unreadable store. A visitor refresh must never do so.
             check(!get("innerTubeCookie").isNullOrBlank()) { "Windows credentials are still being restored" }
-            val original = retryWindowsCredentialAccess { read(file) }
-            val previous =
-                try {
-                    val payload = retryWindowsCredentialAccess { decrypt(original) }
-                    Properties().apply { payload.inputStream().use { load(it) } }
-                } catch (_: Exception) {
-                    backupRequired = true
-                    Properties()
-                }
-            applyRollback(previous)
+            val previous = rollbackSource ?: readBeforeSignIn()
+            finishRollback(previous)
             previous.forEach { (key, value) -> properties.putIfAbsent(key, value) }
         }
+        persist(properties)
+        // Keep recovery pending until the desktop has refreshed its cached settings and session.
+        needsRead = false
+    }
+
+    private fun readBeforeSignIn(): Properties {
+        val original = retryWindowsCredentialAccess { read(file) }
+        return try {
+            val payload = retryWindowsCredentialAccess { decrypt(original) }
+            Properties().apply { payload.inputStream().use { load(it) } }
+        } catch (_: Exception) {
+            backupSettingsFile(file)
+            Properties()
+        }
+    }
+
+    private fun persist(values: Properties) {
         val payload =
             ByteArrayOutputStream().use { output ->
-                properties.store(output, "Metrolist desktop secrets")
+                values.store(output, "Metrolist desktop secrets")
                 output.toByteArray()
             }
         val encrypted = retryWindowsCredentialAccess { encrypt(payload) }
-        if (backupRequired) backupSettingsFile(file)
         atomicWrite(file, encrypted) { source, target ->
             retryWindowsCredentialAccess { moveReplacing(source, target) }
         }
-        rollback?.let { (_, file) -> Files.deleteIfExists(file.toPath()) }
-        rollback = null
-        // Keep recovery pending until the desktop has refreshed its cached settings and session.
-        needsRead = false
     }
 
     override fun asMutableMap(): MutableMap<String, String> = properties.asMutableStringMap()

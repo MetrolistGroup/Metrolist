@@ -469,6 +469,68 @@ class CredentialPersistenceTest {
     }
 
     @Test
+    fun windowsRetriesRollbackAfterPreservingMalformedCredentials() {
+        val directory = createTempDirectory("metrolist-rollback-retry").toFile()
+        try {
+            val file = File(directory, "secrets.properties").apply { writeText("broken=\\uZZZZ") }
+            val snapshot = File(directory, "credential-rollback.json").apply { createNewFile() }
+            var locked = true
+            var canEncrypt = false
+            val store =
+                WindowsEncryptedSecretStore(
+                    file,
+                    encrypt = { if (canEncrypt) it else error("unavailable") },
+                    decrypt = { it },
+                    read = { if (locked) throw IOException("locked") else it.readBytes() },
+                )
+            store.deferRollback(mapOf("innerTubeCookie" to "original"), snapshot)
+            locked = false
+            assertFalse(store.recover())
+            assertFalse(file.exists())
+            assertTrue(snapshot.exists())
+            assertNull(store.get("innerTubeCookie"))
+            canEncrypt = true
+            assertTrue(store.recover())
+            assertFalse(snapshot.exists())
+            assertEquals("original", WindowsEncryptedSecretStore(file, { it }, { it }).get("innerTubeCookie"))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun windowsDoesNotCommitANewLoginUntilTheRollbackSnapshotCanBeRemoved() {
+        val directory = createTempDirectory("metrolist-rollback-locked").toFile()
+        try {
+            val file = File(directory, "secrets.properties").apply { writeText("innerTubeCookie=imported") }
+            // A nonempty directory makes deletion fail even for privileged test runners.
+            val marker = File(directory, "credential-rollback.json").apply { mkdir() }
+            val lock = File(marker, "lock").apply { createNewFile() }
+            val snapshot = PortableSettings(entries = listOf(PortableSetting("innerTubeCookie", SettingType.STRING, "original")))
+
+            fun openStore() = WindowsEncryptedSecretStore(file, { it }, { it })
+
+            fun openSettings() = Settings(DesktopFileSettings(File(directory, "settings.properties"), Properties(), openStore()))
+            val settings = openSettings()
+            settings.restoreDesktopCredentials(snapshot, marker)
+            assertFailsWith<IOException> { settings.innerTubeCookie = "new" }
+            assertEquals("", settings.innerTubeCookie)
+            assertEquals("original", openStore().get("innerTubeCookie"))
+            settings.flush()
+            assertTrue(lock.delete())
+            val restarted = openSettings()
+            restarted.restoreDesktopCredentials(snapshot, marker)
+            restarted.innerTubeCookie = "new"
+            assertFalse(marker.exists())
+            assertEquals("new", restarted.innerTubeCookie)
+            assertEquals("new", openStore().get("innerTubeCookie"))
+            restarted.flush()
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun windowsDpapiRoundTripsAllCredentialsAcrossRepeatedWrites() {
         assumeTrue(OsUtil.isWindows)
         val directory = createTempDirectory("metrolist-dpapi").toFile()
