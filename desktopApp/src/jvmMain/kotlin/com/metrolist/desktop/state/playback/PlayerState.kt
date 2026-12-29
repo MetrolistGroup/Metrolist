@@ -4729,7 +4729,7 @@ object PlayerState {
                     applyGain = ::applySleepTimerGain,
                     finishCurrentSong = finishCurrentSong,
                 )
-                if (finishCurrentSong) {
+                if (finishCurrentSong && !isLiveStream) {
                     startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut)
                 } else {
                     if (castManager.state.value.isConnected) {

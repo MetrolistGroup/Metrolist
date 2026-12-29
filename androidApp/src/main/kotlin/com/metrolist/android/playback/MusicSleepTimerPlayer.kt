@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.SleepTimerPlayer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +19,8 @@ internal class MusicSleepTimerPlayer(
 ) : SleepTimerPlayer {
     override val isAvailable: Boolean
         get() = player.currentSong.value != null || hasRemotePlaybackRoute()
+    override val isLiveStream: Boolean
+        get() = player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true
     override val currentPositionMs: Long
         get() = player.getRealtimePositionMs()
     override val durationMs: Long

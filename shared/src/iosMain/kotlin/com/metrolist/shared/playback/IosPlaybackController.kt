@@ -850,6 +850,8 @@ internal class IosPlaybackController(
         object : SleepTimerPlayer {
             override val isAvailable: Boolean
                 get() = player.currentSong.value != null
+            override val isLiveStream: Boolean
+                get() = player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true
             override val currentPositionMs: Long
                 get() = currentPositionMs()
             override val durationMs: Long

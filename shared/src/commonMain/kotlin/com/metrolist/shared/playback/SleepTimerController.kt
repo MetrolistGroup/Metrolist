@@ -35,6 +35,7 @@ fun MusicQueueState.isAtPlaylistEnd(): Boolean =
 
 interface SleepTimerPlayer {
     val isAvailable: Boolean
+    val isLiveStream: Boolean
     val currentPositionMs: Long
     val durationMs: Long
     val playbackProgress: Flow<Pair<Long, Long>>
@@ -104,7 +105,7 @@ open class SleepTimerController(
                     _state.value = _state.value.copy(remainingMs = remainingMs)
                     if (!finishCurrentSong) updateFade(remainingMs)
                     if (remainingMs == 0L) {
-                        if (finishCurrentSong) {
+                        if (finishCurrentSong && !player.isLiveStream) {
                             stopAfterCurrentSong(_state.value.fadeOut)
                         } else {
                             player.pause()
