@@ -31,7 +31,7 @@
     <string name="recently_played">Vor kurzem gehört</string>
     <string name="mood_and_genres">Stimmungen und Genres</string>
     <string name="account">Konto</string>
-    <string name="quick_picks">Schnellauswahl</string>
+    <string name="quick_picks">Kurzwahl</string>
     <string name="forgotten_favorites">Vergessene Favoriten</string>
     <string name="keep_listening">Weiterhören</string>
     <string name="similar_to">Ähnlich wie</string>
@@ -45,7 +45,7 @@
     <string name="this_week">Diese Woche</string>
     <string name="last_week">Letzte Woche</string>
     <string name="edit_history_entry">Verlaufseintrag bearbeiten</string>
-    <string name="remove_from_history">Aus dem Verlauf entfernen</string>
+    <string name="remove_from_history">Aus Verlauf entfernen</string>
     <string name="most_viewed_videos">Meistgesehene Musikvideos</string>
     <!-- Search -->
     <string name="search">Suche</string>
@@ -55,7 +55,7 @@
     <string name="filter_all">Alles</string>
     <string name="filter_videos">Videos</string>
     <string name="filter_community_playlists">Community-Playlists</string>
-    <string name="filter_featured_playlists">Hervorgehobene Playlists</string>
+    <string name="filter_featured_playlists">Ausgewählte Playlists</string>
     <!-- Album screen -->
     <string name="other_versions">Andere Versionen</string>
     <!-- Playlist -->
@@ -66,7 +66,7 @@
     <string name="retry_all">Alle erneut versuchen</string>
     <string name="shuffle">Shuffle</string>
     <string name="reset">Zurücksetzen</string>
-    <string name="settings_reset_to_default">Auf Standardeinstellung zurücksetzen</string>
+    <string name="settings_reset_to_default">Auf Standard zurücksetzen</string>
     <string name="mix">Mix</string>
     <!-- Menu -->
     <string name="details">Details</string>
@@ -154,7 +154,7 @@
     <string name="playlist_cover_local">Nur in Metrolist</string>
     <string name="playlist_cover_local_description">Ändere das Cover auf diesem Gerät, ohne es auf YouTube Music zu ändern.</string>
     <string name="playlist_cover_youtube">Mit YouTube Music synchronisieren</string>
-    <string name="edit_playlist_cover_note">Dein Account muss mit einer Telefonnummer verknüpft und bei YouTube Music verifiziert sein, um das Playlist-Cover zu ändern</string>
+    <string name="edit_playlist_cover_note">Um das Playlist-Cover mit YouTube Music zu synchronisieren brauchst du ein Google Konto, das mit einer Telefonnummer verifiziert ist.</string>
     <string name="choose_from_library">Aus Bibliothek auswählen</string>
     <string name="remove_custom_image">Eigenes Bild entfernen</string>
     <string name="playlist_cover_update_failed">Playlist-Cover konnte nicht aktualisiert werden</string>
@@ -815,6 +815,8 @@
     <string name="hide_podcasts_desc">Podcasts und Episoden beim Durchsuchen, Suchen und bei der Wiedergabe ausblenden</string>
     <string name="hide_playlist_recommendations">Empfehlungen für Playlisten ausblenden</string>
     <string name="hide_playlist_recommendations_desc">Empfohlene Songs unterhalb der Playlisten ausblenden</string>
+    <string name="hide_home_genre_chips">Genre-Chips auf der Startseite ausblenden</string>
+    <string name="hide_home_genre_chips_desc">Blende die Reihe mit den Genre- und Stimmungschips oben auf der Startseite aus</string>
     <string name="hide_short_songs">Kurze Songs ausblenden</string>
     <string name="hide_short_songs_desc">Vorschauen, Shorts-Audio und andere Titel unterhalb der festgelegten Mindestdauer ausblenden</string>
     <string name="minimum_song_duration">Mindestlänge des Songs</string>
@@ -1565,19 +1567,34 @@
     <string name="settings_mix_edit">Einen Übergang bearbeiten</string>
     <string name="settings_mix_edit_desc">Während Mix an ist, hat die Playlist eine Schaltfläche zwischen Songs. Sie sagt %1$s oder %2$s nachdem du sie änderst. Wähle sie aus, um den Übergangs-Editor zu öffnen.</string>
     <string name="settings_mix_skipped">Wenn Songs nicht ineinander übergehen</string>
+    <string name="settings_mix_skipped_desc">Mix benötigt die Reihenfolge der Playlist, daher passiert nichts, während Shuffle aktiviert ist, du anders sortierst oder Suchergebnisse abspielst. Außerdem werden Videos, Livestreams, zur Warteschlange hinzugefügte Songs, empfohlene Song und Gemeinsam Hören übersprungen.</string>
     <string name="automix_mobile_data">Mobile Daten für Mix nutzen</string>
     <string name="automix_mobile_data_confirm">Songs, die nicht gecacht sind werden ein zweites Mal über mobile Daten heruntergeladen.</string>
     <string name="mixing_enable">Mix</string>
     <string name="mixing_bpm">%1$d BPM</string>
     <string name="mixing_transition_auto">Autom.</string>
     <string name="mixing_transition_custom">Benutzerdefiniert</string>
+    <string name="mixing_transition_chip_description">Übergang bearbeiten: %1$s bis %2$s</string>
     <string name="mixing_discard_title">Änderungen verwerfen?</string>
     <string name="mixing_discard_message">Wenn du jetzt zurück gehst, wirst du deine Änderungen verlieren.</string>
     <string name="mixing_keep_editing">Weiter bearbeiten</string>
     <string name="mixing_discard">Verwerfen</string>
     <string name="mixing_save_failed">Übergang konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <plurals name="mixing_bars">
+        <item quantity="one">%1$d Takt</item>
+        <item quantity="other">%1$d Takte</item>
+    </plurals>
     <string name="mixing_preview">Vorschau</string>
     <string name="mixing_stop_preview">Stop</string>
+    <string name="mixing_preset_fade">Fade</string>
+    <string name="mixing_preset_rise">Rise</string>
+    <string name="mixing_preset_blend">Blend</string>
+    <string name="mixing_preset_wave">Wave</string>
+    <string name="mixing_preset_melt">Melt</string>
+    <string name="mixing_preset_slam">Slam</string>
+    <string name="mixing_preset_dissolve">Dissolve</string>
+    <string name="mixing_preset_surge">Surge</string>
+    <string name="mixing_preset_afterglow">Afterglow</string>
     <string name="mixing_preset_none">Kein Übergang</string>
     <string name="mixing_ingredient_volume">Lautstärke</string>
     <string name="mixing_ingredient_eq">EQ</string>
@@ -1586,7 +1603,40 @@
     <string name="mixing_style_none">Keiner</string>
     <string name="mixing_style_volume_6">Sanfte Überblendung</string>
     <string name="mixing_style_volume_7">Überlappen</string>
+    <string name="mixing_style_volume_5">Fade In Fade Out</string>
+    <string name="mixing_style_volume_10">Cut In Fade Out</string>
+    <string name="mixing_style_volume_9">Fade In Cut Out</string>
+    <string name="mixing_style_volume_1">Center Cut</string>
     <string name="mixing_style_volume_2">Überblendung</string>
+    <string name="mixing_style_volume_11">Fade In Fast Out</string>
+    <string name="mixing_style_eq_4">Center Bass Swap</string>
+    <string name="mixing_style_eq_10">End Bass Swap</string>
+    <string name="mixing_style_eq_11">Start Bass Swap</string>
+    <string name="mixing_style_eq_1">3-Band Fade</string>
+    <string name="mixing_style_eq_12">Quick Bass Cut</string>
+    <string name="mixing_style_eq_13">Long Bass Cut</string>
+    <string name="mixing_style_eq_15">Bass Fade Out</string>
+    <string name="mixing_style_filter_10">Low Pass Filter Out</string>
+    <string name="mixing_style_filter_9">Low Pass Filter In</string>
+    <string name="mixing_style_filter_11">Low Pass Filter In Low Pass Filter Out</string>
+    <string name="mixing_style_filter_13">Low Pass Filter In High Pass Filter Out</string>
+    <string name="mixing_style_filter_6">High Pass Filter Out</string>
+    <string name="mixing_style_filter_5">High Pass Filter In</string>
+    <string name="mixing_style_filter_7">High Pass Filter In High Pass Filter Out</string>
+    <string name="mixing_style_filter_12">High Pass Filter In Low Pass Filter Out</string>
+    <string name="mixing_style_filter_14">High Pass Filter Half Out</string>
+    <string name="mixing_style_filter_15">Noise Out End</string>
+    <string name="mixing_style_fx_1">Reverb Out Center</string>
+    <string name="mixing_style_fx_2">Reverb Cut End</string>
+    <string name="mixing_style_fx_3">Reverb Out End</string>
+    <string name="mixing_style_fx_8">Delay ½ Cut End</string>
+    <string name="mixing_style_fx_9">Delay ¾ Cut End</string>
+    <string name="mixing_style_fx_4">Echo ½ Cut End</string>
+    <string name="mixing_style_fx_5">Echo ½ Out End</string>
+    <string name="mixing_style_fx_6">Echo ¾ Cut End</string>
+    <string name="mixing_style_fx_7">Echo ¾ Out End</string>
+    <string name="mixing_style_fx_10">Echo 1 Cut End</string>
+    <string name="mixing_style_fx_11">Echo 1 Out End</string>
     <string name="mixing_beat_match">Beats übereinstimmen</string>
     <string name="mixing_finding_beats">Sucht immer noch die Beats. Übereinstimmung startet, sobald die bekannt sind</string>
     <string name="mixing_no_match_here">Keine Beats stimmen hier überein. Versuche einen anderen Startpunkt</string>
@@ -1649,6 +1699,10 @@
     <string name="sendspin_code">Kopplungscode</string>
     <string name="sendspin_token">Kopplungstoken</string>
     <string name="sendspin_rejected">Das stimmte nicht überein. Prüfe ihn und versuche es erneut.</string>
+    <string name="sendspin_show_token">Öffne die Einstellungen dieses Geräts in %1$s und koppele es mit diesem Token. Halt den Token privat, weil jeder der ihn hat, kann sich mit diesem Gerät koppeln.</string>
+    <string name="sendspin_show_code">Gib diesen Code in %1$s ein.</string>
+    <string name="sendspin_choose_input_title">Mit %1$s verbunden</string>
+    <string name="sendspin_choose_input">Um deine Musik zu hören, spiele Metrolist von den Live-Eingängen in %1$s.</string>
     <string name="lyrics_romanization_syllable_title">Romanisierte Silben unter den Wörtern</string>
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
     <string name="username">Benutzername</string>
@@ -1830,8 +1884,11 @@
     <string name="account_logout_confirm">Abmelden?</string>
     <string name="account_logout_message">Sie werden auf diesem Gerät aus Ihrem YouTube Music-Konto abgemeldet. Heruntergeladene und lokal gespeicherte Inhalte bleiben weiterhin verfügbar.</string>
     <string name="account_sign_in">Anmelden</string>
+    <string name="account_windows_restore_pending">Metrolist versucht deine gespeicherten Anmeldedaten erneut. Sollte Windows diese bei deiner nächsten Anmeldung weiterhin nicht entschlüsseln können, wird Metrolist sie sichern und legt eine neue Datei an.</string>
     <string name="account_keyring_required">Entsperren Sie Ihren System-Schlüsselbund, um Ihr Konto wiederherzustellen.</string>
     <string name="account_linux_keyring_required">Um Ihr Konto wiederherzustellen, installieren Sie secret-tool (libsecret) und entsperren Sie Ihren Schlüsselbund.</string>
+    <string name="account_keyring_save_required">Entsperre oder erstellen einen System-Schlüsselbund, um deine Kontodaten sicher zu speichern.</string>
+    <string name="account_unlock_keyring">Schlüsselbund entsperren</string>
     <string name="account_logout_webview_failed">Abgemeldet, aber das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <string name="account_webview_remove_failed">Das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <string name="account_retry_cleanup">Aufräumen erneut versuchen</string>
@@ -2092,6 +2149,7 @@
     <string name="more_options_for">Weitere Optionen für %1$s</string>
     <string name="keyboard_shortcuts_sheet">Tastaturkürzel anzeigen</string>
     <string name="keyboard_shortcuts">Tastenkürzel</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">Drücke %1$s oder Esc zum Schließen</string>
     <string name="search_shortcuts">Tastenkürzel suchen…</string>
     <string name="no_shortcuts_matching">Keine Tastenkürzel für %1$s</string>
@@ -2306,6 +2364,8 @@
     <string name="playback_error_age_restricted">Dieser Titel hat eine Altersbeschränkung.</string>
     <string name="playback_error_no_music_video">Es wurde kein entsprechendes Musikvideo gefunden.</string>
     <string name="playback_error_network">YouTube konnte nicht erreicht werden, um Stream-Daten abzurufen.</string>
+    <string name="playback_error_youtube_blocked">YouTube lehnt Anfragen aus deinem Netzwerk vorübergehend ab. Warte ein paar Minuten und versuche es dann erneut.</string>
+    <string name="playback_error_youtube_server">YouTube hat mit einem Fehler anstatt diesem Song geantwortet. Versuche es später erneut.</string>
     <string name="playback_error_unknown_resolution">Fehler: Unbekannte Stream-Auflösung.</string>
     <string name="playback_error_unknown">Unbekannter Wiedergabefehler.</string>
     <string name="playback_error_track_not_found">Der angeforderte Titel konnte nicht gefunden werden.</string>
@@ -2364,14 +2424,20 @@
     <string name="import_status_fetching_metadata">Playlist-Metadaten abrufen…</string>
     <string name="import_status_fetching_tracks">Lädt Titel: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Abgleichen: %1$d von %2$d…</string>
+    <string name="import_status_search_paused">YouTube Music schränkt Suchanfragen ein. %1$d Von %2$d überprüft, warte darauf fortzufahren…</string>
     <string name="import_status_saving_tracks">In Bibliothek speichern: %1$d / %2$d…</string>
     <string name="import_status_completed">Import abgeschlossen</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">%1$d Song konnte nicht geladen oder übereingestimmt werden.</item>
+        <item quantity="other">%1$d Songs konnten nicht geladen oder übereingestimmt werden.</item>
+    </plurals>
     <string name="import_status_failed">Import fehlgeschlagen</string>
     <string name="import_notification_progress_channel_name">Fortschritt des Playlist-Imports</string>
     <string name="import_notification_channel_name">Playlist-Importe</string>
     <string name="import_notification_channel_desc">Zeigt den Fortschritt und die Ergebnisse von Playlist-Importen</string>
     <string name="import_notification_in_progress">Importiere "%1$s"</string>
     <string name="import_notification_success">%1$d Songs in "%2$s" importiert</string>
+    <string name="import_notification_partial">%1$d Songs in "%2$s" importiert (%3$d konnten nicht geladen oder übereingestimmt werden)</string>
     <string name="import_notification_failed">Import von "%1$s" fehlgeschlagen: %2$s</string>
     <string name="import_error_unsupported_link">Dieser Link wird nicht erkannt oder nicht unterstützt.</string>
     <string name="import_error_empty_playlist">Diese Playlist hat keine importierbaren Songs.</string>
@@ -2381,7 +2447,7 @@
     <string name="import_duplicate_playlist_title">Playlist existiert bereits</string>
     <string name="import_duplicate_playlist_message">Eine Playlist namens "%1$s" mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
     <string name="import_duplicate_playlist_import_anyway">Trotzdem importieren</string>
-    <string name="import_duplicate_playlist_add_missing">Fehlende Song hinzufügen</string>
+    <string name="import_duplicate_playlist_add_missing">Fehlende Songs hinzufügen</string>
     <string name="import_duplicate_playlist_skip">Überspringen</string>
     <string name="import_action_start">Import starten</string>
     <string name="import_action_choose_file">Datei auswählen</string>
