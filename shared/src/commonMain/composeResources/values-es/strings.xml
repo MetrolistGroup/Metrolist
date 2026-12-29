@@ -15,15 +15,6 @@
     <string name="offline_mode_sign_in">Para iniciar sesión se necesita conexión a Internet. Desactiva el modo sin conexión para continuar.</string>
     <string name="playback_error_offline_mode">Esta canción no está guardada en tu dispositivo. Desactiva el modo sin conexión para reproducirla.</string>
     <string name="offline_mode_turn_off">Desconectar</string>
-    <string name="offline_lyrics_download">Descargar letra</string>
-    <string name="offline_lyrics_desc">Guarda las letras de las canciones que hayas descargado y almacenado en la caché antes de quedarte sin conexión.</string>
-    <string name="offline_lyrics_progress">Se han revisado %1$d de %2$d canciones</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Letras guardadas para %1$d canción</item>
-        <item quantity="many">Letras guardadas de %1$d canciones</item>
-        <item quantity="other">Letras guardadas de %1$d canciones</item>
-    </plurals>
-    <string name="offline_lyrics_failed">No se pudieron descargar las letras. Inténtalo de nuevo.</string>
     <string name="songs">Canciones</string>
     <string name="artists">Artistas</string>
     <string name="verified_artists">Artistas verificados</string>
