@@ -97,7 +97,7 @@ private struct PlaylistsWidgetView: View {
                 HStack(spacing: 8) {
                     ArtworkView(name: snapshot?.artwork, theme: theme)
                         .frame(width: 40, height: 40)
-                        .clipShape(CookieShape(lobes: 12))
+                        .clipShape(CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true))
                     Spacer(minLength: 0)
                     playButton(size: 36)
                 }
@@ -139,7 +139,7 @@ private struct PlaylistsWidgetView: View {
         HStack(spacing: 10) {
             ArtworkView(name: snapshot?.artwork, theme: theme)
                 .frame(width: artwork, height: artwork)
-                .clipShape(CookieShape(lobes: 12))
+                .clipShape(CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true))
             songText(titleFont: .subheadline.weight(.semibold), subtitleFont: .caption)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 10) {
@@ -159,7 +159,7 @@ private struct PlaylistsWidgetView: View {
 
     private func playButton(size: CGFloat) -> some View {
         PlaybackButton(command: .playPause, snapshot: snapshot, labels: labels, foreground: theme.onPrimaryContainer, iconScale: 0.4) {
-            CookieShape(lobes: 12).fill(theme.primaryContainer)
+            CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true).fill(theme.primaryContainer)
         }
         .frame(width: size, height: size)
     }

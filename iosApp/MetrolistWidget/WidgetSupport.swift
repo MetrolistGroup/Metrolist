@@ -206,10 +206,13 @@ struct NowPlayingSnapshot: Decodable {
     let isLiked: Bool?
     let artwork: String?
     let palette: WidgetPalette?
+    let squigglyShapes: Bool?
 
     static func load() -> NowPlayingSnapshot? {
         WidgetStore.decode(NowPlayingSnapshot.self, forKey: "MetrolistWidgetSnapshot")
     }
+
+    var useSquigglyShapes: Bool { squigglyShapes ?? true }
 
     var hasSong: Bool { canLike ?? (title != nil) }
 
@@ -257,8 +260,12 @@ struct NowPlayingProvider: TimelineProvider {
 struct CookieShape: Shape {
     var lobes: Int
     var depth: CGFloat = 0.1
+    var squiggly: Bool = true
 
     func path(in rect: CGRect) -> Path {
+        if !squiggly {
+            return Circle().path(in: rect)
+        }
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let radius = min(rect.width, rect.height) / 2
         let steps = max(lobes, 1) * 16

@@ -355,7 +355,7 @@ private struct ExpressivePlayerWidgetView: View {
 
     private func skip(_ command: PlaybackCommand) -> some View {
         PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: theme.onSecondaryContainer, iconScale: 0.32) {
-            CookieShape(lobes: 12).fill(theme.secondaryContainer)
+            CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true).fill(theme.secondaryContainer)
         }
     }
 }
@@ -375,7 +375,7 @@ private struct TurntableWidgetView: View {
             ZStack {
                 ArtworkView(name: snapshot?.artwork, theme: theme)
                     .frame(width: side * 0.92, height: side * 0.92)
-                    .clipShape(CookieShape(lobes: 12))
+                    .clipShape(CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true))
                 HStack(spacing: 0) {
                     PlaybackButton(.previous, snapshot, entry.labels, foreground: theme.onSurface)
                     PlaybackButton(.next, snapshot, entry.labels, foreground: theme.onSurface)
@@ -386,13 +386,13 @@ private struct TurntableWidgetView: View {
                 .background(Capsule().fill(theme.surfaceContainerHighest))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 PlaybackButton(command: .playPause, snapshot: snapshot, labels: entry.labels, foreground: theme.onPrimaryContainer) {
-                    CookieShape(lobes: 12).fill(theme.primaryContainer)
+                    CookieShape(lobes: 12, squiggly: snapshot?.useSquigglyShapes ?? true).fill(theme.primaryContainer)
                 }
                 .frame(width: button, height: button)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 PlaybackButton(command: .like, snapshot: snapshot, labels: entry.labels, foreground: likeForeground, iconScale: 0.4) {
                     if snapshot?.isLiked == true {
-                        CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
+                        CookieShape(lobes: 9, depth: 0.14, squiggly: snapshot?.useSquigglyShapes ?? true).fill(theme.tertiaryContainer)
                     } else {
                         Circle().fill(theme.surfaceContainerHighest)
                     }

@@ -52,6 +52,7 @@ private data class WidgetSnapshot(
     val isLiked: Boolean,
     val artwork: String?,
     val palette: WidgetPalette,
+    val squigglyShapes: Boolean = true,
 )
 
 private data class WidgetArtwork(
@@ -124,7 +125,7 @@ object IosNowPlayingWidget {
                     }
                 }
         val artworkWithPalette =
-            combine(artwork, widgetThemeSettings()) { art, theme -> art to widgetPalette(theme, art.seed) }
+            combine(artwork, widgetThemeSettings()) { art, theme -> Triple(art, widgetPalette(theme, art.seed), theme.squigglyShapes) }
         job =
             scope.launch {
                 var written: WidgetSnapshot? = null
@@ -155,8 +156,8 @@ object IosNowPlayingWidget {
                         ) { presentation, _, _, _, _ -> presentation },
                         artworkWithPalette,
                         SongLikeState.likedSongIdsForDisplay,
-                    ) { presentation, (art, palette), likedIds ->
-                        presentation.toSnapshot(controller, art, palette, likedIds)
+                    ) { presentation, (art, palette, squigglyShapes), likedIds ->
+                        presentation.toSnapshot(controller, art, palette, squigglyShapes, likedIds)
                     }.collect { snapshot ->
                         if (written?.let(snapshot::matches) != true) {
                             IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(snapshot))
@@ -199,6 +200,7 @@ private fun PlaybackUiState.toSnapshot(
     controller: IosPlaybackController,
     artwork: WidgetArtwork,
     palette: WidgetPalette,
+    squigglyShapes: Boolean,
     likedIds: Set<String>,
 ): WidgetSnapshot {
     val song = currentSong?.let { SongMetadataState.apply(it) }
@@ -219,5 +221,6 @@ private fun PlaybackUiState.toSnapshot(
         // Artwork still loading belongs to the previous song.
         artwork = artwork.file?.takeIf { song != null && artwork.url == song.thumbnail },
         palette = palette,
+        squigglyShapes = squigglyShapes,
     )
 }

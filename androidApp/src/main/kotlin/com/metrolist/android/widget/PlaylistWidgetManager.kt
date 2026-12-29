@@ -36,6 +36,7 @@ import com.metrolist.android.playback.mediaArtworkUri
 import com.metrolist.android.ui.theme.extractThemeColor
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.utils.squigglyShapesEnabled
 import com.metrolist.shared.widget.WidgetQuickPickSource
 import com.metrolist.shared.widget.WidgetQuickPickTitles
 import com.metrolist.shared.widget.quickPicks

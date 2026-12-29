@@ -254,6 +254,7 @@ internal data class WidgetThemeSettings(
     val dynamicTheme: Boolean,
     val selectedThemeColor: Long,
     val paletteStyle: ThemePaletteStyle,
+    val squigglyShapes: Boolean,
 ) {
     val usesArtworkColors: Boolean get() = materialYouEnabled && dynamicTheme
 }
@@ -267,6 +268,7 @@ internal fun currentWidgetThemeSettings(): WidgetThemeSettings {
         dynamicTheme = settings.dynamicTheme,
         selectedThemeColor = settings.selectedThemeColor,
         paletteStyle = settings.themePaletteStyle,
+        squigglyShapes = settings.squigglyShapes,
     )
 }
 

@@ -257,8 +257,8 @@ class MetrolistWidgetManager(
         }
 
     internal suspend fun refreshWidgetsTheme() {
-        ensureShapeCacheValid()
         publishWidgets {
+            ensureShapeCacheValid()
             if (MusicService.isRunning) {
                 renderPlaybackWidgets()
                 playlistWidgetManager.refreshWidgetsFromLastState()
