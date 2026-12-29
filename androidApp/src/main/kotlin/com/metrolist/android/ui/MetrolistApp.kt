@@ -2120,13 +2120,16 @@ fun MetrolistApp(
                                             .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
                                             .union(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                     } else {
-                                        horizontalSystemBars.only(WindowInsetsSides.Horizontal)
+                                        horizontalSystemBars
+                                            .only(WindowInsetsSides.Horizontal)
+                                            .union(WindowInsets(bottom = miniPlayerCollapsedBound))
+                                            .union(WindowInsets.ime.only(WindowInsetsSides.Bottom))
                                     },
                                 ).padding(
                                     if (isPlayerExpandedOrExpanding) {
                                         PaddingValues(top = 12.dp, start = 16.dp, end = 16.dp)
                                     } else {
-                                        PaddingValues(bottom = miniPlayerCollapsedBound + 16.dp)
+                                        PaddingValues(bottom = 16.dp)
                                     },
                                 ).zIndex(100f),
                     ) { snackbarData ->
