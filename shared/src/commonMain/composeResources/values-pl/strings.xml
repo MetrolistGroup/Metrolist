@@ -15,16 +15,6 @@
     <string name="offline_mode_sign_in">Logowanie wymaga połączenia z internetem. Wyłącz tryb offline, aby kontynuować.</string>
     <string name="playback_error_offline_mode">Ten utwór nie jest zapisany na Twoim urządzeniu. Wyłącz tryb offline, aby go odtworzyć.</string>
     <string name="offline_mode_turn_off">Wyłącz</string>
-    <string name="offline_lyrics_download">Pobierz teksty</string>
-    <string name="offline_lyrics_desc">Zapisuje teksty pobranych utworów i utworów z pamięci podręcznej, zanim przejdziesz w tryb offline.</string>
-    <string name="offline_lyrics_progress">Sprawdzono %1$d z %2$d utworów</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Zapisano tekst dla %1$d utworu</item>
-        <item quantity="few">Zapisano teksty dla %1$d utworów</item>
-        <item quantity="many">Zapisano teksty dla %1$d utworów</item>
-        <item quantity="other">Zapisano teksty dla %1$d utworów</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Nie udało się pobrać tekstów. Spróbuj ponownie.</string>
     <string name="songs">Utwory</string>
     <string name="artists">Wykonawcy</string>
     <string name="verified_artists">Zweryfikowani wykonawcy</string>
