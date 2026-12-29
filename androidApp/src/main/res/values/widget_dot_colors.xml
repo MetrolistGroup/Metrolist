@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_dot_card">#000000</color>
+    <color name="widget_dot_text">#FFFFFF</color>
+    <color name="widget_dot_text_muted">#9E9E9E</color>
+    <color name="widget_dot_outline">#4DFFFFFF</color>
+    <color name="widget_dot_accent">#D71921</color>
+</resources>
