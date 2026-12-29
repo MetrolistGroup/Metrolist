@@ -26,6 +26,8 @@ import android.os.Process
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.support.v4.media.session.MediaSessionCompat
+import android.view.KeyEvent
+import android.view.ViewConfiguration
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.runtime.snapshotFlow
@@ -33,6 +35,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -399,6 +402,8 @@ class MusicService :
     private val listenTogetherForegroundRequired = MutableStateFlow(false)
     private val roomForegroundOwner = RoomForegroundOwner()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var headsetClickCount = 0
+    private val headsetClickRunnable = Runnable { dispatchHeadsetClick() }
     private var mediaNotificationProvider: PromotedMediaNotificationProvider? = null
     private var foregroundStartCleanupJob: Job? = null
 
@@ -4160,6 +4165,7 @@ class MusicService :
     }
 
     override fun onDestroy() {
+        clearHeadsetClick()
         isDestroying = true
         isRunning = false
         if (!::player.isInitialized) {
@@ -4224,6 +4230,58 @@ class MusicService :
         return isVoiceSearchController(controller.packageName, controller.isPackageNameVerified, packages)
     }
 
+    // Wired headset buttons send a single play/pause key. The app has to count presses itself.
+    @OptIn(UnstableApi::class)
+    private fun handleHeadsetMediaButton(
+        session: MediaSession,
+        controllerInfo: MediaSession.ControllerInfo,
+        intent: Intent,
+    ): Boolean {
+        if (intent.action != Intent.ACTION_MEDIA_BUTTON || isAndroidTv()) return false
+        val keyEvent = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
+        val isHeadsetClick = keyEvent.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        if (!isHeadsetClick) {
+            if (keyEvent.action == KeyEvent.ACTION_DOWN) flushHeadsetClick()
+            return false
+        }
+        // Media notification buttons also arrive as media button events. Keep them on Media3's path.
+        if (session.isMediaNotificationController(controllerInfo)) {
+            flushHeadsetClick()
+            return false
+        }
+        if (keyEvent.action != KeyEvent.ACTION_DOWN) return true
+        if (keyEvent.repeatCount > 0) {
+            clearHeadsetClick()
+            return true
+        }
+        headsetClickCount = (headsetClickCount + 1).coerceAtMost(3)
+        mainHandler.removeCallbacks(headsetClickRunnable)
+        mainHandler.postDelayed(headsetClickRunnable, ViewConfiguration.getDoubleTapTimeout().toLong())
+        return true
+    }
+
+    private fun flushHeadsetClick() {
+        if (headsetClickCount == 0) return
+        mainHandler.removeCallbacks(headsetClickRunnable)
+        dispatchHeadsetClick()
+    }
+
+    private fun clearHeadsetClick() {
+        headsetClickCount = 0
+        mainHandler.removeCallbacks(headsetClickRunnable)
+    }
+
+    private fun dispatchHeadsetClick() {
+        val clickCount = headsetClickCount
+        headsetClickCount = 0
+        val mediaPlayer = media3Player ?: return
+        when (clickCount) {
+            1 -> if (mediaPlayer.playWhenReady) mediaPlayer.pause() else mediaPlayer.play()
+            2 -> mediaPlayer.seekToNext()
+            3 -> mediaPlayer.seekToPrevious()
+        }
+    }
+
     private inner class AutomotiveSessionCallback : MediaLibrarySession.Callback {
         override fun onMediaButtonEvent(
             session: MediaSession,
@@ -4242,6 +4300,7 @@ class MusicService :
                 (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
                 return true
             }
+            if (handleHeadsetMediaButton(session, controllerInfo, intent)) return true
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
 
