@@ -253,14 +253,14 @@
     <string name="audio_normalization">Audio-Normalisierung</string>
     <string name="auto_skip_next_on_error">Bei Fehlern zum nächsten Song springen</string>
     <string name="auto_skip_next_on_error_desc">Wiedergabe fortsetzen, wenn ein Song nicht abgespielt werden kann</string>
-    <string name="stop_music_on_task_clear">Musik stoppen, wenn die App aus dem Hintergrund geschlossen wird</string>
+    <string name="stop_music_on_task_clear">Musik bei App-Schließung stoppen</string>
     <string name="storage">Speicher</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">Musikvideoqualität</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Standardauflösung für Musikvideos</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatisch</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Videoauflösung</string>
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Ändere die Auflösung für dieses Musikvideo</string>
-    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Gerade abgespielt</string>
+    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Aktuelle Wiedergabe</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Musikvideo-Cache</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Musikvideo-Cache leeren</string>
     <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Gecachte Song-zu-Video-Auflösungszuordnungen entfernen</string>
@@ -284,9 +284,9 @@
     <string name="size_used">%1$s verwendet</string>
     <string name="storage_in_total">Insgesamt %1$s</string>
     <string name="downloads">Downloads</string>
-    <string name="youtube_playlists">YouTube Playlists</string>
+    <string name="youtube_playlists">YouTube-Playlists</string>
     <string name="podcasts">Podcasts</string>
-    <string name="download_location">Download-Ordner</string>
+    <string name="download_location">Download-Speicherort</string>
     <string name="animated_cover_resolution">Qualität animierter Cover</string>
     <string name="animated_cover_resolution_desc">Clips, die nur eine Auflösung haben, nutzen die Originalauflösung</string>
     <string name="animated_cover_resolution_low">Niedrig (360p)</string>
@@ -294,41 +294,41 @@
     <string name="animated_cover_resolution_high">Hoch (1080p)</string>
     <string name="animated_cover_resolution_original">Original</string>
     <string name="apple_music_artist_images_title">Apple Music-Künstlerbilder</string>
-    <string name="apple_music_artist_images_description">Verwende hochauflösende Apple Music Profilbilder auf Künstlerseiten</string>
+    <string name="apple_music_artist_images_description">Hochauflösende Apple Music-Profilbilder auf Künstlerseiten verwenden</string>
     <string name="apple_music_artist_videos_title">Apple Music-Künstlerprofilvideos</string>
-    <string name="apple_music_artist_videos_description">Spiele animierte Apple Music-Profilvideos auf Künstlerseiten ab, falls verfügbar</string>
+    <string name="apple_music_artist_videos_description">Animierte Apple Music-Profilvideos auf Künstlerseiten abspielen, falls verfügbar</string>
     <string name="apple_music_artist_video_quality_title">Qualität der Künstlerprofilvideos</string>
     <string name="apple_music_artist_video_quality_description">Wähle die maximale Auflösung für animierte Künstlerprofilvideos</string>
     <string name="youtube_canvas_quality">YouTube Canvas-Qualität</string>
     <string name="youtube_canvas_quality_desc">Auflösung für YouTube-Musikvideos, die als Canvas-Hintergründe genutzt werden</string>
     <string name="youtube_video_canvas">YouTube-Video-Canvas</string>
     <string name="play_music_videos">Musikvideos abspielen</string>
-    <string name="player_canvas_desc">Spiele Spotify- und YouTube-Canvas-Videos hinter dem erweiterten Spieler, wenn verfügbar. Verwendet mehr Speicher und Datenvolumen.</string>
+    <string name="player_canvas_desc">Spotify- und YouTube-Canvas-Videos hinter dem erweiterten Spieler abspielen, wenn verfügbar. Verwendet mehr Speicher und mobile Daten.</string>
     <string name="enable_animated_covers">Animierte Cover</string>
     <string name="disable_animated_artwork_on_mobile_data">Animierte Cover bei mobilen Daten deaktivieren</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc">Zeige statische Cover bei mobilen Daten, selbst dann, wenn die Animationen gecacht wurden</string>
-    <string name="enable_animated_covers_desc">Zeige animierte Album-Cover von Spotify und Apple Music an, wenn verfügbar. Höhere Speicher- und Datennutzung.</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">Statische Cover bei mobilen Daten anzeigen, auch wenn Animationen gecacht wurden</string>
+    <string name="enable_animated_covers_desc">Animierte Album-Cover von Spotify und Apple Music anzeigen, wenn verfügbar. Nutzt mehr Speicher und mobile Daten.</string>
     <string name="pause_listen_history">Hörverlauf pausieren</string>
     <string name="settings_history_playlists">Hörverlauf-Playlists</string>
-    <string name="settings_history_playlists_desc">Erstelle wöchentliche und monatliche Playlists aus deinem Hörverlauf. Sie aktualisieren sich automatisch und erscheinen in deiner Bibliothek.</string>
+    <string name="settings_history_playlists_desc">Wöchentliche und monatliche Playlists aus deinem Hörverlauf erstellen. Sie aktualisieren sich automatisch und erscheinen in deiner Bibliothek.</string>
     <string name="history_playlist_weekly">Wöchentliche Top-Songs</string>
     <string name="history_playlist_monthly">Monatliche Top-Songs</string>
     <string name="queue_youtube_history_when_offline">YouTube-Hörverlauf offline speichern</string>
-    <string name="queue_youtube_history_when_offline_desc">Die App speichert Höreinträge auf diesem Gerät und versucht es erneut, sobald du wieder verbunden bist und die App läuft. Während der Verlauf pausiert ist, wird er nicht aufgezeichnet.</string>
+    <string name="queue_youtube_history_when_offline_desc">Die App speichert die Höreinträge auf diesem Gerät und versucht, sie mit YouTube Music zu synchronisieren, sobald du wieder online bist und die App läuft. Während der Hörverlauf pausiert ist, werden keine Höreinträge aufgezeichnet.</string>
     <string name="search_history">Verlauf durchsuchen</string>
-    <string name="hide_recent_searches">Verstecke "Aus kürzlichen Suchanfragen"</string>
+    <string name="hide_recent_searches">„Aus kürzlichen Suchanfragen“ verstecken</string>
     <string name="pause_search_history">Suchverlauf pausieren</string>
     <string name="clear_search_history">Suchverlauf löschen</string>
     <string name="clearing_search_history">Leere Suchverlauf…</string>
     <string name="clearing_search_history_progress">Leere Suchverlauf… %1$d Zur Entfernung bei YouTube Music eingereicht</string>
-    <string name="settings_clear_search_history_description">Entferne gespeicherte Suchen von diesem Gerät und von YouTube</string>
+    <string name="settings_clear_search_history_description">Gespeicherte Sucheanfragen von diesem Gerät und von YouTube entfernen</string>
     <string name="settings_clear_search_history_confirm_message">Dies entfernt alle gespeicherten Suchanfragen. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_show_secret">Geheimnis anzeigen</string>
     <string name="settings_hide_secret">Geheimnis ausblenden</string>
     <string name="block_screenshots">Screenshots blockieren</string>
-    <string name="block_screenshots_desc">Blockiere Screenshots und Bildschirmaufnahmen. Der App-Inhalt wird auch vor der App-Übersicht und anderen nicht-sicheren Anzeigen versteckt.</string>
+    <string name="block_screenshots_desc">Screenshots und Bildschirmaufnahmen blockieren. Der App-Inhalt wird auch vor der App-Übersicht und anderen nicht-sicheren Bildschirmen versteckt.</string>
     <string name="hidden_playlists">Versteckte Bibliothekselemente</string>
-    <string name="hidden_playlists_desc">Stelle ausgeblendete Elemente wieder her</string>
+    <string name="hidden_playlists_desc">Elemente, die du aus deiner Bibliothek ausgeblendet hast, wiederherstellen</string>
     <string name="hidden_playlists_empty">Keine ausgeblendeten Bibliothekselemente</string>
     <string name="hidden_playlists_empty_desc">Elemente, die du aus der Bibliothek ausblendest, werden hier erscheinen</string>
     <string name="hide_from_home">Von der Startseite ausblenden</string>
@@ -347,7 +347,7 @@
     <string name="hide_explicit">Explizite Inhalte ausblenden</string>
     <string name="hide_explicit_desc">Explizite Songs beim Durchsuchen, in der Suche und bei der Wiedergabe ausblenden</string>
     <string name="explicit_only">Nur explizite Songs</string>
-    <string name="explicit_only_desc">Blende Songs, die nicht als explizit markiert wurden, aus</string>
+    <string name="explicit_only_desc">Songs, die nicht als explizit markiert wurden, ausblenden</string>
     <string name="action_backup">Sichern</string>
     <string name="action_restore">Wiederherstellen</string>
     <string name="backup_create_success">Back-up erstellt</string>
