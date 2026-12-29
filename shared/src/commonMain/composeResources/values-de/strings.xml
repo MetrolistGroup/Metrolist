@@ -428,6 +428,7 @@
     <string name="track_transition_fade_desc">Sanft zwischen dem aktuellen und dem nächsten Titel überblenden</string>
     <string name="settings_content_title">Inhalt</string>
     <string name="settings_content_description">Sprache, Feed, Entdecken</string>
+    <string name="settings_network">Netzwerk</string>
     <string name="settings_lyrics_description">Abrufen und Übersetzen von Lyrics</string>
     <string name="settings_privacy_security">Privatsphäre &amp; Sicherheit</string>
     <string name="settings_privacy_description">Verlauf, Screenshot-Beschränkung</string>
@@ -721,6 +722,7 @@
     <string name="automatic_backup_restore_empty">Keine automatischen Back-ups sind verfügbar.</string>
     <string name="automatic_backup_restore_desc">Wähle ein automatische gespeichertes Back-up aus, das du wiederherstellen möchtest.</string>
     <string name="metrolist_merge_title">Ein Metrolist-Back-up zusammenführen</string>
+    <string name="metrolist_merge_desc">Füge die Likes, Playlists, abonnierte Künstler, gespeicherte Alben und Hörverlauf von einem anderen Gerät hinzu. Deine aktuelle Bibliothek und Einstellungen bleiben.</string>
     <string name="foreign_import_title">Aus einer anderen App importieren</string>
     <string name="foreign_import_desc">Likes, Playlists und Hörverlauf aus einem Backup von InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic oder Prism importieren. Deine aktuelle Bibliothek bleibt erhalten.</string>
     <string name="legacy_recovery_export_title">Alte Bibliothek exportieren</string>
@@ -772,6 +774,7 @@
     <string name="listenbrainz_invalid_server_url">Geben Sie eine HTTP- oder HTTPS-Adresse ein</string>
     <string name="scrobble_create_account">Account erstellen</string>
     <string name="scrobbling">Scrobbeln</string>
+    <string name="scrobbling_description">Sende gespielte Songs an jeden Dienst, den du einschaltest</string>
     <string name="scrobble_connected_as">Angemeldet als %1$s</string>
     <string name="sonosphere_enable_description">Gespielte Songs an Sonosphere übermitteln</string>
     <string name="sonosphere_now_playing_description">Den aktuell abgespielten Song auf Sonosphere anzeigen</string>
@@ -1284,6 +1287,8 @@
     <string name="skip">Überspringen</string>
     <string name="skipped_duplicate">Duplikat übersprungen</string>
     <string name="small_album_art">Kleines Album-Cover</string>
+    <string name="show_album_art">Album-Cover anzeigen</string>
+    <string name="show_canvas">Canvas anzeigen</string>
     <string name="solid_black">Solides Schwarz</string>
     <string name="song_already_in_playlist">%1$s ist bereits in dieser Playlist.</string>
     <string name="song_already_in_named_playlist">%1$s ist bereits in %2$s.</string>
@@ -1332,6 +1337,7 @@
     <string name="theme_mode_light">Hell</string>
     <string name="tv_sign_in_warning">Google-Anmeldeseiten könnten mit einer Fernbedienung schwer zu benutzen sein. Verbinde eine Tastatur oder Maus, falls die Steuerkreuz-Navigation ein Feld nicht erreichen kann.</string>
     <string name="unable_to_load_podcast">Podcast kann nicht geladen werden</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music hat diesen Podcast nicht gefunden. Manche Podcasts laden nur, wenn du angemeldet bist.</string>
     <string name="unable_to_update_podcast">Podcast kann nicht aktualisiert werden</string>
     <string name="unavailable">Nicht verfügbar</string>
     <string name="unknown_artist">Unbekannter Künstler</string>
@@ -1350,6 +1356,7 @@
     <string name="library_sort_updated">Aktualisiert</string>
     <string name="library_empty">Deine Bibliothek ist leer</string>
     <string name="library_albums_liked_empty">Keine favorisierten Alben. Wähle „Bibliothek“ aus, um Alben aus deiner Musikbibliothek anzuzeigen.</string>
+    <string name="library_artists_subscribed_empty">Keine abonnierten Künstler. Wähle Bibliothek, um Künstler aus Songs in deiner Bibliothek zu sehen.</string>
     <string name="new_playlist">Neue Playlist</string>
     <string name="new_label">Neu</string>
     <string name="sort_options">Sortierungsoptionen</string>
@@ -1471,6 +1478,8 @@
     <string name="podcast_skip_previous_episode">Zur vorherigen Folge springen</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <string name="gradient">Farbverlauf</string>
+    <string name="add_to_queue_before_upcoming">Hinzugefügte Songs als erstes spielen</string>
+    <string name="add_to_queue_before_upcoming_desc">Zur Warteschlange hinzufügen reiht Songs vor dem Rest des Albums, Playlist oder Radios ein</string>
     <string name="prevent_duplicate_tracks_in_queue">Verhindere doppelte Titel in der Warteschlange</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">Wenn du einen Titel, der bereits in der Warteschlange ist, hinzufügen möchtest, entferne seinen alten Eintrag</string>
     <string name="skip_silence_desc">Schnellvorlauf durch stille Abschnitte von Songs</string>
@@ -1495,6 +1504,17 @@
     <string name="remember_shuffle_and_repeat_desc">Shuffle- und Wiederholmodus beim Neustart der App merken</string>
     <string name="export_playlist">Playlist exportieren</string>
     <string name="sync_playlist">Playlist synchronisieren</string>
+    <string name="collaborate">Gemeinsame Bearbeitung</string>
+    <string name="collaboration_description">Jeder der mit diesem Einladungslink beitritt, kann Songs hinzufügen und entfernen.</string>
+    <string name="collaboration_private">Diese Playlist ist privat. Um Leute einzuladen, stelle sie auf nicht gelistet. Jeder mit dem Link kann sie dann öffnen.</string>
+    <string name="collaboration_owner_only">Nur der Besitzer dieser Playlist kann Leute einladen.</string>
+    <string name="collaboration_people">Mitbearbeiter: %1$s</string>
+    <string name="collaboration_make_unlisted">Auf nicht gelistet stellen und Link erstellen</string>
+    <string name="collaboration_create_link">Einladungslink erstellen</string>
+    <string name="collaboration_unlisted_without_link">Diese Playlist ist jetzt nicht gelistet, aber der Einladungslink konnte nicht erstellt werden. Jeder mit dem Playlist-Link kann sie öffnen. Versuche es erneut oder mache sie auf YouTube Music wieder privat.</string>
+    <string name="collaboration_stop">Gemeinsame Bearbeitung beenden</string>
+    <string name="collaboration_stop_description">Deine Mitbearbeiter können diese Playlist nicht mehr bearbeiten und der Einladungslink wird ungültig.</string>
+    <string name="collaboration_channel_required">YouTube erlaubt nicht gelistet Playlists nur auf Konten mit einem Kanal. Erstelle einen Kanal auf YouTube und versuche es dann erneut.</string>
     <string name="collaboration_join_title">Dieser Playlist beitreten?</string>
     <string name="collaboration_join_description">Du kannst Songs hinzufügen oder entfernen. Der andere Mitbearbeiter kann deinen YouTube-Namen und -Profilbild sehen.</string>
     <string name="collaboration_join_sign_in">Du wurdest eingeladen die Playlist zu bearbeiten. Melde dich bei YouTube Music an und öffne diesen Link dann erneut um beizutreten.</string>
@@ -1543,6 +1563,7 @@
     <string name="settings_mix_turn_on">Einschalten</string>
     <string name="settings_mix_turn_on_desc">Öffne eine Playlist, aktiviere Mix oben im Menü und spiele die Playlist dann von da aus ab. Jede Playlist hat ihren eigenen Schalter.</string>
     <string name="settings_mix_edit">Einen Übergang bearbeiten</string>
+    <string name="settings_mix_edit_desc">Während Mix an ist, hat die Playlist eine Schaltfläche zwischen Songs. Sie sagt %1$s oder %2$s nachdem du sie änderst. Wähle sie aus, um den Übergangs-Editor zu öffnen.</string>
     <string name="settings_mix_skipped">Wenn Songs nicht ineinander übergehen</string>
     <string name="automix_mobile_data">Mobile Daten für Mix nutzen</string>
     <string name="automix_mobile_data_confirm">Songs, die nicht gecacht sind werden ein zweites Mal über mobile Daten heruntergeladen.</string>
@@ -1566,8 +1587,19 @@
     <string name="mixing_style_volume_6">Sanfte Überblendung</string>
     <string name="mixing_style_volume_7">Überlappen</string>
     <string name="mixing_style_volume_2">Überblendung</string>
+    <string name="mixing_beat_match">Beats übereinstimmen</string>
+    <string name="mixing_finding_beats">Sucht immer noch die Beats. Übereinstimmung startet, sobald die bekannt sind</string>
+    <string name="mixing_no_match_here">Keine Beats stimmen hier überein. Versuche einen anderen Startpunkt</string>
+    <string name="mixing_not_beat_matchable">Beat-Übereinstimmung zwischen diesen Songs nicht möglich</string>
     <string name="mixing_analyzing">Analysiert…</string>
     <string name="mixing_wait_wifi">Wartet auf WLAN</string>
+    <string name="mixing_wait_cool">Warten auf das Abkühlen</string>
+    <string name="mixing_transition_title">Übergang</string>
+    <string name="mixing_time_position">%1$s\u2003Takt %2$d.%3$d</string>
+    <string name="mixing_move_back_beat">Einen Beat zurückschieben</string>
+    <string name="mixing_move_forward_beat">Einen Beat vorschieben</string>
+    <string name="mixing_move_back_bar">Einen Takt zurückschieben</string>
+    <string name="mixing_move_forward_bar">Einen Takt vorschieben</string>
     <string name="crossfade_duration">Crossfade-Dauer</string>
     <string name="crossfade_gapless">Für lückenlose Alben deaktivieren</string>
     <string name="crossfade_gapless_desc">Crossfade nicht verwenden, wenn das Album lückenlose Wiedergabe unterstützt</string>
@@ -1607,8 +1639,16 @@
     <string name="cast_stream_unreachable">Der Lautsprecher hat den Audiostream nicht angefordert. Überprüfen Sie, ob Ihre Firewall eingehende Streaming-Verbindungen vom Lautsprecher zulässt und ob sich beide Geräte im selben Netzwerk befinden.</string>
     <string name="cast_sonos_upnp_disabled">Sonos blockiert Metrolist. Öffnen Sie in der Sonos-App „Konto“ &gt; „Datenschutz &amp; Sicherheit“ &gt; „Verbindungssicherheit“ und aktivieren Sie UPnP.</string>
     <string name="cast_receiver_taken_over">Casting wurde beendet, da auf diesem Lautsprecher etwas anderes wiedergegeben wurde.</string>
+    <string name="sendspin_server">Sendspin-Server</string>
+    <string name="sendspin_pair_title">Mit %1$s koppeln</string>
+    <string name="sendspin_confirm_on_speaker">Kopplung auf den Lautsprechern starten, zum Beispiel, indem der Kopplungsknopf gedrückt wird.</string>
+    <string name="sendspin_speaker_message">Der Lautsprecher sagt: %1$s</string>
+    <string name="sendspin_enter_code">Gib den Code ein, den der Lautsprecher zeigt oder spricht. Nutze den Code nur, wenn er erschien, nachdem du die Kopplung auf dem Lautsprecher gestartet hast.</string>
+    <string name="sendspin_enter_printed_code">Gib den Kopplungscode ein, der mit dem Lautsprecher kam.</string>
+    <string name="sendspin_enter_token">Gib den Kopplungstoken ein, der mit dem Lautsprecher kam. Er startet mit SP.</string>
     <string name="sendspin_code">Kopplungscode</string>
     <string name="sendspin_token">Kopplungstoken</string>
+    <string name="sendspin_rejected">Das stimmte nicht überein. Prüfe ihn und versuche es erneut.</string>
     <string name="lyrics_romanization_syllable_title">Romanisierte Silben unter den Wörtern</string>
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
     <string name="username">Benutzername</string>
@@ -2341,6 +2381,7 @@
     <string name="import_duplicate_playlist_title">Playlist existiert bereits</string>
     <string name="import_duplicate_playlist_message">Eine Playlist namens "%1$s" mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
     <string name="import_duplicate_playlist_import_anyway">Trotzdem importieren</string>
+    <string name="import_duplicate_playlist_add_missing">Fehlende Song hinzufügen</string>
     <string name="import_duplicate_playlist_skip">Überspringen</string>
     <string name="import_action_start">Import starten</string>
     <string name="import_action_choose_file">Datei auswählen</string>
@@ -2427,6 +2468,8 @@
     <string name="csv_column_label">Spalte %1$d</string>
     <string name="csv_named_column">Spalte %1$d : %2$s</string>
     <string name="csv_url_column">YouTube-URL oder ID</string>
+    <string name="csv_mapping_hint">Wähle eine Titel- oder eine YouTube URL-Spalte.
+Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze für jedes Feld eine andere Spalte.</string>
     <string name="display_settings">Bildschirm</string>
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
@@ -2469,6 +2512,7 @@
     <string name="no_device_connected">Kein Gerät verbunden</string>
     <string name="no_other_devices_nearby">Keine anderen Geräte in der Nähe</string>
     <string name="no_device_found">Kein Gerät gefunden</string>
+    <string name="no_compatible_devices">Kein mit Google Cast, FCast, DLNA oder Metrolist kompatibles Gerät gefunden.</string>
     <string name="playlist_order_original">Playlist-Reihenfolge</string>
     <string name="album_order_original">Albenreihenfolge</string>
     <string name="show_player_collapse_button">Schaltfläche zum Ausblenden des Players anzeigen</string>
@@ -2670,6 +2714,7 @@
     <string name="shortcut_toggle_expanded">Erweiterten Player ein-/ausblenden</string>
     <string name="desktop_display_unavailable">Metrolist konnte keine Verbindung zum X-Display dieser Sitzung herstellen. Starte die App aus deiner Desktopsitzung mit gesetzter DISPLAY-Variable.</string>
     <string name="desktop_wayland_unavailable">Metrolist konnte sein Fenster nicht in Wayland öffnen und X11 ist nicht als Ausweichlösung verfügbar. Aktualisiere deine Grafiktreiber oder melde dich bei einer X11-Sitzung an.</string>
+    <string name="desktop_wayland_unavailable_flatpak">Metrolist konnte sein Fenster nicht auf Wayland öffnen und dieses Flatpak kann X11 nicht als Ausweichlösung nutzen. Um X11 zu erlauben, führe diesen Befehl im Terminal aus und starte Metrolist erneut: \n\n%1$s</string>
     <string name="webkit_install_hint">Die integrierte Anmeldung benötigt WebKitGTK 4.1 (%1$s). Installiere es mit der Paketverwaltung deines Systems.</string>
     <string name="webkit_install_command">Installiere es mit:\n%1$s</string>
     <string name="webkit_appimage_hint">Auch AppImage-Versionen nutzen für die Anmeldung die WebKitGTK-Bibliotheken des Systems.</string>
@@ -2698,6 +2743,7 @@
     <string name="music_link_failed">Konnte diesen Spotify- oder Apple Music-Link nicht öffnen. Überprüfe den Link und deine Verbindung, versuche es dann erneut.</string>
     <string name="youtube_request_failed">Der Inhalt von YouTube Music konnte nicht geladen werden. Bitte versuche es erneut.</string>
     <string name="youtube_request_failed_http">YouTube Music konnte die Anfrage nicht ausführen (HTTP %1$d). Bitte versuche es später erneut.</string>
+    <string name="youtube_request_refused_http">YouTube Music hat die Anfrage abgelehnt (HTTP %1$d) Es könnte dein Netzwerk für eine Weile einschränken. Warte ein paar Minuten und versuche es dann erneut.</string>
     <string name="search_load_more_failed">Weitere Ergebnisse konnten nicht geladen werden.</string>
     <string name="discord_error_activity_rejected">Discord konnte diese Aktivität nicht lesen. Ändere deine Rich Presence-Einstellungen, lade dann erneut.</string>
     <string name="discord_error_gateway_configuration">Discord hat die Verbindungskonfiguration abgelehnt. Aktualisiere Metrolist, bevor du es erneut versuchst.</string>
@@ -2719,6 +2765,13 @@
     <string name="listen_together_suggestion_waiting">Warte darauf, dass der Host deinen Vorschlag prüft</string>
     <string name="playlist_update_partially_failed">Die Playlist wurde umbenannt, aber die Beschreibung konnte nicht gespeichert werden. Bearbeite die Beschreibung erneut.</string>
     <string name="import_error_resolution_failed">Songs konnten nicht gesucht werden. Prüfe deine Verbindung und versuche den Import erneut.</string>
+    <string name="import_error_search_limited">YouTube Music schränkt vorübergehend Suchanfragen aus deinem Netzwerk ein. Warte eine Weile und versuche den Import dann erneut.</string>
+    <string name="import_api_partial">Import unvollständig. Verwende add_to_playlist mit der zurückgegebenen Playlist-ID sowie retry_tracks, um den Vorgang abzuschließen.</string>
+    <string name="import_api_lookup_failed">Keine Songs wurden hinzugefügt. Versuche failed_tracks, wenn YouTube Music verfügbar ist.</string>
+    <string name="import_api_no_matches">Keine der Songs stimmt mit einem Song auf YouTube Music überein.</string>
+    <string name="import_api_missing_track">Jeder Song braucht einen Titel und eine gültige Video-ID.</string>
+    <string name="import_api_invalid_search">Boolescher Wert für search_allowed erwartet.</string>
+    <string name="import_api_invalid_duration">Ganze Sekunden oder -1 für eine unbekannte Dauer erwartet.</string>
     <string name="import_error_incomplete_source">Die Playlist konnte nicht vollständig geladen werden. Versuche es erneut.</string>
     <string name="ios_screen_privacy">Bildschirmvorschauen und -aufnahmen ausblenden</string>
     <string name="ios_screen_privacy_description">App-Inhalte im App-Umschalter und bei Bildschirmaufnahmen oder -spiegelung ausblenden. iOS erlaubt weiterhin Screenshots.</string>
@@ -2847,6 +2900,7 @@
     <string name="lyrics_editor_revert">Zu Anbieter-Lyrics zurücksetzen</string>
     <string name="lyrics_editor_revert_message">Deine Lyrics und den Entwurf für diesen Song löschen? Die Anbieter-Lyrics werden dann verwendet.</string>
     <string name="lyrics_editor_export">Als MLX JSON exportieren/kopieren</string>
+    <string name="lyrics_editor_import">Importiere TTML, LRC oder JSON</string>
     <string name="lyrics_editor_import_error">Konnte diese Lyrics nicht importieren. Verwende TTML, LRC oder MLX v2 JSON.</string>
     <string name="lyrics_editor_import_paste">Oder füge Lyrics ein</string>
     <string name="lyrics_editor_invalid_timestamp">Ungültiger Zeitstempel bei Zeile %1$d. Verwende [mm:ss.cc]. Dein Entwurf wird gespeichert, bis du es korrigierst.</string>
