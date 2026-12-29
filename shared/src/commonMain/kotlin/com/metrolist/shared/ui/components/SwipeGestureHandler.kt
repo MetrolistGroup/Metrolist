@@ -29,6 +29,7 @@ import com.metrolist.shared.generated.resources.add_to_queue
 import com.metrolist.shared.generated.resources.play_next
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlist.PlaylistSaves
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -64,6 +65,8 @@ private class SwipeFeedbackVisuals(
  * undo or retry button, and waiting behind it would replay stale confirmations.
  */
 suspend fun SnackbarHostState.showSwipeFeedback(message: String) {
+    // PlaylistSnackbarHost shows Cancel and Retry outside currentSnackbarData.
+    if (PlaylistSaves.notices.value.any { it.progress != null || it.error != null }) return
     val current = currentSnackbarData
     if (current != null && current.visuals !is SwipeFeedbackVisuals) return
     current?.dismiss()
