@@ -85,6 +85,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -390,14 +391,16 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        if (!Settings.shared.hideHomeGenreChips || selectedChip != null) {
+                            item {
+                                ChipShelf(
+                                    options = uiState.chips,
+                                    selectedOption = selectedChip,
+                                    onSelectionChange = viewModel.shared::toggleChip,
+                                    label = { it.title },
+                                    modifier = Modifier.padding(top = 1.dp),
+                                )
+                            }
                         }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(

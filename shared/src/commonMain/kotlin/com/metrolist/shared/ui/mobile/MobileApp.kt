@@ -1282,7 +1282,9 @@ fun MobileApp(
                                                             }
                                                         }
                                                     }
-                                                    if (homeState.chips.isNotEmpty()) {
+                                                    if (homeState.chips.isNotEmpty() &&
+                                                        (!Settings.shared.hideHomeGenreChips || homeState.selectedChip != null)
+                                                    ) {
                                                         item(key = "home_chips") {
                                                             ChipShelf(
                                                                 options = homeState.chips,
