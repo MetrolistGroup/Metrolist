@@ -6,6 +6,7 @@ import WidgetKit
 struct MetrolistWidgets: WidgetBundle {
     var body: some Widget {
         MusicPlayerWidget()
+        MiniPlayerWidget()
         ExpressivePlayerWidget()
         TurntableWidget()
         PlaylistsWidget()

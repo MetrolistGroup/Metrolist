@@ -83,6 +83,8 @@ struct WidgetLabels: Decodable {
     let like: String
     let unlike: String
     // Missing from labels stored before the app first runs after an update.
+    let miniPlayer: String?
+    let miniPlayerDescription: String?
     let shuffleOn: String?
     let shuffleOff: String?
     let repeatOff: String?
@@ -115,6 +117,7 @@ struct WidgetTheme {
     let surfaceContainerHighest: Color
     let onSurface: Color
     let onSurfaceVariant: Color
+    let error: Color
 
     /// Used until Metrolist has written its theme.
     static var system: WidgetTheme {
@@ -130,7 +133,8 @@ struct WidgetTheme {
             surface: Color(UIColor.secondarySystemBackground),
             surfaceContainerHighest: Color(UIColor.tertiarySystemBackground),
             onSurface: .primary,
-            onSurfaceVariant: .secondary
+            onSurfaceVariant: .secondary,
+            error: .red
         )
     }
 }
@@ -150,6 +154,8 @@ struct WidgetColors: Decodable {
     let surfaceContainerHighest: UInt32
     let onSurface: UInt32
     let onSurfaceVariant: UInt32
+    // Missing from snapshots stored before the app first runs after an update.
+    let error: UInt32?
 
     var theme: WidgetTheme {
         WidgetTheme(
@@ -164,7 +170,8 @@ struct WidgetColors: Decodable {
             surface: Color(argb: surface),
             surfaceContainerHighest: Color(argb: surfaceContainerHighest),
             onSurface: Color(argb: onSurface),
-            onSurfaceVariant: Color(argb: onSurfaceVariant)
+            onSurfaceVariant: Color(argb: onSurfaceVariant),
+            error: error.map { Color(argb: $0) } ?? .red
         )
     }
 }
@@ -235,6 +242,12 @@ struct NowPlayingSnapshot: Decodable {
         guard durationMs > 0 else { return 0 }
         return rate > 0 ? 1 : min(max(positionMs / durationMs, 0), 1)
     }
+
+    func progress(at date: Date) -> Double {
+        guard let interval = playingInterval else { return progress }
+        let elapsed = date.timeIntervalSince(interval.lowerBound) / interval.upperBound.timeIntervalSince(interval.lowerBound)
+        return min(max(elapsed, 0), 1)
+    }
 }
 
 /// The buttons of one widget for each size, and the details it hides.
@@ -244,6 +257,7 @@ struct WidgetLayout: Decodable {
     let medium: [[String]]
     let large: [[String]]
     let hidden: [String]
+    let cookieArtwork: Bool?
 
     func groups(_ family: WidgetFamily) -> [[PlaybackCommand]] {
         let groups = switch family {
@@ -259,11 +273,12 @@ struct WidgetLayout: Decodable {
     var showsProgress: Bool { !hidden.contains("PROGRESS") }
     var showsTimes: Bool { showsProgress && !hidden.contains("TIMES") }
 
-    fileprivate init(_ groups: [[String]], compact: [[String]]? = nil) {
+    fileprivate init(_ groups: [[String]], compact: [[String]]? = nil, hidden: [String] = []) {
         small = compact ?? groups
         medium = groups
         large = groups
-        hidden = []
+        self.hidden = hidden
+        cookieArtwork = nil
     }
 }
 
@@ -271,12 +286,15 @@ struct WidgetLayout: Decodable {
 @available(iOS 17.0, *)
 struct WidgetLayouts: Decodable {
     let music: WidgetLayout
+    // Missing from layouts stored before the app first runs after an update.
+    private let storedMiniPlayer: WidgetLayout?
     let expressive: WidgetLayout
     let turntable: WidgetLayout
     let playlists: WidgetLayout
 
     enum CodingKeys: String, CodingKey {
         case music = "MUSIC"
+        case storedMiniPlayer = "MINI_PLAYER"
         case expressive = "EXPRESSIVE"
         case turntable = "TURNTABLE"
         case playlists = "PLAYLISTS"
@@ -284,10 +302,15 @@ struct WidgetLayouts: Decodable {
 
     private static let initial = WidgetLayouts(
         music: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"], ["LIKE"]], compact: [["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]]),
+        storedMiniPlayer: nil,
         expressive: WidgetLayout([["PREVIOUS"], ["NEXT"]]),
         turntable: WidgetLayout([["PREVIOUS", "NEXT"], ["PLAY_PAUSE"], ["LIKE"], []]),
         playlists: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]], compact: [["PLAY_PAUSE"]])
     )
+
+    var miniPlayer: WidgetLayout {
+        storedMiniPlayer ?? WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]], hidden: ["PROGRESS"])
+    }
 
     static func load() -> WidgetLayouts {
         WidgetStore.decode(WidgetLayouts.self, forKey: "MetrolistWidgetLayouts") ?? initial

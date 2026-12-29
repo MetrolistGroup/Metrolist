@@ -6,7 +6,6 @@
 package com.metrolist.android.widget
 
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
@@ -52,18 +51,10 @@ internal fun rememberWidgetPreviews(): WidgetPreviews? {
     }
 }
 
-private val WidgetKind.receiver: Class<out AppWidgetProvider>
-    get() =
-        when (this) {
-            WidgetKind.MUSIC -> MusicWidgetReceiver::class.java
-            WidgetKind.EXPRESSIVE -> ExpressiveWidgetReceiver::class.java
-            WidgetKind.TURNTABLE -> TurntableWidgetReceiver::class.java
-            WidgetKind.PLAYLISTS -> PlaylistWidgetReceiver::class.java
-        }
-
 private fun WidgetKind.gridSizes(): List<WidgetPreviewSize> =
     when (this) {
         WidgetKind.MUSIC -> listOf(4 to 2, 3 to 2, 2 to 1, 3 to 1, 4 to 1, 5 to 1, 5 to 2)
+        WidgetKind.MINI_PLAYER -> listOf(4 to 1, 1 to 1, 2 to 1, 3 to 1, 5 to 1)
         WidgetKind.EXPRESSIVE -> listOf(2 to 2, 3 to 3, 2 to 1, 1 to 2)
         WidgetKind.TURNTABLE -> listOf(2 to 2, 3 to 3)
         WidgetKind.PLAYLISTS -> listOf(2 to 2, 4 to 2, 5 to 2, 5 to 3)

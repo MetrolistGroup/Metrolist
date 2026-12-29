@@ -89,6 +89,7 @@ private val WidgetKind.page: SettingsPageId
     get() =
         when (this) {
             WidgetKind.MUSIC -> SettingsPageId.WIDGET_MUSIC
+            WidgetKind.MINI_PLAYER -> SettingsPageId.WIDGET_MINI_PLAYER
             WidgetKind.EXPRESSIVE -> SettingsPageId.WIDGET_EXPRESSIVE
             WidgetKind.TURNTABLE -> SettingsPageId.WIDGET_TURNTABLE
             WidgetKind.PLAYLISTS -> SettingsPageId.WIDGET_PLAYLISTS
@@ -98,6 +99,7 @@ private val WidgetKind.title: StringResource
     get() =
         when (this) {
             WidgetKind.MUSIC -> Res.string.widget_music_player
+            WidgetKind.MINI_PLAYER -> Res.string.appearance_mini_player
             WidgetKind.EXPRESSIVE -> Res.string.widget_expressive_player
             WidgetKind.TURNTABLE -> Res.string.widget_turntable
             WidgetKind.PLAYLISTS -> Res.string.playlists
@@ -107,6 +109,7 @@ private val WidgetKind.summary: StringResource
     get() =
         when (this) {
             WidgetKind.MUSIC -> Res.string.widget_description
+            WidgetKind.MINI_PLAYER -> Res.string.widget_mini_player_description
             WidgetKind.EXPRESSIVE -> Res.string.widget_expressive_description
             WidgetKind.TURNTABLE -> Res.string.turntable_widget_description
             WidgetKind.PLAYLISTS -> Res.string.widget_playlists_description
@@ -120,14 +123,32 @@ private val WidgetKind.buttonsDescription: StringResource
             else -> Res.string.widget_settings_buttons_description
         }
 
-private val WidgetContent.title: StringResource
-    get() =
-        when (this) {
-            WidgetContent.ARTWORK -> Res.string.artwork
-            WidgetContent.ARTIST -> Res.string.artist
-            WidgetContent.PROGRESS -> Res.string.widget_content_progress
-            WidgetContent.TIMES -> Res.string.widget_content_times
+private fun WidgetKind.contentTitle(content: WidgetContent): StringResource =
+    when (content) {
+        WidgetContent.ARTWORK -> {
+            Res.string.artwork
         }
+
+        WidgetContent.ARTIST -> {
+            Res.string.artist
+        }
+
+        WidgetContent.PROGRESS -> {
+            if (this == WidgetKind.MINI_PLAYER) Res.string.mini_player_progress_overlay else Res.string.widget_content_progress
+        }
+
+        WidgetContent.TIMES -> {
+            Res.string.widget_content_times
+        }
+    }
+
+/** The detail that [content] is drawn on, which has to be visible first. */
+private fun WidgetKind.contentParent(content: WidgetContent): WidgetContent? =
+    when {
+        content == WidgetContent.TIMES -> WidgetContent.PROGRESS
+        content == WidgetContent.PROGRESS && this == WidgetKind.MINI_PLAYER -> WidgetContent.ARTWORK
+        else -> null
+    }
 
 private val WidgetControl.title: StringResource
     get() =
@@ -204,10 +225,9 @@ internal fun SettingsUiRegistryBuilder.registerWidgetSettings(host: SharedSettin
                     kind.contents.forEach { content ->
                         switch(
                             id = content.name,
-                            title = stringResource(content.title),
+                            title = stringResource(kind.contentTitle(content)),
                             checked = layout.shows(content),
-                            // The times sit next to the progress bar.
-                            enabled = content != WidgetContent.TIMES || layout.shows(WidgetContent.PROGRESS),
+                            enabled = kind.contentParent(content)?.let(layout::shows) != false,
                         ) { shown ->
                             val current = settings.widgetLayout(kind)
                             settings.setWidgetLayout(

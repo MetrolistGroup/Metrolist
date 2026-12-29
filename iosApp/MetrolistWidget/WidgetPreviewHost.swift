@@ -71,7 +71,7 @@ private struct WidgetPreview: View {
                 // WidgetKit adds these margins and the background on the home screen.
                 .padding(16)
                 .frame(width: size.width, height: size.height)
-                .background(theme.surface)
+                .background(kind == "MINI_PLAYER" ? theme.primaryContainer : theme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .scaleEffect(min(1, proxy.size.width / size.width, proxy.size.height / size.height))
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
@@ -83,6 +83,8 @@ private struct WidgetPreview: View {
         let labels = WidgetLabels.load()
         let entry = NowPlayingEntry(snapshot: snapshot, labels: labels, layouts: layouts)
         switch kind {
+        case "MINI_PLAYER":
+            MiniPlayerWidgetView(entry: entry, family: family, isPreview: true)
         case "EXPRESSIVE":
             ExpressivePlayerWidgetView(entry: entry, family: family)
         case "TURNTABLE":

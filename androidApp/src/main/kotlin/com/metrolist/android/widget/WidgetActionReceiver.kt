@@ -1,8 +1,6 @@
 package com.metrolist.android.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.metrolist.android.App
@@ -63,20 +61,10 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     if (MusicService.isRunning) {
                         context.startService(Intent(context, MusicService::class.java).setAction(serviceAction))
                     } else {
-                        val widgets = AppWidgetManager.getInstance(context)
-                        if (widgets == null) {
-                            GlobalContext.get().get<MetrolistWidgetManager>().refreshProgressDemand()
-                            GlobalContext.get().get<PlaylistWidgetManager>().stopObservation()
-                            return@launchAsync
-                        }
                         val manager = GlobalContext.get().get<MetrolistWidgetManager>()
-                        manager.updateIdleMusicWidgets(widgets.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java)))
-                        manager.updateIdleExpressiveWidgets(
-                            widgets.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java)),
-                        )
-                        manager.updateIdleTurntableWidgets(
-                            widgets.getAppWidgetIds(ComponentName(context, TurntableWidgetReceiver::class.java)),
-                        )
+                        // Also stops playlist and progress updates when Android has no widget service.
+                        manager.refreshProgressDemand()
+                        manager.updateIdlePlayerWidgets()
                         if (MusicService.isRunning) {
                             context.startService(Intent(context, MusicService::class.java).setAction(serviceAction))
                         }

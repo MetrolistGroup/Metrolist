@@ -41,6 +41,10 @@ internal class PlaybackWidgetRemoteViews(
                                 setTextViewText(R.id.widget_square_time, formatWidgetTimePair(context, currentPosition, duration))
                             }
 
+                            R.layout.widget_mini_player -> {
+                                setMiniPlayerProgress(duration, currentPosition)
+                            }
+
                             R.layout.widget_compact -> {
                                 setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
                             }

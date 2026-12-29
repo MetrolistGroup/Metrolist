@@ -87,6 +87,9 @@ internal fun getCookieBitmap(bitmap: Bitmap): Bitmap = getPolygonBitmap(bitmap, 
 internal fun getCookie9Bitmap(bitmap: Bitmap): Bitmap = getPolygonBitmap(bitmap, MaterialShapes.Cookie9Sided)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun getCircleBitmap(bitmap: Bitmap): Bitmap = getPolygonBitmap(bitmap, MaterialShapes.Circle)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun getPolygonBitmap(
     bitmap: Bitmap,
     polygon: RoundedPolygon,
@@ -235,7 +238,7 @@ internal fun RemoteViews.setWidgetProgress(
     duration: Long,
     currentPosition: Long,
 ) {
-    val fraction = if (duration > 0) (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
+    val fraction = progressFraction(duration, currentPosition)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         setViewVisibility(ids.bar, View.VISIBLE)
         setViewVisibility(ids.track, View.GONE)
@@ -251,6 +254,21 @@ internal fun RemoteViews.setWidgetProgress(
         setInt(ids.fill, "setImageLevel", (fraction * WIDGET_PROGRESS_LEVEL_MAX).toInt())
     }
 }
+
+/** Fills the ring around the mini player artwork, which takes a level on every Android version. */
+internal fun RemoteViews.setMiniPlayerProgress(
+    duration: Long,
+    currentPosition: Long,
+) = setInt(
+    R.id.widget_mini_ring_fill,
+    "setImageLevel",
+    (progressFraction(duration, currentPosition) * WIDGET_PROGRESS_LEVEL_MAX).toInt(),
+)
+
+private fun progressFraction(
+    duration: Long,
+    currentPosition: Long,
+): Float = if (duration > 0) (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
 
 internal fun formatWidgetDuration(
     context: Context,

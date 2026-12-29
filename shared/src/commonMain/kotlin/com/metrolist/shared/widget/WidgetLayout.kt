@@ -60,6 +60,16 @@ enum class WidgetKind(
         contents = WidgetContent.entries,
     ),
 
+    // Starts with the buttons and content of the in-app mini player, which hides its progress ring by default.
+    MINI_PLAYER(
+        defaultLayout =
+            WidgetLayout(
+                listOf(listOf(WidgetControl.PREVIOUS), listOf(WidgetControl.PLAY_PAUSE), listOf(WidgetControl.NEXT)),
+                hidden = setOf(WidgetContent.PROGRESS),
+            ),
+        contents = listOf(WidgetContent.ARTWORK, WidgetContent.ARTIST, WidgetContent.PROGRESS),
+    ),
+
     // The artwork pill is the play button, so only the row under it can change.
     EXPRESSIVE(
         defaultLayout = WidgetLayout(listOf(listOf(WidgetControl.PREVIOUS), listOf(WidgetControl.NEXT))),
