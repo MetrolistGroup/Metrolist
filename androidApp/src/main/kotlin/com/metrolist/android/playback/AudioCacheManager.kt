@@ -10,6 +10,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteFullException
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
@@ -47,11 +48,13 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasIntactAudioContainer
+import com.metrolist.shared.playback.importOpusDownload
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
+import com.metrolist.shared.storage.indexImportedDownload
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.isPublisherPodcast
@@ -1068,6 +1071,7 @@ class AudioCacheManager(
                                         entry.title,
                                         entry.artist,
                                         entry.album,
+                                        songId = entry.songId,
                                         artwork =
                                             if (targetShared || targetCustom) downloadedArtwork.exportArtwork(entry.thumbnailUrl) else null,
                                     ),
@@ -1135,6 +1139,33 @@ class AudioCacheManager(
         } else {
             downloadDirectory().absolutePath
         }
+
+    suspend fun importDownload(uri: Uri): Boolean {
+        require(uri.scheme == "content")
+        val input = requireNotNull(context.contentResolver.openInputStream(uri))
+        return importOpusDownload(input, context.cacheDir) { song, temp ->
+            storageLock.song(song.id) {
+                val previous = database.dao().cachedAudio(song.id)
+                if (previous?.kind == KIND_DOWNLOAD) return@song false
+                val size = temp.length()
+                val name = "${downloadFileBaseName(song)}.opus"
+                val artist = song.artists.joinToString(", ") { it.name }
+                val mime = "audio/ogg"
+                val path =
+                    publishStoredAudio(previous, {
+                        when {
+                            isCustom(KIND_DOWNLOAD) -> publishCustomAudio(temp, name, mime)
+                            isShared(KIND_DOWNLOAD) -> publishSharedAudio(temp, name, mime, song.title, artist, song.album?.name)
+                            else -> moveAudioToDirectory(temp, internalDirectory(KIND_DOWNLOAD), "${song.id}.opus")
+                        }
+                    }) { stored ->
+                        database.indexImportedDownload(song, stored, mime, size, audioLocation(KIND_DOWNLOAD))
+                    }
+                scanIfShared(path, mime, KIND_DOWNLOAD, song)
+                true
+            }
+        }
+    }
 
     suspend fun downloadSong(
         song: SongItem,
@@ -1289,6 +1320,7 @@ class AudioCacheManager(
                             song.title,
                             song.artists.joinToString(", ") { it.name },
                             song.album?.name,
+                            songId = song.id.takeIf { kind == KIND_DOWNLOAD },
                             artwork = if (isShared(kind) || isCustom(kind)) downloadedArtwork.exportArtwork(song.thumbnail) else null,
                         ),
                 )

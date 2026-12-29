@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import androidx.core.net.toUri
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.metrolist.android.db.executeTestSql
@@ -9,10 +10,12 @@ import com.metrolist.shared.db.entities.FormatEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.SongEntity
+import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.storage.importDownloads
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
@@ -26,13 +29,59 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaScannerConnection
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [33])
 class SharedCacheWebmTest {
+    @Test
+    fun copiedOpusRestoresPlaybackWithoutOwningTheSource() =
+        runBlocking {
+            val context = RuntimeEnvironment.getApplication()
+            Settings.replaceSharedForTest(Settings(MapSettings()).apply { downloadLocation = AudioCacheManager.LOCATION_INTERNAL })
+            val database = Room.inMemoryDatabaseBuilder(context, MusicDatabase::class.java).setDriver(AndroidSQLiteDriver()).build()
+            val manager = AudioCacheManager(context, database)
+            val source = File(context.cacheDir, "renamed.opus")
+            val uri = "content://picker/renamed.opus".toUri()
+            shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { source.inputStream() }
+            val metadata = AudioExportMetadata("夜の歌", "Björk", "Álbum", songId = "AbC_efg-123")
+            val output = ByteArrayOutputStream()
+            val writer = OggPageWriter(output)
+            writer.writePacket("OpusHead".encodeToByteArray() + byteArrayOf(1, 2, 0, 0, -128, -69, 0, 0, 0, 0, 0), 0, true)
+            writer.writePacket(opusTagsPacket(metadata), 0)
+            // Fifty 20 ms Opus silence packets.
+            repeat(50) { writer.writePacket(byteArrayOf(-8, -1, -2), (it + 1) * 960L, endOfStream = it == 49) }
+            val bytes = output.toByteArray()
+            try {
+                source.writeBytes(bytes.copyOf(bytes.size - 1))
+                assertEquals(0, importDownloads(listOf(uri), manager::importDownload))
+                assertTrue(database.dao().storedDownloadSongs().isEmpty())
+                source.writeBytes(bytes)
+                assertEquals(1, importDownloads(listOf(uri, uri), manager::importDownload))
+                val song =
+                    database
+                        .dao()
+                        .storedDownloadSongs()
+                        .single()
+                        .toSongItem()
+                assertEquals(metadata.songId, song.id)
+                assertEquals(metadata.title, song.title)
+                assertEquals(metadata.artist, song.artists.single().name)
+                val path = checkNotNull(manager.getCachedPlaybackResource(song)).url.toUri().path
+                assertArrayEquals(bytes, File(checkNotNull(path)).readBytes())
+                manager.removeDownload(song.id)
+                assertArrayEquals(bytes, source.readBytes())
+            } finally {
+                source.delete()
+                database.close()
+                Settings.replaceSharedForTest(null)
+            }
+        }
+
     @Test
     fun failedSharedCacheRemuxDoesNotPublishAudio() =
         runBlocking {

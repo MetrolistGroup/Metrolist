@@ -49,6 +49,7 @@ import platform.Foundation.writeToFile
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerMode.UIDocumentPickerModeImport
+import platform.UIKit.UIDocumentPickerMode.UIDocumentPickerModeOpen
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
@@ -108,6 +109,16 @@ internal object IosNativeFiles {
             )
         }
     }
+
+    suspend fun pickDownloads(presenter: UIViewController): List<NSURL> =
+        suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { cancelDocumentPicker() }
+            val picker = UIDocumentPickerViewController(documentTypes = listOf("public.data"), inMode = UIDocumentPickerModeOpen)
+            picker.allowsMultipleSelection = true
+            presentDocumentPicker(presenter, picker) { urls ->
+                if (continuation.isActive) continuation.resume(urls)
+            }
+        }
 
     private fun presentDocumentPicker(
         presenter: UIViewController,
