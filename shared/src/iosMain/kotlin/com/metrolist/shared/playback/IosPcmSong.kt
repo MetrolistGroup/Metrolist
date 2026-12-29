@@ -234,8 +234,14 @@ internal class IosPcmSong(
         dispatch_async(loaderQueue) {
             requests.values.forEach { it.cancel() }
             requests.clear()
-            file?.closeFile()
-            file = null
         }
+        // Decoding opens the file, so it can only be closed for good after that.
+        val _ =
+            decoding.invokeOnCompletion {
+                dispatch_async(loaderQueue) {
+                    file?.closeFile()
+                    file = null
+                }
+            }
     }
 }

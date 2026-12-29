@@ -147,6 +147,8 @@ import platform.AVFoundation.forwardPlaybackEndTime
 import platform.AVFoundation.loadedTimeRanges
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.playImmediatelyAtRate
+import platform.AVFoundation.playbackBufferEmpty
 import platform.AVFoundation.prerollAtRate
 import platform.AVFoundation.preventsDisplaySleepDuringVideoPlayback
 import platform.AVFoundation.rate
@@ -773,6 +775,12 @@ class MusicPlayer internal constructor(
                             } else {
                                 PlaybackReadiness.BUFFERING
                             }
+                        // A song decoded on this phone arrives far faster than it plays, so waiting for more of it gains nothing.
+                        if (currentItem.status == AVPlayerItemStatusReadyToPlay && _isWaitingToPlay.value &&
+                            !currentItem.playbackBufferEmpty && pcmSongs.any { it.first == currentItem }
+                        ) {
+                            activePlayer.playImmediatelyAtRate(_playbackSpeed.value)
+                        }
                         if (currentItem.status == AVPlayerItemStatusReadyToPlay && isRendering) resourceReloadFallback = null
                         val durSec = CMTimeGetSeconds(currentItem.duration)
                         val actualDurMs = if (durSec.isFinite() && durSec > 0) (durSec * 1000).toLong() else 0L
