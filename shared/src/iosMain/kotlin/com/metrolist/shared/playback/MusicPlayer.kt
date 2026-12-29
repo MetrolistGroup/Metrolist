@@ -2592,12 +2592,13 @@ class MusicPlayer internal constructor(
 
     private fun purgeRetiredBridgeFiles() {
         // A fading tail or a reload fallback can still play a retired file.
-        if (fadingOut != null || resourceReloadFallback != null) return
-        retiredBridgeFiles.forEach { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
-        retiredBridgeFiles.clear()
+        if (fadingOut == null && resourceReloadFallback == null) {
+            retiredBridgeFiles.forEach { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
+            retiredBridgeFiles.clear()
+        }
         if (pcmSongs.isEmpty()) return
-        val item = player.currentItem
-        val retired = pcmSongs.filter { it.first != item }
+        val playable = listOf(player.currentItem, fadingOut?.player?.currentItem, resourceReloadFallback?.item)
+        val retired = pcmSongs.filter { it.first !in playable }
         retired.forEach { it.second.close() }
         pcmSongs.removeAll(retired)
     }
