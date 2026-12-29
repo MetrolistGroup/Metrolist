@@ -15,15 +15,6 @@
     <string name="offline_mode_sign_in">Une connexion Internet est nécessaire pour vous connecter. Désactivez le mode hors ligne pour continuer.</string>
     <string name="playback_error_offline_mode">Ce titre n'est pas enregistré sur votre appareil. Désactivez le mode hors ligne pour l'écouter.</string>
     <string name="offline_mode_turn_off">Désactiver</string>
-    <string name="offline_lyrics_download">Télécharger les paroles</string>
-    <string name="offline_lyrics_desc">Enregistrez les paroles des morceaux que vous avez téléchargés et mis en cache avant de vous déconnecter d'Internet.</string>
-    <string name="offline_lyrics_progress">%1$d titres sur %2$d ont été vérifiés</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Paroles enregistrées pour %1$d titre</item>
-        <item quantity="many">Paroles enregistrées pour %1$d titres</item>
-        <item quantity="other">Paroles enregistrées pour %1$d titres</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Impossible de télécharger les paroles. Réessayez.</string>
     <string name="songs">Titres</string>
     <string name="artists">Artistes</string>
     <string name="verified_artists">Artistes vérifié·e·s</string>
