@@ -15,16 +15,6 @@
     <string name="offline_mode_sign_in">Для входа нужен интернет. Выключите офлайн-режим, чтобы продолжить.</string>
     <string name="playback_error_offline_mode">Этот трек не сохранён на устройстве. Выключите офлайн-режим, чтобы воспроизвести его.</string>
     <string name="offline_mode_turn_off">Выключить</string>
-    <string name="offline_lyrics_download">Скачать тексты песен</string>
-    <string name="offline_lyrics_desc">Сохраните тексты для скачанных и кэшированных песен перед переходом в офлайн-режим.</string>
-    <string name="offline_lyrics_progress">Проверено песен: %1$d из %2$d</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Сохранены тексты для %1$d песни</item>
-        <item quantity="few">Сохранены тексты для %1$d песен</item>
-        <item quantity="many">Сохранены тексты для %1$d песен</item>
-        <item quantity="other">Сохранены тексты для %1$d песен</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Не удалось скачать тексты песен. Повторите попытку.</string>
     <string name="songs">Песни</string>
     <string name="artists">Исполнители</string>
     <string name="verified_artists">Подтверждённые исполнители</string>
