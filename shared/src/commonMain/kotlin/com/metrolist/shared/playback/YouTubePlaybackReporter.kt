@@ -755,6 +755,8 @@ class YouTubePlaybackReporter internal constructor(
                     val waitMs = (ping.offsetMs - previousOffset).coerceAtLeast(0L)
                     if (waitMs > 0L) {
                         if (remainingWaitBudgetMs != null && waitMs > remainingWaitBudgetMs) {
+                            val latestBeforeDefer = PendingYouTubePlaybackReportStore.all().firstOrNull { it.id == report.id }
+                            if (latestBeforeDefer == null || ping !in latestBeforeDefer.pings) break
                             PendingYouTubePlaybackReportStore.deferPing(
                                 id = report.id,
                                 offsetMs = ping.offsetMs,
