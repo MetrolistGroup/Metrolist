@@ -1,6 +1,9 @@
 package com.metrolist.android.backup
 
 import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -22,6 +25,13 @@ import kotlinx.coroutines.sync.withLock
 import org.koin.core.context.GlobalContext
 import java.io.File
 import java.util.concurrent.TimeUnit
+
+data class AutomaticBackupEntry(
+    val name: String,
+    val lastModified: Long,
+    val file: File? = null,
+    val uri: Uri? = null,
+)
 
 class AutomaticBackupWorker(
     context: Context,
@@ -48,38 +58,66 @@ class AutomaticBackupWorker(
 
     private suspend fun doWorkLocked(): Result {
         if (inputData.getBoolean(PRUNE_ONLY_KEY, false)) {
-            return runCatching { pruneBackups(File(applicationContext.filesDir, BACKUP_DIRECTORY)) }
-                .fold({ Result.success() }, { Result.retry() })
+            val customDirectory = Settings.shared.autoBackupDirectory
+            return runCatching {
+                if (customDirectory.startsWith("content://")) {
+                    pruneSafBackups(applicationContext, customDirectory.toUri())
+                } else {
+                    pruneBackups(defaultOrCustomFileDirectory(applicationContext, customDirectory))
+                }
+            }.fold({ Result.success() }, { Result.retry() })
         }
         val settings = Settings.shared
         if (!settings.autoBackupEnabled) return Result.success()
 
-        val directory = File(applicationContext.filesDir, BACKUP_DIRECTORY)
-        val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
-        val backupResult =
-            runCatching {
-                check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
-                BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
-                    .backup(destination)
-                    .getOrThrow()
+        val customDirectory = settings.autoBackupDirectory
+        val filename = "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip"
+        val manager = BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
+
+        if (customDirectory.startsWith("content://")) {
+            val treeUri = customDirectory.toUri()
+            val targetUri =
+                runCatching { createSafBackupDocument(applicationContext, treeUri, filename) }
+                    .getOrElse { return Result.retry() }
+            val backupResult = manager.backup(targetUri)
+            if (backupResult.isFailure) {
+                val _ = runCatching { DocumentsContract.deleteDocument(applicationContext.contentResolver, targetUri) }
+                return Result.retry()
             }
-        if (backupResult.isFailure) return Result.retry()
+            val pruneResult = runCatching { pruneSafBackups(applicationContext, treeUri) }
+            if (pruneResult.isFailure) {
+                enqueuePruneWork()
+            }
+        } else {
+            val directory = defaultOrCustomFileDirectory(applicationContext, customDirectory)
+            val destination = File(directory, filename)
+            val backupResult =
+                runCatching {
+                    check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
+                    manager.backup(destination).getOrThrow()
+                }
+            if (backupResult.isFailure) return Result.retry()
+            val pruneResult = runCatching { pruneBackups(directory) }
+            if (pruneResult.isFailure) {
+                enqueuePruneWork()
+            }
+        }
 
         settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
         val _ = runCatching { settings.flush() }
-        val pruneResult = runCatching { pruneBackups(directory) }
-        if (pruneResult.isFailure) {
-            WorkManager
-                .getInstance(applicationContext)
-                .enqueueUniqueWork(
-                    PRUNE_WORK_NAME,
-                    ExistingWorkPolicy.KEEP,
-                    OneTimeWorkRequestBuilder<AutomaticBackupWorker>()
-                        .setInputData(workDataOf(PRUNE_ONLY_KEY to true))
-                        .build(),
-                )
-        }
         return Result.success()
+    }
+
+    private fun enqueuePruneWork() {
+        WorkManager
+            .getInstance(applicationContext)
+            .enqueueUniqueWork(
+                PRUNE_WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<AutomaticBackupWorker>()
+                    .setInputData(workDataOf(PRUNE_ONLY_KEY to true))
+                    .build(),
+            )
     }
 
     private fun pruneBackups(directory: File) {
@@ -102,6 +140,97 @@ class AutomaticBackupWorker(
         private const val WORK_NAME = "automatic-backup"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"
         private const val PRUNE_ONLY_KEY = "pruneOnly"
+
+        fun listBackups(context: Context): List<AutomaticBackupEntry> {
+            val customDirectory = Settings.shared.autoBackupDirectory
+            if (customDirectory.startsWith("content://")) {
+                return runCatching { listSafBackups(context, customDirectory.toUri()) }.getOrDefault(emptyList())
+            }
+            return defaultOrCustomFileDirectory(context, customDirectory)
+                .listFiles { file -> file.isFile && file.extension == "zip" }
+                .orEmpty()
+                .sortedByDescending(File::lastModified)
+                .map { file -> AutomaticBackupEntry(name = file.name, lastModified = file.lastModified(), file = file) }
+        }
+
+        private fun defaultOrCustomFileDirectory(
+            context: Context,
+            customDirectory: String,
+        ): File =
+            if (customDirectory.isNotBlank() && !customDirectory.startsWith("content://")) {
+                File(customDirectory)
+            } else {
+                File(context.filesDir, BACKUP_DIRECTORY)
+            }
+
+        private fun createSafBackupDocument(
+            context: Context,
+            treeUri: Uri,
+            filename: String,
+        ): Uri {
+            val parentDocUri =
+                DocumentsContract.buildDocumentUriUsingTree(
+                    treeUri,
+                    DocumentsContract.getTreeDocumentId(treeUri),
+                )
+            return DocumentsContract.createDocument(
+                context.contentResolver,
+                parentDocUri,
+                "application/zip",
+                filename,
+            ) ?: error("Could not create automatic backup in selected folder")
+        }
+
+        private fun listSafBackups(
+            context: Context,
+            treeUri: Uri,
+        ): List<AutomaticBackupEntry> {
+            val childrenUri =
+                DocumentsContract.buildChildDocumentsUriUsingTree(
+                    treeUri,
+                    DocumentsContract.getTreeDocumentId(treeUri),
+                )
+            val projection =
+                arrayOf(
+                    DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                    DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE,
+                )
+            val entries = mutableListOf<AutomaticBackupEntry>()
+            context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val modifiedIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+                val mimeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                if (idIdx < 0 || nameIdx < 0) return emptyList()
+                while (cursor.moveToNext()) {
+                    val docId = cursor.getString(idIdx) ?: continue
+                    val name = cursor.getString(nameIdx) ?: continue
+                    val mimeType = if (mimeIdx >= 0) cursor.getString(mimeIdx) else null
+                    if (mimeType == DocumentsContract.Document.MIME_TYPE_DIR) continue
+                    if (!name.startsWith("$BACKUP_FILENAME_PREFIX-") || !name.endsWith(".zip", ignoreCase = true)) continue
+                    val lastModified = if (modifiedIdx >= 0) cursor.getLong(modifiedIdx) else 0L
+                    val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+                    entries += AutomaticBackupEntry(name = name, lastModified = lastModified, uri = docUri)
+                }
+            }
+            return entries.sortedByDescending(AutomaticBackupEntry::lastModified)
+        }
+
+        private fun pruneSafBackups(
+            context: Context,
+            treeUri: Uri,
+        ) {
+            listSafBackups(context, treeUri)
+                .drop(MAX_RETAINED_BACKUPS)
+                .forEach { entry ->
+                    val docUri = entry.uri ?: return@forEach
+                    check(DocumentsContract.deleteDocument(context.contentResolver, docUri)) {
+                        "Could not remove expired automatic backup"
+                    }
+                }
+        }
 
         fun schedule(
             context: Context,

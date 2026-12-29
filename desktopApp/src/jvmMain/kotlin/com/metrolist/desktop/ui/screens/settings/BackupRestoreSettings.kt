@@ -59,6 +59,7 @@ import com.metrolist.desktop.spotifyimport.DesktopTidalImportFlow
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.validatedLocalMediaUrl
+import com.metrolist.desktop.utils.pickDesktopDirectory
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.utils.saveDesktopFile
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -73,6 +74,9 @@ import com.metrolist.shared.generated.resources.app_data
 import com.metrolist.shared.generated.resources.automatic_backup
 import com.metrolist.shared.generated.resources.automatic_backup_daily
 import com.metrolist.shared.generated.resources.automatic_backup_description
+import com.metrolist.shared.generated.resources.automatic_backup_directory
+import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
+import com.metrolist.shared.generated.resources.automatic_backup_directory_default
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
 import com.metrolist.shared.generated.resources.automatic_backup_location
 import com.metrolist.shared.generated.resources.automatic_backup_monthly
@@ -150,6 +154,7 @@ import com.metrolist.shared.generated.resources.or_choose_existing_playlist
 import com.metrolist.shared.generated.resources.playlist_imports_title
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_type
+import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.restore
 import com.metrolist.shared.generated.resources.restore_backup
 import com.metrolist.shared.generated.resources.restore_backup_confirm
@@ -645,6 +650,55 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 DesktopAutomaticBackupScheduler.schedule()
                             },
                         ),
+                        run {
+                            val directoryPickerTitle = stringResource(Res.string.automatic_backup_directory)
+                            val launchDirectoryPicker: () -> Unit = {
+                                val _ =
+                                    scope.launch {
+                                        pickDesktopDirectory(directoryPickerTitle)
+                                            ?.let { directory ->
+                                                appSettings.autoBackupDirectory = directory.path
+                                                DesktopAutomaticBackupScheduler.schedule()
+                                            }
+                                    }
+                            }
+                            Material3SettingsItem(
+                                title = { Text(directoryPickerTitle) },
+                                description = {
+                                    Text(
+                                        if (appSettings.autoBackupDirectory.isBlank()) {
+                                            stringResource(Res.string.automatic_backup_directory_default)
+                                        } else {
+                                            appSettings.autoBackupDirectory
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                },
+                                enabled = appSettings.autoBackupEnabled,
+                                onClick = { launchDirectoryPicker() },
+                                trailingContent = {
+                                    if (appSettings.autoBackupDirectory.isNotBlank()) {
+                                        TextButton(
+                                            onClick = {
+                                                appSettings.autoBackupDirectory = ""
+                                                DesktopAutomaticBackupScheduler.schedule()
+                                            },
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) {
+                                            Text(stringResource(Res.string.reset))
+                                        }
+                                    } else {
+                                        TextButton(
+                                            onClick = { launchDirectoryPicker() },
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) {
+                                            Text(stringResource(Res.string.automatic_backup_directory_choose))
+                                        }
+                                    }
+                                },
+                            )
+                        },
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.create_backup)) },
                             description = { Text(stringResource(Res.string.create_backup_desc)) },
