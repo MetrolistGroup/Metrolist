@@ -389,6 +389,7 @@ import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -676,21 +677,30 @@ fun MetrolistApp(
             }
             // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
             var nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
+            var activeCheckJob: Job? = null
             lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
+                    activeCheckJob?.join()
                     val remainingMs = (nextCheckAtMs - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
                     if (remainingMs > 0L) delay(remainingMs)
-                    nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
-                    if (!Settings.shared.checkForUpdates) continue
-                    AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
-                        updateScope.launch {
-                            AppUpdateManager.autoInstall(
-                                context,
-                                release,
-                                playbackViewModel.playerConnection.playbackActive(),
-                            )
-                        }
+                    if (!Settings.shared.checkForUpdates) {
+                        nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
+                        continue
                     }
+                    val job =
+                        updateScope.launch {
+                            val release = AppUpdateManager.checkAtStartup(context, networkEnabled = true)
+                            nextCheckAtMs = SystemClock.elapsedRealtime() + 1.hours.inWholeMilliseconds
+                            release?.let {
+                                AppUpdateManager.autoInstall(
+                                    context,
+                                    it,
+                                    playbackViewModel.playerConnection.playbackActive(),
+                                )
+                            }
+                        }
+                    activeCheckJob = job
+                    job.join()
                 }
             }
         }
