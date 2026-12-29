@@ -114,7 +114,7 @@ class AutomaticBackupWorker(
         WorkManager
             .getInstance(applicationContext)
             .enqueueUniqueWork(
-                PRUNE_WORK_NAME,
+                pruneWorkName(targetDirectory),
                 ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<AutomaticBackupWorker>()
                     .setInputData(
@@ -149,10 +149,13 @@ class AutomaticBackupWorker(
         private const val PRUNE_DIRECTORY_KEY = "pruneDirectory"
         private val BACKUP_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
 
+        fun pruneWorkName(targetDirectory: String): String =
+            "$PRUNE_WORK_NAME-${targetDirectory.ifBlank { "default" }.hashCode().toUInt().toString(16)}"
+
         fun listBackups(context: Context): List<AutomaticBackupEntry> {
             val customDirectory = Settings.shared.autoBackupDirectory
             if (customDirectory.startsWith("content://")) {
-                return runCatching { listSafBackups(context, customDirectory.toUri()) }.getOrDefault(emptyList())
+                return listSafBackups(context, customDirectory.toUri())
             }
             return defaultOrCustomFileDirectory(context, customDirectory)
                 .listFiles { file -> isOwnedBackupZip(file) }
@@ -244,16 +247,20 @@ class AutomaticBackupWorker(
                     DocumentsContract.Document.COLUMN_MIME_TYPE,
                 )
             val entries = mutableListOf<AutomaticBackupEntry>()
-            context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
-                val idIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                val nameIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                val modifiedIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
-                val mimeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            val cursor =
+                checkNotNull(context.contentResolver.query(childrenUri, projection, null, null, null)) {
+                    "Could not query automatic backup directory"
+                }
+            cursor.use { c ->
+                val idIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val modifiedIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+                val mimeIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
                 if (idIdx < 0 || nameIdx < 0) return emptyList()
-                while (cursor.moveToNext()) {
-                    val docId = cursor.getString(idIdx) ?: continue
-                    val name = cursor.getString(nameIdx) ?: continue
-                    val mimeType = if (mimeIdx >= 0) cursor.getString(mimeIdx) else null
+                while (c.moveToNext()) {
+                    val docId = c.getString(idIdx) ?: continue
+                    val name = c.getString(nameIdx) ?: continue
+                    val mimeType = if (mimeIdx >= 0) c.getString(mimeIdx) else null
                     if (mimeType == DocumentsContract.Document.MIME_TYPE_DIR) continue
                     val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
                     if (deleteStaleTempFiles && name.startsWith(".$BACKUP_FILENAME_PREFIX-") && name.endsWith(".tmp")) {
@@ -262,8 +269,8 @@ class AutomaticBackupWorker(
                     }
                     if (!name.startsWith("$BACKUP_FILENAME_PREFIX-") || !name.endsWith(".zip", ignoreCase = true)) continue
                     val lastModified =
-                        if (modifiedIdx >= 0 && !cursor.isNull(modifiedIdx)) {
-                            cursor.getLong(modifiedIdx).takeIf { it > 0L }
+                        if (modifiedIdx >= 0 && !c.isNull(modifiedIdx)) {
+                            c.getLong(modifiedIdx).takeIf { it > 0L }
                         } else {
                             null
                         }

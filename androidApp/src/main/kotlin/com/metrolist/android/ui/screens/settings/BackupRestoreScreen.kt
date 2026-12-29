@@ -58,7 +58,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.work.WorkManager
 import com.metrolist.android.R
 import com.metrolist.android.backup.AutomaticBackupEntry
 import com.metrolist.android.backup.AutomaticBackupWorker
@@ -101,6 +103,7 @@ import com.metrolist.shared.generated.resources.automatic_backup_directory
 import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
 import com.metrolist.shared.generated.resources.automatic_backup_directory_default
 import com.metrolist.shared.generated.resources.automatic_backup_directory_invalid
+import com.metrolist.shared.generated.resources.automatic_backup_directory_permission_lost
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
 import com.metrolist.shared.generated.resources.automatic_backup_location
 import com.metrolist.shared.generated.resources.automatic_backup_monthly
@@ -459,7 +462,31 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         }
 
     val directoryInvalidMessage = stringResource(Res.string.automatic_backup_directory_invalid)
+    val directoryPermissionLostMessage = stringResource(Res.string.automatic_backup_directory_permission_lost)
     val directorySavedMessage = stringResource(Res.string.backup_directory_saved)
+
+    fun releaseUnusedDirectoryGrant(
+        previousDirectory: String,
+        newDirectory: String,
+    ) {
+        if (!previousDirectory.startsWith("content://") || previousDirectory == newDirectory) return
+        if (appSettings.customDownloadPath == previousDirectory) return
+        if (isBusy || showAutomaticBackupPicker || automaticBackupToRestore != null) return
+        scope.launch(Dispatchers.IO) {
+            val hasPendingPrune =
+                runCatching {
+                    WorkManager
+                        .getInstance(context)
+                        .getWorkInfosForUniqueWork(AutomaticBackupWorker.pruneWorkName(previousDirectory))
+                        .get()
+                        .any { !it.state.isFinished }
+                }.getOrDefault(true)
+            if (!hasPendingPrune) {
+                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                val _ = runCatching { context.contentResolver.releasePersistableUriPermission(previousDirectory.toUri(), flags) }
+            }
+        }
+    }
     val chooseDirectoryLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             if (uri != null) {
@@ -471,7 +498,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     Toast.makeText(context, directoryInvalidMessage, Toast.LENGTH_SHORT).show()
                     return@rememberLauncherForActivityResult
                 }
-                appSettings.autoBackupDirectory = uri.toString()
+                val previousDirectory = appSettings.autoBackupDirectory
+                val newDirectory = uri.toString()
+                appSettings.autoBackupDirectory = newDirectory
+                releaseUnusedDirectoryGrant(previousDirectory, newDirectory)
                 Toast.makeText(context, directorySavedMessage, Toast.LENGTH_SHORT).show()
             }
         }
@@ -930,7 +960,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     Text(stringResource(Res.string.automatic_backup_restore_empty))
                 } else {
                     LazyColumn {
-                        items(automaticBackups, key = AutomaticBackupEntry::name) { backup ->
+                        items(
+                            automaticBackups,
+                            key = { it.uri?.toString() ?: it.file?.absolutePath ?: it.name },
+                        ) { backup ->
                             TextButton(
                                 onClick = {
                                     automaticBackupToRestore = backup
@@ -1944,7 +1977,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                         it.isWritePermission
                                 }
                             ) {
-                                directoryInvalidMessage
+                                directoryPermissionLostMessage
                             } else {
                                 AudioCacheManager.formatDocumentTreeUriLabel(
                                     appSettings.autoBackupDirectory,
@@ -1954,7 +1987,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         trailingContent = {
                             if (appSettings.autoBackupDirectory.isNotBlank()) {
                                 TextButton(
-                                    onClick = { appSettings.autoBackupDirectory = "" },
+                                    onClick = {
+                                        val previousDirectory = appSettings.autoBackupDirectory
+                                        appSettings.autoBackupDirectory = ""
+                                        releaseUnusedDirectoryGrant(previousDirectory, "")
+                                    },
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Text(stringResource(Res.string.reset))
@@ -2021,18 +2058,29 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         enabled = controlsEnabled,
                         onClick = {
                             scope.launch {
-                                automaticBackups =
+                                val listResult =
                                     withContext(Dispatchers.IO) {
-                                        AutomaticBackupWorker.listBackups(context)
+                                        runCatching { AutomaticBackupWorker.listBackups(context) }
                                     }
-                                if (automaticBackups.isNotEmpty()) {
-                                    showAutomaticBackupPicker = true
-                                } else {
-                                    restoreLauncher.launchSafely(
-                                        context,
-                                        arrayOf("application/zip", "application/octet-stream", "*/*"),
-                                    )
-                                }
+                                listResult
+                                    .onSuccess { backups ->
+                                        automaticBackups = backups
+                                        if (backups.isNotEmpty()) {
+                                            showAutomaticBackupPicker = true
+                                        } else {
+                                            restoreLauncher.launchSafely(
+                                                context,
+                                                arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                            )
+                                        }
+                                    }.onFailure { error ->
+                                        Timber.w(error, "Failed to list automatic backups")
+                                        Toast.makeText(context, directoryPermissionLostMessage, Toast.LENGTH_SHORT).show()
+                                        restoreLauncher.launchSafely(
+                                            context,
+                                            arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                        )
+                                    }
                             }
                         },
                     ),
