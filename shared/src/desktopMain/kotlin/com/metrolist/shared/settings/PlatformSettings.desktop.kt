@@ -223,6 +223,25 @@ fun refreshRecoveredDesktopCredentials() {
     Settings.shared.refreshStoredValues()
 }
 
+private val desktopBackupSecrets = Settings.backupCredentialKeys.intersect(secretKeys)
+
+fun PortableSettings.withoutDesktopSecrets(): PortableSettings = copy(entries = entries.filterNot { it.key in secretKeys })
+
+fun Settings.restoreDesktopCredentials(
+    snapshot: PortableSettings,
+    rollbackFile: File,
+) {
+    validatePortableSettings(snapshot)
+    val entries = snapshot.entries.filter { it.key in desktopBackupSecrets }
+    if (credentialsPending) {
+        (settings as DesktopFileSettings).deferCredentialRollback(entries.associate { it.key to it.value }, rollbackFile)
+    } else {
+        settings.applyBatch(entries, desktopBackupSecrets)
+        refreshStoredValues()
+        Files.deleteIfExists(rollbackFile.toPath())
+    }
+}
+
 internal fun migratePublicSecrets(
     publicProperties: Properties,
     secretStore: SecretStore,
@@ -411,6 +430,13 @@ internal class DesktopFileSettings(
         }
     }
 
+    internal fun deferCredentialRollback(
+        values: Map<String, String>,
+        file: File,
+    ) {
+        (secretStore as WindowsEncryptedSecretStore).rollback = values to file
+    }
+
     internal suspend fun awaitPendingSecrets(): Boolean {
         val linux = secretStore as? LinuxSecretServiceStore ?: return false
         linux.awaitPendingChanges()
@@ -477,6 +503,10 @@ internal class DesktopFileSettings(
         removedKeys: Set<String>,
     ) {
         updateSecrets {
+            // A replacement batch cannot infer removals from the empty view of a locked store.
+            if (secretStore is WindowsEncryptedSecretStore && secretRecoveryPending) {
+                check(removedKeys.none { it in secretKeys }) { "Cannot replace credentials until Windows unlocks them" }
+            }
             removedKeys.filter { it in secretKeys }.forEach(::remove)
             entries.filter { it.key in secretKeys }.forEach { put(it.key, it.value) }
         }
@@ -1231,6 +1261,7 @@ internal class WindowsEncryptedSecretStore(
     internal var isPending = !Files.notExists(file.toPath()) && !load()
         private set
     private var needsRead = isPending
+    internal var rollback: Pair<Map<String, String>, File>? = null
 
     private fun load(): Boolean {
         val payload =
@@ -1253,6 +1284,17 @@ internal class WindowsEncryptedSecretStore(
     internal fun recover(): Boolean {
         if (needsRead && !load()) return false
         needsRead = false
+        if (rollback != null) {
+            applyRollback(properties)
+            try {
+                flush()
+            } catch (error: Exception) {
+                properties.clear()
+                needsRead = true
+                credentialWarning("Windows credential rollback failed (${error.javaClass.simpleName}), retrying.")
+                return false
+            }
+        }
         isPending = false
         return true
     }
@@ -1278,19 +1320,28 @@ internal class WindowsEncryptedSecretStore(
 
     override fun keys(): Set<String> = properties.stringPropertyNames()
 
+    private fun applyRollback(target: Properties) {
+        val (values, _) = rollback ?: return
+        desktopBackupSecrets.forEach { target.remove(it) }
+        target.putAll(values)
+    }
+
     override fun flush() {
         var backupRequired = false
         if (needsRead) {
             // Only a new sign-in can replace a permanently unreadable store. A visitor refresh must never do so.
             check(!get("innerTubeCookie").isNullOrBlank()) { "Windows credentials are still being restored" }
             val original = retryWindowsCredentialAccess { read(file) }
-            try {
-                val payload = retryWindowsCredentialAccess { decrypt(original) }
-                val previous = Properties().apply { payload.inputStream().use { load(it) } }
-                previous.forEach { (key, value) -> properties.putIfAbsent(key, value) }
-            } catch (_: Exception) {
-                backupRequired = true
-            }
+            val previous =
+                try {
+                    val payload = retryWindowsCredentialAccess { decrypt(original) }
+                    Properties().apply { payload.inputStream().use { load(it) } }
+                } catch (_: Exception) {
+                    backupRequired = true
+                    Properties()
+                }
+            applyRollback(previous)
+            previous.forEach { (key, value) -> properties.putIfAbsent(key, value) }
         }
         val payload =
             ByteArrayOutputStream().use { output ->
@@ -1302,6 +1353,8 @@ internal class WindowsEncryptedSecretStore(
         atomicWrite(file, encrypted) { source, target ->
             retryWindowsCredentialAccess { moveReplacing(source, target) }
         }
+        rollback?.let { (_, file) -> Files.deleteIfExists(file.toPath()) }
+        rollback = null
         // Keep recovery pending until the desktop has refreshed its cached settings and session.
         needsRead = false
     }

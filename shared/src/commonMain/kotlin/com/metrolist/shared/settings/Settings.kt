@@ -1662,7 +1662,7 @@ class Settings(
         darkTheme && (themeMode == ThemeMode.PURE_BLACK || (themeMode == ThemeMode.AUTO && autoPureBlack))
 
     companion object {
-        private val backupCredentialKeys =
+        internal val backupCredentialKeys =
             secureSettingsKeys -
                 setOf(
                     "listenTogetherPairedRoomCode",

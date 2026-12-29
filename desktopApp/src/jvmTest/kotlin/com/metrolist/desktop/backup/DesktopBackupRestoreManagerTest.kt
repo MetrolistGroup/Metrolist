@@ -166,6 +166,51 @@ class DesktopBackupRestoreManagerTest {
     }
 
     @Test
+    fun lockedCredentialsRollBackAnInterruptedInstallBeforeOpeningTheDatabase() {
+        restore.mkdirs()
+        val settings = Settings(PropertiesSettings(Properties()))
+        settings.innerTubeCookie = "original"
+        settings.persistentQueue = false
+        File(restore, "previous-settings.json").writeText(Json.encodeToString(settings.exportBackupSettings()))
+        File(restore, "ready").writeText("1")
+        File(restore, "database-preserved").writeText("1")
+        database.parentFile.mkdirs()
+        File(database.path + ".restore-backup").writeText("original database")
+        File(database.path + ".restore-backup-wal").writeText("original wal")
+        database.writeText("interrupted replacement")
+        File(database.path + "-shm").writeText("replacement shm")
+        settings.persistentQueue = true
+        settings.innerTubeCookie = "replacement"
+
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, credentialsReady = { false }) { error("must roll back") })
+        assertEquals("original database", database.readText())
+        assertEquals("original wal", File(database.path + "-wal").readText())
+        assertFalse(File(database.path + "-shm").exists())
+        assertFalse(settings.persistentQueue)
+        assertEquals("original", settings.innerTubeCookie)
+        assertFalse(File(restore, "ready").exists())
+        assertFalse(File(restore, "credential-rollback.json").exists())
+    }
+
+    @Test
+    fun restartingDuringCredentialRollbackKeepsLaterPublicChanges() {
+        restore.mkdirs()
+        val settings = Settings(PropertiesSettings(Properties()))
+        settings.innerTubeCookie = "original"
+        settings.persistentQueue = false
+        val rollback = File(restore, "credential-rollback.json")
+        rollback.writeText(Json.encodeToString(settings.exportBackupSettings()))
+        settings.innerTubeCookie = "replacement"
+        settings.persistentQueue = true
+        assertTrue(DesktopBackupRestoreManager.stageRestore(File(root, "other.zip")).isFailure)
+        assertTrue(rollback.exists())
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings) { error("already rolled back") })
+        assertEquals("original", settings.innerTubeCookie)
+        assertTrue(settings.persistentQueue)
+        assertFalse(rollback.exists())
+    }
+
+    @Test
     fun incompleteSettingsSnapshotCanRecoverBeforeInstallationStarts() {
         restore.mkdirs()
         File(restore, "ready").writeText("1")

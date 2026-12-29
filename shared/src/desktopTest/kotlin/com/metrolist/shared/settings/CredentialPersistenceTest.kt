@@ -384,6 +384,10 @@ class CredentialPersistenceTest {
             assertTrue(settings.credentialsPending)
             assertEquals("", settings.innerTubeCookie)
             assertFailsWith<IllegalStateException> { backing.putString("visitorData", "anonymous") }
+            assertFailsWith<IllegalStateException> {
+                settings
+                    .importBackupSettings(PortableSettings(entries = listOf(PortableSetting("innerTubeCookie", SettingType.STRING, "new"))))
+            }
             assertEquals(false, backing.recoverSecrets())
             assertEquals(listOf(file.name), directory.list()!!.toList())
 
@@ -422,6 +426,43 @@ class CredentialPersistenceTest {
             val restored = WindowsEncryptedSecretStore(file, { it }, { it })
             assertEquals("new", restored.get("innerTubeCookie"))
             assertEquals("retained", restored.get("lastFmSession"))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun windowsRollsBackImportedLoginsBeforePublishingRecoveredCredentials() {
+        val directory = createTempDirectory("metrolist-windows-rollback").toFile()
+        try {
+            val file =
+                File(directory, "secrets.properties").apply {
+                    writeText("innerTubeCookie=imported\nlastFmSession=imported\nspotifySession=keep")
+                }
+            val rollback = File(directory, "credential-rollback.json").apply { createNewFile() }
+            var locked = true
+            val store = WindowsEncryptedSecretStore(file, { it }, { it }, { if (locked) throw IOException("locked") else it.readBytes() })
+            val public =
+                Properties().apply {
+                    setProperty("desktopLegacySecretCleanupV2", "true")
+                    setProperty("desktopLegacyPreferencesMigrated", "true")
+                    setProperty("desktopAutoCacheDefaultEnabledV1", "true")
+                }
+            val backing = DesktopFileSettings(File(directory, "settings.properties"), public, store)
+            val settings = Settings(backing)
+            val snapshot = PortableSettings(entries = listOf(PortableSetting("innerTubeCookie", SettingType.STRING, "original")))
+            settings.restoreDesktopCredentials(snapshot, rollback)
+            assertTrue(rollback.exists())
+            assertEquals("", settings.innerTubeCookie)
+            locked = false
+            assertEquals(true, backing.recoverSecrets())
+            settings.refreshStoredValues()
+            assertEquals("original", settings.innerTubeCookie)
+            val restored = WindowsEncryptedSecretStore(file, { it }, { it })
+            assertEquals("original", restored.get("innerTubeCookie"))
+            assertNull(restored.get("lastFmSession"))
+            assertEquals("keep", restored.get("spotifySession"))
+            assertFalse(rollback.exists())
         } finally {
             directory.deleteRecursively()
         }
