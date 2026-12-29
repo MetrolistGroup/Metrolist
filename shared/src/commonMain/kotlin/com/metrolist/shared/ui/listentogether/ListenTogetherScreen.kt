@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -41,6 +43,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -75,9 +79,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -91,6 +92,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -106,6 +108,7 @@ import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -1334,33 +1337,48 @@ private fun JoinStatusText(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HostJoinTabs(
     joinSelected: Boolean,
     onSelectHost: () -> Unit,
     onSelectJoin: () -> Unit,
 ) {
-    Row(
+    val indicatorBias by animateFloatAsState(
+        targetValue = if (joinSelected) 1f else -1f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+    )
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(32.dp))
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_host_action),
-            selected = !joinSelected,
-            onClick = onSelectHost,
-            modifier = Modifier.weight(1f),
-        )
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_join_tab),
-            selected = joinSelected,
-            onClick = onSelectJoin,
-            modifier = Modifier.weight(1f),
-        )
+        // One indicator shared by both tabs, so the selection slides from one to the other.
+        Box(Modifier.matchParentSize(), contentAlignment = BiasAlignment(indicatorBias, 0f)) {
+            Box(
+                Modifier
+                    .fillMaxWidth(0.5f)
+                    .fillMaxHeight()
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+            )
+        }
+        Row(Modifier.fillMaxWidth().selectableGroup()) {
+            ExpressiveTab(
+                text = stringResource(Res.string.listen_together_host_action),
+                selected = !joinSelected,
+                onClick = onSelectHost,
+                modifier = Modifier.weight(1f),
+            )
+            ExpressiveTab(
+                text = stringResource(Res.string.listen_together_join_tab),
+                selected = joinSelected,
+                onClick = onSelectJoin,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -1371,31 +1389,28 @@ private fun ExpressiveTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ToggleButton(
-        checked = selected,
-        onCheckedChange = { onClick() },
-        shapes =
-            ToggleButtonShapes(
-                shape = ToggleButtonDefaults.shape,
-                pressedShape = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight).pressedShape,
-                checkedShape = ToggleButtonDefaults.shape,
-            ),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+    val contentColor by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Box(
         modifier =
             modifier
-                .heightIn(
-                    min = ButtonDefaults.MediumContainerHeight,
-                ).tvFocusHighlight(CircleShape)
-                .clip(ToggleButtonDefaults.shape),
+                .heightIn(min = ButtonDefaults.MediumContainerHeight)
+                .tvFocusHighlight(CircleShape, outlined = true)
+                .clip(CircleShape)
+                // The sliding indicator is the press feedback.
+                .selectable(
+                    selected = selected,
+                    interactionSource = null,
+                    indication = null,
+                    role = Role.Tab,
+                    onClick = onClick,
+                ),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
+            color = contentColor,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1,
