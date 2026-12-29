@@ -780,17 +780,19 @@ class YouTubePlaybackReporter internal constructor(
                         } catch (_: Exception) {
                             false
                         }
+                    if (success) {
+                        PendingYouTubePlaybackReportStore.removePing(
+                            report.id,
+                            ping,
+                            retainEmpty = pendingDrainLock.withLock { report.id in activePendingIds },
+                        )
+                    }
                     if (!isReplayCurrent(accountKey, playbackSession)) return null
                     if (!canReplayPending(report.id, playbackSession)) break
                     if (!success) {
                         PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
                         break
                     }
-                    PendingYouTubePlaybackReportStore.removePing(
-                        report.id,
-                        ping,
-                        retainEmpty = pendingDrainLock.withLock { report.id in activePendingIds },
-                    )
                     Logger.i(
                         REPORTING_TAG,
                         "replay outcome=success phase=${if (ping is PendingYouTubePlaybackPing.Start) "start" else "watchtime"}",

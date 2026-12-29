@@ -13,6 +13,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.metrolist.android.App
@@ -23,11 +24,13 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
@@ -57,7 +60,11 @@ class OfflinePlaybackReportSyncWorker(
                     repository = GlobalYouTubeRepository.instance,
                     maxTotalWaitMs = MAX_REPLAY_WAIT_MS,
                 )
-            if (nextRetryDelayMs != null && YouTubePlaybackReporter.hasPendingReports()) {
+            val shouldRetry =
+                isBackgroundReplayEnabled(Settings.shared) &&
+                    YouTubePlaybackReporter.hasPendingReports() &&
+                    (nextRetryDelayMs != null || !PlaybackNetworkStateStore.current.connected)
+            if (shouldRetry) {
                 Result.retry()
             } else {
                 Result.success()
@@ -115,12 +122,7 @@ class OfflinePlaybackReportSyncWorker(
                         }
                     },
                 ) { _, _ ->
-                    settings.queueYouTubeHistoryWhenOffline &&
-                        settings.offlineMode != OfflineMode.NO_INTERNET &&
-                        !settings.pauseListenHistory &&
-                        settings.ytmSync &&
-                        settings.innerTubeCookie.isNotBlank() &&
-                        YouTubePlaybackReporter.hasPendingReports()
+                    isBackgroundReplayEnabled(settings) && YouTubePlaybackReporter.hasPendingReports()
                 }.collect { shouldSchedule ->
                     if (shouldSchedule) {
                         enqueue(appContext)
@@ -133,7 +135,34 @@ class OfflinePlaybackReportSyncWorker(
             }
         }
 
-        private fun enqueue(context: Context) {
+        private fun isBackgroundReplayEnabled(settings: Settings): Boolean =
+            settings.queueYouTubeHistoryWhenOffline &&
+                settings.offlineMode != OfflineMode.NO_INTERNET &&
+                !settings.pauseListenHistory &&
+                settings.ytmSync &&
+                settings.innerTubeCookie.isNotBlank()
+
+        private suspend fun enqueue(context: Context) {
+            val workManager = WorkManager.getInstance(context)
+            val existingInfos =
+                withContext(Dispatchers.IO) {
+                    try {
+                        workManager.getWorkInfosForUniqueWork(WORK_NAME).get()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                }
+            if (existingInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }) {
+                return
+            }
+            val policy =
+                if (existingInfos.any { it.state == WorkInfo.State.RUNNING }) {
+                    ExistingWorkPolicy.APPEND_OR_REPLACE
+                } else {
+                    ExistingWorkPolicy.KEEP
+                }
             val constraints =
                 Constraints
                     .Builder()
@@ -144,9 +173,9 @@ class OfflinePlaybackReportSyncWorker(
                     .setConstraints(constraints)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15L, TimeUnit.MINUTES)
                     .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(
+            workManager.enqueueUniqueWork(
                 WORK_NAME,
-                ExistingWorkPolicy.KEEP,
+                policy,
                 request,
             )
         }
