@@ -92,11 +92,17 @@ object DesktopAutomaticBackupScheduler {
             }
     }
 
-    fun listBackups(): List<File> =
-        backupDirectory()
-            .listFiles { file -> isOwnedBackupZip(file) }
-            .orEmpty()
-            .sortedByDescending(File::lastModified)
+    fun listBackups(): List<File> {
+        val customDirectory = Settings.shared.autoBackupDirectory
+        val directory = backupDirectory()
+        if (customDirectory.isBlank() && !directory.exists()) return emptyList()
+        check(directory.isDirectory) { "Automatic backup directory is unavailable" }
+        val files =
+            checkNotNull(directory.listFiles { file -> isOwnedBackupZip(file) }) {
+                "Could not list automatic backup directory"
+            }
+        return files.sortedByDescending(File::lastModified)
+    }
 
     private fun backupDirectory(): File {
         val settings = Settings.shared

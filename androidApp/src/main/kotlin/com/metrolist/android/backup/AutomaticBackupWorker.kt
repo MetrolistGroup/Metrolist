@@ -31,6 +31,7 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -78,7 +79,7 @@ class AutomaticBackupWorker(
                 }.fold({ Result.success() }, { Result.retry() })
             } finally {
                 activeBackupDirectory = null
-                drainDeferredGrantReleases(applicationContext)
+                drainDeferredGrantReleases(applicationContext, id)
             }
         }
         val settings = Settings.shared
@@ -122,7 +123,7 @@ class AutomaticBackupWorker(
             return Result.success()
         } finally {
             activeBackupDirectory = null
-            drainDeferredGrantReleases(applicationContext)
+            drainDeferredGrantReleases(applicationContext, id)
         }
     }
 
@@ -177,6 +178,7 @@ class AutomaticBackupWorker(
         fun isDirectoryInUse(
             context: Context,
             targetDirectory: String,
+            drainingWorkId: UUID? = null,
         ): Boolean {
             if (activeBackupDirectory == targetDirectory) return true
             val workManager = WorkManager.getInstance(context)
@@ -192,7 +194,7 @@ class AutomaticBackupWorker(
                 workManager
                     .getWorkInfosForUniqueWork(WORK_NAME)
                     .get()
-                    .any { it.state == WorkInfo.State.RUNNING }
+                    .any { it.state == WorkInfo.State.RUNNING && it.id != drainingWorkId }
             }.getOrDefault(true)
         }
 
@@ -200,6 +202,7 @@ class AutomaticBackupWorker(
             context: Context,
             directory: String,
             database: MusicDatabase,
+            drainingWorkId: UUID? = null,
         ) {
             if (!directory.startsWith("content://")) return
             val settings = Settings.shared
@@ -207,7 +210,7 @@ class AutomaticBackupWorker(
                 deferredGrantReleases.remove(directory)
                 return
             }
-            if (isDirectoryInUse(context, directory)) {
+            if (isDirectoryInUse(context, directory, drainingWorkId)) {
                 deferredGrantReleases.add(directory)
                 return
             }
@@ -231,18 +234,21 @@ class AutomaticBackupWorker(
                 !hasCachedAudioInTree &&
                 settings.autoBackupDirectory != directory &&
                 settings.customDownloadPath != directory &&
-                !isDirectoryInUse(context, directory)
+                !isDirectoryInUse(context, directory, drainingWorkId)
             ) {
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 val _ = runCatching { context.contentResolver.releasePersistableUriPermission(treeUri, flags) }
             }
         }
 
-        private suspend fun drainDeferredGrantReleases(context: Context) {
+        private suspend fun drainDeferredGrantReleases(
+            context: Context,
+            drainingWorkId: UUID,
+        ) {
             if (deferredGrantReleases.isEmpty()) return
             val database = runCatching { GlobalContext.get().get<MusicDatabase>() }.getOrNull() ?: return
             deferredGrantReleases.toList().forEach { dir ->
-                releaseUnusedSafGrant(context, dir, database)
+                releaseUnusedSafGrant(context, dir, database, drainingWorkId)
             }
         }
 
@@ -365,7 +371,10 @@ class AutomaticBackupWorker(
                             null
                         }
                     if (deleteStaleTempFiles && name.startsWith(".$BACKUP_FILENAME_PREFIX-") && name.endsWith(".tmp")) {
-                        if (lastModified != null && lastModified <= staleBeforeMillis) {
+                        val effectiveTime =
+                            lastModified
+                                ?: parseBackupTimestampMillis(name.removePrefix(".").removeSuffix(".tmp"))
+                        if (effectiveTime != null && effectiveTime <= staleBeforeMillis) {
                             val _ = runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
                         }
                         continue

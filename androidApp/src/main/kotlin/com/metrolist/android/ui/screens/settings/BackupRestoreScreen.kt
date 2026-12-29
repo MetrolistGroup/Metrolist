@@ -2062,6 +2062,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                         isListingAutomaticBackups = false
                                     }
                                 if (appSettings.autoBackupDirectory != listedDirectory) {
+                                    releaseUnusedDirectoryGrant(listedDirectory, appSettings.autoBackupDirectory)
                                     restoreLauncher.launchSafely(
                                         context,
                                         arrayOf("application/zip", "application/octet-stream", "*/*"),

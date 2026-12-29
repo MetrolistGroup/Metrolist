@@ -77,6 +77,7 @@ import com.metrolist.shared.generated.resources.automatic_backup_description
 import com.metrolist.shared.generated.resources.automatic_backup_directory
 import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
 import com.metrolist.shared.generated.resources.automatic_backup_directory_default
+import com.metrolist.shared.generated.resources.automatic_backup_directory_permission_lost
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
 import com.metrolist.shared.generated.resources.automatic_backup_location
 import com.metrolist.shared.generated.resources.automatic_backup_monthly
@@ -721,8 +722,14 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             description = { Text(stringResource(Res.string.automatic_backup_restore_desc)) },
                             onClick = {
                                 scope.launch {
-                                    automaticBackups = withContext(Dispatchers.IO) { DesktopAutomaticBackupScheduler.listBackups() }
-                                    showAutomaticBackupPicker = true
+                                    runCatching {
+                                        withContext(Dispatchers.IO) { DesktopAutomaticBackupScheduler.listBackups() }
+                                    }.onSuccess { backups ->
+                                        automaticBackups = backups
+                                        showAutomaticBackupPicker = true
+                                    }.onFailure {
+                                        status = getString(Res.string.automatic_backup_directory_permission_lost)
+                                    }
                                 }
                             },
                         ),
