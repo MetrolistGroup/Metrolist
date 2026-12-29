@@ -3401,6 +3401,14 @@ class MusicService :
                 MusicWidgetReceiver.ACTION_PREVIOUS -> {
                     media3Player?.seekToPrevious()
                 }
+
+                MusicWidgetReceiver.ACTION_SHUFFLE -> {
+                    player.toggleShuffle()
+                }
+
+                MusicWidgetReceiver.ACTION_REPEAT -> {
+                    media3Player?.repeatMode = (_repeatMode.value + 1) % 3
+                }
             }
         }
     }
@@ -3496,6 +3504,10 @@ class MusicService :
                                 ),
                         ),
                     canLike = currentSong != null,
+                    canShuffle = currentSong != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    canRepeat = !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    isShuffleEnabled = player.isShuffleEnabled,
+                    repeatMode = _repeatMode.value,
                     playbackRequested = playbackRequested,
                 ),
         )

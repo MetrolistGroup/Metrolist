@@ -21,6 +21,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
+import androidx.media3.common.Player
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -426,7 +427,7 @@ class MetrolistWidgetManager(
                     }
                 }
             bindMusicControls(views, policy.layout, controls, isLiked)
-            bindMusicColors(views, policy.layout, controls.playbackRequested, isLiked, schemes)
+            bindMusicColors(views, policy.layout, controls, isLiked, schemes)
             applyResponsiveInsetPadding(views, policy.layout, width, height)
             return views
         }
@@ -457,7 +458,7 @@ class MetrolistWidgetManager(
             applyResponsiveInsetPadding(views, MusicWidgetLayout.CONTROLS, width, height)
         }
         bindMusicControls(views, MusicWidgetLayout.CONTROLS, controls, isLiked = false)
-        bindMusicColors(views, MusicWidgetLayout.CONTROLS, controls.playbackRequested, isLiked = false, schemes = schemes)
+        bindMusicColors(views, MusicWidgetLayout.CONTROLS, controls, isLiked = false, schemes = schemes)
         return views
     }
 
@@ -552,7 +553,14 @@ class MetrolistWidgetManager(
                 MusicWidgetReceiver.ACTION_LIKE,
                 4,
             )
-            views.setTextViewText(R.id.widget_play_pause_label, context.getString(label))
+            bind(R.id.widget_shuffle_container, R.string.shuffle, controls.canShuffle, MusicWidgetReceiver.ACTION_SHUFFLE, 10)
+            bind(R.id.widget_repeat_container, R.string.repeat, controls.canRepeat, MusicWidgetReceiver.ACTION_REPEAT, 11)
+            views.setImageViewResource(
+                R.id.widget_repeat,
+                if (controls.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,
+            )
+            views.setInt(R.id.widget_shuffle, "setImageAlpha", if (controls.canShuffle) 255 else 97)
+            views.setInt(R.id.widget_repeat, "setImageAlpha", if (controls.canRepeat) 255 else 97)
             views.setImageViewResource(
                 R.id.widget_play_background,
                 if (playbackRequested) R.drawable.widget_play_pill_selected_bg else R.drawable.widget_play_pill_bg,
@@ -581,10 +589,11 @@ class MetrolistWidgetManager(
     private fun bindMusicColors(
         views: RemoteViews,
         layout: MusicWidgetLayout,
-        isPlaying: Boolean,
+        controls: WidgetControls,
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ) {
+        val isPlaying = controls.playbackRequested
         views.setWidgetTint(context, R.id.widget_surface_background, schemes, ::widgetSurfaceRole)
 
         when (layout) {
@@ -647,7 +656,20 @@ class MetrolistWidgetManager(
                 views.setWidgetTint(context, R.id.widget_next, schemes) { it.onTertiaryContainer }
                 views.setWidgetTint(context, R.id.widget_play_background, schemes) { it.primary }
                 views.setWidgetTint(context, R.id.widget_play_pause, schemes) { it.onPrimary }
-                views.setWidgetTextColor(context, R.id.widget_play_pause_label, schemes) { it.onPrimary }
+                val shuffleActive = controls.isShuffleEnabled
+                views.setWidgetTint(context, R.id.widget_shuffle_background, schemes) {
+                    if (shuffleActive) it.primaryContainer else it.secondaryContainer
+                }
+                views.setWidgetTint(context, R.id.widget_shuffle, schemes) {
+                    if (shuffleActive) it.onPrimaryContainer else it.onSurfaceVariant
+                }
+                val repeatActive = controls.repeatMode != Player.REPEAT_MODE_OFF
+                views.setWidgetTint(context, R.id.widget_repeat_background, schemes) {
+                    if (repeatActive) it.primaryContainer else it.secondaryContainer
+                }
+                views.setWidgetTint(context, R.id.widget_repeat, schemes) {
+                    if (repeatActive) it.onPrimaryContainer else it.onSurfaceVariant
+                }
                 views.setWidgetTint(context, R.id.widget_like_background, schemes) {
                     if (isLiked) it.tertiary else it.secondaryContainer
                 }

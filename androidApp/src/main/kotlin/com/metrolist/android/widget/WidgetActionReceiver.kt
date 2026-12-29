@@ -35,6 +35,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 MusicWidgetReceiver.ACTION_LIKE,
                 MusicWidgetReceiver.ACTION_NEXT,
                 MusicWidgetReceiver.ACTION_PREVIOUS,
+                MusicWidgetReceiver.ACTION_SHUFFLE,
+                MusicWidgetReceiver.ACTION_REPEAT,
                 MusicWidgetReceiver.ACTION_UPDATE_WIDGET,
                 PlaylistWidgetReceiver.ACTION_PLAY_TARGET,
                 -> intent.action
@@ -92,6 +94,14 @@ class WidgetActionReceiver : BroadcastReceiver() {
 
                     MusicWidgetReceiver.ACTION_PREVIOUS -> {
                         connection.skipToPrevious()
+                    }
+
+                    MusicWidgetReceiver.ACTION_SHUFFLE -> {
+                        connection.toggleShuffle()
+                    }
+
+                    MusicWidgetReceiver.ACTION_REPEAT -> {
+                        connection.cycleRepeatMode()
                     }
 
                     MusicWidgetReceiver.ACTION_LIKE -> {

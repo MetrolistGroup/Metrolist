@@ -62,6 +62,8 @@ class MusicWidgetReceiver :
         const val ACTION_LIKE = "com.metrolist.music.widget.LIKE"
         const val ACTION_NEXT = "com.metrolist.music.widget.NEXT"
         const val ACTION_PREVIOUS = "com.metrolist.music.widget.PREVIOUS"
+        const val ACTION_SHUFFLE = "com.metrolist.music.widget.SHUFFLE"
+        const val ACTION_REPEAT = "com.metrolist.music.widget.REPEAT"
         const val ACTION_UPDATE_WIDGET = "com.metrolist.music.widget.UPDATE_WIDGET"
     }
 }
