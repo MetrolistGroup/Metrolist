@@ -1447,15 +1447,18 @@ fun MetrolistApp(
                                 playerBottomSheetState.dismiss()
                             }
 
-                            // The song can be missing for a moment, such as while playback moves between devices.
-                            // Reopen the player if it is still closing; otherwise it would end up hidden with a song loaded.
-                            closedOpenPlayer && playerBottomSheetState.targetAnchor == DISMISSED_ANCHOR &&
-                                !playerBottomSheetState.isDismissed -> {
-                                playerBottomSheetState.expandSoft()
-                            }
-
-                            playerBottomSheetState.targetAnchor != EXPANDED_ANCHOR -> {
-                                playerBottomSheetState.collapseSoft()
+                            else -> {
+                                // The song can be missing for a moment, such as while playback moves between devices.
+                                // Reopen the player if it is still closing; otherwise it would end up hidden with a song loaded.
+                                val reopen =
+                                    closedOpenPlayer && playerBottomSheetState.targetAnchor == DISMISSED_ANCHOR &&
+                                        !playerBottomSheetState.isDismissed
+                                closedOpenPlayer = false
+                                if (reopen) {
+                                    playerBottomSheetState.expandSoft()
+                                } else if (playerBottomSheetState.targetAnchor != EXPANDED_ANCHOR) {
+                                    playerBottomSheetState.collapseSoft()
+                                }
                             }
                         }
                     }
