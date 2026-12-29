@@ -16,6 +16,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -60,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -123,6 +125,7 @@ import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -286,9 +289,12 @@ private fun VideoPlayerArea(
     var isVideoMenuOpen by remember { mutableStateOf(false) }
     var isControlPopupOpen by remember { mutableStateOf(false) }
 
+    val keyFocus = LocalPlaybackKeyFocus.current
+    var controlsFocused by remember { mutableStateOf(false) }
+    val keyboardFocus = controlsFocused && keyFocus?.keyboardNavigation == true
     val isMenuOpen = playerMenu.expanded || isVideoMenuOpen || isControlPopupOpen
     val keepControlsVisible =
-        !PlayerState.isPlaying || isDraggingSeekbar || isBottomControlsHovered || isTopControlsHovered || isMenuOpen
+        !PlayerState.isPlaying || isDraggingSeekbar || isBottomControlsHovered || isTopControlsHovered || isMenuOpen || keyboardFocus
     val areControlsVisible = isControlsVisible || keepControlsVisible
 
     val resetInactivity =
@@ -318,6 +324,8 @@ private fun VideoPlayerArea(
     Box(
         modifier =
             modifier
+                .onFocusChanged { controlsFocused = it.hasFocus }
+                .focusGroup()
                 .hidePointerCursor(hidden = !areControlsVisible)
                 .pointerInput(Unit) {
                     awaitPointerEventScope {

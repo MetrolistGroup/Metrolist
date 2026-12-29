@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
@@ -681,7 +682,7 @@ private fun PlayerSecondaryButtons(
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     DesktopPlayerConnectedButtonGroup(
-        modifier = modifier,
+        modifier = modifier.focusProperties { canFocus = !UiState.videoFullscreenObscuresPlayer },
         sectioned = !isClassic,
         touchTarget = buttonHeight,
         onShuffleClick =
@@ -710,7 +711,7 @@ private fun PlayerSecondaryButtons(
                 null
             },
         isVideoActive = false,
-        showVideoShortcut = !PlayerState.isVideoActive,
+        showVideoShortcut = !PlayerState.isVideoActive && !UiState.showVideoViewer,
         onSubtitleClick =
             if (PlayerState.isVideoActive && SecondaryAction.SUBTITLES !in overflow) {
                 {

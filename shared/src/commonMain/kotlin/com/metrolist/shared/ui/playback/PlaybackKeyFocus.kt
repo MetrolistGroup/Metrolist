@@ -2,7 +2,10 @@ package com.metrolist.shared.ui.playback
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -11,7 +14,7 @@ class PlaybackKeyFocus {
     private val focusedControls = mutableSetOf<Any>()
     private val textInputs = mutableSetOf<Any>()
     val textInputActive: Boolean get() = textInputs.isNotEmpty()
-    var keyboardNavigation = false
+    var keyboardNavigation by mutableStateOf(false)
 
     val retainsFocus: Boolean get() = textInputActive || focusedControls.isNotEmpty()
 
