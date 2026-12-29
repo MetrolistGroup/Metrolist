@@ -25,7 +25,6 @@ private const val MINI_CARD_RADIUS_DP = 20f
 private const val MINI_CONTENT_PADDING_DP = 6f
 private const val MINI_COMPACT_CONTENT_PADDING_DP = 4f
 private const val MINI_HORIZONTAL_PADDING_DP = 8f
-private const val MINI_COMPACT_HEIGHT_DP = 64
 private const val MINI_ARTWORK_MAX_PX = 544
 
 private const val MINI_ROW_MIN_WIDTH_DP = 156
