@@ -4276,9 +4276,26 @@ class MusicService :
         headsetClickCount = 0
         val mediaPlayer = media3Player ?: return
         when (clickCount) {
-            1 -> if (mediaPlayer.playWhenReady) mediaPlayer.pause() else mediaPlayer.play()
-            2 -> mediaPlayer.seekToNext()
-            3 -> mediaPlayer.seekToPrevious()
+            1 -> {
+                if (mediaPlayer.playWhenReady) {
+                    mediaPlayer.pause()
+                } else {
+                    // A click can arrive before the saved queue is restored or while the service is in the background.
+                    serviceScope.launch {
+                        awaitPlaybackRestore()
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && !promotePlaybackToForeground()) return@launch
+                        media3Player?.play()
+                    }
+                }
+            }
+
+            2 -> {
+                mediaPlayer.seekToNext()
+            }
+
+            3 -> {
+                mediaPlayer.seekToPrevious()
+            }
         }
     }
 
