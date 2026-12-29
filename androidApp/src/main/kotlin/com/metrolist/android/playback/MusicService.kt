@@ -3191,8 +3191,9 @@ class MusicService :
     private fun createShuffleButton(): CommandButton =
         CommandButton
             .Builder(if (_shuffleModeEnabled.value) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
-            .setCustomIconResId(if (_shuffleModeEnabled.value) R.drawable.ic_notification_shuffle_on else R.drawable.shuffle)
-            .setDisplayName(getString(R.string.shuffle))
+            .setCustomIconResId(
+                if (_shuffleModeEnabled.value) R.drawable.ic_notification_shuffle_on else R.drawable.ic_notification_shuffle_off,
+            ).setDisplayName(getString(R.string.shuffle))
             .setSessionCommand(MediaSessionConstants.CommandToggleShuffle)
             .setSlots(CommandButton.SLOT_OVERFLOW)
             .setEnabled(player.currentSong.value != null)

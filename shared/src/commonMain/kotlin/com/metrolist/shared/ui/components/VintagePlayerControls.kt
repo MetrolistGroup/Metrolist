@@ -53,6 +53,8 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.repeatIcon
+import com.metrolist.shared.ui.icons.shuffleIcon
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -156,7 +158,7 @@ fun VintagePlayerControls(
                     shapes = IconButtonDefaults.toggleableShapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Shuffle,
+                        imageVector = shuffleIcon(isShuffled),
                         contentDescription = stringResource(Res.string.shuffle),
                         modifier = Modifier.size(24.dp),
                     )
@@ -254,8 +256,7 @@ fun VintagePlayerControls(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector =
-                            if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                        imageVector = repeatIcon(active = repeatMode != RepeatMode.OFF, one = repeatMode == RepeatMode.ONE),
                         contentDescription = stringResource(Res.string.repeat),
                         modifier = Modifier.size(24.dp),
                     )

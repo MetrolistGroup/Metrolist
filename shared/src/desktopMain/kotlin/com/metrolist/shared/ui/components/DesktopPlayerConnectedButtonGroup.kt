@@ -103,6 +103,8 @@ import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.repeatIcon
+import com.metrolist.shared.ui.icons.shuffleIcon
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.currentAppLocaleList
 import com.metrolist.shared.ui.utils.measureAtLookaheadSize
@@ -172,7 +174,7 @@ fun DesktopPlayerConnectedButtonGroup(
             },
             onShuffleClick?.let {
                 PlayerControlAction(
-                    MetrolistIcons.Rounded.Shuffle,
+                    shuffleIcon(isShuffled),
                     stringResource(Res.string.shuffle),
                     it,
                     isShuffled,
@@ -181,13 +183,7 @@ fun DesktopPlayerConnectedButtonGroup(
             },
             onRepeatClick?.let {
                 PlayerControlAction(
-                    if (repeatMode ==
-                        RepeatMode.ONE
-                    ) {
-                        MetrolistIcons.Rounded.RepeatOne
-                    } else {
-                        MetrolistIcons.Rounded.Repeat
-                    },
+                    repeatIcon(active = repeatMode != RepeatMode.OFF, one = repeatMode == RepeatMode.ONE),
                     repeatContentDescription(repeatMode),
                     it,
                     repeatMode != RepeatMode.OFF,
