@@ -58,6 +58,7 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.PosixFilePermission
@@ -240,14 +241,21 @@ object DesktopBackupRestoreManager {
             verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile))
         }
 
-    private fun discardLegacyPortableRestore(root: File) {
+    private fun legacyPortableRestore(root: File): Path? {
         val legacy = root.toPath().resolve("state/metrolist/pending-restore")
         // Never follow a link or junction from portable media into another directory.
         for (path in listOf(root.toPath(), legacy.parent.parent, legacy.parent, legacy)) {
-            if (Files.notExists(path, NOFOLLOW_LINKS)) return
+            if (Files.notExists(path, NOFOLLOW_LINKS)) return null
             val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
-            if (!attributes.isDirectory || attributes.isOther) return
+            if (!attributes.isDirectory || attributes.isOther) return null
         }
+        return legacy
+    }
+
+    private fun discardLegacyPortableRestore(
+        legacy: Path,
+        keepMarkers: Boolean,
+    ) {
         val stagedFiles =
             setOf(
                 BACKUP_SETTINGS_ENTRY,
@@ -269,13 +277,41 @@ object DesktopBackupRestoreManager {
         Files.newDirectoryStream(legacy).use { entries ->
             for (entry in entries) {
                 val name = entry.fileName.toString()
+                if (keepMarkers && (name == MARKER || name == "database-preserved")) continue
                 val temporary = name.startsWith(".previous-settings.") && name.endsWith(".tmp")
                 if (name !in stagedFiles && !temporary) continue
                 if (!entry.toFile().delete()) failed = true
             }
         }
         check(!failed) { "Could not delete all staged restore files" }
-        legacy.toFile().delete()
+        if (!keepMarkers) legacy.toFile().delete()
+    }
+
+    private fun recoverPortableDatabase(legacy: Path?) {
+        val original = File(databaseFile.path + ".restore-backup")
+        if (Files.notExists(original.toPath(), NOFOLLOW_LINKS)) return
+        val promoted =
+            legacy != null &&
+                listOf(MARKER, "database-preserved").all { name ->
+                    val marker = legacy.resolve(name)
+                    !Files.notExists(marker, NOFOLLOW_LINKS) &&
+                        Files.readAttributes(marker, BasicFileAttributes::class.java, NOFOLLOW_LINKS).isRegularFile
+                }
+        // Without the old markers, only recover a database that is missing after a drive move.
+        if (!promoted && !Files.notExists(databaseFile.toPath())) return
+        check(Files.isRegularFile(original.toPath(), NOFOLLOW_LINKS)) { "Missing original database for interrupted restore" }
+        for (suffix in listOf("-wal", "-shm")) {
+            val current = File(databaseFile.path + suffix)
+            val backup = File(original.path + suffix)
+            if (Files.notExists(backup.toPath(), NOFOLLOW_LINKS)) {
+                if (promoted) Files.deleteIfExists(current.toPath())
+            } else {
+                check(Files.isRegularFile(backup.toPath(), NOFOLLOW_LINKS)) { "Invalid database sidecar for interrupted restore" }
+                Files.copy(backup.toPath(), current.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+        // Keep the original and both sidecars available for retry until replacement succeeds.
+        atomicMove(original, databaseFile)
     }
 
     private fun credentialsReadyForRestore(settings: Settings): Boolean {
@@ -290,24 +326,26 @@ object DesktopBackupRestoreManager {
         portableRoot: File? = null,
         verifyRestored: () -> List<SongItem>,
     ): Boolean {
-        if (portableRoot != null) {
-            runCatching { discardLegacyPortableRestore(portableRoot) }
-                .onFailure { AppLogger.warning("Backup", "Could not clear the old portable restore. Will retry at next startup.", it) }
+        val rollbackPending = !Files.notExists(credentialRollback.toPath())
+        val readyMarker = File(restoreDir, MARKER).exists()
+        val legacy = portableRoot?.let(::legacyPortableRestore)
+        var recoveryPending = !rollbackPending && !readyMarker
+        try {
+            if (recoveryPending) recoverPortableDatabase(legacy)
+            recoveryPending = false
+        } finally {
+            // Database recovery needs the markers, never the old profile's credentials.
+            if (legacy != null) {
+                runCatching { discardLegacyPortableRestore(legacy, keepMarkers = recoveryPending) }
+                    .onFailure { AppLogger.warning("Backup", "Could not clear the old portable restore. Will retry at next startup.", it) }
+            }
         }
-        if (!Files.notExists(credentialRollback.toPath())) {
+        if (rollbackPending) {
             val snapshot = json.decodeFromString(PortableSettings.serializer(), credentialRollback.readText())
             finishRollback(settings, snapshot)
             return false
         }
-        if (!File(restoreDir, MARKER).exists()) {
-            // A portable drive can move to another profile between preserving and replacing the database.
-            val original = File(databaseFile.path + ".restore-backup")
-            if (Files.notExists(databaseFile.toPath()) && original.isFile) {
-                for (suffix in listOf("-wal", "-shm")) {
-                    moveIfExists(File(original.path + suffix), File(databaseFile.path + suffix))
-                }
-                atomicMove(original, databaseFile)
-            }
+        if (!readyMarker) {
             if (databaseFile.exists()) cleanupDatabaseRecoveryFiles()
             return false
         }

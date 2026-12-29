@@ -211,6 +211,44 @@ class DesktopBackupRestoreManagerTest {
     }
 
     @Test
+    fun portableUpgradeRollsBackAnUnverifiedReplacementBeforeDiscardingLegacySettings() {
+        val portable = File(root, ".metrolist")
+        val legacy = File(portable, "state/metrolist/pending-restore").apply { mkdirs() }
+        File(legacy, "ready").writeText("1")
+        File(legacy, "database-preserved").writeText("1")
+        File(legacy, "previous-settings.json").writeText("another profile")
+        database.parentFile.mkdirs()
+        database.writeText("unverified replacement")
+        File(database.path + "-shm").writeText("replacement shm")
+        val original = File(database.path + ".restore-backup").apply { writeText("original database") }
+        val wal = File(database.path + ".restore-backup-wal").apply { writeText("original wal") }
+        val settings = Settings.shared
+        settings.innerTubeCookie = "current"
+
+        val blocked = File(database.path + "-wal").apply { mkdir() }
+        val lock = File(blocked, "locked").apply { writeText("busy") }
+        assertFailsWith<IOException> {
+            DesktopBackupRestoreManager.applyPendingRestore(settings, portableRoot = portable) { error("must roll back") }
+        }
+        assertTrue(File(legacy, "ready").exists())
+        assertTrue(File(legacy, "database-preserved").exists())
+        assertFalse(File(legacy, "previous-settings.json").exists())
+        assertEquals("original database", original.readText())
+        assertEquals("original wal", wal.readText())
+        assertTrue(lock.delete())
+        assertTrue(blocked.delete())
+
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, portableRoot = portable) { error("must roll back") })
+        assertEquals("original database", database.readText())
+        assertEquals("original wal", File(database.path + "-wal").readText())
+        assertFalse(File(database.path + "-shm").exists())
+        assertEquals("current", settings.innerTubeCookie)
+        assertFalse(original.exists())
+        assertFalse(wal.exists())
+        assertFalse(legacy.exists())
+    }
+
+    @Test
     fun lockedCredentialsLeaveRestoreStagedUntilTheOriginalSettingsAreAvailable() {
         restore.mkdirs()
         val ready = File(restore, "ready").apply { writeText("1") }
