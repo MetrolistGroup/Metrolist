@@ -851,7 +851,9 @@ internal class IosPlaybackController(
             override val isAvailable: Boolean
                 get() = pendingPlayback.value != null || player.currentSong.value != null
             override val isLiveStream: Boolean
-                get() = (pendingPlayback.value?.song ?: player.currentSong.value).isLiveForSleepTimer(player.currentPlaybackResource.value)
+                get() =
+                    !castOwnsPlayback &&
+                        (pendingPlayback.value?.song ?: player.currentSong.value).isLiveForSleepTimer(player.currentPlaybackResource.value)
             override val currentPositionMs: Long
                 get() = currentPositionMs()
             override val durationMs: Long

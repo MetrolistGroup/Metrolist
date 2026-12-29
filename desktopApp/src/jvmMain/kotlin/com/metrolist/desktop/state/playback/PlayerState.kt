@@ -106,7 +106,6 @@ import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasSameStructure
 import com.metrolist.shared.playback.isAtPlaylistEnd
-import com.metrolist.shared.playback.isLiveForSleepTimer
 import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
@@ -4683,6 +4682,13 @@ object PlayerState {
         sleepTimerEnabled = true
     }
 
+    private fun isLiveForSleepTimer(): Boolean {
+        // Cast only accepts finite files. During a local switch the resource can arrive before the song.
+        if (castManager.state.value.isConnected) return false
+        val resource = player.currentPlaybackResource.value ?: return false
+        return resource.isLive && resource.videoId == player.currentSong.value?.id
+    }
+
     fun startSleepTimer(
         durationMs: Long,
         stopAfterCurrentSong: Boolean,
@@ -4712,9 +4718,7 @@ object PlayerState {
                 scope.launch {
                     if (!stopAtEndOfPlaylist) {
                         launch {
-                            combine(snapshotFlow { currentTrack?.id }, player.currentPlaybackResource) { trackId, resource ->
-                                resource?.isLive == true && resource.videoId == trackId
-                            }.first { it }
+                            merge(player.currentSong, player.currentPlaybackResource, castManager.state).first { isLiveForSleepTimer() }
                             setPlaybackPlaying(false)
                             clearSleepTimer()
                         }
@@ -4739,8 +4743,7 @@ object PlayerState {
                     applyGain = ::applySleepTimerGain,
                     finishCurrentSong = finishCurrentSong,
                 )
-                val song = currentTrack ?: player.currentSong.value
-                if (finishCurrentSong && !song.isLiveForSleepTimer(player.currentPlaybackResource.value)) {
+                if (finishCurrentSong && !isLiveForSleepTimer()) {
                     startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut)
                 } else {
                     if (castManager.state.value.isConnected) {
