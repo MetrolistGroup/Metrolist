@@ -35,7 +35,10 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.recoverDesktopCredentials
+import com.metrolist.shared.settings.refreshRecoveredDesktopCredentials
 import com.metrolist.shared.state.restoreDatabaseLikes
+import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -212,8 +215,15 @@ object DesktopBackupRestoreManager {
     fun applyPendingRestore(settings: Settings): Boolean =
         applyPendingRestore(settings) { verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile)) }
 
+    private fun credentialsReadyForRestore(settings: Settings): Boolean {
+        if (!OsUtil.isWindows || !settings.credentialsPending) return true
+        if (recoverDesktopCredentials() == true) refreshRecoveredDesktopCredentials()
+        return !settings.credentialsPending
+    }
+
     internal fun applyPendingRestore(
         settings: Settings,
+        credentialsReady: (Settings) -> Boolean = ::credentialsReadyForRestore,
         verifyRestored: () -> List<SongItem>,
     ): Boolean {
         if (!File(restoreDir, MARKER).exists()) {
@@ -233,6 +243,12 @@ object DesktopBackupRestoreManager {
         val installationStarted =
             installationMarker.exists() || preservedMarker.exists() ||
                 listOf(previousDatabase, previousWal, previousShm, File(databaseFile.path + ".restore-staged")).any(File::exists)
+        // The rollback snapshot and credential removals both need the complete original store.
+        if (!credentialsReady(settings)) {
+            // An interrupted install may already have moved the live database or its sidecars.
+            check(!installationStarted) { "Cannot resume an interrupted restore until Windows credentials are available" }
+            return false
+        }
         val savedSettings =
             try {
                 settingsSnapshot.takeIf(File::exists)?.let { json.decodeFromString(PortableSettings.serializer(), it.readText()) }

@@ -365,7 +365,8 @@ class CredentialPersistenceTest {
     fun windowsRestoresCredentialsAfterDpapiBecomesAvailable() {
         val directory = createTempDirectory("metrolist-windows-recovery").toFile()
         try {
-            val file = File(directory, "secrets.properties").apply { writeText("innerTubeCookie=saved\nvisitorData=original") }
+            val file =
+                File(directory, "secrets.properties").apply { writeText("innerTubeCookie=saved\nvisitorData=original\nlastFmSession=old") }
             var locked = true
             val store =
                 WindowsEncryptedSecretStore(file, encrypt = { it }, decrypt = {
@@ -395,6 +396,12 @@ class CredentialPersistenceTest {
             settings.visitorData = "updated"
             assertEquals("saved", WindowsEncryptedSecretStore(file, { it }, { it }).get("innerTubeCookie"))
             assertNull(backing.recoverSecrets())
+
+            assertEquals("old", settings.lastFmSession)
+            settings.importBackupSettings(PortableSettings(entries = listOf(PortableSetting("innerTubeCookie", SettingType.STRING, "new"))))
+            val restored = WindowsEncryptedSecretStore(file, { it }, { it })
+            assertEquals("new", restored.get("innerTubeCookie"))
+            assertNull(restored.get("lastFmSession"))
             backing.flush()
         } finally {
             directory.deleteRecursively()

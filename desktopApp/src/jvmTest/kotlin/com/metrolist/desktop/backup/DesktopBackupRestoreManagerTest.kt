@@ -144,6 +144,28 @@ class DesktopBackupRestoreManagerTest {
     }
 
     @Test
+    fun lockedCredentialsLeaveRestoreStagedUntilTheOriginalSettingsAreAvailable() {
+        restore.mkdirs()
+        val ready = File(restore, "ready").apply { writeText("1") }
+        val staged = File(restore, BACKUP_SETTINGS_ENTRY)
+        staged.writeText(
+            Json.encodeToString(PortableSettings(entries = listOf(PortableSetting("lastFmSession", SettingType.STRING, "restored")))),
+        )
+        val settings = Settings(PropertiesSettings(Properties()))
+        assertFalse(DesktopBackupRestoreManager.applyPendingRestore(settings, credentialsReady = { false }) { emptyList() })
+        assertTrue(ready.exists())
+        assertTrue(staged.exists())
+        assertFalse(File(restore, "previous-settings.json").exists())
+        assertFalse(File(restore, "installation-started").exists())
+
+        settings.innerTubeCookie = "previous"
+        assertTrue(DesktopBackupRestoreManager.applyPendingRestore(settings) { emptyList() })
+        assertFalse(ready.exists())
+        assertEquals("restored", settings.lastFmSession)
+        assertEquals("", settings.innerTubeCookie)
+    }
+
+    @Test
     fun incompleteSettingsSnapshotCanRecoverBeforeInstallationStarts() {
         restore.mkdirs()
         File(restore, "ready").writeText("1")
