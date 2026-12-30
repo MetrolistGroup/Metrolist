@@ -1352,18 +1352,29 @@ class AudioCacheManager(
                     throw DownloadTransferException(e)
                 }
 
+            val publicStorage = isShared(kind) || isCustom(kind)
+            val artwork =
+                if (publicStorage) {
+                    if (storageLocked) {
+                        downloadedArtwork.exportArtwork(song.thumbnail)
+                    } else {
+                        storageLock.song(song.id) { downloadedArtwork.exportArtwork(song.thumbnail) }
+                    }
+                } else {
+                    null
+                }
             val (sourceFile, storedMimeType) =
                 prepareStoredAudio(
                     tempFile,
                     mimeType,
-                    publicStorage = isShared(kind) || isCustom(kind),
+                    publicStorage = publicStorage,
                     metadata =
                         AudioExportMetadata(
                             song.title,
                             song.artists.joinToString(", ") { it.name },
                             song.album?.name,
                             songId = song.id.takeIf { kind == KIND_DOWNLOAD },
-                            artwork = if (isShared(kind) || isCustom(kind)) downloadedArtwork.exportArtwork(song.thumbnail) else null,
+                            artwork = artwork,
                         ),
                 )
 
