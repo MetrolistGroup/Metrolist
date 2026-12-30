@@ -527,6 +527,14 @@ object SongCacheManager {
         return DirectPlaybackCache.completeResource(songId, audioQuality, sessionFingerprint)
     }
 
+    fun allSessionPreCachedSongIds(
+        audioQuality: AudioQuality? = playbackAudioQuality(),
+        sessionFingerprint: String? = null,
+    ): Set<String> {
+        if (!sessionCachingAllowed()) return emptySet()
+        return DirectPlaybackCache.allCompleteVideoIds(audioQuality, sessionFingerprint)
+    }
+
     suspend fun prefetchPlayback(
         resource: PlaybackResource,
         audioQuality: AudioQuality? = playbackAudioQuality(),

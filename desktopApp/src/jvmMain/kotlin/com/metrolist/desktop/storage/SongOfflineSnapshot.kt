@@ -26,6 +26,7 @@ internal fun desktopSongOfflineAvailability(
     database: MusicDatabase,
     downloads: () -> List<DownloadedFile> = { DownloadManager.downloadedFiles.value },
     cachedIds: () -> Set<String> = { SongCacheManager.cachedSongIds.value },
+    sessionCachedIds: () -> Set<String> = { SongCacheManager.allSessionPreCachedSongIds() },
     downloadPath: (String) -> String? = DownloadManager::getLocalAudioPath,
     cachePath: (String) -> String? = SongCacheManager::getCachedFilePath,
 ): OfflineSongAvailability =
@@ -36,7 +37,7 @@ internal fun desktopSongOfflineAvailability(
             val indexedDownloads = downloads()
             val snapshot = desktopSongOfflineSnapshot(indexedDownloads, cachedIds(), downloadPath, cachePath)
             restoreDownloadedSongs(database, indexedDownloads.filter { it.songId in snapshot.downloadedIds })
-            return snapshot.downloadedIds + snapshot.cachedIds
+            return snapshot.downloadedIds + snapshot.cachedIds + sessionCachedIds()
         }
     }
 
