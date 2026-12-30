@@ -333,7 +333,10 @@ class YouTubeRepository(
 
     class PlaybackTrackingSession internal constructor(
         internal val snapshot: InnerTube.SessionSnapshot,
-    )
+    ) {
+        internal fun canReportTo(current: InnerTube.SessionSnapshot): Boolean =
+            current == snapshot || current.isVisitorPublicationOf(snapshot)
+    }
 
     private val playlistMembership = YouTubePlaylistMembership(nowMs)
     private val playlistEdits =

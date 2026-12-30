@@ -86,7 +86,8 @@ internal class YouTubePlaybackTracking(
         format: Int?,
         playbackSession: PlaybackTrackingSession,
     ): Boolean {
-        if (!isPlaybackReportingEnabled() || !isPlaybackTrackingSessionCurrent(playbackSession)) return false
+        val current = innerTube.sessionSnapshot()
+        if (!isPlaybackReportingEnabled() || !playbackSession.canReportTo(current)) return false
         val playbackUrl = normalizePlaybackStatsUrl(playbackTrackingUrl) ?: return false
         val response =
             innerTube.registerPlaybackWithSession(
@@ -94,7 +95,7 @@ internal class YouTubePlaybackTracking(
                 url = playbackUrl,
                 cpn = clientPlaybackNonce,
                 playlistId = null,
-                requestSession = playbackSession.snapshot,
+                requestSession = current,
                 currentMediaTime = currentMediaTime,
                 final = false,
                 format = format,
@@ -114,7 +115,8 @@ internal class YouTubePlaybackTracking(
         format: Int?,
         playbackSession: PlaybackTrackingSession,
     ): Boolean {
-        if (!isPlaybackReportingEnabled() || !isPlaybackTrackingSessionCurrent(playbackSession)) return false
+        val current = innerTube.sessionSnapshot()
+        if (!isPlaybackReportingEnabled() || !playbackSession.canReportTo(current)) return false
         val watchtimeUrl = normalizePlaybackStatsUrl(watchtimeTrackingUrl) ?: return false
         val response =
             innerTube.registerWatchtimeWithSession(
@@ -127,7 +129,7 @@ internal class YouTubePlaybackTracking(
                 realTime = realTime,
                 final = final,
                 format = format,
-                requestSession = playbackSession.snapshot,
+                requestSession = current,
             )
         if (!response.status.isSuccess()) YtLogger.w("HistorySync", "Watchtime report status=${response.status.value}")
         return response.status.isSuccess()
