@@ -2459,6 +2459,7 @@
     <string name="import_status_fetching_tracks">Chargement des titres : %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">%1$d sur %2$d titres…</string>
     <string name="import_status_search_paused">YouTube Music limite les recherches. %1$d sur %2$d vérifiés, en attente de poursuite…</string>
+    <string name="import_queue_count">%1$d / %2$d</string>
     <string name="import_status_saving_tracks">Sauvegarde dans la bibliothèque : %1$d / %2$d…</string>
     <string name="import_status_completed">Importation terminée</string>
     <plurals name="import_unresolved_songs">
