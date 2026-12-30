@@ -95,6 +95,7 @@ internal fun MobileHistoryScreen(
     ) {
         database.historyChanges().collectLatest { loader.refresh(query, sortMode, sortDirection) }
     }
+    var lastRefresh by remember(database) { mutableIntStateOf(refreshKey) }
     LaunchedEffect(
         database,
         refreshKey,
@@ -105,7 +106,9 @@ internal fun MobileHistoryScreen(
         Settings.shared.pauseListenHistory,
     ) {
         try {
-            database.syncYouTubeHistory()
+            val force = lastRefresh != refreshKey
+            lastRefresh = refreshKey
+            database.syncYouTubeHistory(force)
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

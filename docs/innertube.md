@@ -149,6 +149,8 @@ Video-to-audio lookup prefers YouTube's explicit counterpart and rejects changes
 
 ## History and uploads
 
+History and Statistics fetch YouTube Music history when opened. Automatic reads reuse a successful refresh for five minutes. A manual refresh skips that wait.
+
 Imported history keeps localized absolute date-bucket labels and server row order. Refresh repairs matched remote rows without overwriting measured local timestamps. Date buckets count in daily/total statistics, not hourly charts. Preserve offline labels and cancellation during synchronization.
 
 Uploads require authenticated identity propagation through browse and playback. Local parser fixtures cannot establish live account response shapes or immediate upload visibility. Upload tests mutate the account; run them only with explicit authorization.

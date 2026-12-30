@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.desktop.history.HistoryEntry
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.db.HistorySyncOutcome
 import com.metrolist.shared.model.HistoryEntryUi
 import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SortDirection
@@ -34,7 +35,7 @@ class HistoryScreenState(
         Boolean,
     ) -> Unit = { ids, remote -> HistoryRepository.deleteHistoryEntries(ids, remote) },
     private val historyChanged: () -> Unit = { PlayerState.refreshHistory() },
-    private val syncHistory: suspend () -> Boolean = { HistoryRepository.syncFromYouTubeHistory() },
+    private val syncHistory: suspend (Boolean) -> HistorySyncOutcome = HistoryRepository::refreshFromYouTubeHistory,
 ) {
     var entries by mutableStateOf(emptyList<HistoryEntry>())
     var uiEntries by mutableStateOf(emptyList<HistoryEntryUi>())
@@ -63,7 +64,11 @@ class HistoryScreenState(
     var selectedHasRemoteEntries by mutableStateOf(false)
         private set
 
-    fun loadHistory(scope: CoroutineScope): Job {
+    fun loadHistory(
+        scope: CoroutineScope,
+        forceSync: Boolean,
+        onSyncComplete: () -> Unit,
+    ) {
         val query = debouncedQuery
         val mode = sortMode
         val direction = sortDirection
@@ -92,7 +97,10 @@ class HistoryScreenState(
                 }
                 val synced =
                     try {
-                        if (!withContext(Dispatchers.IO) { syncHistory() }) return@launch
+                        val outcome = withContext(Dispatchers.IO) { syncHistory(forceSync) }
+                        if (outcome == HistorySyncOutcome.FAILED) return@launch
+                        onSyncComplete()
+                        if (outcome != HistorySyncOutcome.UPDATED) return@launch
                         withContext(Dispatchers.IO) { readPage(pageSize, 0, query, mode, direction) }
                     } catch (e: CancellationException) {
                         throw e
@@ -104,7 +112,6 @@ class HistoryScreenState(
                 hasMore = !loadFailed && synced.size == pageSize
                 reconcileSelection(query)
             }
-        return requireNotNull(loadJob)
     }
 
     fun deleteEntry(

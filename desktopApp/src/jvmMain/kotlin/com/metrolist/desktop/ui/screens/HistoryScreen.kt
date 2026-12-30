@@ -48,6 +48,7 @@ fun HistoryScreen() {
         delay(300.milliseconds)
         state.debouncedQuery = state.query
     }
+    var lastRefresh by remember { mutableStateOf(state.refreshKey to LayoutUtils.contentRefreshKey) }
     LaunchedEffect(
         state.refreshKey,
         LayoutUtils.contentRefreshKey,
@@ -59,7 +60,10 @@ fun HistoryScreen() {
         Settings.shared.innerTubeAuthUser,
         Settings.shared.ytmSync,
         Settings.shared.pauseListenHistory,
-    ) { state.loadHistory(scope) }
+    ) {
+        val refresh = state.refreshKey to LayoutUtils.contentRefreshKey
+        state.loadHistory(scope, forceSync = refresh != lastRefresh) { lastRefresh = refresh }
+    }
 
     LaunchedEffect(state.entries) { state.preparePresentation() }
     LaunchedEffect(state.selectedIds, state.entries) { state.prepareSelection() }

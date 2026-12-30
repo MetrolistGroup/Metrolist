@@ -212,9 +212,11 @@ class PlayHistoryRepository(
         database.updateHistoryEntry(id, title, artists, album)
     }
 
-    suspend fun syncFromYouTubeHistory() = withContext(Dispatchers.IO) { database.syncYouTubeHistory(::parseRemoteDate) }
+    suspend fun syncFromYouTubeHistory(force: Boolean) =
+        withContext(Dispatchers.IO) { database.syncYouTubeHistory(force, ::parseRemoteDate) }
 
-    suspend fun refreshFromYouTubeHistory() = withContext(Dispatchers.IO) { database.refreshYouTubeHistory(::parseRemoteDate) }
+    suspend fun refreshFromYouTubeHistory(force: Boolean) =
+        withContext(Dispatchers.IO) { database.refreshYouTubeHistory(force, ::parseRemoteDate) }
 
     private fun parseRemoteDate(
         playedText: String,

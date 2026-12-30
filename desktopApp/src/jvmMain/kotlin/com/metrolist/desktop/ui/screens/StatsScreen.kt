@@ -33,6 +33,7 @@ import com.metrolist.shared.db.HistoryArtistStatistic
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.isPlayable
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.statistics_load_failed
@@ -42,7 +43,6 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -62,8 +62,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -100,9 +98,10 @@ fun StatsScreen() {
     val artistIds = remember { mutableStateMapOf<String, String>() }
     var artistFallbacks by remember { mutableStateOf<Map<String, String?>>(emptyMap()) }
     var showWrapped by rememberSaveable { mutableStateOf(false) }
+    val database = koinInject<MusicDatabase>()
     if (showWrapped) {
         WrappedScreen(
-            database = koinInject<MusicDatabase>(),
+            database = database,
             playbackController = LocalPlaybackController.current,
             onBack = { showWrapped = false },
             onExport = { saveImage(it, exportLabel, "metrolist-wrapped.png") },
@@ -113,7 +112,23 @@ fun StatsScreen() {
         return
     }
 
-    LaunchedEffect(period, mode, dateRange, refreshKey, LayoutUtils.contentRefreshKey) {
+    val refresh = refreshKey to LayoutUtils.contentRefreshKey
+    val initialRefresh = remember { refresh }
+    val force = refresh != initialRefresh
+    var refreshingHistory by remember(refresh) { mutableStateOf(force) }
+    LaunchedEffect(refresh) {
+        try {
+            withContext(Dispatchers.IO) { HistoryRepository.refreshFromYouTubeHistory(force) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Keep the local statistics available when YouTube is unreachable.
+        } finally {
+            refreshingHistory = false
+        }
+    }
+
+    LaunchedEffect(period, mode, dateRange, refresh, LastFmHistoryCache.connectedUser) {
         isLoading = true
         loadFailed = false
         artistLookupGeneration++
@@ -121,8 +136,6 @@ fun StatsScreen() {
         artistIds.clear()
         var refreshArtistLookups = false
         try {
-            val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
-
             fun show(snapshot: HistoryStatisticsSnapshot) {
                 val songs = snapshot.songs
                 val artists = snapshot.artists
@@ -147,15 +160,18 @@ fun StatsScreen() {
                 artistLookupGeneration++
             }
 
-            // Keep filtering local history while Last.fm loads the selected period.
-            val lastFm =
-                flow {
-                    emit(emptyList<LastFmListen>())
-                    val listens = LastFmHistoryCache.listens(sinceMs, untilMs)
-                    if (listens.isNotEmpty()) emit(listens)
-                }
-            combine(lastFm, BlockedContent.version) { listens, _ -> listens }.collectLatest { listens ->
-                show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, listens) })
+            var listens = emptyList<LastFmListen>()
+            database.historyChanges(includeSongMetadata = false).collectLatest {
+                val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
+
+                suspend fun snapshot(lastFm: List<LastFmListen>) =
+                    withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, lastFm) }
+
+                // Show local changes with the previous scrobbles while Last.fm catches up.
+                val cached = withContext(Dispatchers.Default) { listens.filter { it.timestampMs in sinceMs..untilMs } }
+                show(snapshot(cached))
+                listens = LastFmHistoryCache.listens(sinceMs, untilMs)
+                if (listens != cached) show(snapshot(listens))
             }
         } catch (error: CancellationException) {
             throw error
@@ -246,7 +262,7 @@ fun StatsScreen() {
                             circularArtwork = true,
                         )
                     },
-                isLoading = isLoading,
+                isLoading = isLoading || refreshingHistory,
                 hasLoaded = hasLoaded,
                 errorMessage = if (loadFailed) stringResource(Res.string.statistics_load_failed) else null,
             ),

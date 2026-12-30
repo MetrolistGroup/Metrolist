@@ -56,10 +56,10 @@ import com.metrolist.shared.db.loadCachedAlbum
 import com.metrolist.shared.db.loadOfflineAlbum
 import com.metrolist.shared.db.loadOfflineArtist
 import com.metrolist.shared.db.loadOfflinePlaylist
+import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.removeUnavailableRemotePlaylist
 import com.metrolist.shared.db.searchOfflineMedia
 import com.metrolist.shared.db.storeAlbumPage
-import com.metrolist.shared.db.syncYouTubeHistory
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
@@ -2332,7 +2332,7 @@ class YouTubeRepository(
             },
             {
                 val database = databaseProvider()
-                if (database != null) database.syncYouTubeHistory(this) else getHistoryResult()
+                if (database != null) database.refreshYouTubeHistory(this, force = true) else getHistoryResult()
             },
         )
 

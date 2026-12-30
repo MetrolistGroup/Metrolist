@@ -401,11 +401,14 @@ fun WrappedScreen(
             }
         }
     }
+    var lastRefresh by remember(database) { mutableIntStateOf(refreshKey) }
     LaunchedEffect(database, range, refreshKey) {
         syncPending = true
         syncFailed = false
         try {
-            val outcome = withTimeout(30_000) { database.refreshYouTubeHistory() }
+            val force = lastRefresh != refreshKey
+            lastRefresh = refreshKey
+            val outcome = withTimeout(30_000) { database.refreshYouTubeHistory(force) }
             syncFailed = outcome == HistorySyncOutcome.FAILED
             if (outcome == HistorySyncOutcome.UPDATED) syncRevision++
         } catch (_: TimeoutCancellationException) {

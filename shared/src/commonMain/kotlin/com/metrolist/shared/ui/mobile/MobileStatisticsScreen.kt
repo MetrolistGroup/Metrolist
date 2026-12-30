@@ -24,6 +24,7 @@ import com.metrolist.shared.db.isPlayable
 import com.metrolist.shared.db.mobileHistoryStatisticsSnapshot
 import com.metrolist.shared.db.rankedByListeningTime
 import com.metrolist.shared.db.statisticsSongs
+import com.metrolist.shared.db.syncYouTubeHistory
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.statistics_load_failed
@@ -70,7 +71,16 @@ internal fun MobileStatisticsScreen(
     var snapshot by remember(database) { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
     var isLoading by remember(database) { mutableStateOf(true) }
     var loadFailed by remember(database) { mutableStateOf(false) }
-    LaunchedEffect(database, period, mode, dateRange, refreshKey) {
+    LaunchedEffect(database, refreshKey) {
+        try {
+            database.syncYouTubeHistory(force = refreshKey != 0)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Keep the local statistics available when YouTube is unreachable.
+        }
+    }
+    LaunchedEffect(database, period, mode, dateRange, refreshKey, LastFmHistoryCache.connectedUser) {
         database.historyChanges().collectLatest {
             isLoading = true
             loadFailed = false

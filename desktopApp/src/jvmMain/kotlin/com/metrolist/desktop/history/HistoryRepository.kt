@@ -3,6 +3,7 @@ package com.metrolist.desktop.history
 import com.metrolist.shared.api.lastfm.LastFmListen
 import com.metrolist.shared.db.HistoryCursor
 import com.metrolist.shared.db.HistoryStatGroup
+import com.metrolist.shared.db.HistorySyncOutcome
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.StoredHistoryRow
@@ -15,8 +16,8 @@ import com.metrolist.shared.db.localUtcOffsetMinutes
 import com.metrolist.shared.db.parseHistoryDate
 import com.metrolist.shared.db.recentVisibleHistory
 import com.metrolist.shared.db.recordHistoryPlay
+import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.statisticsSongs
-import com.metrolist.shared.db.syncYouTubeHistory
 import com.metrolist.shared.db.updateHistoryEntry
 import com.metrolist.shared.db.visibleHistoryIds
 import com.metrolist.shared.db.visibleHistoryPage
@@ -307,9 +308,11 @@ object HistoryRepository {
         )
     }
 
-    suspend fun syncFromYouTubeHistory(): Boolean {
+    suspend fun syncFromYouTubeHistory(): Boolean = refreshFromYouTubeHistory(force = false) == HistorySyncOutcome.UPDATED
+
+    suspend fun refreshFromYouTubeHistory(force: Boolean): HistorySyncOutcome {
         initialize()
-        return database.syncYouTubeHistory { text, now, language ->
+        return database.refreshYouTubeHistory(force) { text, now, language ->
             parseHistoryDate(text, now, Locale.forLanguageTag(language))
         }
     }
