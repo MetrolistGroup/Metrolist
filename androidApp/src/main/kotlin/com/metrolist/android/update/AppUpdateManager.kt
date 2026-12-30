@@ -38,12 +38,13 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -440,13 +441,14 @@ object AppUpdateManager {
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
+                val stopCancelWatcher = AtomicBoolean(false)
                 coroutineScope {
                     val cancelJob =
                         launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
                             try {
                                 awaitCancellation()
                             } finally {
-                                call.cancel()
+                                if (!stopCancelWatcher.get()) call.cancel()
                             }
                         }
                     try {
@@ -481,6 +483,7 @@ object AppUpdateManager {
                             }
                         }
                     } finally {
+                        stopCancelWatcher.set(true)
                         cancelJob.cancel()
                     }
                 }
@@ -505,6 +508,10 @@ object AppUpdateManager {
                 throw e
             } catch (_: Throwable) {
                 partial.delete()
+                if (!currentCoroutineContext().isActive) {
+                    mutableState.value = AppUpdateState.Available(release)
+                    currentCoroutineContext().ensureActive()
+                }
                 mutableState.value =
                     if (activeDownload?.isCanceled() == true) {
                         AppUpdateState.Available(release)
