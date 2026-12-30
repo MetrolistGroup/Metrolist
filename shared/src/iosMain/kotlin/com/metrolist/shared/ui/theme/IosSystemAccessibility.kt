@@ -49,7 +49,9 @@ internal fun IosSystemAccessibilityEffect() {
     }
     // Compose for iOS creates the window's duration scale itself and has no public way to replace it.
     val composeScale = rememberCoroutineScope().coroutineContext[MotionDurationScale] as? MotionDurationScaleImpl
-    // Compose resets its scale when Reduce Motion changes. Reading the scale here runs this again after every system change.
     val scale = Settings.shared.motionScale
-    SideEffect { composeScale?.scaleFactor = scale }
+    // Observe Compose's own resets when Reduce Motion changes, even when the app setting stays Off.
+    if (composeScale != null && composeScale.scaleFactor != scale) {
+        SideEffect { composeScale.scaleFactor = scale }
+    }
 }
