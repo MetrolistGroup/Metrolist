@@ -846,7 +846,7 @@ internal fun queueActions(
 }
 
 @Composable
-internal fun pinAction(
+fun pinAction(
     isPinned: Boolean,
     onDismiss: () -> Unit,
     onTogglePin: (() -> Unit)?,

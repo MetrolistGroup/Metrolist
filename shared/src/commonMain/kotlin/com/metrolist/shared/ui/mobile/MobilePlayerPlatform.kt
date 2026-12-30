@@ -56,6 +56,7 @@ import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
+import com.metrolist.shared.ui.menu.rememberSpeedDialToggle
 import com.metrolist.shared.ui.menu.songMediaMenuModel
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
@@ -173,6 +174,7 @@ internal class MobilePlayerPlatform(
         val uiState by viewModel.uiState.collectAsState()
         val song = uiState.currentSong?.toSongItem() ?: return onDismiss()
         val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
+        val speedDialToggle = rememberSpeedDialToggle(song, database)
         val isDownloaded = song.id in downloadedSongIds()
         val playerSession = LocalPlayerSession.current
         val isGuest = isListenTogetherGuest()
@@ -301,6 +303,8 @@ internal class MobilePlayerPlatform(
                         },
                     onStartRadio = { viewModel.startRadio(song) },
                     onAddToPlaylist = { onAddToPlaylist(listOf(song)) },
+                    isPinned = speedDialToggle.isPinned,
+                    onTogglePin = speedDialToggle.toggle,
                     downloadState = downloadState(isDownloaded),
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownloadSongs(listOf(song)) },
                     onGoToArtist = onNavigateToArtist,
