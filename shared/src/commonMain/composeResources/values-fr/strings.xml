@@ -61,6 +61,9 @@
     <string name="other_versions">Autres versions</string>
     <!-- Playlist -->
     <string name="liked_songs">Titres favoris</string>
+    <string name="import_opus_downloads">Importer les téléchargements d'Opus</string>
+    <string name="import_opus_downloads_desc">Copiez les fichiers .opus Metrolist sélectionnés dans votre dossier « Téléchargements ». Les fichiers d'origine restent à leur emplacement d'origine.</string>
+    <string name="import_opus_downloads_result">%1$d fichiers sur %2$d ont été importés. Les fichiers déjà téléchargés restent en place.</string>
     <string name="downloaded_songs">Titres téléchargés</string>
     <!-- Button -->
     <string name="retry">Réessayer</string>
@@ -629,7 +632,7 @@
     <string name="blocked_songs_desc">Restaurez les titres que vous avez masqués</string>
     <string name="blocked_songs_empty">Aucun titre masqué</string>
     <string name="content_undo_hint">Vous pouvez annuler cette action dans %1$s.</string>
-    <string name="content_undo_path">%1$s > %2$s > %3$s</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="blocked_artists">Artistes bloqué·e·s</string>
     <string name="blocked_artists_desc">Artistes masqué·e·s des files d'attente, des recommandations et des statistiques</string>
     <string name="blocked_artists_empty">Aucun·e artiste bloqué·e</string>
@@ -729,6 +732,15 @@
     <string name="metrolist_merge_desc">Importez vos favoris, vos playlists, les artistes que vous suivez, vos albums enregistrés et votre historique d'écoute depuis un autre appareil. Votre bibliothèque et vos paramètres actuels sont conservés.</string>
     <string name="foreign_import_title">Importer depuis une autre application</string>
     <string name="foreign_import_desc">Importer vos titres favoris, playlists et historique d'écoute depuis une sauvegarde InnerTune, OuterTune, ViMusiv, RiMusic, Kreate, SimpMusic ou Prism. Votre bibliothèque actuelle est conservée.</string>
+    <string name="recover_artists_title">Récupérer les modifications apportées par l'artiste</string>
+    <string name="recover_artists_desc">Sélectionnez une sauvegarde originale Metrolist 13.7 de ce compte pour vérifier les modifications apportées aux artistes. Les titres dont le titre ou l'artiste a été personnalisé restent inchangés.</string>
+    <string name="recover_artists_review">Sélectionnez les modifications à appliquer. Ignorez celles que vous avez réinitialisées intentionnellement.</string>
+    <string name="recover_artists_comparison">Actuel : %1$s\nSauvegarde : %2$s</string>
+    <string name="recover_artists_apply">Appliquer (%1$d)</string>
+    <string name="recover_artists_result">%1$d modifications d'artiste sur %2$d ont été appliquées. Les morceaux ayant subi des modifications lors de la révision ont été ignorés.</string>
+    <string name="recover_artists_empty">Aucune modification d'artiste correspondante à récupérer</string>
+    <string name="recover_artists_account">Connectez-vous au même compte YouTube et à la même chaîne que ceux que vous avez utilisés pour cette sauvegarde.</string>
+    <string name="recover_artists_failed">Impossible de restaurer les modifications apportées par l'artiste. Choisissez une sauvegarde originale de Metrolist 13.7.</string>
     <string name="legacy_recovery_export_title">Exporter votre ancienne bibliothèque</string>
     <string name="legacy_recovery_export_desc">Enregistrez la bibliothèque qui n'a pas pu être migrée depuis la version 13 sous forme de fichier de sauvegarde. Restaurez ce fichier pour relancer la migration.</string>
     <string name="legacy_recovery_export_success">Ancienne bibliothèque exportée</string>
@@ -1768,7 +1780,26 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">Lire %1$s</string>
+    <string name="widget_mini_player_description">Le mini-lecteur de l'application avec ses boutons de lecture</string>
     <string name="widget_turntable">Tourne-disque</string>
+    <string name="settings_widgets">Widgets</string>
+    <string name="settings_widgets_description">Choisissez les boutons et les détails de vos widgets sur votre écran d'accueil</string>
+    <string name="widget_settings_buttons">Boutons</string>
+    <string name="widget_settings_buttons_description">Faites glisser pour réorganiser. Associez un bouton à celui qui le précède pour partager un arrière-plan.</string>
+    <string name="widget_settings_corners_description">Faites glisser pour réorganiser. Chaque groupe occupe un coin, et jusqu'à deux boutons liés se partagent cet espace.</string>
+    <string name="widget_settings_content">Contenu</string>
+    <string name="widget_settings_link">Regrouper %1$s avec le bouton qui le précède</string>
+    <string name="widget_content_progress">Barre de progression</string>
+    <string name="widget_content_times">Temps écoulé et total</string>
+    <string name="widget_settings_reset">Rétablir les valeurs par défaut</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">Sur votre écran d'accueil</string>
+    <string name="widget_size_small">Petit</string>
+    <string name="widget_size_medium">Moyen</string>
+    <string name="widget_size_large">Grand</string>
+    <string name="widget_preview_description">Aperçu du widget %1$s</string>
+    <string name="widget_shuffle_enable">Activer la lecture aléatoire</string>
+    <string name="widget_shuffle_disable">Désactiver la lecture aléatoire</string>
     <string name="widget_recognizer_name">Reconnaissance musicale</string>
     <string name="widget_recognizer_description">Identifiez les titres diffusés autour de vous depuis l'écran d’accueil</string>
     <string name="widget_recognizer_tap_to_search">Appuyez pour identifier un titre</string>
@@ -1863,6 +1894,8 @@
     <!-- Upload songs -->
     <string name="uploading">Importation…</string>
     <string name="upload_failed">Échec de l'importation</string>
+    <string name="upload_progress">%1$d sur %2$d ont été téléchargés</string>
+    <string name="upload_failures">%1$d a échoué. %2$s</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Réglez les paramètres de confidentialité et les permissions de l'application avant votre première écoute.</string>
     <string name="onboarding_welcome_privacy_description">Définissez vos préférences de confidentialité avant votre première écoute.</string>
@@ -2987,6 +3020,7 @@
     <string name="mini_player_shape_motion">Rotation du biscuit pendant la lecture</string>
     <string name="mini_player_progress_overlay">Barre de progression circulaire</string>
     <string name="mini_player_artwork_playback">Appuyer sur la pochette pour mettre en pause</string>
+    <string name="mini_player_content_blur">Flouter le contenu derrière le lecteur</string>
     <string name="statistics_continuous_mode">Glissant</string>
     <string name="statistics_calendar_mode">Calendaire</string>
     <string name="lyrics_provider_user">Utilisateur</string>
@@ -3039,6 +3073,9 @@
     <string name="settings_palette_style_summary">Choisissez la combinaison de couleurs utilisée pour le thème</string>
     <string name="settings_library_density_summary">Nombre de colonnes de la grille de la bibliothèque</string>
     <string name="settings_library_grid_columns">Colonnes de la grille de la bibliothèque</string>
+    <string name="accessibility_text_size_percent">%1$d%2$s</string>
+    <string name="accessibility_animations_off">Désactivé</string>
+    <string name="accessibility_disable_blur">Désactiver le flou</string>
     <string name="settings_interface_density_summary">Taille du texte, des icônes et des boutons dans toute l'application</string>
     <string name="settings_initial_tab_summary">Choisissez l'onglet qui s'ouvre au démarrage de l'application</string>
     <string name="settings_bottom_navigation_summary">Gardez la navigation en bas sur les écrans larges</string>
