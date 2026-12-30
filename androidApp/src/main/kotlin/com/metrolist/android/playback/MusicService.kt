@@ -3424,7 +3424,11 @@ class MusicService :
                         widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
                         widgetPlaybackRequested(player.wantsPlaybackState, castManager.state),
                     ) { (song, liked), requested -> Triple(song, liked, requested) },
-                    combine(player.queueSnapshots, _shuffleModeEnabled) { _, _ -> },
+                    combine(
+                        player.queueSnapshots,
+                        _shuffleModeEnabled,
+                        widgetManager.previewCount.map { it > 0 }.distinctUntilChanged(),
+                    ) { _, _, _ -> },
                     _repeatMode,
                     AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
                     combine(

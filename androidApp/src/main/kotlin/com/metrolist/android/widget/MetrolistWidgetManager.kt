@@ -275,12 +275,14 @@ class MetrolistWidgetManager(
             InstalledWidgetCache.hasPlaybackWidgets
                 ?: withContext(Dispatchers.IO) { hasInstalledPlaybackWidgets() }
         if (!hasPlayback) {
-            publishedPlayback = null
             progressDemand.value = false
             if (hasActivePreviews()) {
                 lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
                 lastControls = controls.copy(isLiked = isLiked)
+                publishedPlayback = songId to playbackInstanceId
                 mutableRevision.value++
+            } else {
+                publishedPlayback = null
             }
             return
         }
