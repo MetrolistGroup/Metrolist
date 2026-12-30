@@ -49,8 +49,7 @@ fun parseExternalMusicLink(text: String): ExternalMusicLink? {
 // Markdown or angle-bracket delimiter is, as in <https://spotify.link/AbC123.>.
 private fun cleanLinkWord(word: String): String {
     if ("](" in word) {
-        val target = word.substringAfter("](")
-        val destination = if (')' in target) target.substringBeforeLast(')') else target
+        val destination = markdownDestination(word.substringAfter("]("))
         // A Markdown destination may itself be angle-delimited, as in [text](<url>).
         return if (destination.length >= 2 && destination.startsWith('<') && destination.endsWith('>')) {
             destination.substring(1, destination.lastIndex)
@@ -62,6 +61,26 @@ private fun cleanLinkWord(word: String): String {
         return word.substring(word.indexOf('<') + 1, word.lastIndexOf('>')).trim('<', '>')
     }
     return word.trim('"', '\'', '<', '>', '(', ')', ',', '.', ';', ':', '!', '?', '[', ']', '{', '}', '“', '”', '‘', '’')
+}
+
+// The destination ends at the parenthesis that matches the Markdown opening one, so a
+// sentence parenthesis after the link stays out and balanced pairs inside the URL stay in.
+private fun markdownDestination(target: String): String {
+    if (target.startsWith('<')) {
+        val end = target.indexOf('>')
+        if (end >= 0) return target.substring(0, end + 1)
+    }
+    var depth = 1
+    var index = 0
+    while (index < target.length) {
+        when (target[index]) {
+            '\\' -> index++
+            '(' -> depth++
+            ')' -> if (--depth == 0) return target.substring(0, index)
+        }
+        index++
+    }
+    return if (')' in target) target.substringBeforeLast(')') else target
 }
 
 private fun parseLink(word: String): ExternalMusicLink? {
