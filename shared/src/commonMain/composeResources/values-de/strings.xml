@@ -2948,7 +2948,6 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="mini_player_shape_motion">Rotiere die Keksform beim Spielen</string>
     <string name="mini_player_progress_overlay">Cover Fortschrittskreis</string>
     <string name="mini_player_artwork_playback">Cover zum Spielen und Pausieren antippen</string>
-    <string name="mini_player_play_pause_button">Wiedergabe-/Pause-Schaltfläche</string>
     <string name="statistics_continuous_mode">Fortlaufend</string>
     <string name="statistics_calendar_mode">Kalender</string>
     <string name="lyrics_provider_user">Benutzer</string>
@@ -3007,7 +3006,6 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="settings_app_layout_summary">Wähle die Verteilung von Inhalt und Player im Fenster</string>
     <string name="settings_swipe_sensitivity_summary">Passe an, wie leicht Wischen den Song wechselt</string>
     <string name="settings_player_control_summary">Zeige dieses Bedienelement im erweiterten Player</string>
-    <string name="settings_mini_player_control_summary">Zeige dieses Bedienelement im Mini-Player</string>
     <string name="settings_mini_player_progress_summary">Zeige den Wiedergabefortschritt um das Cover des Mini-Players</string>
     <string name="settings_normalization_summary">Gleiche die Lautstärke zwischen Songs an, um große Unterschiede zu vermeiden</string>
     <string name="settings_loudness_target_summary">Lege die Ziellautstärke bei aktivierter Audionormalisierung fest</string>
