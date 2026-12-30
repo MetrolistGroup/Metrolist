@@ -193,6 +193,8 @@ suspend fun removeSongFromStoredPlaylist(
         }
         if (entity != null) check(entity.isEditable)
         check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
+        // Set once YouTube has removed a copy, so screens refresh even when removing the other copies fails.
+        var removed = false
         try {
             val queuedItemId = song.playlistSetVideoId?.takeIf { song.sourcePlaylistId?.removePrefix("VL") == remoteId }
             var usedQueuedItemId = false
@@ -208,8 +210,10 @@ suspend fun removeSongFromStoredPlaylist(
                 removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
                     loadRemoteOccurrences(repository, remoteId, song.id)
                 }.getOrThrow()
+                removed = true
             } else {
                 result.getOrThrow()
+                removed = true
                 // The queue item names only its own copy, so other copies are read and removed as without it.
                 if (usedQueuedItemId) {
                     try {
@@ -226,8 +230,8 @@ suspend fun removeSongFromStoredPlaylist(
             }
         } finally {
             repository.invalidatePlaylistMembership(remoteId)
+            if (removed) PlaylistChanges.notifyChanged(remoteId)
         }
-        PlaylistChanges.notifyChanged(remoteId)
     }
 
 private class RemoteOccurrences(

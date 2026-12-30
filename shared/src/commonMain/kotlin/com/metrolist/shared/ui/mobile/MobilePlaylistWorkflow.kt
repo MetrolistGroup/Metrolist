@@ -63,6 +63,9 @@ internal class MobilePlaylistWorkflow(
     var failedIds by mutableStateOf<Set<String>>(emptySet())
         private set
 
+    // An addition that failed, so clearing removal errors leaves its message.
+    private var additionFailed = false
+
     fun select(song: SongItem) = select(listOf(song))
 
     fun select(songs: List<SongItem>) {
@@ -75,6 +78,7 @@ internal class MobilePlaylistWorkflow(
         containing = emptyList()
         missing = emptySet()
         failedIds = emptySet()
+        additionFailed = false
         failed = false
     }
 
@@ -113,8 +117,13 @@ internal class MobilePlaylistWorkflow(
         removable =
             removable.filterNot { it.id in missingIds } +
             playlists.filter { it.isEditable && (it.isLocal || it.browseId == null || remoteEditable) && it.id !in known }
-        // An uncheck of a playlist without the song has nothing to remove.
+        // An uncheck of a playlist without the song has nothing to remove, so its removal error goes too.
         deselectedIds = deselectedIds - missingIds
+        if (failedIds.any { it in missingIds }) {
+            failedIds = failedIds - missingIds
+            // The create dialog's error belongs to the creation.
+            if (failedIds.isEmpty() && !creating && !additionFailed) failed = false
+        }
         val ids = removableIds
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids }
     }
@@ -192,6 +201,7 @@ internal class MobilePlaylistWorkflow(
 
     private suspend fun finishSelected(applyRemovals: Boolean) {
         if (applyRemovals) failedIds = emptySet()
+        additionFailed = false
         failed = failedIds.isNotEmpty()
         try {
             val destinations = selectedPlaylists.map { PlaylistDestination(it.id, it.name, it.isLocal || it.browseId == null) }
@@ -204,8 +214,10 @@ internal class MobilePlaylistWorkflow(
             }
         } catch (error: CancellationException) {
             currentCoroutineContext().ensureActive()
+            additionFailed = true
             failed = true
         } catch (_: Exception) {
+            additionFailed = true
             failed = true
         }
     }

@@ -156,6 +156,14 @@ internal class DesktopPlaybackLibrary(
         userPlaylistMembershipMissing = emptySet()
 
         fun isCurrent() = generation == playlistRequestGeneration && showAddToPlaylistSongs == songs
+
+        // A song played from a YouTube Music playlist is in it, so that row shows checked before YouTube answers.
+        val sourceId = songs.singleOrNull()?.sourcePlaylistId?.removePrefix("VL")
+
+        fun knownIn(rows: List<PlaylistItem>) =
+            rows
+                .map { it.id.removePrefix("VL") }
+                .filterTo(mutableSetOf()) { it == sourceId && !it.startsWith("LP") }
         fetchUserPlaylistsJob =
             scope.launch {
                 try {
@@ -164,6 +172,7 @@ internal class DesktopPlaybackLibrary(
                             loadPlaylists(signedIn) { local ->
                                 if (isCurrent()) {
                                     userPlaylists = local
+                                    userPlaylistMembership = knownIn(local)
                                     isUserPlaylistsLoading = false
                                 }
                             }
@@ -171,12 +180,7 @@ internal class DesktopPlaybackLibrary(
                     if (!isCurrent()) return@launch
                     userPlaylists = playlists.distinctPlaylistItems()
                     isUserPlaylistsLoading = false
-                    // A song played from a YouTube Music playlist is in it, so that row shows checked before YouTube answers.
-                    val sourceId = songs.singleOrNull()?.sourcePlaylistId?.removePrefix("VL")
-                    val knownIds =
-                        userPlaylists
-                            .map { it.id.removePrefix("VL") }
-                            .filterTo(mutableSetOf()) { it == sourceId && !it.startsWith("LP") }
+                    val knownIds = knownIn(userPlaylists)
                     userPlaylistMembership = knownIds
                     val permits = Semaphore(4)
                     val selectedIds = songs.mapTo(mutableSetOf(), SongItem::id)
@@ -217,8 +221,9 @@ internal class DesktopPlaybackLibrary(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
+                    // The rows already shown keep the source playlist checked when the online list fails.
                     if (isCurrent()) {
-                        userPlaylistMembership = emptySet()
+                        userPlaylistMembership = knownIn(userPlaylists) - userPlaylistMembershipMissing
                     }
                 } finally {
                     if (isCurrent()) isUserPlaylistsLoading = false
