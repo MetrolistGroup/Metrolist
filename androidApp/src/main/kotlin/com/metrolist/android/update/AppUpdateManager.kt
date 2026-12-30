@@ -289,8 +289,11 @@ object AppUpdateManager {
                     }
 
                     is AppUpdateState.Downloaded -> {
-                        if (!active.file.isFile) mutableState.value = AppUpdateState.Available(active.release)
-                        return@withLock active.release
+                        if (!active.file.isFile) {
+                            mutableState.value = AppUpdateState.Available(active.release)
+                        } else if (preserveInstallError || active.installError == null) {
+                            return@withLock active.release
+                        }
                     }
 
                     is AppUpdateState.Error -> {
@@ -726,11 +729,20 @@ object AppUpdateManager {
         val current = mutableState.value as? AppUpdateState.Downloaded
         if (current != null) {
             if (!success) stopAutoInstallAfterFailure(current.release)
+            val installError =
+                if (success) {
+                    null
+                } else {
+                    resolvedMessage
+                        ?: context?.getString(
+                            if (crashRecovery) R.string.crash_updates_installer_failed else R.string.updates_installer_failed,
+                        )
+                }
             mutableState.value =
                 if (success) {
                     current.copy(installing = false)
-                } else if (current.file.isFile) {
-                    current.copy(installing = false, installError = resolvedMessage)
+                } else if (current.file.isFile && installError != null) {
+                    current.copy(installing = false, installError = installError)
                 } else {
                     AppUpdateState.Error(
                         UpdateFailure.INSTALL,
