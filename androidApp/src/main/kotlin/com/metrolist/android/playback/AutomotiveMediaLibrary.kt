@@ -457,6 +457,7 @@ internal class AutomotiveMediaLibrary(
     private class SearchResults(
         val query: String,
         val ranking: AutomotiveSearchRanking,
+        val generation: Long?,
         val builtAtMs: Long,
         val complete: Boolean,
     )
@@ -956,7 +957,8 @@ internal class AutomotiveMediaLibrary(
         return session.lock.withLock {
             session.shown?.takeUnless { refresh }?.let { return@withLock it }
             val connected = isNetworkConnected()
-            val previous = session.online.takeIf { connected }
+            val generation = synchronized(searchCacheLock) { searchGeneration }
+            val previous = session.online?.takeIf { connected && it.generation == generation }
             val fresh = previous?.takeIf { it.complete && nowMs() - it.builtAtMs in 0 until SEARCH_RESULTS_TTL_MS }
             val results =
                 fresh ?: buildSearchResults(trimmed, connected).let { built ->
@@ -1016,6 +1018,7 @@ internal class AutomotiveMediaLibrary(
             SearchResults(
                 query = query,
                 ranking = ranking,
+                generation = candidates?.generation,
                 builtAtMs = nowMs(),
                 complete =
                     !connected ||
