@@ -316,16 +316,18 @@ class DisplayProfilesTest {
             val settings =
                 Settings(MapSettings()).apply {
                     themeMode = ThemeMode.DARK
-                    appFont = FontOption.SYSTEM
+                    appFont = FontOption.GOOGLE_SANS
                     androidActiveFontId = "missing_font"
                 }
             val saved = assertNotNull(DisplayProfiles.saveCurrent("Missing Font", settings))
 
+            settings.appFont = FontOption.SYSTEM
             settings.androidActiveFontId = "roboto"
             DisplayProfiles.androidFontRestoreHandler = { _, _ -> false }
 
             val result = DisplayProfiles.apply(saved, settings)
             assertEquals("missing_font", result.unavailableAndroidFontId)
+            assertEquals(FontOption.SYSTEM, settings.appFont)
             assertEquals("roboto", settings.androidActiveFontId)
             assertFalse(DisplayProfiles.isModified(saved, settings))
 
@@ -334,6 +336,7 @@ class DisplayProfilesTest {
 
             val updated = assertNotNull(DisplayProfiles.overwrite(saved.id, settings))
             assertEquals(ThemeMode.LIGHT.name, updated.snapshot.themeMode)
+            assertEquals(FontOption.GOOGLE_SANS.name, updated.snapshot.appFont)
             assertEquals("missing_font", updated.snapshot.androidActiveFontId)
             assertFalse(DisplayProfiles.isModified(updated, settings))
 
@@ -344,6 +347,43 @@ class DisplayProfilesTest {
             assertEquals("lato", updatedFont.snapshot.androidActiveFontId)
             assertFalse(DisplayProfiles.isModified(updatedFont, settings))
         } finally {
+            DisplayProfiles.androidFontRestoreHandler = previousHandler
+        }
+    }
+
+    @Test
+    fun desktopRetainsCurrentFontWhenApplyingAndroidQuickFont() {
+        val previousCheck = DisplayProfiles.appFontAvailabilityCheck
+        val previousHandler = DisplayProfiles.androidFontRestoreHandler
+        try {
+            val settings =
+                Settings(MapSettings()).apply {
+                    themeMode = ThemeMode.DARK
+                    appFont = FontOption.SYSTEM
+                    androidActiveFontId = "lato"
+                }
+            val saved = assertNotNull(DisplayProfiles.saveCurrent("Android Lato", settings))
+
+            settings.appFont = FontOption.INTER
+            settings.androidActiveFontId = ""
+            DisplayProfiles.appFontAvailabilityCheck = { true }
+            DisplayProfiles.androidFontRestoreHandler = null
+
+            val result = DisplayProfiles.apply(saved, settings)
+            assertEquals("lato", result.unavailableAndroidFontId)
+            assertEquals(FontOption.INTER, settings.appFont)
+            assertEquals("", settings.androidActiveFontId)
+            assertFalse(DisplayProfiles.isModified(saved, settings))
+
+            settings.themeMode = ThemeMode.LIGHT
+            assertTrue(DisplayProfiles.isModified(saved, settings))
+
+            val updated = assertNotNull(DisplayProfiles.overwrite(saved.id, settings))
+            assertEquals(FontOption.SYSTEM.name, updated.snapshot.appFont)
+            assertEquals("lato", updated.snapshot.androidActiveFontId)
+            assertFalse(DisplayProfiles.isModified(updated, settings))
+        } finally {
+            DisplayProfiles.appFontAvailabilityCheck = previousCheck
             DisplayProfiles.androidFontRestoreHandler = previousHandler
         }
     }

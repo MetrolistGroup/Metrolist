@@ -243,6 +243,7 @@ object DisplayProfiles {
                     if (!handler(GOOGLE_SANS_ANDROID_FONT_ID, settings)) {
                         unavailableAndroidFontId = GOOGLE_SANS_ANDROID_FONT_ID
                         nextAppFont = previousAppFont
+                        skippedAppFontName = requestedAppFont?.name
                         skippedAndroidFontId = fontId
                     } else {
                         settings.androidActiveFontId = fontId
@@ -251,12 +252,19 @@ object DisplayProfiles {
                 fontId.isEmpty() || fontId == SYSTEM_ANDROID_FONT_ID -> {
                     settings.androidActiveFontId = fontId
                 }
+                handler == null && availabilityCheck != null -> {
+                    unavailableAndroidFontId = fontId
+                    nextAppFont = previousAppFont
+                    skippedAppFontName = requestedAppFont?.name
+                    skippedAndroidFontId = fontId
+                }
                 handler == null -> {
                     settings.androidActiveFontId = fontId
                 }
                 !handler(fontId, settings) -> {
                     unavailableAndroidFontId = fontId
                     nextAppFont = previousAppFont
+                    skippedAppFontName = requestedAppFont?.name
                     skippedAndroidFontId = fontId
                 }
             }
