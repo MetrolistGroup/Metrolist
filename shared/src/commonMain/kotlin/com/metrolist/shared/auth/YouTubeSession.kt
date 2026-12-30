@@ -96,11 +96,15 @@ internal fun invalidateYouTubeSessionIfCurrent(
     innerTube: InnerTube,
     expectedSession: InnerTube.SessionSnapshot,
 ): Boolean {
-    if (!innerTube.clearSessionIfMatches(expectedSession)) return false
-    if (innerTube !== GlobalInnerTube.instance) return true
+    if (innerTube !== GlobalInnerTube.instance) {
+        return innerTube.clearSessionIfMatches(expectedSession)
+    }
     val _ = runCatching { SongLikeState.activateCurrentAccount() }
+    var invalidated = false
     val clearedStored =
         delegatedSessionLock.withLock {
+            if (!innerTube.clearSessionIfMatches(expectedSession)) return@withLock false
+            invalidated = true
             if (Settings.shared.credentialsPending) return@withLock false
             val storedCookie = Settings.shared.innerTubeCookie.ifBlank { null }
             val storedDataSyncId = Settings.shared.dataSyncId.ifBlank { null }
@@ -111,9 +115,11 @@ internal fun invalidateYouTubeSessionIfCurrent(
             ) {
                 return@withLock false
             }
-            clearStoredYouTubeSessionLocked()
+            runCatching { clearStoredYouTubeSessionLocked() }
+                .onFailure { YtLogger.w("YouTubeSession", "Failed to clear stored session data type=${it::class.simpleName}") }
             true
         }
+    if (!invalidated) return false
     if (clearedStored) {
         YouTubeSyncState.clear()
         val _ = runCatching { SongLikeState.activateCurrentAccount() }
