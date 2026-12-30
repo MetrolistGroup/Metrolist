@@ -1787,6 +1787,8 @@
     <string name="widget_settings_buttons">Boutons</string>
     <string name="widget_settings_buttons_description">Faites glisser pour réorganiser. Associez un bouton à celui qui le précède pour partager un arrière-plan.</string>
     <string name="widget_settings_corners_description">Faites glisser pour réorganiser. Chaque groupe occupe un coin, et jusqu'à deux boutons liés se partagent cet espace.</string>
+    <string name="widget_settings_buttons_footer">Un widget trop petit pour tous les boutons masque d'abord « Répéter », puis « Aléatoire », « J'aime », « Précédent » et « Suivant ».</string>
+    <string name="widget_settings_corners_footer">Les boutons restent dans leurs coins. Si la rangée du haut ou celle du bas manque d'espace, cette rangée masque d'abord « Répéter », puis « Aléatoire », « J'aime », « Précédent » et « Suivant ».</string>
     <string name="widget_settings_content">Contenu</string>
     <string name="widget_settings_link">Regrouper %1$s avec le bouton qui le précède</string>
     <string name="widget_content_progress">Barre de progression</string>
@@ -1896,6 +1898,7 @@
     <string name="upload_failed">Échec de l'importation</string>
     <string name="upload_progress">%1$d sur %2$d ont été téléchargés</string>
     <string name="upload_failures">%1$d a échoué. %2$s</string>
+    <string name="upload_channel_unavailable">Impossible de vérifier la chaîne YouTube sélectionnée. Réessayez.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Réglez les paramètres de confidentialité et les permissions de l'application avant votre première écoute.</string>
     <string name="onboarding_welcome_privacy_description">Définissez vos préférences de confidentialité avant votre première écoute.</string>
@@ -2492,7 +2495,12 @@
     <string name="import_status_fetching_tracks">Chargement des titres : %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">%1$d sur %2$d titres…</string>
     <string name="import_status_search_paused">YouTube Music limite les recherches. %1$d sur %2$d vérifiés, en attente de poursuite…</string>
+    <string name="import_keep_running">Vous pouvez quitter cet écran. Veuillez laisser Metrolist en cours d'exécution jusqu'à la fin de l'importation. La fermeture de l'application interrompt l'importation.</string>
+    <string name="import_keep_running_ios">Veuillez laisser Metrolist ouvert jusqu'à la fin de l'importation. iOS peut suspendre l'importation en arrière-plan. La fermeture de l'application l'interrompt.</string>
+    <string name="import_queue_progress">%1$d titres sur %2$d ont été vérifiés. %3$d ont été enregistrés.</string>
+    <string name="import_queue_waiting">En attente d'une nouvelle tentative. %1$d titres sur %2$d ont été vérifiés. %3$d ont été enregistrés.</string>
     <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">En attente d'une nouvelle tentative</string>
     <string name="import_status_saving_tracks">Sauvegarde dans la bibliothèque : %1$d / %2$d…</string>
     <string name="import_status_completed">Importation terminée</string>
     <plurals name="import_unresolved_songs">
@@ -3020,7 +3028,16 @@
     <string name="mini_player_shape_motion">Rotation du biscuit pendant la lecture</string>
     <string name="mini_player_progress_overlay">Barre de progression circulaire</string>
     <string name="mini_player_artwork_playback">Appuyer sur la pochette pour mettre en pause</string>
+    <string name="mini_player_buttons">Boutons</string>
+    <string name="mini_player_buttons_description">Activez jusqu'à %1$d boutons. Faites-les glisser pour les réorganiser.</string>
+    <string name="mini_player_buttons_reset">Réinitialiser les boutons aux paramètres par défaut</string>
     <string name="mini_player_content_blur">Flouter le contenu derrière le lecteur</string>
+    <string name="mini_player_content_blur_description">Regardez la page défiler dans le lecteur. L'effet « Blurred » rend floue la pochette du morceau.</string>
+    <string name="mini_player_content_blur_accessibility">Mise en pause par les paramètres d'accessibilité</string>
+    <string name="mini_player_content_blur_battery_saver">Mise en pause lorsque le mode Économie de batterie est activé</string>
+    <string name="mini_player_content_blur_reduce_transparency">Mise en pause lorsque l'option « Réduire la transparence » est activée</string>
+    <string name="mini_player_content_blur_unsupported">Nécessite Android 12L ou une version ultérieure</string>
+    <string name="mini_player_preview">Aperçu du mini-lecteur</string>
     <string name="statistics_continuous_mode">Glissant</string>
     <string name="statistics_calendar_mode">Calendaire</string>
     <string name="lyrics_provider_user">Utilisateur</string>
@@ -3073,6 +3090,7 @@
     <string name="settings_palette_style_summary">Choisissez la combinaison de couleurs utilisée pour le thème</string>
     <string name="settings_library_density_summary">Nombre de colonnes de la grille de la bibliothèque</string>
     <string name="settings_library_grid_columns">Colonnes de la grille de la bibliothèque</string>
+    <string name="accessibility_title">Accessibilité</string>
     <string name="accessibility_text_size_percent">%1$d%2$s</string>
     <string name="accessibility_animations_off">Désactivé</string>
     <string name="accessibility_disable_blur">Désactiver le flou</string>
