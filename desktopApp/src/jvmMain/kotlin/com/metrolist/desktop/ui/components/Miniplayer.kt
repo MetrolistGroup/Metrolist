@@ -143,6 +143,7 @@ import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.utils.OsUtil
@@ -378,7 +379,7 @@ private fun StandardMiniplayer(
             val showLyrics = Settings.shared.showLyricsOnPlayer && (!OsUtil.isLinux || maxHeight >= 210.dp)
 
             if (!OsUtil.isLinux) {
-                if (Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK) {
+                if (Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK) {
                     AsyncImage(
                         url = PlayerState.currentArtworkUrl ?: "",
                         artworkPreview = PlayerState.artworkPreview,
@@ -701,7 +702,7 @@ private fun FocusModeMiniplayer(
                 shape = RoundedCornerShape(0.dp),
                 contentScale = ContentScale.Crop,
                 blur =
-                    if (!OsUtil.isLinux && showControls) {
+                    if (!OsUtil.isLinux && showControls && !Settings.shared.removesBlur) {
                         ArtworkBlurStyle(radius = 16.dp, backgroundColor = Color.Black)
                     } else {
                         null
@@ -930,7 +931,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
             } else {
                 1.3f
             },
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spatialMotion(spring(dampingRatio = 0.6f, stiffness = 500f)),
     )
     val backButtonWeight by animateFloatAsState(
         targetValue =
@@ -941,7 +942,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
             } else {
                 0.45f
             },
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spatialMotion(spring(dampingRatio = 0.6f, stiffness = 500f)),
     )
     val nextButtonWeight by animateFloatAsState(
         targetValue =
@@ -952,7 +953,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
             } else {
                 0.45f
             },
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spatialMotion(spring(dampingRatio = 0.6f, stiffness = 500f)),
     )
 
     Row(

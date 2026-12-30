@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:innerRadius="23dp"
+    android:shape="ring"
+    android:thickness="3dp"
+    android:useLevel="false">
+    <size
+        android:width="54dp"
+        android:height="54dp" />
+    <solid android:color="@color/widget_on_primary_container" />
+</shape>

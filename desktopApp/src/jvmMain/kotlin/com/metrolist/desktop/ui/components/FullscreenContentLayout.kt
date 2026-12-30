@@ -75,6 +75,8 @@ import com.metrolist.shared.ui.components.lyrics.LyricsSelectionState
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
 import com.metrolist.shared.ui.components.lyrics.LyricsView
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.resizeMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -242,11 +244,11 @@ fun FullscreenContentLayout(
                         visible = UiState.showLyricsDrawer && !lyricsReplaceArtwork,
                         enter =
                             expandVertically(
-                                animationSpec = spring(dampingRatio = 0.8f, stiffness = 380f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.8f, stiffness = 380f)),
                             ) + fadeIn(spring(dampingRatio = 0.8f, stiffness = 380f)),
                         exit =
                             shrinkVertically(
-                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.88f, stiffness = 450f)),
                             ) + fadeOut(spring(dampingRatio = 0.88f, stiffness = 450f)),
                     ) {
                         Box(
@@ -280,8 +282,8 @@ private fun LyricsSection(textSizeMultiplier: Float = 1.2f) {
         }
         AnimatedVisibility(
             visible = LyricsState.showLyricsOffsetEditor,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+            enter = expandVertically(resizeMotion()) + fadeIn(),
+            exit = shrinkVertically(resizeMotion()) + fadeOut(),
         ) {
             LyricsOffsetEditor(
                 offsetMs = LyricsState.currentLyricsOffsetMs,

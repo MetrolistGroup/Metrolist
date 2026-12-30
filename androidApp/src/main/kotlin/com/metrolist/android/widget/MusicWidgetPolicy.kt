@@ -5,12 +5,17 @@
 
 package com.metrolist.android.widget
 
+import com.metrolist.shared.widget.WidgetContent
+import com.metrolist.shared.widget.WidgetLayout
 import kotlin.math.ceil
+
+// The same three controls fit across a short row or down a narrow column.
+internal const val THREE_CONTROLS_MIN_DP = 110
 
 // A single launcher row is roughly 40-55dp tall once the launcher trims margins.
 private const val MIN_COMPACT_ROW_HEIGHT_DP = 40
 
-// Narrower compact rows cannot fit artwork, text and three buttons, so they keep play/pause only.
+// Narrower compact rows cannot fit artwork, text and three buttons, so they keep one button.
 private const val COMPACT_SKIP_BUTTONS_MIN_WIDTH_DP = 190
 
 internal enum class MusicWidgetLayout(
@@ -26,7 +31,8 @@ internal enum class MusicWidgetLayout(
 internal data class MusicWidgetSizePolicy(
     val layout: MusicWidgetLayout,
     val showArtwork: Boolean,
-    val showSkipButtons: Boolean = true,
+    val slots: Int,
+    val showTimes: Boolean = true,
     val showArtist: Boolean = true,
     val showProgress: Boolean = true,
 ) {
@@ -38,6 +44,7 @@ internal fun musicWidgetSizePolicy(
     width: Int,
     height: Int,
     fontScale: Float,
+    widgetLayout: WidgetLayout,
 ): MusicWidgetSizePolicy {
     val scale = fontScale.coerceAtLeast(1f)
     val tallHeight = maxOf(155, ceil(115 + 40 * scale).toInt())
@@ -55,10 +62,10 @@ internal fun musicWidgetSizePolicy(
             height < tallHeight -> MusicWidgetLayout.WIDE
             else -> MusicWidgetLayout.SQUARE
         }
-    val showSkipButtons = layout != MusicWidgetLayout.COMPACT || width >= COMPACT_SKIP_BUTTONS_MIN_WIDTH_DP
+    val hasButtonRow = layout != MusicWidgetLayout.COMPACT || width >= COMPACT_SKIP_BUTTONS_MIN_WIDTH_DP
     val artworkWidth =
         when (layout) {
-            MusicWidgetLayout.COMPACT -> (if (showSkipButtons) 250f else 160f) + 22f * (scale - 1f)
+            MusicWidgetLayout.COMPACT -> (if (hasButtonRow) 250f else 160f) + 22f * (scale - 1f)
             MusicWidgetLayout.WIDE -> 270f + 28f * (scale - 1f)
             MusicWidgetLayout.SQUARE -> 100f
             else -> 0f
@@ -73,7 +80,42 @@ internal fun musicWidgetSizePolicy(
     val showArtist = !isRow || height >= artistRowHeight
     // The compact progress row adds 6dp plus a 4dp margin.
     val showProgress = layout != MusicWidgetLayout.COMPACT || height >= artistRowHeight + 10
-    return MusicWidgetSizePolicy(layout, width >= artworkWidth, showSkipButtons, showArtist, showProgress)
+    val showArtwork = width >= artworkWidth && widgetLayout.shows(WidgetContent.ARTWORK)
+    // Rows keep 66 to 72dp for the title after their padding and artwork.
+    val slots =
+        when (layout) {
+            MusicWidgetLayout.CONTROLS -> {
+                when {
+                    width >= THREE_CONTROLS_MIN_DP -> WidgetButtonSize.TRANSPORT.slots(width - 12)
+                    height >= THREE_CONTROLS_MIN_DP -> WidgetButtonSize.COLUMN.slots(height - 8)
+                    else -> 1
+                }
+            }
+
+            MusicWidgetLayout.COMPACT -> {
+                if (hasButtonRow) WidgetButtonSize.SMALL.slots(width - 82 - if (showArtwork) 56 else 0) else 1
+            }
+
+            MusicWidgetLayout.WIDE -> {
+                WidgetButtonSize.MEDIUM.slots(width - 90 - if (showArtwork) 68 else 0)
+            }
+
+            MusicWidgetLayout.SQUARE -> {
+                WidgetButtonSize.ROUND.slots(width - 24)
+            }
+
+            MusicWidgetLayout.PLAYER -> {
+                WidgetButtonSize.FILL.slots(width - 28)
+            }
+        }
+    return MusicWidgetSizePolicy(
+        layout = layout,
+        showArtwork = showArtwork,
+        slots = slots,
+        showTimes = widgetLayout.shows(WidgetContent.TIMES),
+        showArtist = showArtist && widgetLayout.shows(WidgetContent.ARTIST),
+        showProgress = showProgress && widgetLayout.shows(WidgetContent.PROGRESS),
+    )
 }
 
 internal data class WidgetControls(
@@ -81,5 +123,17 @@ internal data class WidgetControls(
     val canPrevious: Boolean = false,
     val canNext: Boolean = false,
     val canLike: Boolean = false,
+    val canShuffle: Boolean = false,
+    val canRepeat: Boolean = false,
     val playbackRequested: Boolean = false,
+    val isLiked: Boolean = false,
+    val isShuffled: Boolean = false,
+    val repeat: WidgetRepeat = WidgetRepeat.OFF,
 )
+
+/** Repeat modes in the order of Media3's `Player.REPEAT_MODE_*` values. */
+internal enum class WidgetRepeat {
+    OFF,
+    ONE,
+    ALL,
+}

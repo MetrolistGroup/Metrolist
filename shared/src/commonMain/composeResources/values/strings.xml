@@ -123,6 +123,9 @@
     <!-- Translators: Label for liked songs in the multiple app screens. -->
     <string name="liked_songs">Liked songs</string>
     <!-- Translators: Option or section label for downloaded songs in the settings. -->
+    <string name="import_opus_downloads">Import Opus downloads</string>
+    <string name="import_opus_downloads_desc">Copy selected Metrolist .opus files into your downloads. Originals stay in place.</string>
+    <string name="import_opus_downloads_result">Imported %1$d of %2$d files. Existing downloads stay in place.</string>
     <string name="downloaded_songs">Downloaded songs</string>
 
     <!-- Button -->
@@ -1552,6 +1555,7 @@
     <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
     <string name="automatic_backup_directory">Backup directory</string>
     <string name="automatic_backup_directory_choose">Choose folder</string>
+    <string name="automatic_backup_directory_choose_countdown">Choose folder (%1$d)</string>
     <string name="automatic_backup_directory_default">Default (app data folder)</string>
     <string name="automatic_backup_directory_invalid">The selected folder could not be used. The backup directory was not changed.</string>
     <string name="automatic_backup_directory_permission_lost">Folder access was lost. Choose the folder again.</string>
@@ -1567,6 +1571,15 @@
     <string name="foreign_import_title">Import from another app</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
     <string name="foreign_import_desc">Merge likes, playlists and history from ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism and compatible apps. Import listening history from BitChord and compatible Replay JSON backups.</string>
+    <string name="recover_artists_title">Recover artist edits</string>
+    <string name="recover_artists_desc">Choose an original Metrolist 13.7 backup from this account to review artist edits. Songs with custom titles or artists stay unchanged.</string>
+    <string name="recover_artists_review">Select the edits to apply. Skip any you reset on purpose.</string>
+    <string name="recover_artists_comparison">Current: %1$s\nBackup: %2$s</string>
+    <string name="recover_artists_apply">Apply (%1$d)</string>
+    <string name="recover_artists_result">Applied %1$d of %2$d artist edits. Songs that changed during review were skipped.</string>
+    <string name="recover_artists_empty">No matching artist edits to recover</string>
+    <string name="recover_artists_account">Sign in to the same YouTube account and channel you used for this backup.</string>
+    <string name="recover_artists_failed">Could not recover artist edits. Choose an original Metrolist 13.7 backup.</string>
     <string name="legacy_recovery_export_title">Export old library</string>
     <string name="legacy_recovery_export_desc">Save the library that could not be migrated from version 13 as a backup file. Restore that file to try the migration again.</string>
     <string name="legacy_recovery_export_success">Old library exported</string>
@@ -1763,6 +1776,10 @@
     <string name="hide_playlist_recommendations">Hide playlist recommendations</string>
     <!-- Translators: Supporting text beneath the hide playlist recommendations option in the settings. -->
     <string name="hide_playlist_recommendations_desc">Hide recommended songs shown below playlists</string>
+    <!-- Translators: Imperative action label for hiding the genre and mood chips at the top of Home in the settings. -->
+    <string name="hide_home_genre_chips">Hide genre chips on Home</string>
+    <!-- Translators: Supporting text beneath the hide genre chips option in the settings. -->
+    <string name="hide_home_genre_chips_desc">Hide the row of genre and mood chips at the top of Home</string>
     <!-- Translators: Imperative action label for hide short songs in the settings. -->
     <string name="hide_short_songs">Hide short songs</string>
     <!-- Translators: Supporting text beneath the hide short songs option in the settings. -->
@@ -3664,8 +3681,62 @@
     <string name="widget_track_description">%1$s, %2$s</string>
     <!-- Translators: Accessibility label for a playlist widget's play button. -->
     <string name="widget_play_item">Play %1$s</string>
+    <!-- Translators: Supporting text beneath the mini player widget in the home-screen widget picker and settings. -->
+    <string name="widget_mini_player_description">The app's mini player with playback buttons</string>
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
     <string name="widget_turntable">Turntable</string>
+    <!-- Translators: Title of the settings page for home-screen widgets. -->
+    <string name="settings_widgets">Widgets</string>
+    <!-- Translators: Supporting text beneath the Widgets entry on the main settings screen. -->
+    <string name="settings_widgets_description">Choose the buttons and details on your home screen widgets</string>
+    <!-- Translators: Heading above the list of playback buttons in a widget's settings. -->
+    <string name="widget_settings_buttons">Buttons</string>
+    <!-- Translators: Explains the button list in a widget's settings. -->
+    <string name="widget_settings_buttons_description">Drag to reorder. Link a button to the one before it to share a background.</string>
+    <!-- Translators: Explains the button list in the turntable widget's settings. -->
+    <string name="widget_settings_corners_description">Drag to reorder. Each group sits in one corner, and up to two linked buttons share it.</string>
+    <!-- Translators: Explains the button list of the widget whose artwork is the play button. -->
+    <string name="widget_settings_expressive_description">The artwork plays and pauses. Drag to reorder up to four buttons under it.</string>
+    <!-- Translators: Note under the button list in a widget's settings. -->
+    <string name="widget_settings_buttons_footer">A widget that is too small for every button hides Repeat first, then Shuffle, Like, Previous and Next.</string>
+    <!-- Translators: The top and bottom rows of the turntable widget fit their buttons independently. -->
+    <string name="widget_settings_corners_footer">Buttons stay in their corners. If the top or bottom row runs out of space, that row hides Repeat first, then Shuffle, Like, Previous and Next.</string>
+    <!-- Translators: Heading above switches for the artwork, artist and progress in a widget's settings. -->
+    <string name="widget_settings_content">Content</string>
+    <!-- Translators: Accessibility label of the toggle that puts a widget button in the same group as the button before it. The argument is the button's name. -->
+    <string name="widget_settings_link">Group %1$s with the button before it</string>
+    <!-- Translators: Shown under a widget button that shares a group with the button before it. -->
+    <string name="widget_settings_linked">Grouped with the button before it</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_top_left">Top left corner</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_top_right">Top right corner</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_bottom_left">Bottom left corner</string>
+    <!-- Translators: Corner of the turntable widget. -->
+    <string name="widget_corner_bottom_right">Bottom right corner</string>
+    <!-- Translators: Switch that shows the song's progress bar on a widget. -->
+    <string name="widget_content_progress">Progress bar</string>
+    <!-- Translators: Switch that shows elapsed and total time on a widget. -->
+    <string name="widget_content_times">Elapsed and total time</string>
+    <!-- Translators: Action that restores a widget's default buttons and content. -->
+    <string name="widget_settings_reset">Reset to default</string>
+    <!-- Translators: Widget size in home-screen grid cells. Arguments are columns and rows. -->
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <!-- Translators: Label of a widget preview that uses the size of a widget the user has placed. -->
+    <string name="widget_size_placed">On your home screen</string>
+    <!-- Translators: Smallest home-screen widget size on iOS. -->
+    <string name="widget_size_small">Small</string>
+    <!-- Translators: Medium home-screen widget size on iOS. -->
+    <string name="widget_size_medium">Medium</string>
+    <!-- Translators: Largest home-screen widget size on iOS. -->
+    <string name="widget_size_large">Large</string>
+    <!-- Translators: Accessibility label of the widget preview in settings. The argument is the widget's name. -->
+    <string name="widget_preview_description">Preview of the %1$s widget</string>
+    <!-- Translators: Accessibility label of a widget button that turns shuffle on. -->
+    <string name="widget_shuffle_enable">Turn on shuffle</string>
+    <!-- Translators: Accessibility label of a widget button that turns shuffle off. -->
+    <string name="widget_shuffle_disable">Turn off shuffle</string>
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
     <string name="widget_recognizer_name">Music recognizer</string>
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->
@@ -3865,6 +3936,11 @@
     <string name="uploading">Uploading…</string>
     <!-- Translators: Error message about upload in the song upload. -->
     <string name="upload_failed">Upload failed</string>
+    <!-- Translators: Number of successful uploads followed by the total number of selected files. -->
+    <string name="upload_progress">Uploaded %1$d of %2$d</string>
+    <!-- Translators: The number of failed uploads followed by the most recent error message. -->
+    <string name="upload_failures">%1$d failed. %2$s</string>
+    <string name="upload_channel_unavailable">Could not verify the selected YouTube channel. Try again.</string>
 
     <!-- Temporary onboarding design lab -->
     <!-- Translators: Label for tagline in the onboarding. -->
@@ -4635,6 +4711,16 @@
     <string name="keyboard_shortcuts_sheet">Keyboard shortcuts sheet</string>
     <!-- Translators: Label for keyboard shortcuts in the desktop app. -->
     <string name="keyboard_shortcuts">Keyboard shortcuts</string>
+    <!-- Translators: Tooltip for a desktop player button. %1$s is the button's name, %2$s is its keyboard shortcut, for example "Shuffle (S)". -->
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
+    <string name="shortcut_key_queue" translatable="false">Q</string>
+    <string name="shortcut_key_lyrics" translatable="false">L</string>
+    <string name="shortcut_key_shuffle" translatable="false">S</string>
+    <string name="shortcut_key_repeat" translatable="false">R</string>
+    <string name="shortcut_key_device_connect" translatable="false">D</string>
+    <string name="shortcut_key_video" translatable="false">V</string>
+    <string name="shortcut_key_subtitles" translatable="false">C</string>
+    <string name="shortcut_key_fullscreen" translatable="false">F</string>
     <!-- Translators: Label for press x or esc to dismiss in the desktop app. %1$s is the keyboard shortcut. -->
     <string name="press_x_or_esc_to_dismiss">Press %1$s ` or Esc to dismiss</string>
     <!-- Translators: Progress or status message for shortcuts in the search. -->
@@ -5322,6 +5408,15 @@
     <!-- Translators: Progress or status message for matching tracks short in the playlist import. %1$d is the current track number; %2$d is the total track count. -->
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
     <string name="import_status_search_paused">YouTube Music is limiting searches. Checked %1$d of %2$d, waiting to continue…</string>
+    <!-- Translators: Shown before importing a playlist. -->
+    <string name="import_keep_running">You can leave this screen. Please keep Metrolist running until the import finishes. Closing the app stops the import.</string>
+    <string name="import_keep_running_ios">Please keep Metrolist open until the import finishes. iOS may pause the import in the background. Closing the app stops it.</string>
+    <!-- Translators: %1$d is the number of source tracks checked, %2$d the total, and %3$d the number of songs saved. -->
+    <string name="import_queue_progress">Checked %1$d of %2$d songs. Saved %3$d.</string>
+    <string name="import_queue_waiting">Waiting to retry. Checked %1$d of %2$d songs. Saved %3$d.</string>
+    <!-- Translators: Compact progress in the desktop title bar. -->
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">Waiting to retry</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
@@ -6044,7 +6139,29 @@
     <string name="mini_player_shape_motion">Rotate cookie shape while playing</string>
     <string name="mini_player_progress_overlay">Artwork progress circle</string>
     <string name="mini_player_artwork_playback">Tap artwork to play or pause</string>
-    <string name="mini_player_play_pause_button">Play/pause button</string>
+    <!-- Translators: Heading above the list of buttons in the mini player settings. -->
+    <string name="mini_player_buttons">Buttons</string>
+    <!-- Translators: Explains the button list in the mini player settings. %1$d is the highest number of buttons, 3 or 4. -->
+    <string name="mini_player_buttons_description">Turn on up to %1$d buttons. Drag to reorder.</string>
+    <!-- Translators: Explains the button list of the mini player whose artwork is the play button. %1$d is the highest number of buttons, 3 or 4. -->
+    <string name="mini_player_buttons_modern_description">The artwork plays and pauses. Turn on up to %1$d buttons beside the title and drag to reorder.</string>
+    <!-- Translators: Explains the button list of the wide mini player on tablets. %1$d is the highest number of buttons, 3 or 4. -->
+    <string name="mini_player_buttons_wide_description">The wide player always shows its playback controls. Turn on up to %1$d buttons beside the title and drag to reorder.</string>
+    <!-- Translators: Action that restores the default buttons and their order for the selected mini player type. -->
+    <string name="mini_player_buttons_reset">Reset buttons to default</string>
+    <!-- Translators: Switch that makes the mini player translucent over a blurred view of the page behind it. -->
+    <string name="mini_player_content_blur">Blur content behind the player</string>
+    <!-- Translators: Explains the switch. "Blurred artwork" is one of the player background styles, translated in the string blurred_artwork. -->
+    <string name="mini_player_content_blur_description">See the page through the player as it scrolls. The Blurred artwork background blurs the song cover instead.</string>
+    <string name="mini_player_content_blur_accessibility">Paused by accessibility settings</string>
+    <!-- Translators: Shown under the switch while the system's Battery Saver is on. -->
+    <string name="mini_player_content_blur_battery_saver">Paused while Battery Saver is on</string>
+    <!-- Translators: Shown under the switch while the iOS accessibility setting Reduce Transparency is on. -->
+    <string name="mini_player_content_blur_reduce_transparency">Paused while Reduce Transparency is on</string>
+    <!-- Translators: Shown under the disabled switch on older Android versions. -->
+    <string name="mini_player_content_blur_unsupported">Requires Android 12L or later</string>
+    <!-- Translators: Accessibility label of the mini player preview in settings. -->
+    <string name="mini_player_preview">Mini player preview</string>
     <string name="statistics_continuous_mode">Continuous</string>
     <string name="statistics_calendar_mode">Calendar</string>
     <string name="lyrics_provider_user">User</string>
@@ -6098,13 +6215,40 @@
     <string name="settings_palette_style_summary">Change how the app combines generated theme colors</string>
     <string name="settings_library_density_summary">Number of columns in the library grid</string>
     <string name="settings_library_grid_columns">Library grid columns</string>
+    <!-- Translators: Settings page with contrast, text size, animation and blur options. -->
+    <string name="accessibility_title">Accessibility</string>
+    <string name="accessibility_overview">Contrast, text size, animations and blur</string>
+    <!-- Translators: Replaces a switch's description when the phone or computer already has this option on. -->
+    <string name="accessibility_set_by_system">Turned on in your system settings</string>
+    <!-- Translators: Choice that keeps the text size or animations chosen in the phone's or computer's own settings. -->
+    <string name="accessibility_follow_system">Follow system</string>
+    <string name="accessibility_readability">Readability</string>
+    <string name="accessibility_high_contrast">High contrast</string>
+    <string name="accessibility_high_contrast_description">Use stronger colors and plain player backgrounds</string>
+    <string name="accessibility_text_size">Minimum text size</string>
+    <string name="accessibility_text_size_description">Enlarges text without changing icons and controls. A larger system text size stays in effect.</string>
+    <!-- Translators: Text size choice. %1$d is the percentage; %2$s is the percent symbol. -->
+    <string name="accessibility_text_size_percent">%1$d%2$s</string>
+    <string name="accessibility_motion">Motion and effects</string>
+    <string name="accessibility_animations">Animations</string>
+    <string name="accessibility_animations_description">Change how much the app moves</string>
+    <!-- Translators: Animation choices. -->
+    <string name="accessibility_animations_faster">Faster</string>
+    <string name="accessibility_animations_reduced">Reduced</string>
+    <string name="accessibility_animations_off">Off</string>
+    <string name="accessibility_animations_faster_description">Animations take half the time</string>
+    <string name="accessibility_animations_reduced_description">Keeps fades, but stops movement, scrolling titles and animated covers</string>
+    <string name="accessibility_animations_off_description">Changes appear at once, and lyrics highlight by line</string>
+    <string name="accessibility_animations_system_reduced">Your system settings reduce motion</string>
+    <string name="accessibility_animations_system_off">Your system settings turn animations off</string>
+    <string name="accessibility_disable_blur">Turn off blur</string>
+    <string name="accessibility_disable_blur_description">Replace blurred backgrounds with plain colors and gradients</string>
     <string name="settings_interface_density_summary">Size of text, icons and controls across the app</string>
     <string name="settings_initial_tab_summary">Choose which tab opens when the app starts</string>
     <string name="settings_bottom_navigation_summary">Keep navigation at the bottom on wide screens</string>
     <string name="settings_app_layout_summary">Choose how content and the player share the window</string>
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swipe changes tracks</string>
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
-    <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>

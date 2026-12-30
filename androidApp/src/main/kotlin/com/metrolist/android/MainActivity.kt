@@ -27,6 +27,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -37,12 +38,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -67,6 +72,7 @@ import com.metrolist.android.ui.MetrolistApp
 import com.metrolist.android.ui.screens.settings.DiscordLoginFlow
 import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.toIncomingDestination
+import com.metrolist.android.utils.AndroidSystemAccessibility
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
@@ -81,6 +87,7 @@ import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.theme.AppMotionDurationScale
 import com.metrolist.shared.ui.theme.appearanceDensity
 import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -295,12 +302,15 @@ class MainActivity : ComponentActivity() {
         if (navigationRestoration.shouldResetLibraryFilter(Settings.shared.defaultOpenTab)) {
             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
         }
-        setContent {
+        AndroidSystemAccessibility.start(this)
+        // Dialogs and popups inherit this recomposer, so its duration scale reaches every animation in the app.
+        val recomposer = window.decorView.createLifecycleAwareWindowRecomposer(AppMotionDurationScale, lifecycle)
+        setContent(recomposer) {
             val refreshRateMode = Settings.shared.androidRefreshRateMode
             LaunchedEffect(refreshRateMode) {
                 this@MainActivity.applyRefreshRatePreference(refreshRateMode)
             }
-            val systemDensity = LocalDensity.current
+            val systemDensity = rememberTextScaledDensity()
             val windowSize = LocalWindowInfo.current.containerDpSize
             val navigationBars = WindowInsets.navigationBars
             val displayCutout = WindowInsets.displayCutout
@@ -435,3 +445,20 @@ class MainActivity : ComponentActivity() {
 
 private fun Intent.isRecognitionRelaunchedFromHistory(): Boolean =
     action == MainActivity.ACTION_RECOGNITION && (flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+
+/** The window's density with at least the text size chosen in the app, scaled the way Android scales large text. */
+@Composable
+private fun rememberTextScaledDensity(): Density {
+    val density = LocalDensity.current
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val fontScale = Settings.shared.textScale(density.fontScale)
+    return remember(context, configuration, density, fontScale) {
+        if (fontScale == density.fontScale) {
+            density
+        } else {
+            val scaled = Configuration(configuration).apply { this.fontScale = fontScale }
+            Density(context.createConfigurationContext(scaled))
+        }
+    }
+}

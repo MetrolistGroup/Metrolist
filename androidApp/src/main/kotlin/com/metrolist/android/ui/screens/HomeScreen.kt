@@ -85,6 +85,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -102,6 +103,7 @@ import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.forOfflineMode
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.offlineHomeEmptyText
+import com.metrolist.shared.ui.theme.slideMotion
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.Flow
@@ -390,14 +392,16 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        if (!Settings.shared.hideHomeGenreChips || selectedChip != null) {
+                            item {
+                                ChipShelf(
+                                    options = uiState.chips,
+                                    selectedOption = selectedChip,
+                                    onSelectionChange = viewModel.shared::toggleChip,
+                                    label = { it.title },
+                                    modifier = Modifier.padding(top = 1.dp),
+                                )
+                            }
                         }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(
@@ -478,8 +482,8 @@ private fun HomeFloatingActions(
 ) {
     AnimatedVisibility(
         visible = visibleState.value,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
+        enter = fadeIn() + slideInVertically(slideMotion()) { it / 2 },
+        exit = fadeOut() + slideOutVertically(slideMotion()) { it / 2 },
         modifier = modifier.padding(bottom = bottomInsetState.value),
     ) {
         Column(

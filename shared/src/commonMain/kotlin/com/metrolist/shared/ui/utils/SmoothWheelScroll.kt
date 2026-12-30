@@ -11,7 +11,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -73,7 +73,7 @@ fun Modifier.smoothWheelScroll(
 ): Modifier {
     val step = LocalSmoothWheelStep.current ?: return this
     val scope = rememberCoroutineScope()
-    val motionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionScale = rememberMotionDurationScale()
     val animate = motionScale > 0f && !rememberReducedMotion()
     val layoutDirection = LocalLayoutDirection.current
     val rtl = layoutDirection == LayoutDirection.Rtl

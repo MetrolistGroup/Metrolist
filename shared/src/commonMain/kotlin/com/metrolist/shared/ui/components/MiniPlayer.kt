@@ -7,14 +7,9 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,8 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,7 +49,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -84,29 +75,27 @@ import com.metrolist.shared.constants.classicMiniPlayerHeight
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
-import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.settings.MiniPlayerBackground
+import com.metrolist.shared.settings.MiniPlayerLayout
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
+import com.metrolist.shared.settings.miniPlayerButtons
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.theme.getGradientColors
-import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
-import com.metrolist.shared.ui.utils.artworkBlur
-import com.metrolist.shared.ui.utils.supportsNativeBlur
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.spatialMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -136,52 +125,49 @@ fun MiniPlayer(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val active = isActive && lifecycleState == Lifecycle.State.RESUMED
     val marqueeModifier = rememberTrackMarquee(song.id, active, 3_000L)
-    if (Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
-        val pixelSensitivity = (173f - Settings.shared.swipeSensitivity.coerceIn(0f, 100f)) / 100f
-        ExpressiveMiniPlayer(
-            song = song,
+    val settings = Settings.shared
+    val controls =
+        MiniPlayerControls(
             isPlaying = isPlaying,
-            isLoading = isLoading,
-            active = active,
+            isLoading = isLoading && active,
+            playbackEnabled = playbackEnabled,
+            canSkipNext = canSkipNext,
+            canSkipPrevious = canSkipPrevious,
+            isLiked = isLiked,
+            isArtistSubscribed = isArtistSubscribed,
             onTogglePlay = {
                 haptics.toggle(!isPlaying)
                 onTogglePlay()
             },
             onSkipNext = onSkipNext,
             onSkipPrevious = onSkipPrevious,
+            onAddToPlaylist = onAddToPlaylist,
+            onSubscribeToggle = onSubscribeToggle.takeIf { !artistId.isNullOrBlank() },
+            onLike = onLike,
+        )
+    if (settings.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
+        val pixelSensitivity = (173f - settings.swipeSensitivity.coerceIn(0f, 100f)) / 100f
+        ExpressiveMiniPlayer(
+            song = song,
+            controls = controls,
+            active = active,
             onExpand = onExpand,
-            canSkipNext = canSkipNext,
-            canSkipPrevious = canSkipPrevious,
-            playbackEnabled = playbackEnabled,
             swipeThresholdPx = with(LocalDensity.current) { 80.dp.toPx() } * pixelSensitivity,
             isVisible = true,
             modifier = modifier.padding(horizontal = 12.dp),
             progress = { if (durationMs > 0L) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
             progressAvailable = !song.isLive && durationMs > 0L,
-            isLiked = isLiked,
-            isArtistSubscribed = isArtistSubscribed,
-            onLike = onLike,
-            onSubscribeToggle = onSubscribeToggle.takeIf { !artistId.isNullOrBlank() },
-            onAddToPlaylist = onAddToPlaylist,
         )
         return
     }
-    val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
+    val isModern = settings.miniPlayerType == MiniPlayerType.MODERN
     val isVideoSong = song.isVideoSong
     val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 16.dp
 
-    val bgStyle = Settings.shared.miniPlayerBackgroundStyle
-    val useSolidBlack = bgStyle == "SOLID_BLACK"
-    val useBlur = bgStyle == "BLURRED_ARTWORK" && song.thumbnail != null
-    val useGradient = bgStyle == "GRADIENT"
-    val baseSeedColor = MaterialTheme.colorScheme.primary
-    val artworkSeedColor = if (useGradient && active) rememberArtworkSeedColor(song.thumbnail) else null
-    val effectiveSeedColor = artworkSeedColor ?: baseSeedColor
-    val gradientColors = remember(effectiveSeedColor) { getGradientColors(effectiveSeedColor) }
-
-    val backgroundColor = if (useSolidBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
-    val contentColor = if (useSolidBlack || useBlur || useGradient) Color.White else MaterialTheme.colorScheme.onSurface
-    val secondaryContentColor = if (useBlur) contentColor else contentColor.copy(alpha = 0.7f)
+    val background = settings.displayedMiniPlayerBackground(settings.miniPlayerType).forArtwork(song.previewThumbnailUrl)
+    val backgroundColor = miniPlayerContainerColor(background, MaterialTheme.colorScheme.surfaceContainer)
+    val contentColor = if (background.isDark) Color.White else MaterialTheme.colorScheme.onSurface
+    val secondaryContentColor = if (background == MiniPlayerBackground.BLURRED_ARTWORK) contentColor else contentColor.dimmed(0.7f)
     val buttonBorderColor = contentColor.copy(alpha = 0.25f)
 
     val layoutDirection = LocalLayoutDirection.current
@@ -189,7 +175,7 @@ fun MiniPlayer(
     val coroutineScope = rememberCoroutineScope()
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     var returnAnimation by remember { mutableStateOf<Job?>(null) }
-    val sensitivityFactor = (173f - Settings.shared.swipeSensitivity.coerceIn(0f, 100f)) / 100f
+    val sensitivityFactor = (173f - settings.swipeSensitivity.coerceIn(0f, 100f)) / 100f
     val swipeThreshold = with(LocalDensity.current) { 80.dp.toPx() } * sensitivityFactor
     val progress = { if (durationMs > 0L) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f }
 
@@ -220,9 +206,11 @@ fun MiniPlayer(
                                     Animatable(dragOffsetX).animateTo(
                                         targetValue = 0f,
                                         animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessLow,
+                                            spatialMotion(
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                    stiffness = Spring.StiffnessLow,
+                                                ),
                                             ),
                                     ) {
                                         dragOffsetX = value
@@ -233,7 +221,7 @@ fun MiniPlayer(
                             returnAnimation?.cancel()
                             returnAnimation =
                                 coroutineScope.launch {
-                                    Animatable(dragOffsetX).animateTo(0f) { dragOffsetX = value }
+                                    Animatable(dragOffsetX).animateTo(0f, spatialMotion(spring())) { dragOffsetX = value }
                                 }
                         },
                         onHorizontalDrag = { change, dragAmount ->
@@ -253,34 +241,13 @@ fun MiniPlayer(
             ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (useBlur) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = song.previewThumbnailUrl,
-                        modifier = Modifier.fillMaxSize(),
-                        blurRadiusPx = with(LocalDensity.current) { 24.dp.toPx() },
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = song.previewThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize().artworkBlur(24.dp, backgroundColor),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
-                )
-            } else if (useGradient) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(Brush.horizontalGradient(gradientColors))
-                            .background(Color.Black.copy(alpha = 0.2f)),
-                )
-            }
+            MiniPlayerBackgroundImage(
+                background = background,
+                artworkUrl = song.previewThumbnailUrl,
+                active = active,
+                containerColor = backgroundColor,
+                modifier = Modifier.fillMaxSize(),
+            )
 
             if (isModern) {
                 Row(
@@ -343,10 +310,7 @@ fun MiniPlayer(
                                     }
                                 }.clip(if (isVideoSong) RoundedCornerShape(6.dp) else CircleShape)
                                 .semantics { contentDescription = playbackAction }
-                                .clickable(enabled = playbackEnabled, role = Role.Button, onClick = {
-                                    haptics.toggle(!isPlaying)
-                                    onTogglePlay()
-                                }),
+                                .clickable(enabled = playbackEnabled, role = Role.Button, onClick = controls.onTogglePlay),
                     ) {
                         AsyncImage(
                             url = song.previewThumbnailUrl,
@@ -418,14 +382,12 @@ fun MiniPlayer(
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    MiniPlayerActions(
-                        isLiked = isLiked,
-                        isArtistSubscribed = isArtistSubscribed,
-                        onAddToPlaylist = onAddToPlaylist,
-                        onLike = onLike,
-                        onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-                        borderColor = buttonBorderColor,
+                    MiniPlayerButtons(
+                        layout = MiniPlayerLayout.MODERN,
+                        buttons = settings.miniPlayerButtons(MiniPlayerLayout.MODERN),
+                        controls = controls,
                         contentColor = secondaryContentColor,
+                        borderColor = buttonBorderColor,
                     )
                 }
             } else {
@@ -470,50 +432,12 @@ fun MiniPlayer(
                         )
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.Absolute.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(
-                            onClick = {
-                                haptics.toggle(!isPlaying)
-                                onTogglePlay()
-                            },
-                            enabled = playbackEnabled,
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            if (isLoading && active) {
-                                val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
-                                    modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
-                                    color = contentColor,
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                                    contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                                    tint = contentColor,
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = onSkipNext,
-                            enabled = canSkipNext,
-                            colors =
-                                IconButtonDefaults.iconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                ),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                imageVector = MetrolistIcons.Rounded.SkipNext,
-                                contentDescription = stringResource(Res.string.next),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                        }
-                    }
+                    MiniPlayerButtons(
+                        layout = MiniPlayerLayout.VINTAGE,
+                        buttons = settings.miniPlayerButtons(MiniPlayerLayout.VINTAGE),
+                        controls = controls,
+                        contentColor = contentColor,
+                    )
                 }
 
                 val progressColor = MaterialTheme.colorScheme.primary

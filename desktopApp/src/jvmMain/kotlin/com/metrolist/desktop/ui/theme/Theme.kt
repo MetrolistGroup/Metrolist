@@ -5,10 +5,10 @@
 
 package com.metrolist.desktop.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,10 +19,12 @@ import androidx.compose.ui.text.font.FontFamily
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.MatugenColors
+import com.metrolist.desktop.utils.MatugenPalette
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.theme.MetrolistTypography
 import com.metrolist.shared.ui.theme.currentAppLocaleList
+import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.metrolist.shared.ui.theme.MetrolistTheme as SharedMetrolistTheme
@@ -78,6 +80,16 @@ fun AppTypography(): Typography {
     }
 }
 
+/** Matugen has no contrast level, so high contrast generates a scheme from its primary color. */
+@Composable
+private fun matugenScheme(
+    palette: MatugenPalette?,
+    isDark: Boolean,
+): ColorScheme? {
+    val scheme = palette?.let { if (isDark) it.dark else it.light } ?: return null
+    return if (Settings.shared.usesHighContrast) rememberDynamicColorScheme(scheme.primary, isDark) else scheme
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetrolistTheme(
@@ -93,14 +105,14 @@ fun MetrolistTheme(
         darkTheme = isDark,
         pureBlack = pureBlack,
         seedFromArtwork = UiState.seedFromArtwork,
-        colorScheme = matugen?.let { if (isDark) it.dark else it.light },
-        playerDarkColorScheme = matugen?.dark,
+        colorScheme = matugenScheme(matugen, isDark),
+        playerDarkColorScheme = matugenScheme(matugen, isDark = true),
     ) {
         MaterialExpressiveTheme(
             colorScheme = MaterialTheme.colorScheme,
             shapes = MaterialTheme.shapes,
             typography = AppTypography(),
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = MaterialTheme.motionScheme,
             content = content,
         )
     }

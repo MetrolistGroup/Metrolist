@@ -28,11 +28,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -55,6 +53,7 @@ import com.metrolist.shared.generated.resources.queue_current_playing
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.utils.settled
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -200,7 +199,7 @@ fun rememberCurrentSongArtworkRotation(
     var hasBeenCurrent by remember { mutableStateOf(isCurrent) }
     if (isCurrent) hasBeenCurrent = true
     if (!hasBeenCurrent) return ZeroFloatState
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionScale = rememberMotionDurationScale()
     return rememberArtworkShapeRotation(
         spinning = isCurrent && isPlaying,
         motionEnabled = isCurrent && motionScale > 0f && !rememberReducedMotion(),

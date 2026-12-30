@@ -43,8 +43,9 @@ object DesktopAutomaticBackupScheduler {
                 while (true) {
                     snapshotFlow { settings.credentialsPending }.first { !it }
                     val directory = backupDirectory()
+                    val devicePrefix = deviceBackupPrefix(settings)
                     if (pruningPending) {
-                        val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory) } }
+                        val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory, devicePrefix) } }
                         pruningPending = pruneResult.isFailure
                         if (pruneResult.isFailure) {
                             AppLogger.warning(
@@ -55,7 +56,7 @@ object DesktopAutomaticBackupScheduler {
                     }
                     val now = System.currentTimeMillis()
                     if (isAutoBackupDue(settings.autoBackupLastSuccessEpochMillis, now, frequency)) {
-                        val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
+                        val destination = File(directory, "${defaultBackupFilename(devicePrefix)}.zip")
                         val result =
                             withContext(Dispatchers.IO + NonCancellable) {
                                 DesktopBackupRestoreManager.backup(destination).onSuccess {
@@ -68,7 +69,7 @@ object DesktopAutomaticBackupScheduler {
                                 }
                             }
                         if (result.isSuccess) {
-                            val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory) } }
+                            val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory, devicePrefix) } }
                             pruningPending = pruneResult.isFailure
                             if (pruningPending) {
                                 AppLogger.warning(
@@ -113,25 +114,33 @@ object DesktopAutomaticBackupScheduler {
         }
     }
 
-    private fun pruneBackups(directory: File) =
-        DesktopBackupRestoreManager.backupLock.withLock {
-            val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
-            directory
-                .listFiles { file -> isOwnedTempFile(file) && file.lastModified() in 1L..staleBeforeMillis }
-                ?.forEach { it.delete() }
-            directory
-                .listFiles { file -> isOwnedBackupZip(file) }
-                .orEmpty()
-                .sortedByDescending(File::lastModified)
-                .drop(MAX_RETAINED_BACKUPS)
-                .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
-        }
+    private fun deviceBackupPrefix(settings: Settings): String = "$BACKUP_FILENAME_PREFIX-${settings.getOrCreateAutoBackupDeviceId()}"
 
-    private fun isOwnedBackupZip(file: File): Boolean =
-        file.isFile && file.name.startsWith("$BACKUP_FILENAME_PREFIX-") && file.extension == "zip"
+    private fun pruneBackups(
+        directory: File,
+        devicePrefix: String,
+    ) = DesktopBackupRestoreManager.backupLock.withLock {
+        val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
+        directory
+            .listFiles { file -> isOwnedTempFile(file, devicePrefix) && file.lastModified() in 1L..staleBeforeMillis }
+            ?.forEach { it.delete() }
+        directory
+            .listFiles { file -> isOwnedBackupZip(file, devicePrefix) }
+            .orEmpty()
+            .sortedByDescending(File::lastModified)
+            .drop(MAX_RETAINED_BACKUPS)
+            .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
+    }
 
-    private fun isOwnedTempFile(file: File): Boolean =
-        file.isFile && file.name.startsWith(".$BACKUP_FILENAME_PREFIX-") && file.name.endsWith(".tmp")
+    private fun isOwnedBackupZip(
+        file: File,
+        prefix: String = BACKUP_FILENAME_PREFIX,
+    ): Boolean = file.isFile && file.name.startsWith("$prefix-") && file.extension == "zip"
+
+    private fun isOwnedTempFile(
+        file: File,
+        prefix: String = BACKUP_FILENAME_PREFIX,
+    ): Boolean = file.isFile && file.name.startsWith(".$prefix-") && file.name.endsWith(".tmp")
 
     private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L

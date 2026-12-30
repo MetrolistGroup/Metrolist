@@ -25,7 +25,7 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowScope
 import androidx.compose.ui.window.WindowState
-import androidx.compose.ui.window.application
+import androidx.compose.ui.window.awaitApplication
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.DirectNavigationEventInput
@@ -42,9 +42,11 @@ import dev.nucleusframework.window.tao.TaoWindow
 import dev.nucleusframework.window.tao.isRepeat
 import dev.nucleusframework.window.tao.taoApplication
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.awt.EventQueue
 import javax.swing.JDialog
 import javax.swing.JFrame
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.system.exitProcess
 import androidx.compose.ui.window.ApplicationScope as AwtApplicationScope
@@ -106,7 +108,11 @@ internal fun runOnDesktopUiThread(action: () -> Unit) {
     }
 }
 
-internal fun desktopApplication(content: @Composable DesktopApplicationScope.() -> Unit) {
+/** On AWT, every window's animations inherit [context]. Tao windows cannot take one, so app themes scale their motion scheme instead. */
+internal fun desktopApplication(
+    context: CoroutineContext = EmptyCoroutineContext,
+    content: @Composable DesktopApplicationScope.() -> Unit,
+) {
     if (WaylandScale.isNativeWaylandActive()) {
         LinuxPortalStartup.withoutGtkInhibitProxy { gtkStarted ->
             taoApplication(exitProcessOnExit = false) {
@@ -129,19 +135,23 @@ internal fun desktopApplication(content: @Composable DesktopApplicationScope.() 
         exitProcess(0)
     }
 
-    application {
-        val awtScope = this
-        val scope =
-            remember(awtScope) {
-                object : DesktopApplicationScope {
-                    override val awtApplicationScope: AwtApplicationScope = awtScope
-                    override val taoApplicationScope: TaoApplicationScope? = null
+    // Compose's own application() starts the same way, but takes no context.
+    runBlocking(context) {
+        awaitApplication {
+            val awtScope = this
+            val scope =
+                remember(awtScope) {
+                    object : DesktopApplicationScope {
+                        override val awtApplicationScope: AwtApplicationScope = awtScope
+                        override val taoApplicationScope: TaoApplicationScope? = null
 
-                    override fun exitApplication() = awtScope.exitApplication()
+                        override fun exitApplication() = awtScope.exitApplication()
+                    }
                 }
-            }
-        LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
+            LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
+        }
     }
+    exitProcess(0)
 }
 
 /**

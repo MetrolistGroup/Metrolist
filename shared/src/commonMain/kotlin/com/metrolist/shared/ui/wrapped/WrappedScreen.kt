@@ -67,7 +67,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -192,6 +191,7 @@ import com.metrolist.shared.ui.statistics.StatisticsShareDialog
 import com.metrolist.shared.ui.statistics.epochRange
 import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
+import com.metrolist.shared.ui.theme.rememberAppMotionScheme
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.smoothWheelScroll
@@ -419,7 +419,7 @@ fun WrappedScreen(
         }
     }
     NavigationBackHandler(onBack = onBack)
-    MaterialTheme(motionScheme = MotionScheme.expressive(), typography = wrappedTypography()) {
+    MaterialTheme(motionScheme = rememberAppMotionScheme(), typography = wrappedTypography()) {
         val title = stringResource(Res.string.wrapped)
         Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             val result = snapshot

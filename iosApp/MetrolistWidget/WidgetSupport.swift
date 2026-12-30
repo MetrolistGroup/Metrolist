@@ -2,18 +2,8 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-@main
-struct MetrolistWidgets: WidgetBundle {
-    var body: some Widget {
-        MusicPlayerWidget()
-        ExpressivePlayerWidget()
-        TurntableWidget()
-        PlaylistsWidget()
-        RecognizerWidget()
-    }
-}
-
 /// App group storage written by IosWidgets in shared/src/iosMain.
+@available(iOS 17.0, *)
 enum WidgetStore {
     // SideStore registers the app group under the signing team, as group.com.metrolist.MetrolistApp.TEAMID, and only
     // the embedded provisioning profile names it. IosWidgets in shared/src/iosMain resolves it the same way.
@@ -55,6 +45,7 @@ enum WidgetStore {
     }
 }
 
+@available(iOS 17.0, *)
 enum WidgetLinks {
     static let player = URL(string: "metrolist://player")
 
@@ -68,6 +59,7 @@ enum WidgetLinks {
 }
 
 // Written by IosWidgetLabels in shared/src/iosMain; the widget has no string catalog of its own.
+@available(iOS 17.0, *)
 struct WidgetLabels: Decodable {
     let musicPlayer: String
     let musicPlayerDescription: String
@@ -90,6 +82,14 @@ struct WidgetLabels: Decodable {
     let previous: String
     let like: String
     let unlike: String
+    // Missing from labels stored before the app first runs after an update.
+    let miniPlayer: String?
+    let miniPlayerDescription: String?
+    let shuffleOn: String?
+    let shuffleOff: String?
+    let repeatOff: String?
+    let repeatOne: String?
+    let repeatAll: String?
     let tapToIdentify: String
     let listening: String
     let identifying: String
@@ -103,6 +103,7 @@ struct WidgetLabels: Decodable {
     }
 }
 
+@available(iOS 17.0, *)
 struct WidgetTheme {
     let primary: Color
     let onPrimary: Color
@@ -116,6 +117,7 @@ struct WidgetTheme {
     let surfaceContainerHighest: Color
     let onSurface: Color
     let onSurfaceVariant: Color
+    let error: Color
 
     /// Used until Metrolist has written its theme.
     static var system: WidgetTheme {
@@ -131,12 +133,14 @@ struct WidgetTheme {
             surface: Color(UIColor.secondarySystemBackground),
             surfaceContainerHighest: Color(UIColor.tertiarySystemBackground),
             onSurface: .primary,
-            onSurfaceVariant: .secondary
+            onSurfaceVariant: .secondary,
+            error: .red
         )
     }
 }
 
 // Material color roles as 0xAARRGGBB, written by widgetPalette in shared/src/iosMain.
+@available(iOS 17.0, *)
 struct WidgetColors: Decodable {
     let primary: UInt32
     let onPrimary: UInt32
@@ -150,6 +154,8 @@ struct WidgetColors: Decodable {
     let surfaceContainerHighest: UInt32
     let onSurface: UInt32
     let onSurfaceVariant: UInt32
+    // Missing from snapshots stored before the app first runs after an update.
+    let error: UInt32?
 
     var theme: WidgetTheme {
         WidgetTheme(
@@ -164,11 +170,13 @@ struct WidgetColors: Decodable {
             surface: Color(argb: surface),
             surfaceContainerHighest: Color(argb: surfaceContainerHighest),
             onSurface: Color(argb: onSurface),
-            onSurfaceVariant: Color(argb: onSurfaceVariant)
+            onSurfaceVariant: Color(argb: onSurfaceVariant),
+            error: error.map { Color(argb: $0) } ?? .red
         )
     }
 }
 
+@available(iOS 17.0, *)
 struct WidgetPalette: Decodable {
     let light: WidgetColors
     let dark: WidgetColors
@@ -178,6 +186,7 @@ struct WidgetPalette: Decodable {
     }
 }
 
+@available(iOS 17.0, *)
 extension Color {
     init(argb: UInt32) {
         self.init(
@@ -191,6 +200,7 @@ extension Color {
 }
 
 // Written by IosNowPlayingWidget in shared/src/iosMain.
+@available(iOS 17.0, *)
 struct NowPlayingSnapshot: Decodable {
     let title: String?
     let artists: String?
@@ -204,6 +214,10 @@ struct NowPlayingSnapshot: Decodable {
     let canSkipPrevious: Bool
     let canLike: Bool?
     let isLiked: Bool?
+    let canShuffle: Bool?
+    let isShuffled: Bool?
+    let canRepeat: Bool?
+    let repeatMode: String?
     let artwork: String?
     let palette: WidgetPalette?
 
@@ -228,25 +242,110 @@ struct NowPlayingSnapshot: Decodable {
         guard durationMs > 0 else { return 0 }
         return rate > 0 ? 1 : min(max(positionMs / durationMs, 0), 1)
     }
+
+    func progress(at date: Date) -> Double {
+        guard let interval = playingInterval else { return progress }
+        let elapsed = date.timeIntervalSince(interval.lowerBound) / interval.upperBound.timeIntervalSince(interval.lowerBound)
+        return min(max(elapsed, 0), 1)
+    }
 }
 
+/// The buttons of one widget for each size, and the details it hides.
+@available(iOS 17.0, *)
+struct WidgetLayout: Decodable {
+    let small: [[String]]
+    let medium: [[String]]
+    let large: [[String]]
+    let hidden: [String]
+    let cookieArtwork: Bool?
+
+    func groups(_ family: WidgetFamily) -> [[PlaybackCommand]] {
+        let groups = switch family {
+        case .systemMedium: medium
+        case .systemLarge: large
+        default: small
+        }
+        return groups.map { $0.compactMap(PlaybackCommand.init(control:)) }
+    }
+
+    var showsArtwork: Bool { !hidden.contains("ARTWORK") }
+    var showsArtist: Bool { !hidden.contains("ARTIST") }
+    var showsProgress: Bool { !hidden.contains("PROGRESS") }
+    var showsTimes: Bool { showsProgress && !hidden.contains("TIMES") }
+
+    fileprivate init(_ groups: [[String]], compact: [[String]]? = nil, hidden: [String] = []) {
+        small = compact ?? groups
+        medium = groups
+        large = groups
+        self.hidden = hidden
+        cookieArtwork = nil
+    }
+}
+
+// Written by IosWidgetLayouts in shared/src/iosMain; the defaults apply until the app has run once.
+@available(iOS 17.0, *)
+struct WidgetLayouts: Decodable {
+    let music: WidgetLayout
+    // Missing from layouts stored before the app first runs after an update.
+    private let storedMiniPlayer: WidgetLayout?
+    let expressive: WidgetLayout
+    let turntable: WidgetLayout
+    let playlists: WidgetLayout
+
+    enum CodingKeys: String, CodingKey {
+        case music = "MUSIC"
+        case storedMiniPlayer = "MINI_PLAYER"
+        case expressive = "EXPRESSIVE"
+        case turntable = "TURNTABLE"
+        case playlists = "PLAYLISTS"
+    }
+
+    private static let initial = WidgetLayouts(
+        music: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"], ["LIKE"]], compact: [["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]]),
+        storedMiniPlayer: nil,
+        expressive: WidgetLayout([["PREVIOUS"], ["NEXT"]]),
+        turntable: WidgetLayout([["PREVIOUS", "NEXT"], ["PLAY_PAUSE"], ["LIKE"], []]),
+        playlists: WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]], compact: [["PLAY_PAUSE"]])
+    )
+
+    var miniPlayer: WidgetLayout {
+        storedMiniPlayer ?? WidgetLayout([["PREVIOUS"], ["PLAY_PAUSE"], ["NEXT"]], hidden: ["PROGRESS"])
+    }
+
+    static func load() -> WidgetLayouts {
+        WidgetStore.decode(WidgetLayouts.self, forKey: "MetrolistWidgetLayouts") ?? initial
+    }
+}
+
+/// Passes the widget family on, so the same views also work in the app, where WidgetKit does not set it.
+@available(iOS 17.0, *)
+struct WidgetFamilyReader<Content: View>: View {
+    @Environment(\.widgetFamily) private var family
+    @ViewBuilder let content: (WidgetFamily) -> Content
+
+    var body: some View { content(family) }
+}
+
+@available(iOS 17.0, *)
 struct NowPlayingEntry: TimelineEntry {
     let date = Date()
     let snapshot: NowPlayingSnapshot?
     let labels: WidgetLabels?
+    let layouts: WidgetLayouts
 }
 
+@available(iOS 17.0, *)
 struct NowPlayingProvider: TimelineProvider {
     func placeholder(in context: Context) -> NowPlayingEntry {
-        NowPlayingEntry(snapshot: nil, labels: nil)
+        NowPlayingEntry(snapshot: nil, labels: nil, layouts: .load())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (NowPlayingEntry) -> Void) {
-        completion(NowPlayingEntry(snapshot: .load(), labels: .load()))
+        completion(NowPlayingEntry(snapshot: .load(), labels: .load(), layouts: .load()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NowPlayingEntry>) -> Void) {
-        let entry = NowPlayingEntry(snapshot: .load(), labels: .load())
+        let entry = NowPlayingEntry(snapshot: .load(), labels: .load(), layouts: .load())
         // The app reloads on every change; re-read at track end in case it was suspended meanwhile.
         let policy = entry.snapshot?.playingInterval.map { TimelineReloadPolicy.after($0.upperBound) } ?? .never
         completion(Timeline(entries: [entry], policy: policy))
@@ -254,6 +353,7 @@ struct NowPlayingProvider: TimelineProvider {
 }
 
 /// A Material "cookie": a circle with `lobes` rounded scallops, like MaterialShapes.Cookie9Sided and Cookie12Sided.
+@available(iOS 17.0, *)
 struct CookieShape: Shape {
     var lobes: Int
     var depth: CGFloat = 0.1
@@ -282,6 +382,7 @@ struct CookieShape: Shape {
 }
 
 /// Stored artwork filling the offered frame, or a themed note when there is none.
+@available(iOS 17.0, *)
 struct ArtworkView: View {
     let name: String?
     let theme: WidgetTheme

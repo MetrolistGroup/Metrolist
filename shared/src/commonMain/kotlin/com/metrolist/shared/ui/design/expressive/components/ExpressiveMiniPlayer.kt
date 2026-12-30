@@ -13,10 +13,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,11 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,12 +39,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -69,32 +62,32 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.add_to_favorites
-import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.loading
-import com.metrolist.shared.generated.resources.mini_player_subscribe_artist
-import com.metrolist.shared.generated.resources.mini_player_unsubscribe_artist
-import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.previous
-import com.metrolist.shared.generated.resources.remove_from_favorites
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewThumbnailUrl
-import com.metrolist.shared.settings.ExpressiveMiniPlayerButton
+import com.metrolist.shared.settings.MiniPlayerLayout
+import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
-import com.metrolist.shared.settings.expressiveMiniPlayerButtons
+import com.metrolist.shared.settings.miniPlayerButtons
+import com.metrolist.shared.ui.components.MiniPlayerBackgroundImage
+import com.metrolist.shared.ui.components.MiniPlayerButtons
+import com.metrolist.shared.ui.components.MiniPlayerControls
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.currentSongArtworkShape
+import com.metrolist.shared.ui.components.forArtwork
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isDark
+import com.metrolist.shared.ui.components.miniPlayerContainerColor
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.rememberTrackMarquee
-import com.metrolist.shared.ui.haptics.HapticEvent
-import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.turn
@@ -121,45 +114,31 @@ fun expressiveMiniPlayerHeight(): Dp =
 @Composable
 fun ExpressiveMiniPlayer(
     song: SongItem,
-    isPlaying: Boolean,
-    isLoading: Boolean,
+    controls: MiniPlayerControls,
     active: Boolean,
-    onTogglePlay: () -> Unit,
-    onSkipNext: () -> Unit,
-    onSkipPrevious: () -> Unit,
     onExpand: () -> Unit,
-    canSkipNext: Boolean,
-    canSkipPrevious: Boolean,
-    playbackEnabled: Boolean,
     swipeThresholdPx: Float,
     isVisible: Boolean,
     modifier: Modifier = Modifier,
     swipeEnabled: Boolean = true,
     progress: () -> Float,
     progressAvailable: Boolean,
-    isLiked: Boolean,
-    isArtistSubscribed: Boolean,
-    onLike: (() -> Unit)?,
-    onSubscribeToggle: (() -> Unit)?,
-    onAddToPlaylist: (() -> Unit)?,
     onDpadExpand: () -> Unit = onExpand,
-    // Swipes always change track, even where the buttons seek within a podcast episode.
-    onSwipeNext: () -> Unit = onSkipNext,
-    onSwipePrevious: () -> Unit = onSkipPrevious,
-    playbackActionLabel: String? = null,
-    playbackActionIcon: ImageVector? = null,
 ) {
     val settings = Settings.shared
-    val buttons = settings.expressiveMiniPlayerButtons
-    val haptics = rememberMetrolistHaptics()
+    val isPlaying = controls.isPlaying
+    val isLoading = controls.isLoading
+    val canSkipNext = controls.canSkipNext
+    val canSkipPrevious = controls.canSkipPrevious
     val scheme = MaterialTheme.colorScheme
-    val containerColor = scheme.primaryContainer
-    val onContainer = scheme.onPrimaryContainer
+    val background = settings.displayedMiniPlayerBackground(MiniPlayerType.EXPRESSIVE).forArtwork(song.previewThumbnailUrl)
+    val containerColor = miniPlayerContainerColor(background, scheme.primaryContainer)
+    val onContainer = if (background.isDark) Color.White else scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
-    val artworkMotionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val artworkMotionScale = rememberMotionDurationScale()
     val artworkMotionEnabled =
         settings.expressiveMiniPlayerCookieArtwork && settings.expressiveMiniPlayerShapeMotion &&
             artworkMotionScale > 0f && !rememberReducedMotion()
@@ -169,7 +148,7 @@ fun ExpressiveMiniPlayer(
             motionEnabled = artworkMotionEnabled,
         )
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
-    val playLabel = playbackActionLabel ?: stringResource(if (isPlaying) Res.string.pause else Res.string.play)
+    val playLabel = controls.playbackActionLabel ?: stringResource(if (isPlaying) Res.string.pause else Res.string.play)
     var isFocused by remember { mutableStateOf(false) }
     val playerHeight = expressiveMiniPlayerHeight()
 
@@ -198,18 +177,20 @@ fun ExpressiveMiniPlayer(
                                 onDragEnd = {
                                     val logical = if (layoutDirection == LayoutDirection.Rtl) -dragOffsetX else dragOffsetX
                                     if (logical < -swipeThresholdPx && canSkipNext) {
-                                        onSwipeNext()
+                                        controls.onSkipNext()
                                     } else if (logical > swipeThresholdPx && canSkipPrevious) {
-                                        onSwipePrevious()
+                                        controls.onSkipPrevious()
                                     }
                                     val from = dragOffsetX
                                     scope.launch {
                                         Animatable(from).animateTo(
                                             targetValue = 0f,
                                             animationSpec =
-                                                spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessLow,
+                                                spatialMotion(
+                                                    spring(
+                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                        stiffness = Spring.StiffnessLow,
+                                                    ),
                                                 ),
                                         ) { dragOffsetX = value }
                                     }
@@ -231,10 +212,16 @@ fun ExpressiveMiniPlayer(
         color = containerColor,
         elevation = 3.dp,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
-            val controlsMaxWidth = maxWidth * 0.5f
+        Box(Modifier.fillMaxWidth().height(playerHeight)) {
+            MiniPlayerBackgroundImage(
+                background = background,
+                artworkUrl = song.previewThumbnailUrl,
+                active = active,
+                containerColor = containerColor,
+                modifier = Modifier.fillMaxSize(),
+            )
             Row(
-                modifier = Modifier.fillMaxWidth().height(playerHeight),
+                modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
@@ -255,10 +242,10 @@ fun ExpressiveMiniPlayer(
                                         Modifier
                                             .tvFocusHighlight(artworkShape, scale = 1f, outlined = true)
                                             .clickable(
-                                                enabled = playbackEnabled,
+                                                enabled = controls.playbackEnabled,
                                                 role = Role.Button,
                                                 onClickLabel = playLabel,
-                                                onClick = onTogglePlay,
+                                                onClick = controls.onTogglePlay,
                                             ).semantics { contentDescription = playLabel }
                                     } else {
                                         Modifier
@@ -324,151 +311,21 @@ fun ExpressiveMiniPlayer(
                     Text(
                         text = song.artists.displayNames(),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                        color = onContainer.copy(alpha = 0.7f),
+                        color = onContainer.dimmed(0.7f),
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
                         modifier = marquee,
                     )
                 }
-                if (buttons.isNotEmpty()) {
-                    Spacer(Modifier.width(8.dp))
-                    Row(
-                        // The buttons stay left to right in RTL languages, so an overflowing row also starts at its left end.
-                        modifier =
-                            Modifier
-                                .widthIn(max = controlsMaxWidth)
-                                .height(48.dp)
-                                .horizontalScroll(rememberScrollState(), reverseScrolling = layoutDirection == LayoutDirection.Rtl),
-                        horizontalArrangement = Arrangement.Absolute.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        buttons.forEach { button ->
-                            when (button) {
-                                ExpressiveMiniPlayerButton.PREVIOUS -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipPrevious,
-                                        description = stringResource(Res.string.previous),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = canSkipPrevious,
-                                        onClick = onSkipPrevious,
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
-                                    ExpressiveMiniButton(
-                                        icon =
-                                            playbackActionIcon
-                                                ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                                        description = playLabel,
-                                        background = scheme.primary,
-                                        tint = scheme.onPrimary,
-                                        enabled = playbackEnabled,
-                                        onClick = onTogglePlay,
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.NEXT -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipNext,
-                                        description = stringResource(Res.string.next),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = canSkipNext,
-                                        onClick = onSkipNext,
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.PLAYLIST -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
-                                        description = stringResource(Res.string.add_to_playlist),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = onAddToPlaylist != null,
-                                        onClick = {
-                                            haptics.perform(HapticEvent.PRESS)
-                                            onAddToPlaylist?.invoke()
-                                        },
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.SUBSCRIBE -> {
-                                    ExpressiveMiniButton(
-                                        icon =
-                                            if (isArtistSubscribed) {
-                                                MetrolistIcons.Filled.PersonRemove
-                                            } else {
-                                                MetrolistIcons.Filled.PersonAdd
-                                            },
-                                        description =
-                                            stringResource(
-                                                if (isArtistSubscribed) {
-                                                    Res.string.mini_player_unsubscribe_artist
-                                                } else {
-                                                    Res.string.mini_player_subscribe_artist
-                                                },
-                                            ),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = onSubscribeToggle != null,
-                                        onClick = {
-                                            haptics.toggle(!isArtistSubscribed)
-                                            onSubscribeToggle?.invoke()
-                                        },
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.LIKE -> {
-                                    ExpressiveMiniButton(
-                                        icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
-                                        description =
-                                            stringResource(
-                                                if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
-                                            ),
-                                        background = scheme.onPrimary,
-                                        tint = if (isLiked) scheme.error else scheme.primary,
-                                        enabled = onLike != null,
-                                        onClick = {
-                                            haptics.toggle(!isLiked)
-                                            onLike?.invoke()
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                Spacer(Modifier.width(8.dp))
+                MiniPlayerButtons(
+                    layout = MiniPlayerLayout.EXPRESSIVE,
+                    buttons = settings.miniPlayerButtons(MiniPlayerLayout.EXPRESSIVE),
+                    controls = controls,
+                    contentColor = onContainer,
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun ExpressiveMiniButton(
-    icon: ImageVector,
-    description: String,
-    background: Color,
-    tint: Color,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier =
-            Modifier
-                .size(36.dp)
-                .tvFocusHighlight(CircleShape, scale = 1f, outlined = true)
-                .clip(CircleShape)
-                .background(background)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = if (enabled) tint else tint.copy(alpha = 0.38f),
-            modifier = Modifier.size(22.dp),
-        )
     }
 }

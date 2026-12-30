@@ -308,8 +308,38 @@ internal class CarBrowseScreen(
         items: List<MediaItem>,
         more: Boolean,
     ): List<Section<*>> {
+        val next =
+            if (more) {
+                moreRow(carContext) {
+                    screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, parentId, title, page + 1))
+                }
+            } else {
+                null
+            }
+
+        fun row(item: MediaItem) = mediaRow(item) { openMediaItem(media, item) }
+
+        // Search ranks songs and folders together. A grid would move every folder ahead of the songs.
+        if (AutomotiveMediaIds.searchQuery(parentId) != null && items.isNotEmpty()) {
+            return buildList {
+                var section = RowSection.Builder()
+                var heading: String? = null
+                for ((index, item) in items.withIndex()) {
+                    val group = item.mediaMetadata.extras?.getString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE)
+                    if (group != heading) {
+                        if (index > 0) add(section.build())
+                        section = RowSection.Builder()
+                        if (!group.isNullOrBlank()) section.setTitle(group)
+                        heading = group
+                    }
+                    section.addItem(row(item))
+                }
+                if (next != null) section.addItem(next)
+                add(section.build())
+            }
+        }
         val (browsable, playable) = items.partition { it.mediaMetadata.isBrowsable == true }
-        val rows = playable.map { item -> mediaRow(item) { openMediaItem(media, item) } } + listOfNotNull(if (more) moreRow() else null)
+        val rows = playable.map(::row) + listOfNotNull(next)
         return buildList {
             if (browsable.isNotEmpty()) add(GridSection.Builder().setItems(browsable.map(::gridItem)).build())
             if (rows.isNotEmpty() || browsable.isEmpty()) {
@@ -323,15 +353,6 @@ internal class CarBrowseScreen(
             }
         }
     }
-
-    private fun moreRow(): Row =
-        Row
-            .Builder()
-            .setTitle(carContext.getString(R.string.more))
-            .setBrowsable(true)
-            .setOnClickListener {
-                screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, parentId, title, page + 1))
-            }.build()
 
     private fun limit(type: Int): Int = carContext.getCarService(ConstraintManager::class.java).getContentLimit(type)
 
@@ -384,6 +405,17 @@ private fun mediaRow(
     artwork(metadata.artworkUri)?.let { builder.setImage(it, Row.IMAGE_TYPE_LARGE) }
     return builder.build()
 }
+
+private fun moreRow(
+    carContext: CarContext,
+    onClick: () -> Unit,
+): Row =
+    Row
+        .Builder()
+        .setTitle(carContext.getString(R.string.more))
+        .setBrowsable(true)
+        .setOnClickListener { onClick() }
+        .build()
 
 private fun Screen.openMediaItem(
     media: CarMediaConnection,
@@ -511,7 +543,18 @@ internal class CarSearchScreen(
         if (loading) return template.setLoading(true).build()
         val list = ItemList.Builder()
         results?.let { items ->
-            items.forEach { item -> list.addItem(mediaRow(item) { openMediaItem(media, item) }) }
+            // Search templates cannot page, so a full list ends with a row that opens every result.
+            val more = items.size >= pageSize
+            val rows = if (more) items.take((pageSize - 1).coerceAtLeast(1)) else items
+            rows.forEach { item -> list.addItem(mediaRow(item) { openMediaItem(media, item) }) }
+            if (more && pageSize > 1) {
+                val searched = query
+                list.addItem(
+                    moreRow(carContext) {
+                        screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, AutomotiveMediaIds.search(searched), searched))
+                    },
+                )
+            }
             list.setNoItemsMessage(carContext.getString(if (failed) R.string.error_unknown else R.string.search_no_results))
         }
         return template.setItemList(list.build()).build()
@@ -604,14 +647,7 @@ internal class CarQueueScreen(
                 section.addItem(mediaRow(item, playing, if (selectable) ({ select(player, item) }) else null))
             }
             if (end < count) {
-                section.addItem(
-                    Row
-                        .Builder()
-                        .setTitle(carContext.getString(R.string.more))
-                        .setBrowsable(true)
-                        .setOnClickListener { screenManager.pushWithinLimit(CarQueueScreen(carContext, media, end)) }
-                        .build(),
-                )
+                section.addItem(moreRow(carContext) { screenManager.pushWithinLimit(CarQueueScreen(carContext, media, end)) })
             }
         }
         return template.addSection(section.build()).build()

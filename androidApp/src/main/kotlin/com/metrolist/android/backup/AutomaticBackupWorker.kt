@@ -68,27 +68,35 @@ class AutomaticBackupWorker(
     private suspend fun doWorkLocked(): Result {
         if (inputData.getBoolean(PRUNE_ONLY_KEY, false)) {
             val targetDirectory = inputData.getString(PRUNE_DIRECTORY_KEY) ?: Settings.shared.autoBackupDirectory
+            val devicePrefix = deviceBackupPrefix(Settings.shared)
             activeBackupDirectory = targetDirectory
+            var pruneSucceeded = false
             return try {
-                runCatching {
-                    if (targetDirectory.startsWith("content://")) {
-                        pruneSafBackups(applicationContext, targetDirectory.toUri())
-                    } else {
-                        pruneBackups(defaultOrCustomFileDirectory(applicationContext, targetDirectory))
+                val result =
+                    runCatching {
+                        if (targetDirectory.startsWith("content://")) {
+                            pruneSafBackups(applicationContext, targetDirectory.toUri(), devicePrefix)
+                        } else {
+                            pruneBackups(defaultOrCustomFileDirectory(applicationContext, targetDirectory), devicePrefix)
+                        }
                     }
-                }.fold({ Result.success() }, { Result.retry() })
+                pruneSucceeded = result.isSuccess
+                result.fold({ Result.success() }, { Result.retry() })
             } finally {
                 activeBackupDirectory = null
-                drainDeferredGrantReleases(applicationContext, id)
+                if (pruneSucceeded) {
+                    drainDeferredGrantReleases(applicationContext, id)
+                }
             }
         }
         val settings = Settings.shared
         if (!settings.autoBackupEnabled) return Result.success()
 
         val customDirectory = settings.autoBackupDirectory
+        val devicePrefix = deviceBackupPrefix(settings)
         activeBackupDirectory = customDirectory
         try {
-            val filename = "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip"
+            val filename = "${defaultBackupFilename(devicePrefix)}.zip"
             val manager = BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
 
             if (customDirectory.startsWith("content://")) {
@@ -99,7 +107,7 @@ class AutomaticBackupWorker(
                     Timber.w(error, "Automatic backup to custom folder failed")
                     return if (error is SecurityException) Result.failure() else Result.retry()
                 }
-                val pruneResult = runCatching { pruneSafBackups(applicationContext, treeUri) }
+                val pruneResult = runCatching { pruneSafBackups(applicationContext, treeUri, devicePrefix) }
                 if (pruneResult.isFailure) {
                     enqueuePruneWork(customDirectory)
                 }
@@ -112,7 +120,7 @@ class AutomaticBackupWorker(
                         manager.backup(destination).getOrThrow()
                     }
                 if (backupResult.isFailure) return Result.retry()
-                val pruneResult = runCatching { pruneBackups(directory) }
+                val pruneResult = runCatching { pruneBackups(directory, devicePrefix) }
                 if (pruneResult.isFailure) {
                     enqueuePruneWork(customDirectory)
                 }
@@ -143,13 +151,16 @@ class AutomaticBackupWorker(
             )
     }
 
-    private fun pruneBackups(directory: File) {
+    private fun pruneBackups(
+        directory: File,
+        devicePrefix: String,
+    ) {
         val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
         directory
-            .listFiles { file -> isOwnedTempFile(file) && file.lastModified() in 1L..staleBeforeMillis }
+            .listFiles { file -> isOwnedTempFile(file, devicePrefix) && file.lastModified() in 1L..staleBeforeMillis }
             ?.forEach { it.delete() }
         directory
-            .listFiles { file -> isOwnedBackupZip(file) }
+            .listFiles { file -> isOwnedBackupZip(file, devicePrefix) }
             .orEmpty()
             .sortedByDescending(File::lastModified)
             .drop(MAX_RETAINED_BACKUPS)
@@ -187,7 +198,7 @@ class AutomaticBackupWorker(
                     workManager
                         .getWorkInfosForUniqueWork(pruneWorkName(targetDirectory))
                         .get()
-                        .any { !it.state.isFinished }
+                        .any { !it.state.isFinished && it.id != drainingWorkId }
                 }.getOrDefault(true)
             if (hasPendingPrune) return true
             return runCatching {
@@ -264,11 +275,17 @@ class AutomaticBackupWorker(
                 .map { file -> AutomaticBackupEntry(name = file.name, lastModified = file.lastModified(), file = file) }
         }
 
-        private fun isOwnedBackupZip(file: File): Boolean =
-            file.isFile && file.name.startsWith("$BACKUP_FILENAME_PREFIX-") && file.extension == "zip"
+        private fun deviceBackupPrefix(settings: Settings): String = "$BACKUP_FILENAME_PREFIX-${settings.getOrCreateAutoBackupDeviceId()}"
 
-        private fun isOwnedTempFile(file: File): Boolean =
-            file.isFile && file.name.startsWith(".$BACKUP_FILENAME_PREFIX-") && file.name.endsWith(".tmp")
+        private fun isOwnedBackupZip(
+            file: File,
+            prefix: String = BACKUP_FILENAME_PREFIX,
+        ): Boolean = file.isFile && file.name.startsWith("$prefix-") && file.extension == "zip"
+
+        private fun isOwnedTempFile(
+            file: File,
+            prefix: String = BACKUP_FILENAME_PREFIX,
+        ): Boolean = file.isFile && file.name.startsWith(".$prefix-") && file.name.endsWith(".tmp")
 
         private fun defaultOrCustomFileDirectory(
             context: Context,
@@ -332,7 +349,7 @@ class AutomaticBackupWorker(
         private fun listSafBackups(
             context: Context,
             treeUri: Uri,
-            deleteStaleTempFiles: Boolean = false,
+            staleTempPrefix: String? = null,
         ): List<AutomaticBackupEntry> {
             val childrenUri =
                 DocumentsContract.buildChildDocumentsUriUsingTree(
@@ -370,7 +387,7 @@ class AutomaticBackupWorker(
                         } else {
                             null
                         }
-                    if (deleteStaleTempFiles && name.startsWith(".$BACKUP_FILENAME_PREFIX-") && name.endsWith(".tmp")) {
+                    if (staleTempPrefix != null && name.startsWith(".$staleTempPrefix-") && name.endsWith(".tmp")) {
                         val effectiveTime =
                             lastModified
                                 ?: parseBackupTimestampMillis(name.removePrefix(".").removeSuffix(".tmp"))
@@ -393,8 +410,9 @@ class AutomaticBackupWorker(
         private fun parseBackupTimestampMillis(name: String): Long? =
             runCatching {
                 val stem = name.removePrefix("$BACKUP_FILENAME_PREFIX-").removeSuffix(".zip")
+                val timestampToken = stem.takeLast(BACKUP_TIMESTAMP_LENGTH)
                 LocalDateTime
-                    .parse(stem, BACKUP_TIMESTAMP_FORMATTER)
+                    .parse(timestampToken, BACKUP_TIMESTAMP_FORMATTER)
                     .atZone(ZoneId.systemDefault())
                     .toInstant()
                     .toEpochMilli()
@@ -403,8 +421,10 @@ class AutomaticBackupWorker(
         private fun pruneSafBackups(
             context: Context,
             treeUri: Uri,
+            devicePrefix: String,
         ) {
-            listSafBackups(context, treeUri, deleteStaleTempFiles = true)
+            listSafBackups(context, treeUri, staleTempPrefix = devicePrefix)
+                .filter { it.name.startsWith("$devicePrefix-") }
                 .filter { it.lastModified != null || parseBackupTimestampMillis(it.name) != null }
                 .drop(MAX_RETAINED_BACKUPS)
                 .forEach { entry ->
@@ -414,6 +434,8 @@ class AutomaticBackupWorker(
                     }
                 }
         }
+
+        private const val BACKUP_TIMESTAMP_LENGTH = 15
 
         fun schedule(
             context: Context,

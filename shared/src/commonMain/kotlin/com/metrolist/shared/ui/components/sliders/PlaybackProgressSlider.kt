@@ -33,13 +33,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -58,6 +56,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -175,8 +175,8 @@ fun PlaybackProgressSlider(
         val dragging by interactionSource.collectIsDraggedAsState()
         val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
         val inactiveColor = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
-        val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-        val motionEnabled = animate && motionScale > 0f
+        val motionScale = rememberMotionDurationScale()
+        val motionEnabled = animate && motionScale > 0f && !rememberReducedMotion()
 
         Slider(
             state = sliderState,
@@ -235,7 +235,7 @@ fun PlaybackProgressSlider(
                         // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
                         val amplitude by animateFloatAsState(
                             targetValue = if (isPlaying) 1f else 0f,
-                            animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
+                            animationSpec = if (motionEnabled) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
                             label = "amplitude",
                         )
                         val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }

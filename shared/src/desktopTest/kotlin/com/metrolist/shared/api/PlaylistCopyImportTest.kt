@@ -345,6 +345,83 @@ class PlaylistCopyImportTest {
         }
 
     @Test
+    fun spotifyQueueKeepsDuplicateOccurrencesAcrossRateLimitsAndLostEditResponses() =
+        runTest {
+            val path = Files.createTempFile("playlist-queue", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val remote = mutableListOf<String>()
+            var refused = false
+            var lost = false
+            var interrupted = false
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        val actions = body["actions"]?.jsonArray
+                        val query = body["query"]?.jsonPrimitive?.content
+                        val response =
+                            when {
+                                query != null -> {
+                                    val number = query.substringAfter("Song ").substringBefore(' ')
+                                    if (number == "10445" && !interrupted) {
+                                        interrupted = true
+                                        throw CancellationException("Import interrupted")
+                                    }
+                                    songSearch(number)
+                                }
+
+                                actions == null -> {
+                                    playlist(remote)
+                                }
+
+                                remote.size == 100 && !refused -> {
+                                    refused = true
+                                    return@MockEngine respond("", HttpStatusCode.TooManyRequests, headersOf(HttpHeaders.RetryAfter, "90"))
+                                }
+
+                                else -> {
+                                    remote += addedIds(actions)
+                                    if (remote.size == 400 && !lost) {
+                                        lost = true
+                                        return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
+                                    }
+                                    """{"status":"STATUS_SUCCEEDED"}"""
+                                }
+                            }
+                        respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val entity = PlaylistEntity(name = "Synced", browseId = "PLdestination", isEditable = true)
+                database.dao().insert(entity)
+                val target = PlaylistImportManager.Destination.EXISTING(entity)
+                val numbers = (10000..10499).toList() + listOf(10000, 10499)
+                val tracks = numbers.map { CsvTrack("Song $it", "Mira", null, durationSeconds = 180) }
+
+                suspend fun importSongs() =
+                    UnifiedPlaylistImporter.executeImport(manager, entity.name, tracks, target, ImportSourceType.SPOTIFY) {}.getOrThrow()
+
+                val cancelled = assertFailsWith<PlaylistImportManager.CancelledImportException> { importSongs() }
+                assertEquals(400, cancelled.importedSongCount)
+                assertEquals(numbers.take(400).map { "video-$it" }, database.dao().playlistSongMaps(entity.id, 0).map { it.songId })
+                assertEquals(102, importSongs().importedTracks)
+                assertEquals(numbers.map { "video-$it" }, remote)
+                assertEquals(remote, database.dao().playlistSongMaps(entity.id, 0).map { it.songId })
+                assertEquals(502, database.dao().findPlaylistEntity(entity.id)?.remoteSongCount)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
     fun syncedImportKeepsAcceptedSongsAndReportsTheRest() =
         runTest {
             val path = Files.createTempFile("playlist-refused", ".db")

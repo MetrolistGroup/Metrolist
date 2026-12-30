@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.uikit.LocalUIViewController
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.metrolist.shared.generated.resources.Res
@@ -40,19 +41,25 @@ import com.metrolist.shared.generated.resources.enable_song_cache_desc
 import com.metrolist.shared.generated.resources.error_title
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.image_cache
+import com.metrolist.shared.generated.resources.import_opus_downloads
+import com.metrolist.shared.generated.resources.import_opus_downloads_desc
+import com.metrolist.shared.generated.resources.import_opus_downloads_result
 import com.metrolist.shared.generated.resources.library_offline_songs
 import com.metrolist.shared.generated.resources.max_image_cache_size
 import com.metrolist.shared.generated.resources.max_song_cache_size
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.song_cache
 import com.metrolist.shared.generated.resources.unlimited
+import com.metrolist.shared.playback.IOS_OPUS_MAX_INPUT_BYTES
 import com.metrolist.shared.playback.IosNowPlayingAnimatedArtworkCache
+import com.metrolist.shared.playback.iosOpusRemuxSupported
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.storage.SongCacheLimitsMb
 import com.metrolist.shared.storage.cacheAllocationBytes
 import com.metrolist.shared.storage.imageCacheLimitOptions
+import com.metrolist.shared.storage.importDownloads
 import com.metrolist.shared.storage.songCacheLimitIndex
 import com.metrolist.shared.storage.storageUsageFraction
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -86,6 +93,7 @@ fun IosStorageSettingsPage(
     modifier: Modifier = Modifier,
 ) {
     val formatFileSize = rememberFileSizeFormatter()
+    var importResult by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalPlatformContext.current
     val imageLoader = remember { SingletonImageLoader.get(context) }
@@ -271,6 +279,27 @@ fun IosStorageSettingsPage(
                 isFirst = true,
                 onClick = onNavigateToDownloads,
             )
+            if (iosOpusRemuxSupported) {
+                val presenter = LocalUIViewController.current
+                StorageSettingRow(
+                    stringResource(Res.string.import_opus_downloads),
+                    importResult ?: stringResource(Res.string.import_opus_downloads_desc),
+                    enabled = !busy,
+                    onClick = {
+                        perform {
+                            val files = IosNativeFiles.pickDownloads(presenter)
+                            if (files.isNotEmpty()) {
+                                val count =
+                                    importDownloads(files) {
+                                        manager.importDownload(IosNativeFiles.readPickedFile(it, IOS_OPUS_MAX_INPUT_BYTES))
+                                    }
+                                importResult = getString(Res.string.import_opus_downloads_result, count, files.size)
+                                manager.storageUsage()
+                            }
+                        }
+                    },
+                )
+            }
             StorageSettingRow(stringResource(Res.string.download_location), stringResource(Res.string.default_app_storage))
             StorageSettingRow(
                 stringResource(Res.string.auto_download_on_like),

@@ -48,6 +48,7 @@ import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
+import com.metrolist.shared.ui.theme.spatialMotion
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -170,9 +171,11 @@ fun ActiveLyricsLine(
         enter =
             expandVertically(
                 animationSpec =
-                    tween(
-                        durationMillis = 400,
-                        easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f),
+                    spatialMotion(
+                        tween(
+                            durationMillis = 400,
+                            easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f),
+                        ),
                     ),
             ) +
                 fadeIn(
@@ -185,9 +188,11 @@ fun ActiveLyricsLine(
         exit =
             shrinkVertically(
                 animationSpec =
-                    tween(
-                        durationMillis = 300,
-                        easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f),
+                    spatialMotion(
+                        tween(
+                            durationMillis = 300,
+                            easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f),
+                        ),
                     ),
             ) +
                 fadeOut(

@@ -76,6 +76,7 @@ import com.metrolist.shared.generated.resources.automatic_backup_daily
 import com.metrolist.shared.generated.resources.automatic_backup_description
 import com.metrolist.shared.generated.resources.automatic_backup_directory
 import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
+import com.metrolist.shared.generated.resources.automatic_backup_directory_choose_countdown
 import com.metrolist.shared.generated.resources.automatic_backup_directory_default
 import com.metrolist.shared.generated.resources.automatic_backup_directory_permission_lost
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
@@ -170,9 +171,11 @@ import com.metrolist.shared.playlistimport.DuplicatePlaylistActions
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
+import com.metrolist.shared.playlistimport.ImportRunningNotice
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
@@ -444,6 +447,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         if (isBusy) return
         isBusy = true
         val targetTitle = customPlaylistTitle.ifBlank { data.title }
+        val session = playlistImportManager.importSession()
         val statusId = PlaylistImportStatusManager.startImport(targetTitle, data.source)
         // Start even after cancellation so finally resets the local import state.
         val job =
@@ -470,6 +474,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             tracks = data.tracks,
                             destination = destination,
                             provider = data.provider,
+                            session = session,
                             sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                             coverUrl = data.coverUrl,
                         ) { state ->
@@ -499,7 +504,9 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 failMsg to (err as? PlaylistImportManager.IncompleteImportException)?.missingTracks.orEmpty()
                         }
                 } catch (e: Exception) {
-                    if (e !is CancellationException) {
+                    if (e is CancellationException) {
+                        PlaylistImportStatusManager.finishCancellation(statusId, e)
+                    } else {
                         val failMsg = importErrorMessage(e)
                         PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, e))
                         errorDetails = failMsg to emptyList()
@@ -606,7 +613,11 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     .padding(vertical = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (isBusy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            if (activeImport != null) {
+                PlaylistImportProgressCard()
+            } else if (isBusy) {
+                LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            }
             Material3SettingsGroup(
                 title = appData,
                 colorScheme = colorScheme,
@@ -723,6 +734,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                     runCatching {
                                         withContext(Dispatchers.IO) { DesktopAutomaticBackupScheduler.listBackups() }
                                     }.onSuccess { backups ->
+                                        status = null
                                         automaticBackups = backups
                                         showAutomaticBackupPicker = true
                                     }.onFailure {
@@ -757,6 +769,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_spotify)) },
                             description = { Text(stringResource(Res.string.import_provider_spotify_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 spotifyInputUrl = ""
                                 showSpotifyProviderDialog = true
@@ -765,6 +778,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_apple_music)) },
                             description = { Text(stringResource(Res.string.import_provider_apple_music_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 appleMusicInputUrl = ""
                                 showAppleMusicProviderDialog = true
@@ -773,6 +787,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_youtube)) },
                             description = { Text(stringResource(Res.string.import_provider_youtube_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 openLinkOrTextInput(
                                     titleRes = Res.string.import_provider_youtube,
@@ -784,6 +799,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_deezer)) },
                             description = { Text(stringResource(Res.string.import_provider_deezer_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 deezerInputUrl = ""
                                 showDeezerProviderDialog = true
@@ -792,6 +808,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_tidal)) },
                             description = { Text(stringResource(Res.string.import_provider_tidal_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 tidalInputUrl = ""
                                 showTidalProviderDialog = true
@@ -800,6 +817,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_amazon)) },
                             description = { Text(stringResource(Res.string.import_provider_amazon_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 amazonInputUrl = ""
                                 showAmazonProviderDialog = true
@@ -808,6 +826,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_file)) },
                             description = { Text(stringResource(Res.string.import_provider_file_desc)) },
+                            enabled = canLoadPlaylist,
                             onClick = {
                                 scope.launch {
                                     runCatching {
@@ -915,7 +934,14 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 },
                             )
                         } else {
-                            stringResource(Res.string.create_backup_countdown, warningSeconds)
+                            stringResource(
+                                if (chooseDirectoryAfterWarning) {
+                                    Res.string.automatic_backup_directory_choose_countdown
+                                } else {
+                                    Res.string.create_backup_countdown
+                                },
+                                warningSeconds,
+                            )
                         },
                     )
                 }
@@ -1249,7 +1275,9 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         fontWeight = FontWeight.SemiBold,
                     )
 
-                    if (data.tracks.size >= 1000) {
+                    if (data.provider == ImportSourceType.SPOTIFY) {
+                        ImportRunningNotice()
+                    } else if (data.tracks.size >= 1000) {
                         Text(
                             pluralStringResource(
                                 Res.plurals.import_playlists_notice,

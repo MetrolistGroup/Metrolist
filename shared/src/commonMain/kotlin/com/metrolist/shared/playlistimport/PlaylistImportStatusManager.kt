@@ -83,7 +83,9 @@ object PlaylistImportStatusManager {
         synchronized(lock) {
             val current = _activeImport.value ?: return@synchronized
             if (current.id == id && current.isRunning) {
-                if (current.state !is ImportProgressState.SavingToLibrary) _activeImport.value = null
+                if (current.state !is ImportProgressState.SavingToLibrary && current.state !is ImportProgressState.Importing) {
+                    _activeImport.value = null
+                }
                 current.job?.cancel()
             }
         }

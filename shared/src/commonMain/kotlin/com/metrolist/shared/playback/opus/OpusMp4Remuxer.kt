@@ -3,7 +3,7 @@ package com.metrolist.shared.playback.opus
 internal object OpusMp4Remuxer {
     fun remux(webm: ByteArray): ByteArray = remux(WebmOpusDemuxer.demux(webm))
 
-    private fun remux(audio: WebmOpusAudio): ByteArray {
+    fun remux(audio: WebmOpusAudio): ByteArray {
         val packets = audio.packets
         val duration = audio.durationSamples
         val mediaDuration = duration + audio.preSkip

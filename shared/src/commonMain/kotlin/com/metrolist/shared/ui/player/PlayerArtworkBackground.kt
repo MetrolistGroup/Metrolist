@@ -79,6 +79,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtworkCropRect
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
@@ -474,7 +475,9 @@ private fun LandscapeFullscreenThumbnailBackground(
     snapTransition: Boolean = false,
 ) {
     var coverReady by remember(thumbnailUrl, animatedCoverUrl) { mutableStateOf(false) }
-    var canvasFrame by remember(animatedCoverUrl, canvasKey, canvasContent != null) { mutableStateOf<ImageBitmap?>(null) }
+    val allowBlur = !Settings.shared.removesBlur && !Settings.shared.usesHighContrast
+    var canvasFrame by remember(animatedCoverUrl, canvasKey, canvasContent != null, allowBlur) { mutableStateOf<ImageBitmap?>(null) }
+    val onFrame: ((ImageBitmap?) -> Unit)? = if (allowBlur) { frame -> canvasFrame = frame } else null
     val videoVisible by key(thumbnailUrl, canvasKey, animatedCoverUrl) {
         animateFloatAsState(if (canvasReady || coverReady) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     }
@@ -519,6 +522,7 @@ private fun LandscapeFullscreenThumbnailBackground(
         val artWidth = maxOf(maxHeight * 1.25f, maxWidth * 0.62f).coerceAtMost(maxWidth * 0.70f)
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
+            if (!allowBlur) return@PlayerBackgroundArtwork
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
             val backdropBitmap = canvasFrame ?: artworkBitmap
             if (backdropBitmap != null) {
@@ -634,12 +638,18 @@ private fun LandscapeFullscreenThumbnailBackground(
                     .fillMaxHeight()
                     .width(artWidth)
                     .align(Alignment.CenterStart)
-                    .artworkHorizontalProgressiveBlur(
-                        leftStartFraction = if (leftProgressiveFraction > 0f) 0.02f else 0f,
-                        leftEndFraction = leftProgressiveFraction,
-                        rightStartFraction = 0.82f,
-                        rightEndFraction = 0.98f,
-                        maxRadius = 56.dp,
+                    .then(
+                        if (!allowBlur) {
+                            Modifier
+                        } else {
+                            Modifier.artworkHorizontalProgressiveBlur(
+                                leftStartFraction = if (leftProgressiveFraction > 0f) 0.02f else 0f,
+                                leftEndFraction = leftProgressiveFraction,
+                                rightStartFraction = 0.82f,
+                                rightEndFraction = 0.98f,
+                                maxRadius = 56.dp,
+                            )
+                        },
                     ),
         ) {
             PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
@@ -673,7 +683,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                             drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
                         }
                 if (canvasContent != null) {
-                    canvasContent(videoModifier) { canvasFrame = it }
+                    canvasContent(videoModifier, onFrame)
                 } else if (animatedCoverUrl != null) {
                     AnimatedCoverVideo(
                         url = animatedCoverUrl,
@@ -688,7 +698,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                         },
                         onReadyChanged = { coverReady = it },
                         modifier = videoModifier,
-                        onFrame = { canvasFrame = it },
+                        onFrame = onFrame,
                     )
                 }
             }

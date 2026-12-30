@@ -39,7 +39,7 @@ internal class DesktopAnimatedArtwork(
         scope.launch {
             snapshotFlow {
                 Triple(
-                    Settings.shared.enableAnimatedCovers,
+                    Settings.shared.showsAnimatedCovers,
                     Settings.shared.animatedCoverResolution,
                     Settings.shared.canvasContentOrder,
                 ) to Settings.shared.canvasEnabledSources
@@ -68,7 +68,7 @@ internal class DesktopAnimatedArtwork(
                 previousAlbumId = previousTrack?.album?.id,
                 nextAlbumId = effectiveTrack?.album?.id,
                 animatedCoverUrl = _animatedCoverUrl,
-                animatedCoversEnabled = Settings.shared.enableAnimatedCovers,
+                animatedCoversEnabled = Settings.shared.showsAnimatedCovers,
             )
 
         if (retainedCoverUrl == null) animatedCoverFetchJob?.cancel()
@@ -81,7 +81,7 @@ internal class DesktopAnimatedArtwork(
     }
 
     private fun fetchAnimatedCover(song: SongItem) {
-        if (!Settings.shared.enableAnimatedCovers) return
+        if (!Settings.shared.showsAnimatedCovers) return
         val enabledSources = CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources)
         if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources && CanvasContentSource.APPLE_MUSIC !in enabledSources) {
             animatedCoverFetchJob?.cancel()
@@ -135,7 +135,7 @@ internal class DesktopAnimatedArtwork(
                             }
                         }
                     }
-                if (Settings.shared.enableAnimatedCovers && currentTrack?.id == songId) {
+                if (Settings.shared.showsAnimatedCovers && currentTrack?.id == songId) {
                     _animatedCoverUrl = result
                     animatedCoverSongId = songId
                 }

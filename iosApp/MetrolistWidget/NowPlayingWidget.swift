@@ -2,12 +2,13 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+@available(iOS 17.0, *)
 struct MusicPlayerWidget: Widget {
     var body: some WidgetConfiguration {
         let labels = WidgetLabels.load()
         // Kept from the first widget release so placed widgets survive updates.
         return StaticConfiguration(kind: "MetrolistNowPlayingWidget", provider: NowPlayingProvider()) { entry in
-            MusicPlayerWidgetView(entry: entry)
+            WidgetFamilyReader { MusicPlayerWidgetView(entry: entry, family: $0) }
         }
         .configurationDisplayName(labels?.musicPlayer ?? WidgetStore.appName)
         .description(labels?.musicPlayerDescription ?? "")
@@ -15,11 +16,12 @@ struct MusicPlayerWidget: Widget {
     }
 }
 
+@available(iOS 17.0, *)
 struct ExpressivePlayerWidget: Widget {
     var body: some WidgetConfiguration {
         let labels = WidgetLabels.load()
         return StaticConfiguration(kind: "MetrolistExpressiveWidget", provider: NowPlayingProvider()) { entry in
-            ExpressivePlayerWidgetView(entry: entry)
+            WidgetFamilyReader { ExpressivePlayerWidgetView(entry: entry, family: $0) }
         }
         .configurationDisplayName(labels?.expressivePlayer ?? WidgetStore.appName)
         .description(labels?.expressivePlayerDescription ?? "")
@@ -27,11 +29,12 @@ struct ExpressivePlayerWidget: Widget {
     }
 }
 
+@available(iOS 17.0, *)
 struct TurntableWidget: Widget {
     var body: some WidgetConfiguration {
         let labels = WidgetLabels.load()
         return StaticConfiguration(kind: "MetrolistTurntableWidget", provider: NowPlayingProvider()) { entry in
-            TurntableWidgetView(entry: entry)
+            WidgetFamilyReader { TurntableWidgetView(entry: entry, family: $0) }
         }
         .configurationDisplayName(labels?.turntable ?? WidgetStore.appName)
         .description(labels?.turntableDescription ?? "")
@@ -39,14 +42,42 @@ struct TurntableWidget: Widget {
     }
 }
 
-enum PlaybackCommand: String {
-    case previous
+@available(iOS 17.0, *)
+enum PlaybackCommand: String, CaseIterable {
+    // Match WidgetControl priority when the actual widget is narrower than its family preview.
     case playPause
     case next
+    case previous
     case like
+    case shuffle
+    case `repeat`
+
+    /// Matches the names of WidgetControl in shared/src/commonMain.
+    init?(control: String) {
+        switch control {
+        case "PREVIOUS": self = .previous
+        case "PLAY_PAUSE": self = .playPause
+        case "NEXT": self = .next
+        case "LIKE": self = .like
+        case "SHUFFLE": self = .shuffle
+        case "REPEAT": self = .repeat
+        default: return nil
+        }
+    }
+
+    /// Whether the button is a toggle that is currently on.
+    func isOn(_ snapshot: NowPlayingSnapshot?) -> Bool {
+        switch self {
+        case .like: snapshot?.isLiked == true
+        case .shuffle: snapshot?.isShuffled == true
+        case .repeat: snapshot?.repeatMode == "ALL" || snapshot?.repeatMode == "ONE"
+        case .previous, .playPause, .next: false
+        }
+    }
 }
 
-/// Prev, play/pause, next and like buttons driving PlaybackControlIntent.
+/// A playback button driving PlaybackControlIntent.
+@available(iOS 17.0, *)
 struct PlaybackButton<Background: View>: View {
     let command: PlaybackCommand
     let snapshot: NowPlayingSnapshot?
@@ -82,6 +113,8 @@ struct PlaybackButton<Background: View>: View {
         case .playPause: snapshot?.showsPlaying == true ? "pause.fill" : "play.fill"
         case .next: "forward.fill"
         case .like: isLiked ? "heart.fill" : "heart"
+        case .shuffle: "shuffle"
+        case .repeat: snapshot?.repeatMode == "ONE" ? "repeat.1" : "repeat"
         }
     }
 
@@ -92,6 +125,8 @@ struct PlaybackButton<Background: View>: View {
         case .playPause: return snapshot.canPlayPause
         case .next: return snapshot.canSkipNext
         case .like: return snapshot.canLike == true
+        case .shuffle: return snapshot.canShuffle == true
+        case .repeat: return snapshot.canRepeat == true
         }
     }
 
@@ -101,17 +136,81 @@ struct PlaybackButton<Background: View>: View {
         case .playPause: labels?.playPause ?? ""
         case .next: labels?.next ?? ""
         case .like: (isLiked ? labels?.unlike : labels?.like) ?? ""
+        case .shuffle: (snapshot?.isShuffled == true ? labels?.shuffleOff : labels?.shuffleOn) ?? ""
+        case .repeat:
+            switch snapshot?.repeatMode {
+            case "ALL": labels?.repeatAll ?? ""
+            case "ONE": labels?.repeatOne ?? ""
+            default: labels?.repeatOff ?? ""
+            }
         }
     }
 }
 
+@available(iOS 17.0, *)
 extension PlaybackButton where Background == EmptyView {
     init(_ command: PlaybackCommand, _ snapshot: NowPlayingSnapshot?, _ labels: WidgetLabels?, foreground: Color, iconScale: CGFloat = 0.6) {
         self.init(command: command, snapshot: snapshot, labels: labels, foreground: foreground, iconScale: iconScale) { EmptyView() }
     }
 }
 
+/// The chosen buttons in one row. Buttons of one group share a capsule.
+@available(iOS 17.0, *)
+struct PlaybackButtonRow: View {
+    let groups: [[PlaybackCommand]]
+    let snapshot: NowPlayingSnapshot?
+    let labels: WidgetLabels?
+    let theme: WidgetTheme
+    let playSize: CGFloat
+    let sideSize: CGFloat
+    /// Spreads the groups over the full width instead of packing them.
+    var spread = true
+    var scallopedPlay = false
+
+    var body: some View {
+        HStack(spacing: spread ? 0 : 6) {
+            ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+                if spread, index > 0 {
+                    Spacer(minLength: 0)
+                }
+                HStack(spacing: 0) {
+                    ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
+                }
+                .background {
+                    if group.count > 1 {
+                        Capsule().fill(theme.secondaryContainer)
+                    }
+                }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(maxWidth: spread ? .infinity : nil)
+    }
+
+    @ViewBuilder private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+        if command == .playPause {
+            PlaybackButton(command: command, snapshot: snapshot, labels: labels, foreground: scallopedPlay ? theme.onPrimaryContainer : theme.onPrimary) {
+                if scallopedPlay {
+                    CookieShape(lobes: 12).fill(theme.primaryContainer)
+                } else {
+                    Circle().fill(theme.primary)
+                }
+            }
+            .frame(width: playSize, height: playSize)
+        } else if command.isOn(snapshot) {
+            PlaybackButton(command: command, snapshot: snapshot, labels: labels, foreground: theme.onTertiaryContainer, iconScale: 0.5) {
+                Circle().fill(theme.tertiaryContainer)
+            }
+            .frame(width: sideSize, height: sideSize)
+        } else {
+            PlaybackButton(command, snapshot, labels, foreground: grouped ? theme.onSecondaryContainer : theme.onSurface, iconScale: 0.55)
+                .frame(width: sideSize, height: sideSize)
+        }
+    }
+}
+
 /// Elapsed progress that keeps moving while the track plays. Transport controls and progress stay left to right in RTL languages.
+@available(iOS 17.0, *)
 struct PlaybackProgress: View {
     let snapshot: NowPlayingSnapshot?
     let theme: WidgetTheme
@@ -129,6 +228,7 @@ struct PlaybackProgress: View {
     }
 }
 
+@available(iOS 17.0, *)
 struct PlaybackTimes: View {
     let snapshot: NowPlayingSnapshot
     let theme: WidgetTheme
@@ -152,6 +252,7 @@ struct PlaybackTimes: View {
     }
 }
 
+@available(iOS 17.0, *)
 struct SongText: View {
     let snapshot: NowPlayingSnapshot?
     let labels: WidgetLabels?
@@ -161,6 +262,7 @@ struct SongText: View {
     var alignment: HorizontalAlignment = .leading
     var titleLines = 1
     var idleSubtitle: String?
+    var showsArtist = true
 
     var body: some View {
         VStack(alignment: alignment, spacing: 2) {
@@ -184,17 +286,19 @@ struct SongText: View {
 
     private var subtitle: String? {
         guard let snapshot, snapshot.hasSong else { return idleSubtitle ?? labels?.tapToOpen }
-        return snapshot.artists
+        return showsArtist ? snapshot.artists : nil
     }
 }
 
-private struct MusicPlayerWidgetView: View {
+@available(iOS 17.0, *)
+struct MusicPlayerWidgetView: View {
     let entry: NowPlayingEntry
-    @Environment(\.widgetFamily) private var family
+    let family: WidgetFamily
     @Environment(\.colorScheme) private var colorScheme
 
     private var snapshot: NowPlayingSnapshot? { entry.snapshot }
     private var labels: WidgetLabels? { entry.labels }
+    private var layout: WidgetLayout { entry.layouts.music }
     private var theme: WidgetTheme { snapshot?.palette?.theme(colorScheme) ?? .system }
 
     var body: some View {
@@ -249,31 +353,32 @@ private struct MusicPlayerWidgetView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                artwork(corner: 12)
-                    .frame(width: 48, height: 48)
-                SongText(snapshot: snapshot, labels: labels, theme: theme, titleFont: .subheadline.weight(.semibold), subtitleFont: .caption, titleLines: 2)
+                if layout.showsArtwork {
+                    artwork(corner: 12)
+                        .frame(width: 48, height: 48)
+                }
+                SongText(snapshot: snapshot, labels: labels, theme: theme, titleFont: .subheadline.weight(.semibold), subtitleFont: .caption, titleLines: 2, showsArtist: layout.showsArtist)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Spacer(minLength: 0)
-            PlaybackProgress(snapshot: snapshot, theme: theme)
-            controls(playSize: 40, sideSize: 32)
+            if layout.showsProgress {
+                PlaybackProgress(snapshot: snapshot, theme: theme)
+            }
+            controls(playSize: 38, sideSize: 28)
         }
     }
 
     private var medium: some View {
         HStack(spacing: 14) {
-            artwork(corner: 18)
-                .aspectRatio(1, contentMode: .fit)
+            if layout.showsArtwork {
+                artwork(corner: 18)
+                    .aspectRatio(1, contentMode: .fit)
+            }
             VStack(alignment: .leading, spacing: 4) {
-                SongText(snapshot: snapshot, labels: labels, theme: theme)
+                SongText(snapshot: snapshot, labels: labels, theme: theme, showsArtist: layout.showsArtist)
                 Spacer(minLength: 0)
-                if let snapshot, snapshot.hasSong {
-                    VStack(spacing: 2) {
-                        PlaybackProgress(snapshot: snapshot, theme: theme)
-                        PlaybackTimes(snapshot: snapshot, theme: theme)
-                    }
-                }
-                controls(playSize: 36, sideSize: 28, like: true)
+                timeline
+                controls(playSize: 36, sideSize: 28)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -281,19 +386,32 @@ private struct MusicPlayerWidgetView: View {
 
     private var large: some View {
         VStack(spacing: 12) {
-            artwork(corner: 24)
-                .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .layoutPriority(-1)
-            SongText(snapshot: snapshot, labels: labels, theme: theme, titleFont: .title3.weight(.semibold), alignment: .center)
+            if layout.showsArtwork {
+                artwork(corner: 24)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .layoutPriority(-1)
+            } else {
+                Spacer(minLength: 0)
+            }
+            SongText(snapshot: snapshot, labels: labels, theme: theme, titleFont: .title3.weight(.semibold), alignment: .center, showsArtist: layout.showsArtist)
                 .multilineTextAlignment(.center)
-            if let snapshot, snapshot.hasSong {
-                VStack(spacing: 2) {
-                    PlaybackProgress(snapshot: snapshot, theme: theme)
+            timeline
+            controls(playSize: 52, sideSize: 40)
+            if !layout.showsArtwork {
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    @ViewBuilder private var timeline: some View {
+        if let snapshot, snapshot.hasSong, layout.showsProgress {
+            VStack(spacing: 2) {
+                PlaybackProgress(snapshot: snapshot, theme: theme)
+                if layout.showsTimes {
                     PlaybackTimes(snapshot: snapshot, theme: theme)
                 }
             }
-            controls(playSize: 52, sideSize: 40, like: true)
         }
     }
 
@@ -303,32 +421,26 @@ private struct MusicPlayerWidgetView: View {
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
     }
 
-    private func controls(playSize: CGFloat, sideSize: CGFloat, like: Bool = false) -> some View {
-        HStack(spacing: 0) {
-            if like {
-                PlaybackButton(.like, snapshot, labels, foreground: theme.onSurfaceVariant)
-                    .frame(width: sideSize, height: sideSize)
-                Spacer(minLength: 0)
-            }
-            PlaybackButton(.previous, snapshot, labels, foreground: theme.onSurface)
-                .frame(width: sideSize, height: sideSize)
-            Spacer(minLength: 0)
-            PlaybackButton(command: .playPause, snapshot: snapshot, labels: labels, foreground: theme.onPrimary) {
-                Circle().fill(theme.primary)
-            }
-            .frame(width: playSize, height: playSize)
-            Spacer(minLength: 0)
-            PlaybackButton(.next, snapshot, labels, foreground: theme.onSurface)
-                .frame(width: sideSize, height: sideSize)
+    private func controls(playSize: CGFloat, sideSize: CGFloat) -> some View {
+        let groups = layout.groups(family)
+        let buttons = groups.flatMap { $0 }
+        let priority = PlaybackCommand.allCases.filter { buttons.contains($0) }
+        let extra = buttons.contains(.playPause) ? playSize - sideSize : 0
+        return GeometryReader { proxy in
+            let slots = max(1, Int((proxy.size.width - extra) / sideSize))
+            let kept = priority.prefix(slots)
+            let visible = groups.map { group in group.filter { kept.contains($0) } }.filter { !$0.isEmpty }
+            PlaybackButtonRow(groups: visible, snapshot: snapshot, labels: labels, theme: theme, playSize: playSize, sideSize: sideSize)
         }
-        .environment(\.layoutDirection, .leftToRight)
-        .frame(maxWidth: .infinity)
+        .frame(height: sideSize + extra)
     }
 }
 
 /// Pill artwork that plays or pauses, over two scalloped skip buttons.
-private struct ExpressivePlayerWidgetView: View {
+@available(iOS 17.0, *)
+struct ExpressivePlayerWidgetView: View {
     let entry: NowPlayingEntry
+    let family: WidgetFamily
     @Environment(\.colorScheme) private var colorScheme
 
     private var snapshot: NowPlayingSnapshot? { entry.snapshot }
@@ -336,16 +448,39 @@ private struct ExpressivePlayerWidgetView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            PlaybackButton(command: .playPause, snapshot: snapshot, labels: entry.labels, foreground: .white, iconScale: 0.4) {
-                ZStack {
-                    ArtworkView(name: snapshot?.artwork, theme: theme)
-                    Color.black.opacity(0.35)
+            PlaybackButton(command: .playPause, snapshot: snapshot, labels: entry.labels, foreground: showsArtwork ? .white : theme.onPrimaryContainer, iconScale: 0.4) {
+                Group {
+                    if showsArtwork {
+                        ZStack {
+                            ArtworkView(name: snapshot?.artwork, theme: theme)
+                            Color.black.opacity(0.35)
+                        }
+                    } else {
+                        theme.primaryContainer
+                    }
                 }
                 .clipShape(Capsule())
             }
-            HStack(spacing: 8) {
-                skip(.previous)
-                skip(.next)
+            GeometryReader { proxy in
+                let groups = entry.layouts.expressive.groups(family)
+                let gaps = CGFloat(max(0, groups.count - 1)) * 8
+                let count = groups.reduce(0) { $0 + $1.count }
+                let unit = max(0, proxy.size.width - gaps) / CGFloat(max(1, count))
+                HStack(spacing: 8) {
+                    ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                        HStack(spacing: 0) {
+                            ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
+                        }
+                        .frame(width: unit * CGFloat(group.count))
+                        .background {
+                            if group.count > 1 {
+                                // As tall as the scalloped buttons beside it.
+                                Capsule().fill(theme.secondaryContainer)
+                                    .aspectRatio(CGFloat(group.count), contentMode: .fit)
+                            }
+                        }
+                    }
+                }
             }
             .environment(\.layoutDirection, .leftToRight)
         }
@@ -353,16 +488,25 @@ private struct ExpressivePlayerWidgetView: View {
         .containerBackground(theme.surface, for: .widget)
     }
 
-    private func skip(_ command: PlaybackCommand) -> some View {
-        PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: theme.onSecondaryContainer, iconScale: 0.32) {
-            CookieShape(lobes: 12).fill(theme.secondaryContainer)
+    private var showsArtwork: Bool { entry.layouts.expressive.showsArtwork }
+
+    private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+        let isOn = command.isOn(snapshot)
+        return PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: isOn ? theme.onTertiaryContainer : theme.onSecondaryContainer, iconScale: 0.32) {
+            if isOn {
+                CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
+            } else if !grouped {
+                CookieShape(lobes: 12).fill(theme.secondaryContainer)
+            }
         }
     }
 }
 
-/// Scalloped artwork with skip, play and like buttons in its corners.
-private struct TurntableWidgetView: View {
+/// Scalloped artwork with a button group in each corner.
+@available(iOS 17.0, *)
+struct TurntableWidgetView: View {
     let entry: NowPlayingEntry
+    let family: WidgetFamily
     @Environment(\.colorScheme) private var colorScheme
 
     private var snapshot: NowPlayingSnapshot? { entry.snapshot }
@@ -376,29 +520,11 @@ private struct TurntableWidgetView: View {
                 ArtworkView(name: snapshot?.artwork, theme: theme)
                     .frame(width: side * 0.92, height: side * 0.92)
                     .clipShape(CookieShape(lobes: 12))
-                HStack(spacing: 0) {
-                    PlaybackButton(.previous, snapshot, entry.labels, foreground: theme.onSurface)
-                    PlaybackButton(.next, snapshot, entry.labels, foreground: theme.onSurface)
+                // The app writes the groups in this order, see WidgetCorner in shared/src/commonMain.
+                ForEach(Array(zip(Self.corners, entry.layouts.turntable.groups(family)).enumerated()), id: \.offset) { _, corner in
+                    group(corner.1, size: button)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: corner.0)
                 }
-                .environment(\.layoutDirection, .leftToRight)
-                .padding(.horizontal, button * 0.12)
-                .frame(width: button * 1.9, height: button * 0.8)
-                .background(Capsule().fill(theme.surfaceContainerHighest))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                PlaybackButton(command: .playPause, snapshot: snapshot, labels: entry.labels, foreground: theme.onPrimaryContainer) {
-                    CookieShape(lobes: 12).fill(theme.primaryContainer)
-                }
-                .frame(width: button, height: button)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                PlaybackButton(command: .like, snapshot: snapshot, labels: entry.labels, foreground: likeForeground, iconScale: 0.4) {
-                    if snapshot?.isLiked == true {
-                        CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
-                    } else {
-                        Circle().fill(theme.surfaceContainerHighest)
-                    }
-                }
-                .frame(width: button, height: button)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
             .frame(width: side, height: side)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -407,11 +533,37 @@ private struct TurntableWidgetView: View {
         .containerBackground(theme.surface, for: .widget)
     }
 
-    private var likeForeground: Color {
-        snapshot?.isLiked == true ? theme.onTertiaryContainer : theme.onSurfaceVariant
+    private static let corners: [Alignment] = [.topTrailing, .bottomLeading, .bottomTrailing, .topLeading]
+
+    private func group(_ commands: [PlaybackCommand], size: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(commands, id: \.self) { button($0, grouped: commands.count > 1).frame(width: size, height: size) }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .background {
+            if commands.count > 1 {
+                Capsule().fill(theme.surfaceContainerHighest)
+            }
+        }
+    }
+
+    private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+        let isPlay = command == .playPause
+        let isOn = command.isOn(snapshot)
+        let foreground = isPlay ? theme.onPrimaryContainer : isOn ? theme.onTertiaryContainer : theme.onSurface
+        return PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: foreground, iconScale: 0.42) {
+            if isPlay {
+                CookieShape(lobes: 12).fill(theme.primaryContainer)
+            } else if isOn {
+                CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
+            } else if !grouped {
+                Circle().fill(theme.surfaceContainerHighest)
+            }
+        }
     }
 }
 
+@available(iOS 17.0, *)
 extension WidgetFamily {
     var isAccessory: Bool {
         switch self {

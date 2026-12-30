@@ -6,6 +6,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
@@ -137,6 +139,8 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerArtistLine
 import com.metrolist.shared.ui.player.PlayerArtworkCornerRadius
 import com.metrolist.shared.ui.player.PlayerArtworkShape
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -182,12 +186,13 @@ internal fun playerContentColor(): Color {
     val color by animateColorAsState(
         targetValue =
             when {
-                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current -> {
+                Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.SOLID &&
+                    !LocalFullscreenArtworkIsStacked.current -> {
                     MaterialTheme.colorScheme.onSurface
                 }
 
                 !LocalFullscreenArtworkIsStacked.current &&
-                    Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
+                    Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
                     MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> {
                     Color.Black
                 }
@@ -397,7 +402,7 @@ private fun PlayerDisplayHeader(
                 iterations = 1,
                 initialDelayMillis = 2000,
                 style = artistStyle.copy(fontSize = artistStyle.fontSize * artistScale, lineHeight = artistStyle.lineHeight * artistScale),
-                color = textColor.copy(alpha = 0.8f),
+                color = textColor.dimmed(0.8f),
                 modifier = Modifier.weight(1f).playerControlAlpha(),
             )
             Spacer(Modifier.width(16.dp))
@@ -519,32 +524,35 @@ fun PlayerTransportControls(
     if (Settings.shared.playerType == PlayerType.CLASSIC) {
         ClassicPlayerTransportControls(isPlaying, buttonHeight, modifier.playerControlAlpha())
     } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
-        VintagePlayerControls(
-            text =
-                VintagePlayerControlsText(
-                    previous = stringResource(Res.string.previous),
-                    play = stringResource(Res.string.play),
-                    pause = stringResource(Res.string.pause),
-                    next = stringResource(Res.string.next),
-                ),
-            isPlaying = isPlaying,
-            isLoading = PlayerState.isPlaybackLoading,
-            onSkipPrevious =
-                if (PlayerState.canSkipPrevious) {
-                    { PlayerState.skipPrevious() }
-                } else {
-                    null
-                },
-            onTogglePlay = { PlayerState.togglePlay() },
-            onSkipNext = { PlayerState.skipNext() },
-            sideButtonColor = MaterialTheme.colorScheme.primary,
-            buttonSize = 80.dp,
-            playButtonSize = 88.dp,
-            iconSize = 64.dp,
-            playIconSize = 72.dp,
-            spacing = 28.dp,
-            modifier = modifier.playerControlAlpha(),
-        )
+        BoxWithConstraints(modifier.playerControlAlpha()) {
+            // The row measures its buttons in order, so a narrow width would squeeze the next button until it disappears.
+            val fit = ((maxWidth - 16.dp) / (80.dp * 2 + 88.dp + 28.dp * 2)).coerceIn(0f, 1f)
+            VintagePlayerControls(
+                text =
+                    VintagePlayerControlsText(
+                        previous = stringResource(Res.string.previous),
+                        play = stringResource(Res.string.play),
+                        pause = stringResource(Res.string.pause),
+                        next = stringResource(Res.string.next),
+                    ),
+                isPlaying = isPlaying,
+                isLoading = PlayerState.isPlaybackLoading,
+                onSkipPrevious =
+                    if (PlayerState.canSkipPrevious) {
+                        { PlayerState.skipPrevious() }
+                    } else {
+                        null
+                    },
+                onTogglePlay = { PlayerState.togglePlay() },
+                onSkipNext = { PlayerState.skipNext() },
+                sideButtonColor = MaterialTheme.colorScheme.primary,
+                buttonSize = 80.dp * fit,
+                playButtonSize = 88.dp * fit,
+                iconSize = 64.dp * fit,
+                playIconSize = 72.dp * fit,
+                spacing = 28.dp * fit,
+            )
+        }
     } else {
         PlayerPrimaryControls(
             isPlaying = isPlaying,
@@ -681,7 +689,7 @@ private fun PlayerSecondaryButtons(
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     DesktopPlayerConnectedButtonGroup(
-        modifier = modifier,
+        modifier = modifier.focusProperties { canFocus = !UiState.videoFullscreenObscuresPlayer },
         sectioned = !isClassic,
         touchTarget = buttonHeight,
         onShuffleClick =
@@ -710,6 +718,7 @@ private fun PlayerSecondaryButtons(
                 null
             },
         isVideoActive = false,
+        showVideoShortcut = !PlayerState.isVideoActive && !UiState.showVideoViewer,
         onSubtitleClick =
             if (PlayerState.isVideoActive && SecondaryAction.SUBTITLES !in overflow) {
                 {
@@ -758,7 +767,12 @@ fun PlayerCoreContent(
             animateDpAsState(
                 targetValue = height,
                 // The layout transition already moves the artwork, so a second animation would lag behind it.
-                animationSpec = if (sideBySideFraction > 0f) snap() else tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+                animationSpec =
+                    if (sideBySideFraction > 0f) {
+                        snap()
+                    } else {
+                        spatialMotion(tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+                    },
                 label = "animatedArtworkSize",
             )
         }
@@ -799,7 +813,7 @@ fun PlayerCoreContent(
             )
         val overflowActions = overflow.map { it.menuAction(dialogs, toggleWindowFullscreen, playerMenu::dismiss) }
         // A short window has no room for artwork, but the lyrics in its place still need some.
-        val minLyricsHeight by animateDpAsState(if (lyrics != null) 200.dp else 0.dp)
+        val minLyricsHeight by animateDpAsState(if (lyrics != null) 200.dp else 0.dp, spatialMotion(spring()))
         val controlsAlpha = rememberUpdatedState(abs(2f * sideBySideFraction - 1f).coerceIn(0f, 1f))
         val controlsAlphaProvider = remember { { controlsAlpha.value } }
         val content = @Composable {
@@ -853,7 +867,7 @@ fun PlayerCoreContent(
                     if (!isListenTogetherGuest) {
                         Spacer(Modifier.height(if (wideControls) 24.dp * wideScale else 14.dp * scale))
 
-                        val fillWidth = isClassic || wideControls
+                        val fillWidth = Settings.shared.playerType != PlayerType.MODERN || wideControls
                         val transportHeight =
                             if (wideControls) (112.dp * wideScale).coerceIn(56.dp, 136.dp) else (65.dp * scale).coerceAtLeast(52.dp)
                         val labelStyle = MaterialTheme.typography.titleLarge
@@ -982,7 +996,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
         }
     }
 
-    val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current
+    val isSolid = Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val textSecondaryColor by animateColorAsState(
         targetValue =
@@ -992,7 +1006,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                 isSolid -> MaterialTheme.colorScheme.onSurfaceVariant
 
                 !LocalFullscreenArtworkIsStacked.current &&
-                    Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
+                    Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
                     MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> Color.Black.copy(alpha = 0.7f)
 
                 else -> Color.White.copy(alpha = 0.7f)

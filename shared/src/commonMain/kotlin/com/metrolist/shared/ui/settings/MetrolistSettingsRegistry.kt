@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.rememberContentBlurAvailability
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -25,8 +26,12 @@ fun rememberMetrolistSettingsRegistry(
     host: SharedSettingsHost,
     @Suppress("UNUSED_PARAMETER") settingsRevision: Int,
 ): SettingsUiRegistry {
+    // Read here because only this scope rebuilds the whole registry when the system changes the state.
+    val contentBlurAvailability = rememberContentBlurAvailability()
     val builder = SettingsUiRegistryBuilder()
-    builder.registerAppearanceSettings(host)
+    builder.registerAppearanceSettings(host, contentBlurAvailability)
+    builder.registerAccessibilitySettings()
+    builder.registerWidgetSettings(host)
     builder.registerPlaybackSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
@@ -245,18 +250,24 @@ fun rememberMetrolistSettingsRegistry(
         MetrolistIcons.Outlined.Settings,
         SettingsTone.NEUTRAL,
     )
+    // Not in a root group: the settings app bar opens it, and search still finds it.
     customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
-        MetrolistIcons.Outlined.AddLink,
+        MetrolistIcons.Outlined.Link,
         SettingsTone.BLUE,
     )
 
     builder.rootGroup(
         stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
+        *listOfNotNull(
+            SettingsPageId.APPEARANCE,
+            SettingsPageId.ACCESSIBILITY,
+            SettingsPageId.WIDGETS.takeIf { host.widgetPreviews != null },
+            SettingsPageId.CONTENT,
+            SettingsPageId.ANDROID_AUTO.takeIf { it in host.availablePages },
+        ).toTypedArray(),
     )
     builder.rootGroup(
         stringResource(Res.string.settings_playback),
@@ -275,10 +286,8 @@ fun rememberMetrolistSettingsRegistry(
         stringResource(Res.string.settings_application_about),
         *listOf(
             SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
-            SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
             SettingsPageId.DEVTOOLS,
+            SettingsPageId.ABOUT,
         ).filter { it in host.availablePages }
             .toTypedArray(),
     )

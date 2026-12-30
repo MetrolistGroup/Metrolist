@@ -19,121 +19,87 @@
         android:scaleType="fitCenter"
         android:src="@drawable/widget_turntable_default_art" />
 
-    <!-- Navigation Buttons Container - Top Right (Previous & Next) -->
-    <FrameLayout
-        android:layout_width="96dp"
-        android:layout_height="44dp"
+    <!-- Each button group fills one corner. -->
+    <LinearLayout
+        android:id="@+id/widget_corner_top_start"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="top|start"
+        android:gravity="center"
+        android:layoutDirection="ltr"
+        android:baselineAligned="false"
+        android:orientation="horizontal" />
+
+    <LinearLayout
+        android:id="@+id/widget_corner_top_end"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
         android:layout_gravity="top|end"
-        android:layoutDirection="ltr">
+        android:gravity="center"
+        android:layoutDirection="ltr"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- Samples for the widget picker; the manager replaces them. -->
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/widget_group_start"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_skip_previous" />
 
         <ImageView
-            android:id="@+id/widget_turntable_transport_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/widget_group_end"
             android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/widget_pill_background"
-            android:tint="@color/widget_secondary_container" />
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_skip_next" />
+    </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:id="@+id/widget_turntable_prev_button"
-                android:layout_width="48dp"
-                android:layout_height="match_parent"
-                android:clickable="true"
-                android:contentDescription="@string/previous"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/widget_turntable_prev_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_widget_skip_previous"
-                    android:tint="@color/widget_on_secondary_container" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/widget_turntable_next_button"
-                android:layout_width="48dp"
-                android:layout_height="match_parent"
-                android:clickable="true"
-                android:contentDescription="@string/next"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/widget_turntable_next_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_widget_skip_next"
-                    android:tint="@color/widget_on_secondary_container" />
-            </FrameLayout>
-        </LinearLayout>
-    </FrameLayout>
-
-    <!-- Play Button - Bottom Left -->
-    <FrameLayout
-        android:id="@+id/widget_turntable_play_container"
-        android:layout_width="48dp"
+    <LinearLayout
+        android:id="@+id/widget_corner_bottom_start"
+        android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:layout_gravity="bottom|start"
-        android:clickable="true"
-        android:contentDescription="@string/play_pause"
-        android:focusable="true">
+        android:gravity="center"
+        android:layoutDirection="ltr"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
+        <!-- Samples for the widget picker; the manager replaces them. -->
         <ImageView
-            android:id="@+id/widget_turntable_play_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/widget_play_pill_bg"
             android:importantForAccessibility="no"
+            android:padding="12dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/widget_circle_bg"
-            android:tint="@color/widget_primary" />
-
-        <ImageView
-            android:id="@+id/widget_turntable_play_pause"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_play"
             android:tint="@color/widget_on_primary" />
-    </FrameLayout>
+    </LinearLayout>
 
-    <!-- Like Button - Bottom Right -->
-    <FrameLayout
-        android:id="@+id/widget_turntable_like_button"
-        android:layout_width="48dp"
+    <LinearLayout
+        android:id="@+id/widget_corner_bottom_end"
+        android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:layout_gravity="bottom|end"
-        android:clickable="true"
-        android:contentDescription="@string/action_like"
-        android:focusable="true">
+        android:gravity="center"
+        android:layoutDirection="ltr"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
+        <!-- Samples for the widget picker; the manager replaces them. -->
         <ImageView
-            android:id="@+id/widget_turntable_like_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/widget_button_sample_bg"
             android:importantForAccessibility="no"
+            android:padding="12dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/widget_circle_bg"
-            android:tint="@color/widget_tertiary_container" />
-
-        <ImageView
-            android:id="@+id/widget_turntable_like_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_widget_heart_outline_nav"
-            android:tint="@color/widget_on_tertiary_container" />
-    </FrameLayout>
+            android:src="@drawable/ic_widget_heart_outline_nav" />
+    </LinearLayout>
 </FrameLayout>

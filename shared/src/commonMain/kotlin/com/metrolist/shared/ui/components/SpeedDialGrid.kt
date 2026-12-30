@@ -54,13 +54,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
@@ -123,6 +121,8 @@ import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.isDesktop
@@ -174,7 +174,7 @@ fun SpeedDialGrid(
     val currentIsItemEnabled by rememberUpdatedState(isItemEnabled)
     val currentOnItemClick by rememberUpdatedState(onItemClick)
     val scheme = MaterialTheme.motionScheme
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionScale = rememberMotionDurationScale()
     val motion = remember(scheme, motionScale) { SpeedDialRollMotion(scheme, motionScale > 0f) }
     val rollProgress = remember { Animatable(0f) }
     val resultHighlight = remember { Animatable(0f) }
@@ -439,7 +439,7 @@ private fun SpeedDialPageIndicator(pagerState: PagerState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val pageCount = pagerState.pageCount
-        val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.dimmed(0.5f)
         val activeColor = MaterialTheme.colorScheme.primary
         Canvas(Modifier.size(width = 12.dp * pageCount - 6.dp, height = 6.dp)) {
             val dot = size.height

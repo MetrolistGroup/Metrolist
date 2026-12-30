@@ -21,6 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.utils.toLinkSegments
 import com.metrolist.shared.utils.openUrl
 
@@ -90,7 +91,10 @@ fun ExpandableText(
                 .fillMaxWidth()
                 .clickable(enabled = hasOverflow, onClickLabel = if (isExpanded) showLessText else showMoreText, onClick = toggleExpanded)
                 .then(modifier)
-                .animateContentSize(finishedListener = { _, _ -> if (isExpanded) onExpansionFinished?.invoke() }),
+                .animateContentSize(
+                    animationSpec = resizeMotion(),
+                    finishedListener = { _, _ -> if (isExpanded) onExpansionFinished?.invoke() },
+                ),
     ) {
         Text(
             text = annotatedText,

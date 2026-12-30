@@ -4682,6 +4682,13 @@ object PlayerState {
         sleepTimerEnabled = true
     }
 
+    private fun isLiveForSleepTimer(): Boolean {
+        // Cast only accepts finite files. During a local switch the resource can arrive before the song.
+        if (castManager.state.value.isConnected) return false
+        val resource = player.currentPlaybackResource.value ?: return false
+        return resource.isLive && resource.videoId == player.currentSong.value?.id
+    }
+
     fun startSleepTimer(
         durationMs: Long,
         stopAfterCurrentSong: Boolean,
@@ -4709,6 +4716,13 @@ object PlayerState {
             sleepTimerTimeLeftMs.value = 0L
             sleepTimerJob =
                 scope.launch {
+                    if (!stopAtEndOfPlaylist) {
+                        launch {
+                            merge(player.currentSong, player.currentPlaybackResource, castManager.state).first { isLiveForSleepTimer() }
+                            setPlaybackPlaying(false)
+                            clearSleepTimer()
+                        }
+                    }
                     endOfSongSleepTimerProgress(playbackPosition, playbackDuration, player.playbackSpeed).collect { (remaining, gain) ->
                         sleepTimerTimeLeftMs.value = remaining ?: 0L
                         if (fadeOut) applySleepTimerGain(gain)
@@ -4729,7 +4743,7 @@ object PlayerState {
                     applyGain = ::applySleepTimerGain,
                     finishCurrentSong = finishCurrentSong,
                 )
-                if (finishCurrentSong) {
+                if (finishCurrentSong && !isLiveForSleepTimer()) {
                     startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut)
                 } else {
                     if (castManager.state.value.isConnected) {

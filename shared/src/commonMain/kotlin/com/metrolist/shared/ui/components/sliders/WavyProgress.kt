@@ -51,6 +51,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -74,8 +75,9 @@ fun rememberWavePhase(
     val phase = remember { mutableFloatStateOf(0f) }
     val visibility = LocalVisualWorkActive.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(running, cycleMillis, visibility, lifecycle) {
-        if (!running) return@LaunchedEffect
+    val active = running && !rememberReducedMotion()
+    LaunchedEffect(active, cycleMillis, visibility, lifecycle) {
+        if (!active) return@LaunchedEffect
         // Visible unfocused desktop windows stay STARTED.
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             animateWavePhase(visibility, cycleMillis) { delta ->

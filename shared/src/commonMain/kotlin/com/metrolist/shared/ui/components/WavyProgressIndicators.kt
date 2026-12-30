@@ -18,10 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -39,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
@@ -116,7 +115,7 @@ fun WavyCircularProgressIndicator(
 ) {
     // Drive the wave at 30 Hz via rememberWavePhase instead of Material 3's display-rate frame clock,
     // and respect disabled system animations / reduced motion.
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionScale = rememberMotionDurationScale()
     val motionEnabled = motionScale > 0f && !rememberReducedMotion()
     val waveAnimating = animate && motionEnabled
     val phase = rememberWavePhase(running = waveAnimating, cycleMillis = 1_000L)

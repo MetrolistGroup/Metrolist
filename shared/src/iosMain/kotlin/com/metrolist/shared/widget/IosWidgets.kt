@@ -37,7 +37,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.getDrawableResourceBytes
@@ -87,6 +90,14 @@ object IosWidgets {
     }
 
     private var labelsJob: Job? = null
+    private var layoutsJob: Job? = null
+    private val mutableRevision = MutableStateFlow(0)
+
+    /** Changes whenever the widgets read new data. */
+    internal val revision = mutableRevision.asStateFlow()
+
+    /** Set before the app's first screen on iOS versions that support the widgets. */
+    var previewProvider: IosWidgetPreviewProvider? = null
 
     fun register(reloader: IosWidgetTimelineReloader) {
         this.reloader = reloader
@@ -113,6 +124,7 @@ object IosWidgets {
         unbind()
         if (defaults == null) return
         labelsJob = IosWidgetLabels.launch(scope)
+        layoutsJob = IosWidgetLayouts.launch(scope)
         IosNowPlayingWidget.bind(controller, player, scope)
         IosPlaylistWidget.bind(controller, database, scope)
         IosRecognitionWidget.bind(scope)
@@ -121,6 +133,8 @@ object IosWidgets {
     internal fun unbind() {
         labelsJob?.cancel()
         labelsJob = null
+        layoutsJob?.cancel()
+        layoutsJob = null
         IosNowPlayingWidget.unbind()
         IosPlaylistWidget.unbind()
         IosRecognitionWidget.unbind()
@@ -135,6 +149,7 @@ object IosWidgets {
         val defaults = defaults ?: return
         if (defaults.stringForKey(key) == json) return
         defaults.setObject(json, forKey = key)
+        mutableRevision.update { it + 1 }
         reloader?.reloadTimelines()
     }
 
@@ -254,6 +269,7 @@ internal data class WidgetThemeSettings(
     val dynamicTheme: Boolean,
     val selectedThemeColor: Long,
     val paletteStyle: ThemePaletteStyle,
+    val contrast: Float,
 ) {
     val usesArtworkColors: Boolean get() = materialYouEnabled && dynamicTheme
 }
@@ -267,6 +283,7 @@ internal fun currentWidgetThemeSettings(): WidgetThemeSettings {
         dynamicTheme = settings.dynamicTheme,
         selectedThemeColor = settings.selectedThemeColor,
         paletteStyle = settings.themePaletteStyle,
+        contrast = settings.contrastLevel,
     )
 }
 
@@ -287,6 +304,7 @@ internal data class WidgetColors(
     val surfaceContainerHighest: Long,
     val onSurface: Long,
     val onSurfaceVariant: Long,
+    val error: Long? = null,
 )
 
 @Serializable
@@ -310,7 +328,8 @@ internal fun widgetPalette(
         )
 
     fun colors(isDark: Boolean): WidgetColors {
-        val scheme = themeColorScheme(seed, isDark, theme.paletteStyle, seedFromArtwork = effectiveArtworkSeed != null)
+        val scheme =
+            themeColorScheme(seed, isDark, theme.paletteStyle, theme.contrast.toDouble(), seedFromArtwork = effectiveArtworkSeed != null)
         val pureBlack =
             isDark && (theme.themeMode == ThemeMode.PURE_BLACK || (theme.themeMode == ThemeMode.AUTO && theme.autoPureBlack))
         return (if (pureBlack) scheme.pureBlack() else scheme).toWidgetColors()
@@ -337,6 +356,7 @@ private fun ColorScheme.toWidgetColors(): WidgetColors =
         surfaceContainerHighest = surfaceContainerHighest.argb(),
         onSurface = onSurface.argb(),
         onSurfaceVariant = onSurfaceVariant.argb(),
+        error = error.argb(),
     )
 
 private fun Color.argb(): Long = toArgb().toLong() and 0xFFFFFFFFL

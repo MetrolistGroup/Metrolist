@@ -301,9 +301,11 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedIntegrationsHost
 import com.metrolist.shared.ui.settings.SharedIntegrationsScreen
+import com.metrolist.shared.ui.settings.SharedMiniPlayerPreview
 import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.applyIosAppLanguage
+import com.metrolist.shared.ui.settings.iosWidgetPreviews
 import com.metrolist.shared.ui.settings.rememberIosAppIconActions
 import com.metrolist.shared.ui.settings.rememberIosFontActions
 import com.metrolist.shared.ui.settings.rememberIosLogExportAction
@@ -312,6 +314,10 @@ import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
+import com.metrolist.shared.ui.theme.slideMotion
+import com.metrolist.shared.ui.utils.LocalContentBackdrop
+import com.metrolist.shared.ui.utils.contentBackdropSource
+import com.metrolist.shared.ui.utils.rememberContentBackdrop
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
@@ -384,6 +390,7 @@ fun MobileApp(
     storageTotalBytes: Long?,
     storageFreeBytes: Long?,
     onRemoveDownloads: suspend (List<String>) -> Int,
+    onUploadSongs: (String) -> Unit,
     onDownloadSongs: suspend (List<SongItem>) -> Int,
     onDownloadPlaylist: suspend (String) -> Int,
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
@@ -942,7 +949,10 @@ fun MobileApp(
                             selectedTab == MobileRoute.Library ||
                             selectedTab == MobileRoute.EasterEgg
                     )
+            val showsMiniPlayer = playbackState.currentSong != null && currentRoute != MobileRoute.Wrapped
+            val miniPlayerBackdrop = rememberContentBackdrop(Settings.shared.miniPlayerContentBlur && showsMiniPlayer)
             AdaptiveNavigationScaffold(
+                modifier = Modifier.contentBackdropSource(miniPlayerBackdrop),
                 layout = adaptiveLayout,
                 items = navigationItems,
                 selectedKey = selectedTab,
@@ -1117,8 +1127,10 @@ fun MobileApp(
                         }
                     },
                 ) { padding ->
+                    // Content only continues under a player that shows it, or that floats over it with round ends.
+                    val contentBehindPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE || miniPlayerBackdrop != null
                     val playerContentPadding =
-                        if (Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && playbackState.currentSong != null) {
+                        if (contentBehindPlayer && playbackState.currentSong != null) {
                             minOf(miniPlayerHeight + floatingContentInset, padding.calculateBottomPadding())
                         } else {
                             minOf(floatingContentInset, padding.calculateBottomPadding())
@@ -1282,7 +1294,9 @@ fun MobileApp(
                                                             }
                                                         }
                                                     }
-                                                    if (homeState.chips.isNotEmpty()) {
+                                                    if (homeState.chips.isNotEmpty() &&
+                                                        (!Settings.shared.hideHomeGenreChips || homeState.selectedChip != null)
+                                                    ) {
                                                         item(key = "home_chips") {
                                                             ChipShelf(
                                                                 options = homeState.chips,
@@ -1581,6 +1595,16 @@ fun MobileApp(
                                         onHomeSectionVisibilityChanged = Settings.shared::toggleHomeSectionVisibility,
                                         bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },
+                                        miniPlayerPreview = {
+                                            val position = playerSession.currentPosition.collectAsState()
+                                            SharedMiniPlayerPreview(
+                                                currentSong = playbackState.currentSong?.let { SongMetadataState.displayed(it) },
+                                                isPlaying = playbackState.isPlaying,
+                                                positionMs = { position.value },
+                                                durationMs = { playbackState.durationMs },
+                                            )
+                                        },
+                                        widgetPreviews = iosWidgetPreviews(),
                                         initialPage = route.initialPage,
                                         isAudioProcessingAvailable = playerState.isAudioProcessingAvailable,
                                         onClose = ::back,
@@ -1592,6 +1616,7 @@ fun MobileApp(
                                                 addAll(
                                                     listOf(
                                                         SettingsPageId.APPEARANCE,
+                                                        SettingsPageId.ACCESSIBILITY,
                                                         SettingsPageId.FONTS,
                                                         SettingsPageId.PLAYER,
                                                         SettingsPageId.CONTENT,
@@ -1869,6 +1894,7 @@ fun MobileApp(
 
                             is MobileRoute.SongCollection -> {
                                 MobileSongCollectionScreen(
+                                    onUploadSongs = onUploadSongs,
                                     bottomContentPadding = playerContentPadding,
                                     onDownload = downloadSongs,
                                     onRemoveDownloads = removeDownloads,
@@ -1956,6 +1982,7 @@ fun MobileApp(
                                     )
                                 } else if (route.id.isLikedMusicPlaylistId()) {
                                     MobileSongCollectionScreen(
+                                        onUploadSongs = onUploadSongs,
                                         bottomContentPadding = playerContentPadding,
                                         onDownload = downloadSongs,
                                         onRemoveDownloads = removeDownloads,
@@ -2350,13 +2377,9 @@ fun MobileApp(
                                 val isArtistSubscribed = rememberArtistSubscription(database, artistId)
                                 val subscribedMessage = stringResource(Res.string.subscribed_to_artist, artist?.displayName.orEmpty())
                                 val subscriptionError = stringResource(Res.string.error_occurred)
-                                Box(
-                                    Modifier.absolutePadding(
-                                        left = collapsedLeft,
-                                        right = collapsedRight,
-                                    ),
-                                ) {
+                                CompositionLocalProvider(LocalContentBackdrop provides miniPlayerBackdrop) {
                                     MiniPlayer(
+                                        modifier = Modifier.absolutePadding(left = collapsedLeft, right = collapsedRight),
                                         isActive = miniPlayerActive,
                                         song = displayedSong,
                                         isPlaying = playbackState.isPlaying,
@@ -2474,8 +2497,8 @@ private fun MobileHomeShuffleFab(
 ) {
     AnimatedVisibility(
         visible = visibleState.value,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
+        enter = fadeIn() + slideInVertically(slideMotion()) { it / 2 },
+        exit = fadeOut() + slideOutVertically(slideMotion()) { it / 2 },
         modifier = modifier,
     ) {
         FloatingActionButton(

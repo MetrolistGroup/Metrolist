@@ -169,6 +169,12 @@ interface PlaylistDao {
             }
         }
 
+    @Query("UPDATE playlist SET remoteSongCount = :count WHERE id = :playlistId")
+    suspend fun updateRemoteSongCount(
+        playlistId: String,
+        count: Int,
+    )
+
     @Query("UPDATE playlist SET lastUpdateTime = :now WHERE id = :playlistId")
     suspend fun updatePlaylistLastUpdated(
         playlistId: String,

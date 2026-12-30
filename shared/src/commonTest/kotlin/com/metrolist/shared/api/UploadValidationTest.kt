@@ -14,10 +14,12 @@ import io.ktor.http.parseQueryString
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.toByteArray
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -175,7 +177,7 @@ class UploadValidationTest {
 
     @Test
     fun uploadValidationReturnsStructuredReasonsWithoutSendingContent() =
-        runBlocking {
+        runBlocking<Unit> {
             val client = HttpClient(MockEngine { error("Invalid uploads must not use network") })
             val tube = InnerTube(client, retryDelay = {})
             val repository = YouTubeRepository(tube)
@@ -193,6 +195,13 @@ class UploadValidationTest {
                 assertEquals(UploadFailure.TOO_LARGE, failure("song.mp3", 300L * 1024 * 1024))
                 assertEquals(UploadFailure.EMPTY_FILE, failure("song.opus", 0))
                 assertEquals(UploadFailure.TOO_LARGE, failure("song.opus", 300L * 1024 * 1024))
+
+                tube.replaceSession("SAPISID=session", "visitor", "brand", "0", true)
+                val beforePageLookup = tube.sessionSnapshot()
+                tube.replaceSession("SAPISID=session", "visitor", "brand", "0", true, "page")
+                assertFailsWith<CancellationException> {
+                    repository.uploadSong("song.mp3", 10, beforePageLookup) { error("The selected channel changed") }
+                }
             } finally {
                 tube.close()
                 client.close()
