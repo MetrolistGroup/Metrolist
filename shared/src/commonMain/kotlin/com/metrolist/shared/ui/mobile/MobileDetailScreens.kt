@@ -457,7 +457,8 @@ internal fun MobilePlaylistScreen(
     onArtistClick: (String) -> Unit,
     onMoreOptions: (PlaylistItem) -> Unit,
     onEdit: (PlaylistItem) -> Unit,
-    onSongMenu: (song: SongItem, playlistTitle: String) -> Unit,
+    // The title is null for a suggestion row, which is not in the playlist.
+    onSongMenu: (song: SongItem, playlistTitle: String?) -> Unit,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     onSwipeFeedback: (String) -> Unit,
@@ -972,7 +973,7 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackMenuClick = { song, _ -> onSongMenu(song, playlist.title) },
+                onTrackMenuClick = { song, index -> onSongMenu(song, playlist.title.takeIf { index < displayedRows.size }) },
                 onBackClick = onBack,
                 onArtistClick = onArtistClick,
                 currentSongId = playbackState.currentSongId,

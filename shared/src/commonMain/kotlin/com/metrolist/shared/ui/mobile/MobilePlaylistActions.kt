@@ -48,6 +48,7 @@ import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
+import com.metrolist.shared.playlist.queueSourcePlaylistIds
 import com.metrolist.shared.playlist.storedPlaylistMembership
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.Settings
@@ -81,20 +82,23 @@ internal fun MobilePlaylistActions(
     LaunchedEffect(database, editablePlaylists) {
         playtimes = database.dao().playlistLibraryStats(editablePlaylists.map { it.id }).associate { it.playlistId to it.playtime }
     }
-    var membership by remember(songIds, editablePlaylists) { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(database, songIds, editablePlaylists) {
+    val knownIds =
+        remember(workflow.songs, editablePlaylists) { queueSourcePlaylistIds(workflow.songs, editablePlaylists.map { it.playlist }) }
+    var membership by remember(songIds, editablePlaylists, knownIds) { mutableStateOf(knownIds) }
+    LaunchedEffect(database, songIds, editablePlaylists, knownIds) {
         storedPlaylistMembership(
             database,
             GlobalYouTubeRepository.instance,
             editablePlaylists.map { it.playlist },
             songIds,
+            knownIds,
         ).collect { membership = it }
     }
     LaunchedEffect(userPlaylists != null, editablePlaylists) {
         if (userPlaylists != null) workflow.keepAvailablePlaylists(editablePlaylists.mapTo(mutableSetOf()) { it.id })
     }
     LaunchedEffect(workflow.song, membership, editablePlaylists) {
-        workflow.showContainingPlaylists(editablePlaylists.filter { it.id in membership }.map { it.playlist })
+        workflow.showContainingPlaylists(editablePlaylists.filter { it.id in membership }.map { it.playlist }, knownIds - membership)
     }
     // Starts empty and loads separately so saved online playlists never delay the sheet or the selectable highlights.
     val savedPlaylists by database.dao().playlistsByCreateDateAsc().collectAsState(initial = emptyList())
@@ -107,13 +111,16 @@ internal fun MobilePlaylistActions(
         readOnlyPlaytimes =
             database.dao().playlistLibraryStats(readOnlyPlaylists.map { it.id }).associate { it.playlistId to it.playtime }
     }
-    var readOnlyMembership by remember(songIds, readOnlyPlaylists) { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(database, songIds, readOnlyPlaylists) {
+    val readOnlyKnownIds =
+        remember(workflow.songs, readOnlyPlaylists) { queueSourcePlaylistIds(workflow.songs, readOnlyPlaylists.map { it.playlist }) }
+    var readOnlyMembership by remember(songIds, readOnlyPlaylists, readOnlyKnownIds) { mutableStateOf(readOnlyKnownIds) }
+    LaunchedEffect(database, songIds, readOnlyPlaylists, readOnlyKnownIds) {
         storedPlaylistMembership(
             database,
             GlobalYouTubeRepository.instance,
             readOnlyPlaylists.map { it.playlist },
             songIds,
+            readOnlyKnownIds,
         ).collect { readOnlyMembership = it }
     }
     LaunchedEffect(workflow.song != null, signedIn) {

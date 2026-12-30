@@ -265,10 +265,10 @@ object SongLikeState {
 
     // Mix takes a song with a queue source for one added from outside the playlist.
     private fun SongItem.withoutQueueOrigin() =
-        if (originalQueueItemId == null && queuePlaylist == null && queueSourceTitle == null) {
+        if (originalQueueItemId == null && queuePlaylist == null && sourcePlaylistId == null && queueSourceTitle == null) {
             this
         } else {
-            copy(originalQueueItemId = null, queuePlaylist = null, queueSourceTitle = null)
+            copy(originalQueueItemId = null, queuePlaylist = null, sourcePlaylistId = null, queueSourceTitle = null)
         }
 
     private fun loadLikedSongs(): List<SongItem> {

@@ -96,6 +96,10 @@ internal class DesktopPlaybackLibrary(
         private set
     var userPlaylistMembership by mutableStateOf<Set<String>>(emptySet())
         private set
+
+    // Playlists the song was played from that YouTube says no longer contain it, such as after an edit on another device.
+    var userPlaylistMembershipMissing by mutableStateOf<Set<String>>(emptySet())
+        private set
     var isUserPlaylistsLoading by mutableStateOf(false)
         private set
     var showAddToPlaylistSongs by mutableStateOf<List<SongItem>>(emptyList())
@@ -149,6 +153,7 @@ internal class DesktopPlaybackLibrary(
         isUserPlaylistsLoading = true
         userPlaylists = emptyList()
         userPlaylistMembership = emptySet()
+        userPlaylistMembershipMissing = emptySet()
 
         fun isCurrent() = generation == playlistRequestGeneration && showAddToPlaylistSongs == songs
         fetchUserPlaylistsJob =
@@ -166,13 +171,20 @@ internal class DesktopPlaybackLibrary(
                     if (!isCurrent()) return@launch
                     userPlaylists = playlists.distinctPlaylistItems()
                     isUserPlaylistsLoading = false
+                    // A song played from a YouTube Music playlist is in it, so that row shows checked before YouTube answers.
+                    val sourceId = songs.singleOrNull()?.sourcePlaylistId?.removePrefix("VL")
+                    val knownIds =
+                        userPlaylists
+                            .map { it.id.removePrefix("VL") }
+                            .filterTo(mutableSetOf()) { it == sourceId && !it.startsWith("LP") }
+                    userPlaylistMembership = knownIds
                     val permits = Semaphore(4)
                     val selectedIds = songs.mapTo(mutableSetOf(), SongItem::id)
                     val membership =
                         userPlaylists
                             .map { playlist ->
                                 async {
-                                    val contains =
+                                    val contains: Boolean? =
                                         try {
                                             permits.withPermit {
                                                 // A single song needs no full membership list; remote lookups stop at the first match.
@@ -186,12 +198,17 @@ internal class DesktopPlaybackLibrary(
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (_: Exception) {
-                                            false
+                                            null
                                         }
                                     val id = playlist.id.removePrefix("VL")
                                     // Publish each match as it arrives so slow lookups never hold back the others.
-                                    if (contains && isCurrent()) userPlaylistMembership = userPlaylistMembership + id
-                                    if (contains) id else null
+                                    if (contains == true && isCurrent()) userPlaylistMembership = userPlaylistMembership + id
+                                    // A failed lookup keeps a known membership; only YouTube's answer corrects it.
+                                    if (contains == false && id in knownIds && isCurrent()) {
+                                        userPlaylistMembership = userPlaylistMembership - id
+                                        userPlaylistMembershipMissing = userPlaylistMembershipMissing + id
+                                    }
+                                    if (contains == true || (contains == null && id in knownIds)) id else null
                                 }
                             }.awaitAll()
                             .filterNotNull()

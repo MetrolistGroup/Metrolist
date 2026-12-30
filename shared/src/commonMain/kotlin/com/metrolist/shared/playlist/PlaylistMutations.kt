@@ -194,10 +194,14 @@ suspend fun removeSongFromStoredPlaylist(
         if (entity != null) check(entity.isEditable)
         check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
         try {
+            val queuedItemId = song.playlistSetVideoId?.takeIf { song.sourcePlaylistId?.removePrefix("VL") == remoteId }
+            var usedQueuedItemId = false
             val result =
                 removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
-                    cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
-                        ?: loadRemoteOccurrences(repository, remoteId, song.id)
+                    (
+                        cachedRemoteOccurrences(database, repository, remoteId, entity, song.id, queuedItemId)
+                            ?: loadRemoteOccurrences(repository, remoteId, song.id)
+                    ).also { usedQueuedItemId = it.queued }
                 }
             // Any IDs can be stale by the time YouTube applies them, so a rejected removal is retried once with IDs read now.
             if (result.isFailure) {
@@ -206,6 +210,19 @@ suspend fun removeSongFromStoredPlaylist(
                 }.getOrThrow()
             } else {
                 result.getOrThrow()
+                // The queue item names only its own copy, so other copies are read and removed as without it.
+                if (usedQueuedItemId) {
+                    try {
+                        removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
+                            // A read right after the removal may still list the removed copy.
+                            loadRemoteOccurrences(repository, remoteId, song.id).let {
+                                RemoteOccurrences(it.itemIds.filterNot { id -> id == queuedItemId }, it.complete)
+                            }
+                        }.getOrThrow()
+                    } catch (_: NoSuchElementException) {
+                        // No other copies.
+                    }
+                }
             }
         } finally {
             repository.invalidatePlaylistMembership(remoteId)
@@ -217,6 +234,8 @@ private class RemoteOccurrences(
     val itemIds: List<String>,
     // Whether the IDs cover every occurrence on YouTube, so stored rows without a match are stale.
     val complete: Boolean,
+    // Taken from the queue item instead of a read, so they name only that copy.
+    val queued: Boolean = false,
 )
 
 private suspend fun storedOccurrences(
@@ -235,11 +254,15 @@ private suspend fun cachedRemoteOccurrences(
     remoteId: String,
     entity: PlaylistEntity?,
     songId: String,
+    queuedItemId: String?,
 ): RemoteOccurrences? {
     // A pending add may have reached YouTube after the cached read, so only a fresh read can tell.
     if (storedOccurrences(database, entity, songId).any { it.pendingAccountKey != null }) return null
     // A read without the playlist header proves nothing, so the fresh read decides.
-    val membership = repository.cachedPlaylistMembership(remoteId)?.takeIf { it.online } ?: return null
+    val membership =
+        repository.cachedPlaylistMembership(remoteId)?.takeIf { it.online }
+            // A song played from this playlist carries its own item ID; any other copies are read and removed after it.
+            ?: return queuedItemId?.let { RemoteOccurrences(listOf(it), complete = false, queued = true) }
     membership.itemIds[songId]?.let { return RemoteOccurrences(it, membership.complete) }
     // The stored copy can lag YouTube or another device, so it is used only when it matches a complete read.
     if (!membership.complete || entity == null) return null

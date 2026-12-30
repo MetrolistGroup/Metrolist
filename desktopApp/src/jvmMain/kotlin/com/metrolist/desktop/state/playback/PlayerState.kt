@@ -1502,6 +1502,7 @@ object PlayerState {
     private val library = DesktopPlaybackLibrary(scope, database = { database })
     val userPlaylists get() = library.userPlaylists
     val userPlaylistMembership get() = library.userPlaylistMembership
+    val userPlaylistMembershipMissing get() = library.userPlaylistMembershipMissing
     val isUserPlaylistsLoading get() = library.isUserPlaylistsLoading
     var showAddToPlaylistSongs: List<SongItem>
         get() = library.showAddToPlaylistSongs
