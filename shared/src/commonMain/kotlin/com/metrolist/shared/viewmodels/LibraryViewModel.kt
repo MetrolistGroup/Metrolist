@@ -5,6 +5,7 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.auth.requestDelegatedSessionResolution
+import com.metrolist.shared.auth.storedDelegatedSessionId
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.ArtistFilter
 import com.metrolist.shared.db.MusicDatabase
@@ -251,7 +252,7 @@ class LibraryViewModel(
             localReloadNeeded ||
             pendingLocalCollections.value.isNotEmpty() ||
             localItemsAccountKey != currentLibraryAccountKey() ||
-            localItemsPageId != currentLibraryPageId() ||
+            localItemsPageId != localLibraryPageId() ||
             localItemsDeletionVersion != playlistDeletionVersion ||
             localItemsRemoteRevision != cachedRemoteRevision ||
             localItemsBookmarkSnapshot != LibraryBookmarkMutations.capture() ||
@@ -287,7 +288,7 @@ class LibraryViewModel(
     private var cachedRemoteItems: List<YTItem> = emptyList()
     private var cachedRemoteAccountKey: String? = null
     private var observedAccountKey = Settings.shared.lastLibraryRefreshAccount.ifBlank { currentLibraryAccountKey() }
-    private var observedPageId = currentLibraryPageId()
+    private var observedPageId = localLibraryPageId()
     private var cachedBookmarkSnapshot = LibraryBookmarkMutations.capture()
 
     fun setActive(active: Boolean) {
@@ -836,7 +837,7 @@ class LibraryViewModel(
         val deletionVersion = playlistDeletionVersion
         val remoteRevision = cachedRemoteRevision
         val accountKey = currentLibraryAccountKey()
-        val pageId = currentLibraryPageId()
+        val pageId = localLibraryPageId()
         val albumFilter = Settings.shared.albumFilter
         val artistFilter = Settings.shared.artistFilter
         val useStoredPlaylists =
@@ -844,7 +845,7 @@ class LibraryViewModel(
                 (!repository.canManagePlaylists() && Settings.shared.innerTubeCookie.isBlank())
 
         fun isCurrentRead() =
-            deletionVersion == playlistDeletionVersion && currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId
+            deletionVersion == playlistDeletionVersion && currentLibraryAccountKey() == accountKey && localLibraryPageId() == pageId
 
         // Some collections depend on the account, so a partial reload must not keep another account's cache.
         val collections =
@@ -1485,6 +1486,14 @@ internal fun forgetRemoteLibraryAccount() {
 }
 
 private fun currentLibraryPageId(): String? = GlobalYouTube.innerTube.sessionSnapshot().delegatedSessionId
+
+// Expiry removes the live page, but the saved login still owns its cached playlists.
+private fun localLibraryPageId(): String? {
+    val session = GlobalYouTube.innerTube.sessionSnapshot()
+    if (GlobalYouTube.innerTube.hasSapCookieAuth(session)) return session.delegatedSessionId
+    if (!hasSupportedYouTubeAuthCookie(Settings.shared.innerTubeCookie)) return null
+    return storedDelegatedSessionId(Settings.shared.dataSyncId)
+}
 
 internal class LibraryReconciliationFilter(
     private val accountKey: String,

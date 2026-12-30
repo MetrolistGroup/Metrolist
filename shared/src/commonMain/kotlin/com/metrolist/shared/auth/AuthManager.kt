@@ -69,6 +69,13 @@ internal fun resetDelegatedSessionLookup() {
 
 private val delegatedSessionRetryInterval = 5.minutes
 
+internal fun storedDelegatedSessionId(dataSyncId: String?): String? =
+    delegatedSessionLock.withLock {
+        Settings.shared.delegatedSessionId.takeIf {
+            it.isNotBlank() && !dataSyncId.isNullOrBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId
+        }
+    }
+
 internal fun InnerTube.replaceSessionWithStoredDelegation(
     cookie: String?,
     visitorData: String?,
@@ -78,11 +85,7 @@ internal fun InnerTube.replaceSessionWithStoredDelegation(
 ) {
     delegatedSessionLock.withLock {
         // Keep the stored page read and publication atomic with discovery's installation.
-        val delegatedSessionId =
-            Settings.shared.delegatedSessionId.takeIf {
-                it.isNotBlank() && !dataSyncId.isNullOrBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId
-            }
-        replaceSession(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse, delegatedSessionId)
+        replaceSession(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse, storedDelegatedSessionId(dataSyncId))
     }
 }
 

@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -183,10 +184,26 @@ object SongLikeState {
                     if (!connected || Settings.shared.credentialsPending || Settings.shared.innerTubeCookie.isBlank()) return@collect
                     when {
                         isDelegatedSessionLookupPending() -> requestDelegatedSessionResolution(onReconnect = true)
-                        "likes" in YouTubeSyncState.failures.value -> refreshLikesFromRemoteAsync()
                         pendingVotes().isNotEmpty() -> syncPendingVotesAsync()
                     }
                 }
+        }
+        scope.launch {
+            // A read can fail after reconnect. The same failure stays registered until success or manual retry.
+            combine(PlaybackNetworkStateStore.state, YouTubeSyncState.failures) { network, failures ->
+                if (network.connected) failures["likes"] else null
+            }.distinctUntilChanged().collectLatest { failure ->
+                if (failure == null) return@collectLatest
+                // Wait for the failed read to release its job so the retry cannot join it.
+                isRefreshing.first { !it }
+                scope.launch {
+                    if (PlaybackNetworkStateStore.current.connected && YouTubeSyncState.failures.value["likes"] === failure &&
+                        !Settings.shared.credentialsPending && !isDelegatedSessionLookupPending()
+                    ) {
+                        failure.retry()
+                    }
+                }
+            }
         }
     }
 
