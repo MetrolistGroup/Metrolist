@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -64,7 +63,6 @@ import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.entities.withStoredDownloadMetadata
 import com.metrolist.shared.db.refreshUploadedSongs
-import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cached_songs_empty
 import com.metrolist.shared.generated.resources.cached_songs_empty_hint
@@ -87,14 +85,10 @@ import com.metrolist.shared.generated.resources.top_playlist_empty_hint
 import com.metrolist.shared.generated.resources.top_playlist_subtitle
 import com.metrolist.shared.generated.resources.top_playlist_title
 import com.metrolist.shared.generated.resources.try_again
-import com.metrolist.shared.generated.resources.upload_action
-import com.metrolist.shared.generated.resources.upload_failed
-import com.metrolist.shared.generated.resources.uploaded_song_to_youtube_music
 import com.metrolist.shared.generated.resources.uploaded_songs_empty
 import com.metrolist.shared.generated.resources.uploaded_songs_empty_hint
 import com.metrolist.shared.generated.resources.uploaded_songs_subtitle
 import com.metrolist.shared.generated.resources.uploaded_songs_title
-import com.metrolist.shared.generated.resources.uploading_action
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
@@ -113,20 +107,22 @@ import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongUpload
+import com.metrolist.shared.state.SongUploadQueue
+import com.metrolist.shared.ui.UploadQueuePanel
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.localizedErrorMessage
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.LocalNavigator
+import com.metrolist.shared.ui.rememberUploadAction
 import com.metrolist.shared.ui.screens.StoredPlaylistContent
 import com.metrolist.shared.ui.screens.rememberPendingCollectionPlayState
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
-import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
@@ -134,9 +130,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.source
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
@@ -307,13 +302,10 @@ private fun CachedPlaylistScreen() {
 private fun UploadedPlaylistScreen() {
     val database = remember { GlobalContext.get().get<MusicDatabase>() }
     val scope = rememberCoroutineScope()
-    val uploaded = stringResource(Res.string.uploaded_song_to_youtube_music)
-    val pickerFailed = stringResource(Res.string.upload_failed)
     val fileFilterLabel = stringResource(Res.string.local_file)
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    var pendingUploads by remember { mutableIntStateOf(0) }
-    val uploadQueue = remember { Mutex() }
+    val showUploads by SongUploadQueue.visible.collectAsState(false)
     var loadFailed by remember { mutableStateOf(false) }
 
     suspend fun refresh(force: Boolean = true) {
@@ -338,7 +330,7 @@ private fun UploadedPlaylistScreen() {
             if (stored.isNotEmpty()) isLoading = false
         }
     }
-    if (isLoading) {
+    if (isLoading && !showUploads) {
         val loadingNavigator = LocalNavigator.current
         CollectionHeaderNavigation({ loadingNavigator.goBack() }) { LoadingScreen() }
         return
@@ -360,49 +352,19 @@ private fun UploadedPlaylistScreen() {
             } else {
                 null
             },
-        headerActionLabel = stringResource(if (pendingUploads > 0) Res.string.uploading_action else Res.string.upload_action),
-        headerActionIcon = MetrolistIcons.Outlined.CloudUpload,
-        onHeaderAction = {
-            scope.launch {
-                val files =
-                    try {
-                        pickDesktopFiles(fileFilterLabel, YouTubeRepository.SUPPORTED_UPLOAD_EXTENSIONS.toList())
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        AppState.snackbarHostState.showSnackbar(pickerFailed)
-                        return@launch
-                    }
-                pendingUploads += files.size
-                // Picked files upload one at a time; picking again while uploading adds to the queue.
-                files.forEach { file ->
-                    scope.launch {
-                        val result =
-                            try {
-                                uploadQueue.withLock {
-                                    withContext(Dispatchers.IO) {
-                                        GlobalYouTubeRepository.instance.uploadSong(file.name, file.length()) {
-                                            file.inputStream().toByteReadChannel(Dispatchers.IO)
-                                        }
-                                    }
-                                }
-                            } finally {
-                                pendingUploads--
-                            }
-                        if (!result.success) {
-                            AppState.snackbarHostState.showSnackbar(result.localizedErrorMessage())
-                            return@launch
-                        }
-                        val knownIds = songs.mapTo(mutableSetOf()) { it.id }
-                        launch { AppState.snackbarHostState.showSnackbar(uploaded) }
-                        GlobalYouTubeRepository.instance.awaitProcessedUpload(knownIds) {
-                            val processed = it
-                            scope.launch { database.synchronizeUploadedSongs(processed) }
-                            loadFailed = false
-                        }
-                    }
+        headerAction = {
+            val upload =
+                rememberUploadAction({ AppState.snackbarHostState.showSnackbar(it) }) { account ->
+                    val files = pickDesktopFiles(fileFilterLabel, YouTubeRepository.SUPPORTED_UPLOAD_EXTENSIONS.toList())
+                    SongUploadQueue.enqueue(
+                        account,
+                        database,
+                        files.map { file ->
+                            SongUpload({ file.name }, file::length, { file.source() })
+                        },
+                    )
                 }
-            }
+            UploadQueuePanel(upload)
         },
     )
 }
@@ -419,9 +381,7 @@ private fun LocalPlaylistLayout(
     onEmptyRetry: (() -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
     extraInfo: (@Composable (Int, SongItem) -> Unit)? = null,
-    headerActionLabel: String? = null,
-    headerActionIcon: ImageVector? = null,
-    onHeaderAction: (() -> Unit)? = null,
+    headerAction: (@Composable () -> Unit)? = null,
     collectionMetadata: Map<String, CollectionMeta>? = null,
     onRemoveSongs: (suspend (Set<String>) -> Unit)? = null,
     onClearCollection: (suspend () -> Unit)? = null,
@@ -567,18 +527,7 @@ private fun LocalPlaylistLayout(
             },
             onArtistClick = onArtistClick,
             extraInfo = extraInfo,
-            headerAction =
-                if (headerActionLabel != null && headerActionIcon != null && onHeaderAction != null) {
-                    {
-                        TextButton(onClick = onHeaderAction, shapes = ButtonDefaults.shapes()) {
-                            Icon(headerActionIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(headerActionLabel)
-                        }
-                    }
-                } else {
-                    null
-                },
+            headerAction = headerAction,
             collectionMetadata = collectionMetadata,
             playCounts = playCounts,
             playCountsLoaded = playCountsLoaded,

@@ -3863,6 +3863,11 @@
     <string name="uploading">Uploading…</string>
     <!-- Translators: Error message about upload in the song upload. -->
     <string name="upload_failed">Upload failed</string>
+    <!-- Translators: Number of successful uploads followed by the total number of selected files. -->
+    <string name="upload_progress">Uploaded %1$d of %2$d</string>
+    <!-- Translators: The number of failed uploads followed by the most recent error message. -->
+    <string name="upload_failures">%1$d failed. %2$s</string>
+    <string name="upload_channel_unavailable">Could not verify the selected YouTube channel. Try again.</string>
 
     <!-- Temporary onboarding design lab -->
     <!-- Translators: Label for tagline in the onboarding. -->

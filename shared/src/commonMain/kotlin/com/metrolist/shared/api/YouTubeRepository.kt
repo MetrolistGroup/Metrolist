@@ -837,20 +837,26 @@ class YouTubeRepository(
             Result.failure(e)
         }
 
-    suspend fun awaitProcessedUpload(
+    internal suspend fun awaitProcessedUpload(
         knownIds: Set<String>,
-        onUpdate: (List<SongItem>) -> Unit = {},
-    ): List<SongItem>? {
-        var processed: List<SongItem>? = null
+        requireAccount: () -> Unit,
+        onUpdate: suspend (List<SongItem>) -> Unit,
+    ) {
         repeat(UPLOAD_PROCESSING_POLLS) {
             delay(UPLOAD_PROCESSING_POLL_INTERVAL)
-            val songs = getLibraryUploadSongsResult(limit = null).getOrNull() ?: return@repeat
-            if (songs.any { it.id !in knownIds }) {
-                processed = songs
-                onUpdate(songs)
-            }
+            requireAccount()
+            val songs =
+                try {
+                    getLibraryUploadSongsResult(limit = null).getOrNull() ?: return@repeat
+                } catch (_: CancellationException) {
+                    // A later upload can invalidate this cache read without cancelling the queue.
+                    currentCoroutineContext().ensureActive()
+                    requireAccount()
+                    return@repeat
+                }
+            requireAccount()
+            if (songs.any { it.id !in knownIds }) onUpdate(songs)
         }
-        return processed
     }
 
     private suspend fun offlineArtist(channelId: String): ArtistPageResult =
@@ -1956,17 +1962,24 @@ class YouTubeRepository(
     ): T {
         searchOperations.awaitPendingHistoryWrites()
         requireCurrentSession(session)
+        return withIsolatedSession(session) { block(YouTubeSearchOperations(it)).also { requireCurrentSession(session) } }
+    }
+
+    private suspend fun <T> withIsolatedSession(
+        session: InnerTube.SessionSnapshot,
+        block: suspend (InnerTube) -> T,
+    ): T {
         val requestTube = innerTube.createIsolatedSession(true)
-        requestTube.replaceSession(
-            session.cookie,
-            session.visitorData,
-            session.dataSyncId,
-            session.authUser,
-            session.useLoginForBrowse,
-            session.delegatedSessionId,
-        )
         try {
-            return block(YouTubeSearchOperations(requestTube)).also { requireCurrentSession(session) }
+            requestTube.replaceSession(
+                session.cookie,
+                session.visitorData,
+                session.dataSyncId,
+                session.authUser,
+                session.useLoginForBrowse,
+                session.delegatedSessionId,
+            )
+            return block(requestTube)
         } finally {
             requestTube.close()
         }
@@ -2253,10 +2266,11 @@ class YouTubeRepository(
     suspend fun uploadSong(
         fileName: String,
         contentLength: Long,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
         content: () -> ByteReadChannel,
     ): UploadSongResult =
         try {
-            if (!innerTube.hasSapCookieAuth()) {
+            if (!innerTube.hasSapCookieAuth(session)) {
                 return UploadSongResult(false, UploadFailure.SIGN_IN_REQUIRED)
             }
             val extension = fileName.substringAfterLast('.', missingDelimiterValue = "").lowercase()
@@ -2273,15 +2287,22 @@ class YouTubeRepository(
                 return UploadSongResult(false, UploadFailure.TOO_LARGE)
             }
 
+            val uploadSession = requireVisitorCompatibleSession(session)
             invalidateUploadedSongs()
-            val response =
+            val status =
                 try {
-                    innerTube.uploadSong(fileName, contentLength, content)
+                    withIsolatedSession(uploadSession) { tube ->
+                        val response =
+                            tube.uploadSong(fileName, contentLength) {
+                                requireCurrentSession(uploadSession)
+                                content()
+                            }
+                        response.bodyAsChannel().cancel(null)
+                        response.status.value
+                    }
                 } finally {
                     invalidateUploadedSongs()
                 }
-            val status = response.status.value
-            response.bodyAsChannel().cancel(null)
             if (status in 200..299) {
                 UploadSongResult(true)
             } else if (status == HTTP_CONFLICT) {
