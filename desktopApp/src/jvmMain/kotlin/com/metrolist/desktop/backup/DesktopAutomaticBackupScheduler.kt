@@ -156,13 +156,13 @@ object DesktopAutomaticBackupScheduler {
         file: File,
         prefix: String = BACKUP_FILENAME_PREFIX,
         includeLegacy: Boolean = false,
-    ): Boolean =
-        file.isFile &&
-            file.name.endsWith(".tmp") &&
-            (
-                file.name.startsWith(".$prefix-") ||
-                    (includeLegacy && isLegacyBackupStem(file.name.removePrefix(".").removeSuffix(".zip.tmp")))
-            )
+    ): Boolean {
+        if (!file.isFile || !file.name.endsWith(".tmp")) return false
+        if (file.name.startsWith(".$prefix-")) return true
+        if (!includeLegacy) return false
+        val candidate = file.name.removePrefix(".")
+        return candidate.contains(".zip") && isLegacyBackupStem(candidate.substringBefore(".zip"))
+    }
 
     private fun isLegacyBackupStem(stem: String): Boolean {
         if (!stem.startsWith("$BACKUP_FILENAME_PREFIX-")) return false
