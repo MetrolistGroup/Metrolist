@@ -3,9 +3,7 @@ package com.metrolist.desktop.backup
 import androidx.room3.Room
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.utils.AppLogger
-import com.metrolist.desktop.utils.desktopRestartCommand
-import com.metrolist.desktop.utils.prepareDesktopRelaunch
-import com.metrolist.desktop.utils.windowsDelayedRestartCommand
+import com.metrolist.desktop.utils.startDesktopRestartHelper
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
 import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
@@ -547,23 +545,7 @@ object DesktopBackupRestoreManager {
 
     fun restart(beforeExit: () -> Unit = {}): Result<Unit> =
         runCatching {
-            val appCommand = desktopRestartCommand()
-            val process =
-                if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
-                    ProcessBuilder(windowsDelayedRestartCommand(appCommand))
-                } else {
-                    ProcessBuilder(
-                        listOf(
-                            "sh",
-                            "-c",
-                            $$"while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; shift; exec \"$@\"",
-                            "metrolist-restart",
-                            ProcessHandle.current().pid().toString(),
-                        ) +
-                            appCommand,
-                    )
-                }
-            val helper = process.prepareDesktopRelaunch().inheritIO().start()
+            val helper = startDesktopRestartHelper()
             try {
                 beforeExit()
                 exitProcess(0)

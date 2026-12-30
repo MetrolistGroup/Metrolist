@@ -62,6 +62,25 @@ internal fun desktopRestartCommand(
     }
 }
 
+internal fun startDesktopRestartHelper(appCommand: List<String> = desktopRestartCommand()): Process {
+    val process =
+        if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+            ProcessBuilder(windowsDelayedRestartCommand(appCommand))
+        } else {
+            ProcessBuilder(
+                listOf(
+                    "sh",
+                    "-c",
+                    $$"while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; shift; exec \"$@\"",
+                    "metrolist-restart",
+                    ProcessHandle.current().pid().toString(),
+                ) +
+                    appCommand,
+            )
+        }
+    return process.prepareDesktopRelaunch().inheritIO().start()
+}
+
 internal fun macOSAppRelaunchCommand(appCommand: List<String>): List<String> {
     val executable = appCommand.firstOrNull() ?: return appCommand
     val contentsPath = "/Contents/MacOS/"

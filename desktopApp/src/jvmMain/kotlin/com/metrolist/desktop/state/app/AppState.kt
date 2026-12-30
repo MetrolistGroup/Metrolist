@@ -23,6 +23,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.clipboard_copy_failed
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.could_not_download_update_manager
+import com.metrolist.shared.generated.resources.could_not_update_appimage
 import com.metrolist.shared.generated.resources.update_failed
 import com.metrolist.shared.generated.resources.updates_available_title
 import com.metrolist.shared.generated.resources.updates_title
@@ -206,13 +207,19 @@ object AppState {
                         return@launch
                     }
                     DesktopUpdateManager
-                        .downloadAndLaunch(release.tagName, release.installer?.digest) {
+                        .downloadAndLaunch(release.tagName, release.installAsset?.digest) {
                             withContext(Dispatchers.Main) { UiState.updateManagerStarted = true }
                         }.fold(
                             onSuccess = {},
                             onFailure = {
-                                AppLogger.warning("Updates", "Update manager download failed", it)
-                                UiState.updateDownloadError = getString(Res.string.could_not_download_update_manager)
+                                AppLogger.warning("Updates", "Update installation failed", it)
+                                val message =
+                                    if (OsUtil.isLinux) {
+                                        Res.string.could_not_update_appimage
+                                    } else {
+                                        Res.string.could_not_download_update_manager
+                                    }
+                                UiState.updateDownloadError = getString(message)
                             },
                         )
                 } finally {

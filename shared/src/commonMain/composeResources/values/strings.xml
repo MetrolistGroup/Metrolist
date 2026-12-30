@@ -5267,6 +5267,8 @@
     <!-- Translators: Heading for liked song in the desktop app. -->
     <!-- Translators: Error message about could not download update manager in the desktop app. -->
     <string name="could_not_download_update_manager">Could not download the update manager</string>
+    <!-- Translators: Error message when the desktop app cannot replace its AppImage. -->
+    <string name="could_not_update_appimage">Could not update the AppImage</string>
     <!-- Translators: Label for not published stable in the app updates. -->
     <string name="update_not_published_stable">The selected update is not a published stable release</string>
     <!-- Translators: Progress or status message for fetching stream in the download and cache management. %1$s is the media title. -->

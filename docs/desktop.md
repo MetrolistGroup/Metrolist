@@ -350,7 +350,9 @@ A useful report also includes the app version, the song's YouTube Music URL, the
 
 ## Updates and restore
 
-Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers, and on x64 the nightly installer. Portable installations, other systems and other prereleases open the release page.
+Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers, and on x64 the nightly installer. Linux AppImages can install stable releases and matching nightlies through Settings or crash recovery. Other installations open the release in a browser.
+
+On Linux, Metrolist records the AppImage file identity at startup. The updater checks that the same file is still in place before offering or installing an update. Both the file and its directory must be writable. It verifies the release's `.zsync` file and uses the running AppImage to assemble the update. If that fails, it downloads the full AppImage. Both paths check the size and SHA-256 digest against the GitHub release. The updater preserves the file permissions, starts a helper and atomically replaces the AppImage. The helper waits for Metrolist to exit before it restarts the app.
 
 Restore accepts `.zip` and `.backup` with the same validation. Windows retries credential recovery before taking the rollback snapshot. If the file remains locked, a new restore stays staged for the next launch. If an install was interrupted and credentials remain locked, Metrolist rolls back the database, sidecars and public settings before startup continues. Metrolist saves the original credentials and removes the private rollback snapshot before it commits a new sign-in. If either step fails, the snapshot stays available for retry. Preserve original databases, sidecars and settings until installation succeeds or rollback completes. Failed restart-helper launch disarms restore and reports the error. Use disposable profiles for recovery checks.
 
