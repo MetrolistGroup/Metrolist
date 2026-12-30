@@ -333,6 +333,9 @@ class MusicService :
     MediaLibraryService(),
     KoinComponent {
     companion object {
+        // MediaBrowser.EXTRA_PAGE, which needs API 26.
+        private const val LEGACY_BROWSER_EXTRA_PAGE = "android.media.browse.extra.PAGE"
+
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
@@ -4541,13 +4544,17 @@ class MusicService :
                     LibraryResult.ofError(SessionError.ERROR_BAD_VALUE, params)
                 } else {
                     try {
-                        val count = automotiveLibrary.searchSongs(query).size
+                        // Legacy browsers repeat the search for every page, so later pages keep the order already shown.
+                        val refresh = (params?.extras?.getInt(LEGACY_BROWSER_EXTRA_PAGE, 0) ?: 0) <= 0
+                        val count = automotiveLibrary.prepareSearch(query, refresh)
                         session.notifySearchResultChanged(browser, query, count, params)
                         LibraryResult.ofVoid(params)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
                         Timber.tag(TAG).e(error, "Automotive library search failed")
+                        // Legacy browsers get their reply through this notification and would otherwise keep loading.
+                        session.notifySearchResultChanged(browser, query, 0, params)
                         LibraryResult.ofError(SessionError.ERROR_IO, params)
                     }
                 }
