@@ -376,7 +376,9 @@ private fun WidgetButtonsSetting(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         Text(
-            stringResource(Res.string.widget_settings_buttons_footer),
+            stringResource(
+                if (kind == WidgetKind.TURNTABLE) Res.string.widget_settings_corners_footer else Res.string.widget_settings_buttons_footer,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(16.dp),

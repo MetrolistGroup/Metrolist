@@ -3678,6 +3678,8 @@
     <string name="widget_settings_expressive_description">The artwork plays and pauses. Drag to reorder up to four buttons under it.</string>
     <!-- Translators: Note under the button list in a widget's settings. -->
     <string name="widget_settings_buttons_footer">A widget that is too small for every button hides Repeat first, then Shuffle, Like, Previous and Next.</string>
+    <!-- Translators: The top and bottom rows of the turntable widget fit their buttons independently. -->
+    <string name="widget_settings_corners_footer">Buttons stay in their corners. If the top or bottom row runs out of space, that row hides Repeat first, then Shuffle, Like, Previous and Next.</string>
     <!-- Translators: Heading above switches for the artwork, artist and progress in a widget's settings. -->
     <string name="widget_settings_content">Content</string>
     <!-- Translators: Accessibility label of the toggle that puts a widget button in the same group as the button before it. The argument is the button's name. -->

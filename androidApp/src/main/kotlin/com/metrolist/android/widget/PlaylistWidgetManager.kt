@@ -307,9 +307,23 @@ class PlaylistWidgetManager(
         state: WidgetState,
         controls: WidgetControls,
     ): RemoteViews {
+        val capacity = quickPickCapacity(options)
+        val snapshot = quickPickSnapshot
         val source =
-            quickPickSnapshot
-                ?: database.widgetQuickPickSource(flowOf(quickPickCapacity(options)), ::needsTopWidgetSong).first()
+            when {
+                snapshot == null -> {
+                    database.widgetQuickPickSource(flowOf(capacity), ::needsTopWidgetSong).first()
+                }
+
+                // A smaller installed widget can skip the My top query.
+                snapshot.topSongs.isEmpty() && needsTopWidgetSong(snapshot.quickPicks(null).size, capacity) -> {
+                    snapshot.copy(topSongs = database.dao().topWidgetSong().first())
+                }
+
+                else -> {
+                    snapshot
+                }
+            }
         // Preview artwork must never hold the installed widgets' lock or mutate their bitmap cache.
         return with(PlaylistWidgetManager(context, database, applicationScope, imageLoader)) {
             val albumArt = getCachedAlbumArt(state.artworkUri)

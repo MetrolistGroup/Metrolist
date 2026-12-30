@@ -43,10 +43,11 @@ struct TurntableWidget: Widget {
 }
 
 @available(iOS 17.0, *)
-enum PlaybackCommand: String {
-    case previous
+enum PlaybackCommand: String, CaseIterable {
+    // Match WidgetControl priority when the actual widget is narrower than its family preview.
     case playPause
     case next
+    case previous
     case like
     case shuffle
     case `repeat`
@@ -421,7 +422,17 @@ struct MusicPlayerWidgetView: View {
     }
 
     private func controls(playSize: CGFloat, sideSize: CGFloat) -> some View {
-        PlaybackButtonRow(groups: layout.groups(family), snapshot: snapshot, labels: labels, theme: theme, playSize: playSize, sideSize: sideSize)
+        let groups = layout.groups(family)
+        let buttons = groups.flatMap { $0 }
+        let priority = PlaybackCommand.allCases.filter { buttons.contains($0) }
+        let extra = buttons.contains(.playPause) ? playSize - sideSize : 0
+        return GeometryReader { proxy in
+            let slots = max(1, Int((proxy.size.width - extra) / sideSize))
+            let kept = priority.prefix(slots)
+            let visible = groups.map { group in group.filter { kept.contains($0) } }.filter { !$0.isEmpty }
+            PlaybackButtonRow(groups: visible, snapshot: snapshot, labels: labels, theme: theme, playSize: playSize, sideSize: sideSize)
+        }
+        .frame(height: sideSize + extra)
     }
 }
 
