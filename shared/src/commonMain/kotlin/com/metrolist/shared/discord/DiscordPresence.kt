@@ -131,7 +131,7 @@ object DiscordPresence {
             put("d", presenceJson(status, activities))
         }.toString()
 
-    internal fun presenceJson(
+    private fun presenceJson(
         status: PresenceStatus,
         activities: List<ActivityPayload>,
     ): JsonObject =
