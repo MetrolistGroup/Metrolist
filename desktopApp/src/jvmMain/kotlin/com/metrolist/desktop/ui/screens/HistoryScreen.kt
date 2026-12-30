@@ -62,9 +62,7 @@ fun HistoryScreen() {
         Settings.shared.pauseListenHistory,
     ) {
         val refresh = state.refreshKey to LayoutUtils.contentRefreshKey
-        val load = state.loadHistory(scope, forceSync = refresh != lastRefresh)
-        load.join()
-        if (!load.isCancelled && !state.loadFailed) lastRefresh = refresh
+        state.loadHistory(scope, forceSync = refresh != lastRefresh) { lastRefresh = refresh }
     }
 
     LaunchedEffect(state.entries) { state.preparePresentation() }
