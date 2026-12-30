@@ -109,6 +109,16 @@ internal object IosNativeFiles {
         }
     }
 
+    suspend fun pickDownloads(presenter: UIViewController): List<NSURL> =
+        suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { cancelDocumentPicker() }
+            val picker = UIDocumentPickerViewController(documentTypes = listOf("public.data"), inMode = UIDocumentPickerModeImport)
+            picker.allowsMultipleSelection = true
+            presentDocumentPicker(presenter, picker) { urls ->
+                if (continuation.isActive) continuation.resume(urls)
+            }
+        }
+
     private fun presentDocumentPicker(
         presenter: UIViewController,
         picker: UIDocumentPickerViewController,

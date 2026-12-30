@@ -27,6 +27,7 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.utils.DesktopImageLoader
 import com.metrolist.desktop.utils.pickDesktopDirectory
+import com.metrolist.desktop.utils.pickDesktopFiles
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.animated_artwork_cache
@@ -57,6 +58,9 @@ import com.metrolist.shared.generated.resources.enable_song_cache_desc
 import com.metrolist.shared.generated.resources.error_title
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.image_cache
+import com.metrolist.shared.generated.resources.import_opus_downloads
+import com.metrolist.shared.generated.resources.import_opus_downloads_desc
+import com.metrolist.shared.generated.resources.import_opus_downloads_result
 import com.metrolist.shared.generated.resources.library_offline_songs
 import com.metrolist.shared.generated.resources.max_animated_artwork_cache_size
 import com.metrolist.shared.generated.resources.max_image_cache_size
@@ -74,6 +78,7 @@ import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.storage.SongCacheLimitsMb
 import com.metrolist.shared.storage.cacheAllocationBytes
+import com.metrolist.shared.storage.importDownloads
 import com.metrolist.shared.storage.songCacheLimitIndex
 import com.metrolist.shared.storage.storageUsageFraction
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
@@ -128,6 +133,7 @@ fun StorageSettingsScreen(
     onNavigateToDownloads: () -> Unit,
 ) {
     val formatFileSize = rememberFileSizeFormatter()
+    var importResult by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalPlatformContext.current
     val visibility = LocalVisualWorkActive.current
@@ -414,6 +420,21 @@ fun StorageSettingsScreen(
                     settingsPageSubtitle(stringResource(Res.string.library_offline_songs), "${sizeLabel(usage?.downloads)}/$unlimited"),
                     isFirst = true,
                     onClick = onNavigateToDownloads,
+                )
+                val importTitle = stringResource(Res.string.import_opus_downloads)
+                StorageSettingRow(
+                    importTitle,
+                    importResult ?: stringResource(Res.string.import_opus_downloads_desc),
+                    enabled = !busy,
+                    onClick = {
+                        perform {
+                            val files = pickDesktopFiles(importTitle, listOf("opus", "ogg"))
+                            if (files.isNotEmpty()) {
+                                val count = importDownloads(files, DownloadManager::importDownload)
+                                importResult = getString(Res.string.import_opus_downloads_result, count, files.size)
+                            }
+                        }
+                    },
                 )
                 StorageSettingRow(stringResource(Res.string.download_location), usage?.directory ?: calculating)
                 val selectTitle = stringResource(Res.string.select_download_directory)

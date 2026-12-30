@@ -68,6 +68,14 @@ Album browses store the album description and other editions with the tracks. An
 
 Online album pages also show complete stored metadata before refreshing when some tracks have no offline audio. The refresh loads every track page before replacing that snapshot. A failed refresh keeps the stored page visible and reports the error. Offline opening still lists only tracks with available audio.
 
+## Moving Opus downloads
+
+On the destination device, open Storage and choose **Import Opus downloads**. Select the copied files, even if they already sit in the download folder. Metrolist validates each Ogg stream and saves its own copy. Removing the download leaves the selected file alone. Existing downloads with the same ID are skipped.
+
+New shared Android exports and desktop exports carry a YouTube Music URL in both the comment and PURL tags. Older Android files with the Metrolist vendor and no source URL import as local songs. Their file digest identifies repeat copies. A filename or title alone cannot identify a recording.
+
+Android and desktop keep the Ogg bytes. On iOS 17 and later the importer accepts up to 32 MiB per file and remuxes the Opus packets into MP4 for AVPlayer. The importer does not handle M4A, private WebM files or cache fragments.
+
 ## Android v13 recovery
 
 v13.7.0 stored downloads in `files/download` with no eviction and streamed audio in `files/exoplayer` with the configured LRU limit. Both caches used `StandaloneDatabaseProvider` and `databases/exoplayer_internal.db`. `MediaItemExt` and `DownloadUtil` used the song ID as the custom cache key. The download index can also map a custom key back to its request ID. Recovery uses that mapping rather than guessing IDs from suffixes or URLs.

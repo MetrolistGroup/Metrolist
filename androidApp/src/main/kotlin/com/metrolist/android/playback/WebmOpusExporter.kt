@@ -2,6 +2,8 @@ package com.metrolist.android.playback
 
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import com.metrolist.shared.playback.opus.downloadOrigin
+import com.metrolist.shared.playback.opus.oggCrc
 import okio.ByteString.Companion.toByteString
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -16,6 +18,7 @@ internal data class AudioExportMetadata(
     val artist: String,
     val album: String?,
     val artwork: AudioExportArtwork? = null,
+    val songId: String? = null,
 )
 
 internal data class AudioExportArtwork(
@@ -117,6 +120,10 @@ internal fun opusTagsPacket(metadata: AudioExportMetadata): ByteArray {
             add("TITLE=${metadata.title}")
             add("ARTIST=${metadata.artist}")
             metadata.album?.takeIf(String::isNotBlank)?.let { add("ALBUM=$it") }
+            metadata.songId?.let(::downloadOrigin)?.let { origin ->
+                add("COMMENT=$origin")
+                add("PURL=$origin")
+            }
             metadata.artwork?.let { artwork ->
                 val picture = ByteArrayOutputStream()
                 DataOutputStream(picture).use { output ->
@@ -196,17 +203,6 @@ internal class OggPageWriter(
     }
 }
 
-internal fun oggCrc(bytes: ByteArray): Int {
-    var crc = 0
-    bytes.forEach { byte ->
-        crc = crc xor ((byte.toInt() and 0xff) shl 24)
-        repeat(8) {
-            crc = if (crc < 0) (crc shl 1) xor OGG_CRC_POLYNOMIAL else crc shl 1
-        }
-    }
-    return crc
-}
-
 private fun ByteArrayOutputStream.writeLittleEndian(value: Int) = repeat(Int.SIZE_BYTES) { index -> write(value ushr (index * 8)) }
 
 private fun ByteArrayOutputStream.writeLittleEndian(value: Long) =
@@ -229,6 +225,5 @@ private fun MediaFormat.getIntegerOrDefault(
 private val OGG_CAPTURE = "OggS".encodeToByteArray()
 private val OPUS_HEAD = "OpusHead".encodeToByteArray()
 private val OPUS_TAGS = "OpusTags".encodeToByteArray()
-private const val OGG_CRC_POLYNOMIAL = 0x04c11db7
 private const val OPUS_SAMPLE_RATE = 48_000L
 private const val DEFAULT_PACKET_DURATION_US = 20_000L

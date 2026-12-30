@@ -24,6 +24,8 @@ import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
 import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.downloadSabrAudio
+import com.metrolist.shared.playback.importOpusDownload
+import com.metrolist.shared.playback.opus.downloadOrigin
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
@@ -193,7 +195,9 @@ data class DownloadedFile(
             id = songId,
             title = title,
             artists = artist.takeIf(String::isNotBlank)?.let { listOf(ArtistTiny(id = null, name = it)) }.orEmpty(),
-            thumbnail = localThumb ?: thumbnailUrl ?: "https://i.ytimg.com/vi/$songId/hqdefault.jpg",
+            thumbnail =
+                localThumb ?: thumbnailUrl ?: "https://i.ytimg.com/vi/$songId/hqdefault.jpg".takeUnless { songId.startsWith("local_") },
+            isLocal = songId.startsWith("local_"),
             duration = duration,
             album = album?.let { AlbumTiny(id = null, name = it) },
             year = year,
@@ -786,6 +790,54 @@ object DownloadManager {
     private fun saveEndedSongs() {
         runCatching { savePendingSongs() }.onFailure {
             AppLogger.error("DownloadManager", "Could not save the download queue", it)
+        }
+    }
+
+    suspend fun importDownload(file: File): Boolean {
+        val directory = getDownloadDir()
+        return importOpusDownload(file.inputStream(), directory) { song, temp ->
+            val entry =
+                synchronized(metadataLock) {
+                    loadMetadata()
+                    if (getDownloadMetadata(song.id) != null || activeJobs.containsKey(song.id) || song.id in pendingSongs ||
+                        directory != getDownloadDir() || released
+                    ) {
+                        return@importOpusDownload false
+                    }
+                    val destination = reserveAudioDestination(song, "opus")
+                    try {
+                        check(promoteTempFile(temp, destination, MIN_AUDIO_BYTES))
+                        DownloadedFile(
+                            songId = song.id,
+                            title = song.title,
+                            artist = song.artists.joinToString(", ") { it.name },
+                            thumbnailUrl = null,
+                            audioFilePath = destination.absolutePath,
+                            thumbnailFilePath = null,
+                            duration = song.duration,
+                            downloadDate = System.currentTimeMillis(),
+                            album = song.album?.name,
+                            year = song.year,
+                            sourceUrl = downloadOrigin(song.id),
+                            mimeType = "audio/ogg",
+                        ).also { putMetadata(it) }
+                    } catch (error: Throwable) {
+                        // A failed sync can leave a complete entry in the journal. Keep the audio if rollback fails.
+                        metadataStore.compact()
+                        destination.delete()
+                        throw error
+                    }.also { updateState(song.id, DownloadState.DOWNLOADED) }
+                }
+            database?.let { db ->
+                try {
+                    restoreDownloadedSongs(db, listOf(entry))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    AppLogger.error("DownloadManager", "Could not restore the imported song to the library", error)
+                }
+            }
+            true
         }
     }
 

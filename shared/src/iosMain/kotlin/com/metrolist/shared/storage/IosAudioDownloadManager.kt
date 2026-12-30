@@ -18,6 +18,8 @@ import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.hasSameStoredAudio
+import com.metrolist.shared.playback.opus.OpusMp4Remuxer
+import com.metrolist.shared.playback.opus.readOpusDownload
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.resolveIosAudioResource
 import com.metrolist.shared.settings.Settings
@@ -67,6 +69,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import okio.Buffer
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSData
@@ -90,6 +93,7 @@ import platform.Foundation.create
 import platform.Foundation.fileHandleForUpdatingAtPath
 import platform.Foundation.fileHandleForWritingAtPath
 import platform.Foundation.seekToFileOffset
+import platform.Foundation.writeToFile
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationState
@@ -246,6 +250,40 @@ class IosAudioDownloadManager(
         playbackCache.close()
         managerJob.cancel()
         httpClient.close()
+    }
+
+    internal suspend fun importDownload(bytes: ByteArray): Boolean {
+        ready.await()
+        lateinit var mp4: ByteArray
+        val song = readOpusDownload(Buffer().write(bytes)) { mp4 = OpusMp4Remuxer.remux(it) }
+        currentCoroutineContext().ensureActive()
+        return storageMutex.withLock {
+            ensureDirectories()
+            val previous = database.dao().cachedAudio(song.id)?.let { rebaseEntryIfNeeded(it) }
+            if (previous != null && canUseDownloadedAudio(previous, isValidAudio(previous.filePath, KIND_DOWNLOAD))) return@withLock false
+            val artist = song.artists.joinToString(", ") { it.name }
+            val path = uniqueDownloadPath(readableAudioFileName(artist, song.title, song.id), ".m4a", referencedDownloadNames())
+            val temporary = "$downloadsDirectory/.${song.id}-${NSUUID().UUIDString}.part"
+            try {
+                check(mp4.size >= MINIMUM_AUDIO_BYTES && availableSpace(downloadsDirectory) - STORAGE_RESERVE_BYTES >= mp4.size)
+                mp4.usePinned {
+                    check(NSData.create(it.addressOf(0), mp4.size.toULong()).writeToFile(temporary, atomically = true))
+                }
+                check(fileManager.moveItemAtPath(temporary, toPath = path, error = null))
+                replaceAudioAfterCommit(previous?.filePath, {
+                    try {
+                        database.indexImportedDownload(song, path, "audio/mp4", mp4.size.toLong(), IOS_DOWNLOAD_LOCATION, previous)
+                    } catch (error: Throwable) {
+                        deleteManagedFile(path)
+                        throw error
+                    }
+                    path to Unit
+                }, { deleteManagedFile(it) })
+            } finally {
+                deleteManagedFile(temporary)
+            }
+            true
+        }
     }
 
     suspend fun download(song: SongItem): Boolean = enqueueAll(listOf(song)) > 0

@@ -123,6 +123,9 @@
     <!-- Translators: Label for liked songs in the multiple app screens. -->
     <string name="liked_songs">Liked songs</string>
     <!-- Translators: Option or section label for downloaded songs in the settings. -->
+    <string name="import_opus_downloads">Import Opus downloads</string>
+    <string name="import_opus_downloads_desc">Copy selected Metrolist .opus files into your downloads. Originals stay in place.</string>
+    <string name="import_opus_downloads_result">Imported %1$d of %2$d files. Existing downloads stay in place.</string>
     <string name="downloaded_songs">Downloaded songs</string>
 
     <!-- Button -->
