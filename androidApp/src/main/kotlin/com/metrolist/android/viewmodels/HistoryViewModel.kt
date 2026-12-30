@@ -43,7 +43,7 @@ class HistoryViewModel internal constructor(
     private val readIds: suspend (String) -> Set<Long>,
     private val delete: suspend (Set<Long>, Boolean) -> Unit,
     private val update: suspend (Long, String, String, String?) -> Unit,
-    private val sync: suspend () -> Boolean,
+    private val sync: suspend (Boolean) -> Boolean,
     private val canDeleteRemote: () -> Boolean,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
@@ -112,7 +112,10 @@ class HistoryViewModel internal constructor(
             )
     }
 
-    private fun reload(syncRemote: Boolean = false) {
+    private fun reload(
+        syncRemote: Boolean = false,
+        forceSync: Boolean = false,
+    ) {
         loadJob?.cancel()
         pageJob?.cancel()
         selectionJob?.cancel()
@@ -127,7 +130,7 @@ class HistoryViewModel internal constructor(
                     if (syncRemote) {
                         val synced =
                             try {
-                                sync()
+                                sync(forceSync)
                             } catch (error: CancellationException) {
                                 throw error
                             } catch (_: Exception) {
@@ -152,7 +155,7 @@ class HistoryViewModel internal constructor(
         if (_uiState.value.error == HistoryError.DELETE && failed != null) {
             deleteEntries(failed.first, failed.second)
         } else {
-            loadHistory()
+            reload(syncRemote = true, forceSync = true)
         }
     }
 

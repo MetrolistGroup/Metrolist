@@ -34,7 +34,7 @@ class HistoryScreenState(
         Boolean,
     ) -> Unit = { ids, remote -> HistoryRepository.deleteHistoryEntries(ids, remote) },
     private val historyChanged: () -> Unit = { PlayerState.refreshHistory() },
-    private val syncHistory: suspend () -> Boolean = { HistoryRepository.syncFromYouTubeHistory() },
+    private val syncHistory: suspend (Boolean) -> Boolean = HistoryRepository::syncFromYouTubeHistory,
 ) {
     var entries by mutableStateOf(emptyList<HistoryEntry>())
     var uiEntries by mutableStateOf(emptyList<HistoryEntryUi>())
@@ -63,7 +63,10 @@ class HistoryScreenState(
     var selectedHasRemoteEntries by mutableStateOf(false)
         private set
 
-    fun loadHistory(scope: CoroutineScope): Job {
+    fun loadHistory(
+        scope: CoroutineScope,
+        forceSync: Boolean = false,
+    ): Job {
         val query = debouncedQuery
         val mode = sortMode
         val direction = sortDirection
@@ -92,7 +95,7 @@ class HistoryScreenState(
                 }
                 val synced =
                     try {
-                        if (!withContext(Dispatchers.IO) { syncHistory() }) return@launch
+                        if (!withContext(Dispatchers.IO) { syncHistory(forceSync) }) return@launch
                         withContext(Dispatchers.IO) { readPage(pageSize, 0, query, mode, direction) }
                     } catch (e: CancellationException) {
                         throw e

@@ -253,17 +253,14 @@ enum class HistorySyncOutcome {
 }
 
 suspend fun MusicDatabase.syncYouTubeHistory(
+    force: Boolean = false,
     parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): Boolean = syncYouTubeHistory(GlobalYouTubeRepository.instance, parseDate)
+): Boolean = refreshYouTubeHistory(force, parseDate) == HistorySyncOutcome.UPDATED
 
 suspend fun MusicDatabase.refreshYouTubeHistory(
+    force: Boolean = false,
     parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): HistorySyncOutcome = refreshYouTubeHistory(GlobalYouTubeRepository.instance, parseDate)
-
-internal suspend fun MusicDatabase.syncYouTubeHistory(
-    repository: YouTubeRepository,
-    parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): Boolean = refreshYouTubeHistory(repository, parseDate) == HistorySyncOutcome.UPDATED
+): HistorySyncOutcome = refreshYouTubeHistory(GlobalYouTubeRepository.instance, parseDate, force)
 
 private suspend inline fun YouTubeRepository.withHistorySession(
     block: (PlaybackTrackingSession) -> HistorySyncOutcome,
@@ -284,9 +281,10 @@ private suspend inline fun YouTubeRepository.withHistorySession(
         }
     }
 
-private suspend fun MusicDatabase.refreshYouTubeHistory(
+internal suspend fun MusicDatabase.refreshYouTubeHistory(
     repository: YouTubeRepository,
-    parseDate: (String, Long, String) -> RemoteHistoryDate?,
+    parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
+    force: Boolean,
 ): HistorySyncOutcome =
     repository.withHistorySession { session ->
         if (!repository.isHistorySyncEnabled()) return@withHistorySession HistorySyncOutcome.SKIPPED
@@ -295,7 +293,7 @@ private suspend fun MusicDatabase.refreshYouTubeHistory(
         }
         val accountKey = repository.playbackReportingAccountKey(session) ?: return@withHistorySession HistorySyncOutcome.SKIPPED
         val now = Clock.System.now().toEpochMilliseconds()
-        if (lastHistorySyncDatabase === this && lastHistorySyncSession?.snapshot == session.snapshot &&
+        if (!force && lastHistorySyncDatabase === this && lastHistorySyncSession?.snapshot == session.snapshot &&
             now - lastHistorySyncMs < 5 * 60_000L
         ) {
             return@withHistorySession HistorySyncOutcome.SKIPPED

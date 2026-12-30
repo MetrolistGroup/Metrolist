@@ -59,7 +59,7 @@ class StatsViewModel internal constructor(
     private val loadSnapshot: suspend (Long, Long, List<LastFmListen>) -> HistoryStatisticsSnapshot,
     private val loadRecent: suspend () -> List<PlayHistoryEntry>,
     private val loadSongs: suspend (List<HistoryStatGroup>) -> List<SongItem>,
-    private val syncHistory: suspend () -> HistorySyncOutcome = { HistorySyncOutcome.UNCHANGED },
+    private val syncHistory: suspend (Boolean) -> HistorySyncOutcome = { HistorySyncOutcome.UNCHANGED },
     private val loadLastFm: suspend (Long, Long) -> List<LastFmListen> = LastFmHistoryCache::listens,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -92,7 +92,7 @@ class StatsViewModel internal constructor(
 
     fun setMode(mode: StatisticsPeriodMode) {
         _uiState.value = _uiState.value.copy(mode = mode, dateRange = null, isLoading = true)
-        refreshStats()
+        loadStats(_uiState.value.period, mode = mode)
     }
 
     suspend fun rankedSongs(): List<SongItem> = loadSongs(_uiState.value.topSongs)
@@ -101,13 +101,14 @@ class StatsViewModel internal constructor(
         _uiState.value.songItems[id] ?: loadSongs(_uiState.value.topSongs.filter { it.songId == id }).firstOrNull()
 
     fun refreshStats() {
-        loadStats(_uiState.value.period, _uiState.value.dateRange, _uiState.value.mode)
+        loadStats(_uiState.value.period, _uiState.value.dateRange, _uiState.value.mode, forceSync = true)
     }
 
     private fun loadStats(
         period: StatsPeriod,
         dateRange: StatisticsDateRange? = null,
         mode: StatisticsPeriodMode = StatisticsPeriodMode.CONTINUOUS,
+        forceSync: Boolean = false,
     ) {
         statsJob?.cancel()
         statsJob =
@@ -146,7 +147,7 @@ class StatsViewModel internal constructor(
                         launch {
                             val outcome =
                                 try {
-                                    syncHistory()
+                                    syncHistory(forceSync)
                                 } catch (error: CancellationException) {
                                     throw error
                                 } catch (_: Exception) {

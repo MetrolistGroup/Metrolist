@@ -33,6 +33,7 @@ import com.metrolist.shared.db.HistoryArtistStatistic
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.isPlayable
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.statistics_load_failed
@@ -42,7 +43,6 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -100,9 +100,10 @@ fun StatsScreen() {
     val artistIds = remember { mutableStateMapOf<String, String>() }
     var artistFallbacks by remember { mutableStateOf<Map<String, String?>>(emptyMap()) }
     var showWrapped by rememberSaveable { mutableStateOf(false) }
+    val database = koinInject<MusicDatabase>()
     if (showWrapped) {
         WrappedScreen(
-            database = koinInject<MusicDatabase>(),
+            database = database,
             playbackController = LocalPlaybackController.current,
             onBack = { showWrapped = false },
             onExport = { saveImage(it, exportLabel, "metrolist-wrapped.png") },
@@ -111,6 +112,18 @@ fun StatsScreen() {
             refreshKey = LayoutUtils.contentRefreshKey,
         )
         return
+    }
+
+    val initialRefresh = remember { refreshKey to LayoutUtils.contentRefreshKey }
+    LaunchedEffect(refreshKey, LayoutUtils.contentRefreshKey) {
+        val force = (refreshKey to LayoutUtils.contentRefreshKey) != initialRefresh
+        try {
+            withContext(Dispatchers.IO) { HistoryRepository.syncFromYouTubeHistory(force) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Keep the local statistics available when YouTube is unreachable.
+        }
     }
 
     LaunchedEffect(period, mode, dateRange, refreshKey, LayoutUtils.contentRefreshKey) {
@@ -154,7 +167,7 @@ fun StatsScreen() {
                     val listens = LastFmHistoryCache.listens(sinceMs, untilMs)
                     if (listens.isNotEmpty()) emit(listens)
                 }
-            combine(lastFm, BlockedContent.version) { listens, _ -> listens }.collectLatest { listens ->
+            combine(lastFm, database.historyChanges(includeSongMetadata = false)) { listens, _ -> listens }.collectLatest { listens ->
                 show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, listens) })
             }
         } catch (error: CancellationException) {

@@ -307,9 +307,9 @@ object HistoryRepository {
         )
     }
 
-    suspend fun syncFromYouTubeHistory(): Boolean {
+    suspend fun syncFromYouTubeHistory(force: Boolean = false): Boolean {
         initialize()
-        return database.syncYouTubeHistory { text, now, language ->
+        return database.syncYouTubeHistory(force) { text, now, language ->
             parseHistoryDate(text, now, Locale.forLanguageTag(language))
         }
     }
