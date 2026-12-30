@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlist
 
+import com.metrolist.shared.api.PlaylistMembershipCheck
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -12,12 +13,13 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
 // Whether each playlist contains the songs, null while its YouTube Music lookup has not finished. A failed lookup is a failure.
+// An answer from an offline copy says so, since it may not match YouTube Music.
 internal fun storedPlaylistMembership(
     database: MusicDatabase,
     repository: YouTubeRepository,
     playlists: List<PlaylistEntity>,
     songIds: Set<String>,
-): Flow<Map<String, Result<Boolean>?>> =
+): Flow<Map<String, Result<PlaylistMembershipCheck>?>> =
     channelFlow {
         if (songIds.isEmpty()) return@channelFlow
         val localPlaylistIds = playlists.filter { remotePlaylistId(it, it.id) == null }.map { it.id }
@@ -40,23 +42,17 @@ internal fun storedPlaylistMembership(
                 val containsSongs =
                     try {
                         val remoteId = remotePlaylistId(playlist, playlist.id)
-                        val contains =
+                        val check =
                             when {
                                 remoteId == null -> {
-                                    playlist.id in localMembership
+                                    PlaylistMembershipCheck(playlist.id in localMembership, offline = false)
                                 }
 
                                 else -> {
-                                    permits.withPermit {
-                                        if (songIds.size == 1) {
-                                            repository.playlistContainsSong(remoteId, songIds.single())
-                                        } else {
-                                            repository.playlistSongIds(remoteId).containsAll(songIds)
-                                        }
-                                    }
+                                    permits.withPermit { repository.checkPlaylistMembership(remoteId, songIds) }
                                 }
                             }
-                        Result.success(contains)
+                        Result.success(check)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -65,7 +61,7 @@ internal fun storedPlaylistMembership(
                 send(playlist.id to containsSongs)
             }
         }
-    }.runningFold<Pair<String, Result<Boolean>>, Map<String, Result<Boolean>?>>(
+    }.runningFold<Pair<String, Result<PlaylistMembershipCheck>>, Map<String, Result<PlaylistMembershipCheck>?>>(
         if (songIds.isEmpty()) {
             emptyMap()
         } else {

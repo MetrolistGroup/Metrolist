@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.api.PlaylistMembershipCheck
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -93,7 +94,7 @@ internal fun MobilePlaylistActions(
             editablePlaylists.map { it.playlist },
             songIds,
         ).collect { lookups ->
-            membership = lookups.filterValues { it?.getOrNull() == true }.keys
+            membership = lookups.filterValues { it?.getOrNull()?.contains == true }.keys
             syncStates = lookups.syncStates(editablePlaylists.map { it.playlist })
         }
     }
@@ -123,7 +124,7 @@ internal fun MobilePlaylistActions(
             readOnlyPlaylists.map { it.playlist },
             songIds,
         ).collect { lookups ->
-            readOnlyMembership = lookups.filterValues { it?.getOrNull() == true }.keys
+            readOnlyMembership = lookups.filterValues { it?.getOrNull()?.contains == true }.keys
             readOnlySyncStates = lookups.syncStates(readOnlyPlaylists.map { it.playlist })
         }
     }
@@ -253,12 +254,15 @@ internal fun MobilePlaylistActions(
 }
 
 // Local playlists answer from the database, so only YouTube Music playlists have a sync state.
-private fun Map<String, Result<Boolean>?>.syncStates(playlists: List<PlaylistEntity>): Map<String, PlaylistSyncState> {
+private fun Map<String, Result<PlaylistMembershipCheck>?>.syncStates(playlists: List<PlaylistEntity>): Map<String, PlaylistSyncState> {
     val remoteIds = playlists.filter { remotePlaylistId(it, it.id) != null }.mapTo(mutableSetOf()) { it.id }
     return filterKeys { it in remoteIds }.mapValues { (_, lookup) ->
         when {
             lookup == null -> PlaylistSyncState.SYNCING
-            lookup.isFailure -> PlaylistSyncState.FAILED
+
+            // An offline copy still checks the row, but YouTube Music never confirmed it.
+            lookup.getOrNull()?.offline != false -> PlaylistSyncState.FAILED
+
             else -> PlaylistSyncState.SYNCED
         }
     }

@@ -7,6 +7,7 @@ import com.metrolist.desktop.history.HistoryEntry
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.history.HistoryStat
 import com.metrolist.desktop.state.content.PlaylistAlbumState
+import com.metrolist.shared.api.PlaylistMembershipCheck
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.distinctPlaylistItems
@@ -71,22 +72,23 @@ internal class DesktopPlaybackLibrary(
     private val readRecentHistory: suspend () -> List<HistoryEntry> = { HistoryRepository.getRecentHistory(50) },
     private val readTopSongs: suspend () -> List<HistoryStat> = { HistoryRepository.getMostPlayed(100) },
     private val syncHistory: suspend () -> Boolean = { HistoryRepository.syncFromYouTubeHistory() },
-    private val playlistSongIds: suspend (String) -> Set<String> = { playlistId ->
+    private val checkPlaylistMembership: suspend (String, Set<String>) -> PlaylistMembershipCheck = { playlistId, songIds ->
         if (playlistId.startsWith("LP")) {
-            database()
-                .dao()
-                .playlistSongs(playlistId)
-                .first()
-                .mapTo(mutableSetOf()) { it.song.id }
+            val dao = database().dao()
+            val single = songIds.singleOrNull()
+            val contains =
+                if (single != null) {
+                    dao.checkInPlaylist(playlistId, single) > 0
+                } else {
+                    dao
+                        .playlistSongs(playlistId)
+                        .first()
+                        .mapTo(mutableSetOf()) { it.song.id }
+                        .containsAll(songIds)
+                }
+            PlaylistMembershipCheck(contains, offline = false)
         } else {
-            repository().playlistSongIds(playlistId)
-        }
-    },
-    private val playlistContainsSong: suspend (String, String) -> Boolean = { playlistId, songId ->
-        if (playlistId.startsWith("LP")) {
-            database().dao().checkInPlaylist(playlistId, songId) > 0
-        } else {
-            repository().playlistContainsSong(playlistId, songId)
+            repository().checkPlaylistMembership(playlistId, songIds)
         }
     },
     private val removeSong: suspend (String, SongItem) -> Result<Unit> = { playlistId, song ->
@@ -181,26 +183,25 @@ internal class DesktopPlaybackLibrary(
                         userPlaylists
                             .map { playlist ->
                                 async {
-                                    var lookupFailed = false
-                                    val contains =
+                                    val check =
                                         try {
-                                            permits.withPermit {
-                                                // A single song needs no full membership list; remote lookups stop at the first match.
-                                                val single = selectedIds.singleOrNull()
-                                                if (single != null) {
-                                                    playlistContainsSong(playlist.id, single)
-                                                } else {
-                                                    playlistSongIds(playlist.id).containsAll(selectedIds)
-                                                }
-                                            }
+                                            permits.withPermit { checkPlaylistMembership(playlist.id, selectedIds) }
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (_: Exception) {
-                                            lookupFailed = true
-                                            false
+                                            null
                                         }
+                                    val contains = check?.contains == true
                                     if (isCurrent() && playlist.id in userPlaylistSyncStates) {
-                                        val state = if (lookupFailed) PlaylistSyncState.FAILED else PlaylistSyncState.SYNCED
+                                        // An offline copy still checks the row, but YouTube Music never confirmed it.
+                                        val state =
+                                            if (check == null ||
+                                                check.offline
+                                            ) {
+                                                PlaylistSyncState.FAILED
+                                            } else {
+                                                PlaylistSyncState.SYNCED
+                                            }
                                         userPlaylistSyncStates = userPlaylistSyncStates + (playlist.id to state)
                                     }
                                     val id = playlist.id.removePrefix("VL")

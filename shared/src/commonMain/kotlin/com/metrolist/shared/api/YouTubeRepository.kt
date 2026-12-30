@@ -1309,6 +1309,15 @@ class YouTubeRepository(
         allowOfflineFallback: Boolean = true,
     ): Boolean = videoId in loadPlaylistMembership(playlistId, videoId, allowOfflineFallback).ids
 
+    suspend fun checkPlaylistMembership(
+        playlistId: String,
+        videoIds: Collection<String>,
+    ): PlaylistMembershipCheck {
+        // A single song needs no full membership list; the lookup stops at its first match.
+        val membership = loadPlaylistMembership(playlistId, videoIds.singleOrNull(), allowOfflineFallback = true)
+        return PlaylistMembershipCheck(membership.ids.containsAll(videoIds), offline = !membership.online)
+    }
+
     private fun rememberPlaylistMembership(
         page: PlaylistPage,
         applyContentFilters: Boolean,

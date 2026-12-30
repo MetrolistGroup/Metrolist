@@ -75,6 +75,7 @@ import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.playlist_membership_all_synced
 import com.metrolist.shared.generated.resources.playlist_membership_sync_failed
+import com.metrolist.shared.generated.resources.playlist_membership_sync_failed_count
 import com.metrolist.shared.generated.resources.playlist_membership_sync_progress
 import com.metrolist.shared.generated.resources.playlist_membership_synced
 import com.metrolist.shared.generated.resources.playlist_membership_syncing
@@ -233,6 +234,7 @@ fun PlaylistChooserContent(
         }
     val syncTotal = syncStates.size
     val syncAnswered = syncStates.values.count { it != PlaylistSyncState.SYNCING }
+    val syncFailed = syncStates.values.count { it == PlaylistSyncState.FAILED }
     val syncPhase = rememberSyncingPhase(running = syncAnswered < syncTotal)
     val syncBar = rememberSyncBarVisibility(syncAnswered, syncTotal)
     val isTv = LocalIsTv.current
@@ -326,7 +328,7 @@ fun PlaylistChooserContent(
             }
 
             if (syncBar.currentState || syncBar.targetState) {
-                item(key = SYNC_BAR_KEY) { PlaylistSyncBar(syncBar, syncAnswered, syncTotal, syncPhase) }
+                item(key = SYNC_BAR_KEY) { PlaylistSyncBar(syncBar, syncAnswered, syncFailed, syncTotal, syncPhase) }
             }
 
             if (query.isNotBlank() && playlists.isNotEmpty() && visiblePlaylists.isEmpty()) {
@@ -497,6 +499,7 @@ private fun rememberSyncBarVisibility(
 private fun PlaylistSyncBar(
     visibility: MutableTransitionState<Boolean>,
     answered: Int,
+    failed: Int,
     total: Int,
     phase: State<Float>?,
 ) {
@@ -506,8 +509,11 @@ private fun PlaylistSyncBar(
         exit = shrinkVertically(spatialMotion(tween(SYNC_BAR_COLLAPSE_MILLIS))) + fadeOut(),
     ) {
         val done = answered >= total
+        // A finish with failures must not look like success.
         val label =
-            if (done) {
+            if (done && failed > 0) {
+                pluralStringResource(Res.plurals.playlist_membership_sync_failed_count, failed, failed)
+            } else if (done) {
                 stringResource(Res.string.playlist_membership_all_synced)
             } else {
                 pluralStringResource(Res.plurals.playlist_membership_sync_progress, total, answered, total)
@@ -522,7 +528,15 @@ private fun PlaylistSyncBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                if (done) {
+                if (done && failed > 0) {
+                    ScaleInIcon(
+                        imageVector = MetrolistIcons.Outlined.CloudOff,
+                        contentDescription = null,
+                        animate = true,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(SyncBarIconSize),
+                    )
+                } else if (done) {
                     ScaleInIcon(
                         imageVector = MetrolistIcons.Outlined.CloudDone,
                         contentDescription = null,
