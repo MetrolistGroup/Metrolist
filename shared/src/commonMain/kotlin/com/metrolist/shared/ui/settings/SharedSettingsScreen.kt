@@ -751,11 +751,12 @@ private fun SettingsPageList(
     LaunchedEffect(page.id, highlightedItemId, highlightedGroupIndex) {
         if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
     }
-    val hasPreview = page.id == SettingsPageId.LYRICS
+    val preview = page.preview ?: lyricsPreview.takeIf { page.id == SettingsPageId.LYRICS }
+    val hasPreview = preview != null
     val fixedPreview = hasPreview && !LocalIsTv.current
     val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
-        val previewHeight = minOf(300.dp, maxHeight * 0.4f)
+        val previewHeight = minOf(page.previewMaxHeight, maxHeight * 0.4f)
         val listContent: LazyListScope.() -> Unit = {
             groups.forEachIndexed { groupIndex, group ->
                 item("heading_${group.id}", contentType = "heading") {
@@ -861,9 +862,9 @@ private fun SettingsPageList(
                     }
                 }
             }
-            if (hasPreview && !fixedPreview) {
-                item("lyrics_preview") {
-                    lyricsPreview(
+            if (preview != null && !fixedPreview) {
+                item("preview") {
+                    preview(
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 16.dp)
@@ -874,8 +875,8 @@ private fun SettingsPageList(
             }
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (fixedPreview) 16.dp else 0.dp)) {
-            if (fixedPreview) {
-                lyricsPreview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
+            if (preview != null && fixedPreview) {
+                preview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
             }
             if (effectiveOnRefresh != null) {
                 SettingsPullToRefreshPageList(

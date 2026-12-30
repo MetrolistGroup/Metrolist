@@ -377,8 +377,11 @@ import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.utils.LocalContentBackdrop
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
+import com.metrolist.shared.ui.utils.contentBackdropSource
 import com.metrolist.shared.ui.utils.derivedInset
+import com.metrolist.shared.ui.utils.rememberContentBackdrop
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
@@ -1461,6 +1464,7 @@ fun MetrolistApp(
                         }
                     }
 
+                    val miniPlayerBackdrop = rememberContentBackdrop(Settings.shared.miniPlayerContentBlur && shouldRenderMiniPlayer)
                     Box(Modifier.fillMaxSize()) {
                         val playerHandlesBack by remember(playerBottomSheetState) {
                             derivedStateOf { playerBottomSheetState.progress > 0.2f && !playerBottomSheetState.isDismissed }
@@ -1536,7 +1540,7 @@ fun MetrolistApp(
                                             } else {
                                                 Modifier
                                             },
-                                        ),
+                                        ).contentBackdropSource(miniPlayerBackdrop),
                             ) {
                                 Column(
                                     // Measure the full content slot before the import card and top inset reduce the scaffold.
@@ -2009,7 +2013,8 @@ fun MetrolistApp(
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
                             collapsedContent = {
-                                if (shouldRenderMiniPlayer) {
+                                if (!shouldRenderMiniPlayer) return@BottomSheet
+                                CompositionLocalProvider(LocalContentBackdrop provides miniPlayerBackdrop) {
                                     MiniPlayer(
                                         useDesktopLayout = useDesktopMiniPlayer,
                                         isVisible = !immersiveContent.value && !playerBottomSheetState.isDismissed,

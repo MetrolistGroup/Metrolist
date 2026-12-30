@@ -72,14 +72,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.player.LocalPlayerArtworkHandoff
 import com.metrolist.shared.ui.player.PlayerArtworkHandoff
+import com.metrolist.shared.ui.utils.CONTENT_BACKDROP_TINT_ALPHA
+import com.metrolist.shared.ui.utils.drawContentBackdrop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.pow
+
+private const val BACKDROP_MAX_PROGRESS = 0.2f
 
 private object HiddenSheetContentShape : Shape {
     override fun createOutline(
@@ -399,7 +404,17 @@ fun BottomSheet(
                         }
                     if (morphCollapsedContainer) {
                         val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
+                        val backdrop = style?.backdrop
                         drawOutline(outline, color)
+                        // Turn opaque early in the expansion, so the blur never has to cover a large part of the screen.
+                        if (backdrop != null && bounds != null && progress < BACKDROP_MAX_PROGRESS) {
+                            drawContentBackdrop(backdrop, container.coordinates, playerSheetBounds(bounds, size, progress))
+                            drawOutline(
+                                outline,
+                                color,
+                                alpha = lerp(CONTENT_BACKDROP_TINT_ALPHA, 1f, progress / BACKDROP_MAX_PROGRESS),
+                            )
+                        }
                     }
                     // The graphicsLayer above already clips to this outline; clipping again doubles the path mask cost.
                     drawContent()

@@ -195,6 +195,28 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
+    fun miniPlayerButtonsKeepOlderSwitchesAndSurviveBackups() {
+        val settings =
+            Settings(MapSettings("showExpressiveMiniPlayerPreviousButton" to false, "showExpressiveMiniPlayerLikeButton" to true))
+        val olderBackup = settings.exportBackupSettings()
+        val olderButtons = listOf(MiniPlayerButton.PLAY_PAUSE, MiniPlayerButton.NEXT, MiniPlayerButton.LIKE)
+        assertEquals(olderButtons, settings.miniPlayerButtons(MiniPlayerLayout.EXPRESSIVE))
+
+        val reordered = listOf(MiniPlayerButton.LIKE, MiniPlayerButton.PREVIOUS)
+        settings.setMiniPlayerButtons(MiniPlayerLayout.EXPRESSIVE, reordered)
+        settings.setMiniPlayerButtons(MiniPlayerLayout.VINTAGE, emptyList())
+        val backup = settings.exportBackupSettings()
+
+        settings.importBackupSettings(olderBackup)
+        assertEquals(olderButtons, settings.miniPlayerButtons(MiniPlayerLayout.EXPRESSIVE))
+
+        val restored = Settings(MapSettings())
+        restored.importBackupSettings(backup)
+        assertEquals(reordered, restored.miniPlayerButtons(MiniPlayerLayout.EXPRESSIVE))
+        assertEquals(emptyList(), restored.miniPlayerButtons(MiniPlayerLayout.VINTAGE))
+    }
+
+    @Test
     fun restoringBackupsKeepsTheUpdateInstallerOfThisDevice() {
         val settings = Settings(MapSettings())
         val original = settings.exportBackupSettings()

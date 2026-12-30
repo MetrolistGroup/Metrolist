@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.rememberContentBlurAvailability
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -25,8 +26,10 @@ fun rememberMetrolistSettingsRegistry(
     host: SharedSettingsHost,
     @Suppress("UNUSED_PARAMETER") settingsRevision: Int,
 ): SettingsUiRegistry {
+    // Read here because only this scope rebuilds the whole registry when the system changes the state.
+    val contentBlurAvailability = rememberContentBlurAvailability()
     val builder = SettingsUiRegistryBuilder()
-    builder.registerAppearanceSettings(host)
+    builder.registerAppearanceSettings(host, contentBlurAvailability)
     builder.registerPlaybackSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
