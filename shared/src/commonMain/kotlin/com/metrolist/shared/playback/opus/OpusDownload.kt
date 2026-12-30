@@ -30,10 +30,39 @@ private val crcTable =
         crc
     }
 
+// The Android cache writer ends each audio packet on its own page, so its granule can be reused verbatim.
+fun promoteOpusCache(
+    source: BufferedSource,
+    songId: String,
+    writePacket: (ByteArray, Long, Boolean, Boolean) -> Unit,
+) {
+    val origin = requireNotNull(downloadOrigin(songId))
+    readOpusDownload(source, cacheOrigin = origin, writePacket = writePacket)
+}
+
+private fun Buffer.withOrigin(origin: String): ByteArray {
+    val result = Buffer()
+    val vendorSize =
+        peek().run {
+            skip(8)
+            readIntLe()
+        }
+    result.write(this, 12L + vendorSize)
+    result.writeIntLe(readIntLe() + 2)
+    for (field in listOf("COMMENT", "PURL")) {
+        val tag = "$field=$origin".encodeToByteArray()
+        result.writeIntLe(tag.size).write(tag)
+    }
+    result.writeAll(this)
+    return result.readByteArray()
+}
+
 // Both exporters put the headers on separate pages. Android covers can span several pages.
 internal fun readOpusDownload(
     source: BufferedSource,
     copy: BufferedSink? = null,
+    cacheOrigin: String? = null,
+    writePacket: ((ByteArray, Long, Boolean, Boolean) -> Unit)? = null,
     remux: ((WebmOpusAudio) -> Unit)? = null,
 ): SongItem {
     val digest = HashingSource.sha256(source)
@@ -81,6 +110,7 @@ internal fun readOpusDownload(
             if (length == 255) continue
             when (count++) {
                 0 -> {
+                    writePacket?.invoke(packet.copy().readByteArray(), granule, true, false)
                     require(packet.size == 19L && packet.readUtf8(8) == "OpusHead" && packet.readByte().toInt() == 1)
                     channels = packet.readByte().toInt()
                     preSkip = packet.readShortLe().toInt() and 65535
@@ -90,13 +120,22 @@ internal fun readOpusDownload(
                 }
 
                 1 -> {
-                    tags = packet.downloadTags()
-                    packet.clear()
                     require(offset == page.size)
+                    tags = if (writePacket == null) packet.downloadTags() else packet.copy().downloadTags()
+                    if (writePacket != null) {
+                        require(tags["id"] == null || tags["PURL"] == cacheOrigin)
+                        val tagged = if (tags["id"] == null) packet.withOrigin(requireNotNull(cacheOrigin)) else packet.readByteArray()
+                        writePacket(tagged, granule, false, false)
+                    }
+                    packet.clear()
                 }
 
                 else -> {
                     val data = packet.readByteArray()
+                    if (writePacket != null) {
+                        require(offset == page.size)
+                        writePacket(data, granule, false, flags and 4 != 0)
+                    }
                     lastSamples = opusPacketSamples(data)
                     samples += lastSamples
                     if (packets != null) {

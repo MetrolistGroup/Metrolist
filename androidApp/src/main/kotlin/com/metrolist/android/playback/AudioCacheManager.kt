@@ -49,6 +49,8 @@ import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasIntactAudioContainer
 import com.metrolist.shared.playback.importOpusDownload
+import com.metrolist.shared.playback.opus.downloadOrigin
+import com.metrolist.shared.playback.opus.promoteOpusCache
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -82,6 +84,8 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okio.buffer
+import okio.source
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
 import java.io.File
@@ -1151,17 +1155,25 @@ class AudioCacheManager(
                 val name = "${downloadFileBaseName(song)}.opus"
                 val artist = song.artists.joinToString(", ") { it.name }
                 val mime = "audio/ogg"
+                // Storage settings can change while the provider copies the file.
+                val customPath = Settings.shared.customDownloadPath
+                val location =
+                    when (Settings.shared.downloadLocation) {
+                        LOCATION_CUSTOM -> if (customPath.isBlank()) LOCATION_INTERNAL else LOCATION_CUSTOM
+                        LOCATION_SHARED_MEDIA -> LOCATION_SHARED_MEDIA
+                        else -> LOCATION_INTERNAL
+                    }
                 val path =
                     publishStoredAudio(previous, {
-                        when {
-                            isCustom(KIND_DOWNLOAD) -> publishCustomAudio(temp, name, mime)
-                            isShared(KIND_DOWNLOAD) -> publishSharedAudio(temp, name, mime, song.title, artist, song.album?.name)
+                        when (location) {
+                            LOCATION_CUSTOM -> publishCustomAudio(temp, name, mime, customPath)
+                            LOCATION_SHARED_MEDIA -> publishSharedAudio(temp, name, mime, song.title, artist, song.album?.name)
                             else -> moveAudioToDirectory(temp, internalDirectory(KIND_DOWNLOAD), "${song.id}.opus")
                         }
                     }) { stored ->
-                        database.indexImportedDownload(song, stored, mime, size, audioLocation(KIND_DOWNLOAD))
+                        database.indexImportedDownload(song, stored, mime, size, "DOWNLOAD_$location")
                     }
-                scanIfShared(path, mime, KIND_DOWNLOAD, song)
+                if (location == LOCATION_SHARED_MEDIA) scanSharedAudio(path, mime, song)
                 true
             }
         }
@@ -1255,7 +1267,9 @@ class AudioCacheManager(
                     check(reuseCache || !promoteCache) { "Cached audio is no longer complete" }
                     val downloadedMimeType =
                         if (reuseCache) {
-                            copyAudioTo(checkNotNull(existing).filePath, tempFile)
+                            checkNotNull(existing)
+                            val opusId = song.id.takeIf { existing.mimeType == "audio/ogg" && downloadOrigin(it) != null }
+                            copyAudioTo(existing.filePath, tempFile, opusId)
                             onProgress(existing.fileSize, existing.fileSize)
                             existing.mimeType
                         } else if (sabrCapture?.copyTo(tempFile) == true) {
@@ -1398,7 +1412,7 @@ class AudioCacheManager(
                 } else {
                     publish()
                 } ?: return
-            scanIfShared(storedPath, storedMimeType, kind, song)
+            if (isShared(kind)) scanSharedAudio(storedPath, storedMimeType, song)
             if (kind == KIND_DOWNLOAD) {
                 downloadedArtwork.retain(song.thumbnail)
             } else if (Settings.shared.maxImageCacheSize > 0) {
@@ -1823,8 +1837,8 @@ class AudioCacheManager(
         source: File,
         fileName: String,
         mimeType: String?,
+        customUriString: String = Settings.shared.customDownloadPath,
     ): String {
-        val customUriString = Settings.shared.customDownloadPath
         if (customUriString.isBlank()) {
             val fallbackDir = internalDirectory(KIND_DOWNLOAD)
             return moveAudioToDirectory(source, fallbackDir, fileName)
@@ -1898,6 +1912,7 @@ class AudioCacheManager(
     private fun copyAudioTo(
         sourcePath: String,
         target: File,
+        cachedOpusId: String? = null,
     ) {
         target.parentFile?.mkdirs()
         LegacyAudioFile.fromPath(context, sourcePath)?.let {
@@ -1910,7 +1925,15 @@ class AudioCacheManager(
             } else {
                 File(sourcePath).inputStream()
             }
-        input.use { source -> target.outputStream().use(source::copyTo) }
+        input.use { source ->
+            target.outputStream().buffered().use { output ->
+                if (cachedOpusId == null) {
+                    source.copyTo(output)
+                } else {
+                    promoteOpusCache(source.source().buffer(), cachedOpusId, OggPageWriter(output)::writePacket)
+                }
+            }
+        }
     }
 
     private fun audioSize(
@@ -2012,13 +2035,12 @@ class AudioCacheManager(
 
     private fun isContentUri(path: String): Boolean = path.startsWith("content://")
 
-    private fun scanIfShared(
+    private fun scanSharedAudio(
         filePath: String,
         mimeType: String?,
-        kind: String,
         song: SongItem,
     ) {
-        if (!isShared(kind) || isContentUri(filePath)) return
+        if (isContentUri(filePath)) return
         MediaScannerConnection.scanFile(context, arrayOf(filePath), arrayOf(mimeType)) { _, uri ->
             uri ?: return@scanFile
             runCatching {

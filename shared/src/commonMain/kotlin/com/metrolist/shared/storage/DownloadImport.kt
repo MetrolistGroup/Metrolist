@@ -41,9 +41,11 @@ suspend fun MusicDatabase.indexImportedDownload(
     mimeType: String,
     size: Long,
     location: String,
+    replacing: CachedAudioEntity? = null,
 ) = withDatabaseTransaction {
     val dao = dao()
-    check(dao.cachedAudio(song.id)?.kind != KIND_DOWNLOAD)
+    val current = dao.cachedAudio(song.id)
+    check(current?.kind != KIND_DOWNLOAD || current == replacing)
     val existing = dao.getSongById(song.id)?.song
     if (existing == null) dao.upsertHistorySong(song)
     val now = Clock.System.now()

@@ -820,14 +820,13 @@ object DownloadManager {
                             year = song.year,
                             sourceUrl = downloadOrigin(song.id),
                             mimeType = "audio/ogg",
-                        ).also {
-                            putMetadata(it)
-                            updateState(song.id, DownloadState.DOWNLOADED)
-                        }
+                        ).also { putMetadata(it) }
                     } catch (error: Throwable) {
+                        // A failed sync can leave a complete entry in the journal. Keep the audio if rollback fails.
+                        metadataStore.compact()
                         destination.delete()
                         throw error
-                    }
+                    }.also { updateState(song.id, DownloadState.DOWNLOADED) }
                 }
             database?.let { db ->
                 try {

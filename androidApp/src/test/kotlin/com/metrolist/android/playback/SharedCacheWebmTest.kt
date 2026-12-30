@@ -52,11 +52,33 @@ class SharedCacheWebmTest {
             val output = ByteArrayOutputStream()
             val writer = OggPageWriter(output)
             writer.writePacket("OpusHead".encodeToByteArray() + byteArrayOf(1, 2, 0, 0, -128, -69, 0, 0, 0, 0, 0), 0, true)
-            writer.writePacket(opusTagsPacket(metadata), 0)
+            writer.writePacket(opusTagsPacket(metadata.copy(songId = null)), 0)
             // Fifty 20 ms Opus silence packets.
             repeat(50) { writer.writePacket(byteArrayOf(-8, -1, -2), (it + 1) * 960L, endOfStream = it == 49) }
-            val bytes = output.toByteArray()
+            val cache = File(context.cacheDir, "cached.opus")
             try {
+                cache.writeBytes(output.toByteArray())
+                val id = checkNotNull(metadata.songId)
+                val cached = SongItem(id, metadata.title, null, listOf(ArtistTiny(null, metadata.artist)), null)
+                database.dao().upsert(SongEntity(id, metadata.title, isCached = true))
+                database.dao().upsert(
+                    CachedAudioEntity(
+                        id,
+                        metadata.title,
+                        metadata.artist,
+                        album = metadata.album,
+                        filePath = cache.path,
+                        mimeType = "audio/ogg",
+                        fileSize = cache.length(),
+                        cachedAt = 7,
+                        lastAccessedAt = 9,
+                        cacheLocation = AudioCacheManager.LOCATION_SHARED_MEDIA,
+                    ),
+                )
+                assertTrue(manager.downloadCachedSong(cached))
+                val bytes = File(checkNotNull(database.dao().cachedAudio(id)).filePath).readBytes()
+                assertTrue(manager.removeDownload(id))
+                database.dao().delete(SongEntity(id, metadata.title))
                 source.writeBytes(bytes.copyOf(bytes.size - 1))
                 assertEquals(0, importDownloads(listOf(uri), manager::importDownload))
                 assertTrue(database.dao().storedDownloadSongs().isEmpty())
@@ -77,6 +99,7 @@ class SharedCacheWebmTest {
                 assertArrayEquals(bytes, source.readBytes())
             } finally {
                 source.delete()
+                cache.delete()
                 database.close()
                 Settings.replaceSharedForTest(null)
             }

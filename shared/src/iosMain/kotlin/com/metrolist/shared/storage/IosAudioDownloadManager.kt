@@ -258,8 +258,8 @@ class IosAudioDownloadManager(
         val song = readOpusDownload(Buffer().write(bytes)) { mp4 = OpusMp4Remuxer.remux(it) }
         currentCoroutineContext().ensureActive()
         return storageMutex.withLock {
-            val previous = database.dao().cachedAudio(song.id)
-            if (previous?.kind == KIND_DOWNLOAD) return@withLock false
+            val previous = database.dao().cachedAudio(song.id)?.let { rebaseEntryIfNeeded(it) }
+            if (previous?.kind == KIND_DOWNLOAD && isValidAudio(previous.filePath, KIND_DOWNLOAD)) return@withLock false
             val artist = song.artists.joinToString(", ") { it.name }
             val path = uniqueDownloadPath(readableAudioFileName(artist, song.title, song.id), ".m4a", referencedDownloadNames())
             val temporary = "$downloadsDirectory/.${song.id}-${NSUUID().UUIDString}.part"
@@ -271,12 +271,12 @@ class IosAudioDownloadManager(
                 check(fileManager.moveItemAtPath(temporary, toPath = path, error = null))
                 withContext(NonCancellable) {
                     try {
-                        database.indexImportedDownload(song, path, "audio/mp4", mp4.size.toLong(), IOS_DOWNLOAD_LOCATION)
+                        database.indexImportedDownload(song, path, "audio/mp4", mp4.size.toLong(), IOS_DOWNLOAD_LOCATION, previous)
                     } catch (error: Throwable) {
                         deleteManagedFile(path)
                         throw error
                     }
-                    previous?.let { deleteManagedFile(it.filePath) }
+                    if (previous?.kind == KIND_CACHE) deleteManagedFile(previous.filePath)
                 }
             } finally {
                 deleteManagedFile(temporary)
