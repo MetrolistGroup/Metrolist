@@ -2429,13 +2429,12 @@ fun PlayerScreen(
                                                             Settings.shared.monochromePlayerControls &&
                                                             isLightPlayerAppTheme() &&
                                                             !usesDarkBackdropPalette
-                                                    // Metadata contrast does not describe the artwork behind the top buttons.
-                                                    val protectTopActionContrast =
-                                                        staticFullscreenArtwork && usesAdaptiveMonochromePlayerControls()
+                                                    val fullscreenArtworkTopActions =
+                                                        usesFullscreenThumbnail && currentSong?.displayThumbnail != null &&
+                                                            !uiState.isLyricsVisible &&
+                                                            (staticFullscreenArtwork || playerBackground == PlayerBackgroundStyle.SOLID)
                                                     val topActionContainerColor =
-                                                        if (protectTopActionContrast) {
-                                                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
-                                                        } else if (usesAdaptiveMonochromePlayerControls()) {
+                                                        if (usesAdaptiveMonochromePlayerControls() || fullscreenArtworkTopActions) {
                                                             adaptivePlayerControlContainerColor()
                                                         } else if (Settings.shared.monochromePlayerControls &&
                                                             playerBackground == PlayerBackgroundStyle.SOLID
@@ -2447,9 +2446,7 @@ fun PlayerScreen(
                                                             playerInactiveControlContainerColor().copy(alpha = 0.8f)
                                                         }
                                                     val topActionContentColor =
-                                                        if (protectTopActionContrast) {
-                                                            MaterialTheme.colorScheme.onSecondaryContainer
-                                                        } else if (usesAdaptiveMonochromePlayerControls()) {
+                                                        if (usesAdaptiveMonochromePlayerControls() || fullscreenArtworkTopActions) {
                                                             adaptivePlayerControlContentColor()
                                                         } else if (playerType == PlayerType.CLASSIC) {
                                                             classicPlayerControlContentColor()
