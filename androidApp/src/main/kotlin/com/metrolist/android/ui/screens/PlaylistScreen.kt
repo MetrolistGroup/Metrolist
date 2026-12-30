@@ -967,7 +967,7 @@ fun PlaylistScreen(
                         if (!isLocalPlaylist && !isEditablePlaylist &&
                             playlistInfo?.id !in setOf("liked", "downloaded", "LP_LIKED", "LP_DOWNLOADED", "LM")
                         ) {
-                            { viewModel.toggleFavorite { downloadManager.downloadAll(it) } }
+                            { viewModel.toggleFavorite { downloadManager.downloadAll(it, playlistId) } }
                         } else {
                             null
                         },
@@ -1112,7 +1112,7 @@ fun PlaylistScreen(
                         if (!isLocalPlaylist && !isEditablePlaylist &&
                             playlist.id !in setOf("liked", "downloaded", "LP_LIKED", "LP_DOWNLOADED", "LM")
                         ) {
-                            { viewModel.toggleFavorite { downloadManager.downloadAll(it) } }
+                            { viewModel.toggleFavorite { downloadManager.downloadAll(it, playlist.id) } }
                         } else {
                             null
                         },

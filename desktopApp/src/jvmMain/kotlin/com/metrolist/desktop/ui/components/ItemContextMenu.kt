@@ -95,6 +95,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.collectionPlayCounts
 import com.metrolist.shared.db.loadAndCachePlaylist
 import com.metrolist.shared.db.refreshHistoryPlaylist
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
@@ -429,7 +430,10 @@ fun AlbumContextMenu(
             onTogglePin = {
                 if (isPinned) HomeState.unpinSpeedDialItem(album.id) else HomeState.pinSpeedDialItem(album)
             },
-            onDownload = { withMediaSongs(album, songs, DownloadManager::downloadAll) },
+            onDownload = {
+                DownloadedAlbums.track(album.id)
+                withMediaSongs(album, songs, DownloadManager::downloadAll)
+            },
             onHideFromLibrary = onHideFromLibrary,
             onGoToArtist = ArtistState::fetchArtistData,
             additionalActions = additionalActions,

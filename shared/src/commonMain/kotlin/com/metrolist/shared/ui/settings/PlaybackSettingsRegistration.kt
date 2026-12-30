@@ -440,6 +440,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     settings.autoDownloadPlaylistAdditions = enabled
                 }
             }
+            switch(
+                id = "showDownloadedCollectionsInLibrary",
+                title = stringResource(Res.string.show_downloaded_collections_in_library),
+                description = stringResource(Res.string.show_downloaded_collections_in_library_desc),
+                checked = settings.showDownloadedCollectionsInLibrary,
+            ) { enabled ->
+                settings.showDownloadedCollectionsInLibrary = enabled
+            }
         }
         if (Automix.isSupported) {
             group("mix", mixingTitle()) {

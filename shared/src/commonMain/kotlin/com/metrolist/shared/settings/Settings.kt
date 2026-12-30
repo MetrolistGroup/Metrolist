@@ -142,6 +142,7 @@ import com.metrolist.shared.constants.IosCustomFontFileKey
 import com.metrolist.shared.constants.IosCustomFontNameKey
 import com.metrolist.shared.constants.IosCustomFontRevisionKey
 import com.metrolist.shared.constants.IosOnboardingCompleteKey
+import com.metrolist.shared.constants.KeepDownloadedAlbumsJsonKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
 import com.metrolist.shared.constants.KeepPausedOnSongChangeKey
 import com.metrolist.shared.constants.KnownUploadIdsJsonKey
@@ -249,6 +250,7 @@ import com.metrolist.shared.constants.ShowOnlySelectedHomeSectionsKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerCollapseButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
+import com.metrolist.shared.constants.ShowDownloadedCollectionsInLibraryKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
 import com.metrolist.shared.constants.SkipSoundProofArtistsKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
@@ -961,7 +963,9 @@ class Settings(
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
     var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
+    var showDownloadedCollectionsInLibrary by preference(ShowDownloadedCollectionsInLibraryKey, false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
+    var keepDownloadedAlbumsJson by preference(KeepDownloadedAlbumsJsonKey, "")
     var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
@@ -1800,6 +1804,7 @@ class Settings(
                     DownloadQueueJsonKey,
                     AutoDownloadPlaylistAdditionsKey,
                     KeepDownloadedPlaylistsJsonKey,
+                    KeepDownloadedAlbumsJsonKey,
                     MixedPlaylistsJsonKey,
                     AutomixMobileDataKey,
                     OfflineModeKey,

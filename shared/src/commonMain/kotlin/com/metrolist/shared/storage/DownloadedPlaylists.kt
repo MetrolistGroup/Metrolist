@@ -47,11 +47,40 @@ class PlaylistSubscription internal constructor(
 typealias PlaylistDownloadBatch = suspend (PlaylistSubscription, List<SongItem>) -> Unit
 
 fun trackedDownloadPlaylistId(id: String): String? =
-    when (val normalized = id.removePrefix("VL")) {
+    when (val normalized = id.removePrefix("VL").trim()) {
+        "" -> null
         "auto:liked", PlaylistEntity.LIKED_PLAYLIST_ID, "LM" -> "LM"
-        PlaylistEntity.DOWNLOADED_PLAYLIST_ID, PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID, PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID -> null
-        else -> normalized.takeIf { it.startsWith("PL") || it.startsWith("LP") }
+        PlaylistEntity.DOWNLOADED_PLAYLIST_ID,
+        PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID,
+        PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID,
+        -> null
+        else -> normalized.takeUnless { it.startsWith("auto:") }
     }
+
+object DownloadedAlbums {
+    private val lock = SynchronizedObject()
+
+    private fun normalize(id: String): String? = id.trim().takeIf { it.isNotEmpty() }
+
+    fun ids(): Set<String> =
+        synchronized(lock) {
+            runCatching { Json.decodeFromString<Set<String>>(Settings.shared.keepDownloadedAlbumsJson) }
+                .getOrDefault(emptySet())
+                .mapNotNullTo(mutableSetOf(), ::normalize)
+        }
+
+    fun contains(id: String): Boolean = normalize(id) in ids()
+
+    fun track(id: String) {
+        val normalized = normalize(id) ?: return
+        synchronized(lock) { Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(ids() + normalized) }
+    }
+
+    fun stop(id: String) {
+        val normalized = normalize(id) ?: return
+        synchronized(lock) { Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(ids() - normalized) }
+    }
+}
 
 object DownloadedPlaylists {
     private val lock = SynchronizedObject()

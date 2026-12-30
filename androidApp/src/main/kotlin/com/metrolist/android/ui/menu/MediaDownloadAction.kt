@@ -35,6 +35,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.state.observeDownloadedSongIds
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.storage.loadPlaylistForDownload
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
@@ -109,6 +110,7 @@ internal fun rememberMediaDownloadAction(
     fun remove(ids: Set<String>) {
         scope.launch {
             if (item is PlaylistItem) downloadManager.stopTrackingPlaylist(item.id).join()
+            if (item is AlbumItem) DownloadedAlbums.stop(item.id)
             val removed =
                 removeMediaDownloads(ids) { id ->
                     if (item is SongItem) downloadManager.removeDownload(item) else audioCacheManager.removeDownload(id)
@@ -166,6 +168,7 @@ internal fun rememberMediaDownloadAction(
                 var requestingPermission = true
                 requireDownloadNotifications {
                     if (item is PlaylistItem) downloadManager.trackPlaylist(item.id)
+                    if (item is AlbumItem) DownloadedAlbums.track(item.id)
                     if (onDownload != null) {
                         onDownload()
                     } else {

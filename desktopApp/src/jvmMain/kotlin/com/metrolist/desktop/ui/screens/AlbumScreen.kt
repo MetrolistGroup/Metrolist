@@ -84,6 +84,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.AlbumLikeToggleAlreadyInProgressException
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.CollectionPreviews
@@ -185,6 +186,7 @@ fun AlbumScreen(albumId: String) {
                                         } else {
                                             songs
                                         }
+                                    DownloadedAlbums.track(album.id)
                                     DownloadManager.downloadAll(BlockedContent.filterSongs(allSongs))
                                 } catch (e: CancellationException) {
                                     throw e

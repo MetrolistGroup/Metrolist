@@ -12,6 +12,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.AlbumLikeToggleAlreadyInProgressException
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.storage.DownloadedAlbums
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +71,10 @@ class AlbumViewModel(
                                                 applyContentFilters = false,
                                             ).songs
                                     }
-                                if (allSongs.isNotEmpty()) downloadManager.downloadAll(allSongs)
+                                if (allSongs.isNotEmpty()) {
+                                    DownloadedAlbums.track(album.id)
+                                    downloadManager.downloadAll(allSongs)
+                                }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
