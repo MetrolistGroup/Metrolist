@@ -126,6 +126,7 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -182,7 +183,7 @@ fun VideoFullscreenOverlay(
             val targetVideoEndPadding = if (isOverlayMode) 0.dp else totalActiveDrawerWidth
             val animatedVideoEndPadding by animateDpAsState(
                 targetValue = targetVideoEndPadding,
-                animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
+                animationSpec = spatialMotion(tween(durationMillis = 280, easing = EaseOutCubic)),
                 label = "videoEndPadding",
             )
 
@@ -222,20 +223,20 @@ fun VideoFullscreenOverlay(
                         enter =
                             expandHorizontally(
                                 expandFrom = Alignment.End,
-                                animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.82f, stiffness = 380f)),
                             ) +
                                 slideInHorizontally(
                                     initialOffsetX = { it },
-                                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                                    animationSpec = spatialMotion(spring(dampingRatio = 0.82f, stiffness = 380f)),
                                 ) + fadeIn(),
                         exit =
                             shrinkHorizontally(
                                 shrinkTowards = Alignment.End,
-                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.88f, stiffness = 450f)),
                             ) +
                                 slideOutHorizontally(
                                     targetOffsetX = { it },
-                                    animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                                    animationSpec = spatialMotion(spring(dampingRatio = 0.88f, stiffness = 450f)),
                                 ) + fadeOut(),
                     ) {
                         DesktopQueueContent(
@@ -406,7 +407,7 @@ private fun VideoPlayerArea(
                         } else {
                             120.dp
                         },
-                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                    animationSpec = spatialMotion(spring(dampingRatio = 0.82f, stiffness = 380f)),
                     label = "subtitleBottomPadding",
                 )
                 SubtitleOverlay(

@@ -72,6 +72,7 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.settings.AppIcon
+import com.metrolist.shared.ui.theme.slideMotion
 import com.metrolist.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -226,7 +227,7 @@ fun AppIconSelectorDialog(
                             Column(
                                 modifier =
                                     Modifier
-                                        .animateItem()
+                                        .animateItem(placementSpec = slideMotion())
                                         .clip(RoundedCornerShape(14.dp))
                                         .selectable(
                                             selected = isSelected,

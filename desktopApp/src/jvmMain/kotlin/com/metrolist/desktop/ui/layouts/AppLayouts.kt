@@ -122,6 +122,7 @@ import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.navigation.navigationId
 import com.metrolist.shared.ui.navigation.screenForNavigationId
+import com.metrolist.shared.ui.theme.spatialMotion
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
 import kotlin.reflect.KMutableProperty0
@@ -527,18 +528,22 @@ private fun ColumnScope.MainLayoutContent(
                             expandHorizontally(
                                 expandFrom = Alignment.End,
                                 animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
+                                    spatialMotion(
+                                        spring(
+                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            stiffness = Spring.StiffnessMediumLow,
+                                        ),
                                     ),
                             ) + fadeIn(animationSpec = tween(200)),
                         exit =
                             shrinkHorizontally(
                                 shrinkTowards = Alignment.End,
                                 animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
+                                    spatialMotion(
+                                        spring(
+                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            stiffness = Spring.StiffnessMedium,
+                                        ),
                                     ),
                             ) + fadeOut(animationSpec = tween(150)),
                     ) {
@@ -561,18 +566,22 @@ private fun ColumnScope.MainLayoutContent(
                             expandHorizontally(
                                 expandFrom = Alignment.End,
                                 animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
+                                    spatialMotion(
+                                        spring(
+                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            stiffness = Spring.StiffnessMediumLow,
+                                        ),
                                     ),
                             ) + fadeIn(animationSpec = tween(200)),
                         exit =
                             shrinkHorizontally(
                                 shrinkTowards = Alignment.End,
                                 animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
+                                    spatialMotion(
+                                        spring(
+                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            stiffness = Spring.StiffnessMedium,
+                                        ),
                                     ),
                             ) + fadeOut(animationSpec = tween(150)),
                     ) {

@@ -254,6 +254,7 @@ internal data class WidgetThemeSettings(
     val dynamicTheme: Boolean,
     val selectedThemeColor: Long,
     val paletteStyle: ThemePaletteStyle,
+    val contrast: Float,
 ) {
     val usesArtworkColors: Boolean get() = materialYouEnabled && dynamicTheme
 }
@@ -267,6 +268,7 @@ internal fun currentWidgetThemeSettings(): WidgetThemeSettings {
         dynamicTheme = settings.dynamicTheme,
         selectedThemeColor = settings.selectedThemeColor,
         paletteStyle = settings.themePaletteStyle,
+        contrast = settings.contrastLevel,
     )
 }
 
@@ -310,7 +312,8 @@ internal fun widgetPalette(
         )
 
     fun colors(isDark: Boolean): WidgetColors {
-        val scheme = themeColorScheme(seed, isDark, theme.paletteStyle, seedFromArtwork = effectiveArtworkSeed != null)
+        val scheme =
+            themeColorScheme(seed, isDark, theme.paletteStyle, theme.contrast.toDouble(), seedFromArtwork = effectiveArtworkSeed != null)
         val pureBlack =
             isDark && (theme.themeMode == ThemeMode.PURE_BLACK || (theme.themeMode == ThemeMode.AUTO && theme.autoPureBlack))
         return (if (pureBlack) scheme.pureBlack() else scheme).toWidgetColors()

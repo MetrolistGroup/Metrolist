@@ -22,16 +22,15 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.Dp
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalNavSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
@@ -70,7 +69,7 @@ class NavigationMotion internal constructor(
                 if (pattern ==
                     NavigationPattern.Expressive
                 ) {
-                    MotionScheme.expressive().defaultSpatialSpec<Float>()
+                    scheme.defaultSpatialSpec<Float>()
                 } else {
                     spatialSpec
                 }
@@ -92,7 +91,7 @@ class NavigationMotion internal constructor(
 @Composable
 fun rememberNavigationMotion(): NavigationMotion {
     val scheme = MaterialTheme.motionScheme
-    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val scale = rememberMotionDurationScale()
     return remember(scheme, scale) { NavigationMotion(scheme, scale > 0f) }
 }
 

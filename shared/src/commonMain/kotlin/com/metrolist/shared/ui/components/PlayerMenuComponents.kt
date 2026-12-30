@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 data class PlayerMenuAction(
@@ -85,7 +86,7 @@ fun PlayerMenuActionGroup(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .animateContentSize()
+                        .animateContentSize(resizeMotion())
                         .alpha(if (action.enabled) 1f else 0.6f)
                         .tvFocusHighlight(shape)
                         .navigationPopupSource(shape)

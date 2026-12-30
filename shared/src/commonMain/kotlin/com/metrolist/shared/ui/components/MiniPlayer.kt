@@ -86,12 +86,13 @@ import com.metrolist.shared.settings.MiniPlayerLayout
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
-import com.metrolist.shared.settings.miniPlayerBackground
 import com.metrolist.shared.settings.miniPlayerButtons
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.spatialMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -163,10 +164,10 @@ fun MiniPlayer(
     val isVideoSong = song.isVideoSong
     val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 16.dp
 
-    val background = settings.miniPlayerBackground(settings.miniPlayerType).forArtwork(song.previewThumbnailUrl)
+    val background = settings.displayedMiniPlayerBackground(settings.miniPlayerType).forArtwork(song.previewThumbnailUrl)
     val backgroundColor = miniPlayerContainerColor(background, MaterialTheme.colorScheme.surfaceContainer)
     val contentColor = if (background.isDark) Color.White else MaterialTheme.colorScheme.onSurface
-    val secondaryContentColor = if (background == MiniPlayerBackground.BLURRED_ARTWORK) contentColor else contentColor.copy(alpha = 0.7f)
+    val secondaryContentColor = if (background == MiniPlayerBackground.BLURRED_ARTWORK) contentColor else contentColor.dimmed(0.7f)
     val buttonBorderColor = contentColor.copy(alpha = 0.25f)
 
     val layoutDirection = LocalLayoutDirection.current
@@ -205,9 +206,11 @@ fun MiniPlayer(
                                     Animatable(dragOffsetX).animateTo(
                                         targetValue = 0f,
                                         animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessLow,
+                                            spatialMotion(
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                    stiffness = Spring.StiffnessLow,
+                                                ),
                                             ),
                                     ) {
                                         dragOffsetX = value
@@ -218,7 +221,7 @@ fun MiniPlayer(
                             returnAnimation?.cancel()
                             returnAnimation =
                                 coroutineScope.launch {
-                                    Animatable(dragOffsetX).animateTo(0f) { dragOffsetX = value }
+                                    Animatable(dragOffsetX).animateTo(0f, spatialMotion(spring())) { dragOffsetX = value }
                                 }
                         },
                         onHorizontalDrag = { change, dragAmount ->

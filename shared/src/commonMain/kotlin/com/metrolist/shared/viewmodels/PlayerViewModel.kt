@@ -393,7 +393,7 @@ class PlayerViewModel(
         viewModelScope.launch {
             combine(
                 playerConnection.currentSong.map { it?.id to it?.previewThumbnailUrl }.distinctUntilChanged(),
-                snapshotFlow { Settings.shared.playerBackgroundStyle },
+                snapshotFlow { Settings.shared.displayedPlayerBackgroundStyle },
             ) { (id, thumbnail), style ->
                 id to
                     thumbnail.takeIf {
@@ -495,7 +495,7 @@ class PlayerViewModel(
                 snapshotFlow {
                     listOf(
                         Settings.shared.isCanvasEnabled,
-                        Settings.shared.enableAnimatedCovers,
+                        Settings.shared.showsAnimatedCovers,
                         Settings.shared.canvasEnabledSources,
                         Settings.shared.musicVideoPlaybackEnabled,
                         Settings.shared.youtubeCanvasQuality,
@@ -610,7 +610,7 @@ class PlayerViewModel(
             snapshotFlow {
                 listOf(
                     Settings.shared.isCanvasEnabled,
-                    Settings.shared.enableAnimatedCovers,
+                    Settings.shared.showsAnimatedCovers,
                     Settings.shared.animatedCoverResolution,
                     Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN,
                     Settings.shared.canvasEnabledSources,
@@ -968,7 +968,7 @@ class PlayerViewModel(
 
     private fun activeCanvasSources(songId: String): Set<CanvasContentSource> =
         CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).filterTo(mutableSetOf()) {
-            it.isEnabled(Settings.shared.isCanvasEnabledFor(songId), Settings.shared.enableAnimatedCovers)
+            it.isEnabled(Settings.shared.isCanvasEnabledFor(songId), Settings.shared.showsAnimatedCovers)
         }
 
     private suspend fun loadAnimatedCovers(

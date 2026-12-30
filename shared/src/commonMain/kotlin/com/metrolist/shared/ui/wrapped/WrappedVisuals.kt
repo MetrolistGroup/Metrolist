@@ -42,7 +42,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -95,6 +94,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.screens.StatisticsItem
 import com.metrolist.shared.ui.statistics.StatisticsImageColors
 import com.metrolist.shared.ui.statistics.StatisticsImageSection
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.utils.settled
 import kotlinx.coroutines.delay
@@ -113,7 +113,7 @@ import kotlin.math.sin
 
 @Composable
 internal fun wrappedMotionEnabled(): Boolean {
-    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val scale = rememberMotionDurationScale()
     return scale > 0f && !rememberReducedMotion()
 }
 

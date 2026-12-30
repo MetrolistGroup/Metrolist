@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.model.WordTimestamp
+import com.metrolist.shared.settings.Settings
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -1145,8 +1146,9 @@ internal fun DrawScope.drawRomanizedWordClusters(
     }
 }
 
+/** Keeps lyrics in time with the song at any animation speed. Movement around the words still stops when motion is reduced. */
 internal object FixedMotionDurationScale : MotionDurationScale {
-    override val scaleFactor: Float get() = 1f
+    override val scaleFactor: Float get() = if (Settings.shared.reducesMotion) 0f else 1f
 }
 
 internal val LyricsClearShadow = Shadow(color = Color.Transparent, offset = Offset.Zero, blurRadius = 0f)

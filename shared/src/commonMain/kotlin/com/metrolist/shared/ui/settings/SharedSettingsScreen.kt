@@ -125,6 +125,7 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -762,8 +763,8 @@ private fun SettingsPageList(
                 item("heading_${group.id}", contentType = "heading") {
                     AnimatedVisibility(
                         visible = mainSwitch?.checked != false || groupIndex == 0,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
                     ) {
                         Box(
                             Modifier.padding(
@@ -789,8 +790,8 @@ private fun SettingsPageList(
                     val item = group.items[index]
                     AnimatedVisibility(
                         visible = mainSwitch?.checked != false || groupIndex == 0,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
                     ) {
                         Box(
                             Modifier
@@ -849,8 +850,8 @@ private fun SettingsPageList(
                     item("integration_description") {
                         AnimatedVisibility(
                             visible = mainSwitch.checked == false,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
+                            enter = expandVertically(resizeMotion()) + fadeIn(),
+                            exit = shrinkVertically(resizeMotion()) + fadeOut(),
                         ) {
                             Text(
                                 text = mainSwitch.description.orEmpty(),

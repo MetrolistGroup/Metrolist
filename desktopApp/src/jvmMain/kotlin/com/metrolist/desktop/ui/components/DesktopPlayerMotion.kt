@@ -23,6 +23,7 @@ import com.metrolist.shared.ui.navigation.LocalNavVisibilityScope
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 
 internal object DesktopPlayerMotion {
     val artworkBounds = tween<Rect>(300, easing = FastOutSlowInEasing)
@@ -53,14 +54,14 @@ internal fun DesktopPlayerVisibility(
 internal fun Modifier.desktopPlayerArtwork(songId: String?): Modifier {
     val scope = LocalNavSharedTransitionScope.current
     val visibility = LocalNavVisibilityScope.current
-    if (songId == null || scope == null || visibility == null || !rememberNavigationMotion().enabled) return this
+    if (songId == null || scope == null || visibility == null || rememberReducedMotion() || !rememberNavigationMotion().enabled) return this
     return with(scope) {
         sharedElement(
             rememberSharedContentState("desktop-player-artwork:$songId"),
             animatedVisibilityScope = visibility,
             boundsTransform = BoundsTransform { _, _ -> DesktopPlayerMotion.artworkBounds },
             // Covers can arrive mid-transition. Keep their layers in the owning tree even while loading.
-            renderInOverlayDuringTransition = !Settings.shared.enableAnimatedCovers,
+            renderInOverlayDuringTransition = !Settings.shared.showsAnimatedCovers,
         )
     }
 }

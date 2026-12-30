@@ -17,10 +17,21 @@ import androidx.compose.ui.graphics.Color
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.dynamicColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
+import com.metrolist.shared.ui.theme.withReadableContainers
+
+@RequiresApi(Build.VERSION_CODES.S)
+internal fun systemDynamicColorScheme(
+    context: Context,
+    darkTheme: Boolean,
+): ColorScheme {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return systemRoles(context, darkTheme)
+    val contrast = context.getSystemService(UiModeManager::class.java).contrast.toDouble()
+    return systemRoles(context, darkTheme).withReadableContainers(darkTheme, contrast)
+}
 
 /** Samsung system roles can be stale; use wallpaper tonal palettes instead of Android 14+ roles. */
 @RequiresApi(Build.VERSION_CODES.S)
-internal fun systemDynamicColorScheme(
+private fun systemRoles(
     context: Context,
     darkTheme: Boolean,
 ): ColorScheme {

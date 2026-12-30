@@ -74,6 +74,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
+import com.metrolist.shared.ui.theme.slideMotion
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -121,7 +122,7 @@ fun DownloadsScreen(
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 items(visible, key = { it.song.id }) { request ->
-                    DownloadQueueRow(request, manager, Modifier.animateItem())
+                    DownloadQueueRow(request, manager, Modifier.animateItem(placementSpec = slideMotion()))
                 }
             }
         }

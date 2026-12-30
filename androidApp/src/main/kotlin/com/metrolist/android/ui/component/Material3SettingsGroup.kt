@@ -61,6 +61,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
@@ -105,8 +106,8 @@ fun Material3SettingsGroup(
                     currentItems.forEachIndexed { index, item ->
                         AnimatedVisibility(
                             visible = true,
-                            enter = fadeIn(tween(300)) + expandVertically(tween(300)),
-                            exit = fadeOut(tween(300)) + shrinkVertically(tween(300)),
+                            enter = fadeIn(tween(300)) + expandVertically(spatialMotion(tween(300))),
+                            exit = fadeOut(tween(300)) + shrinkVertically(spatialMotion(tween(300))),
                         ) {
                             Material3SettingsItemRow(
                                 item = item,

@@ -134,7 +134,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.layout
-import com.metrolist.shared.settings.miniPlayerBackground
 import com.metrolist.shared.settings.miniPlayerButtons
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -169,7 +168,9 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.settings.ShrinkToFitWidth
 import com.metrolist.shared.ui.settings.rememberMiniPlayerPreviewState
+import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -330,7 +331,7 @@ fun MiniPlayer(
         val startOffset = dragOffset.value
         offsetResetJob =
             coroutineScope.launch {
-                Animatable(0f).animateTo(1f, animationSpec) {
+                Animatable(0f).animateTo(1f, spatialMotion(animationSpec)) {
                     dragOffset.value = startOffset * (1f - value)
                 }
                 dragOffset.value = Offset.Zero
@@ -678,7 +679,7 @@ internal fun MiniPlayerCard(
     val isTv = LocalIsTv.current
     val artworkUrl = currentSong.previewThumbnailUrl
     val settings = Settings.shared
-    val background = settings.miniPlayerBackground(settings.miniPlayerType).forArtwork(artworkUrl)
+    val background = settings.displayedMiniPlayerBackground(settings.miniPlayerType).forArtwork(artworkUrl)
     val useGradientMiniPlayer = background == MiniPlayerBackground.GRADIENT
     val context = LocalContext.current
     var gradientColors by remember(artworkUrl) { mutableStateOf<List<Color>>(emptyList()) }
@@ -698,7 +699,7 @@ internal fun MiniPlayerCard(
     }
     val backgroundColor = miniPlayerContainerColor(background, MaterialTheme.colorScheme.surfaceContainer)
     val contentColor = if (background.isDark) Color.White else MaterialTheme.colorScheme.onSurface
-    val secondaryContentColor = contentColor.copy(alpha = 0.7f)
+    val secondaryContentColor = contentColor.dimmed(0.7f)
     val buttonBorderColor = contentColor.copy(alpha = 0.3f)
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()

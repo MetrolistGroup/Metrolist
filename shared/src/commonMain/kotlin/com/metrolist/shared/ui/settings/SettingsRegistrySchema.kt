@@ -44,6 +44,7 @@ internal val SettingsPreviewMaxHeight = 300.dp
 enum class SettingsPageId {
     APPEARANCE,
     APPEARANCE_NAVIGATION,
+    ACCESSIBILITY,
     PLAYER,
     PLAYER_QUEUE,
     PLAYER_MIX,

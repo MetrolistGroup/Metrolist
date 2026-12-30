@@ -6075,6 +6075,7 @@
     <string name="mini_player_content_blur">Blur content behind the player</string>
     <!-- Translators: Explains the switch. "Blurred artwork" is one of the player background styles, translated in the string blurred_artwork. -->
     <string name="mini_player_content_blur_description">See the page through the player as it scrolls. The Blurred artwork background blurs the song cover instead.</string>
+    <string name="mini_player_content_blur_accessibility">Paused by accessibility settings</string>
     <!-- Translators: Shown under the switch while the system's Battery Saver is on. -->
     <string name="mini_player_content_blur_battery_saver">Paused while Battery Saver is on</string>
     <!-- Translators: Shown under the switch while the iOS accessibility setting Reduce Transparency is on. -->
@@ -6136,6 +6137,34 @@
     <string name="settings_palette_style_summary">Change how the app combines generated theme colors</string>
     <string name="settings_library_density_summary">Number of columns in the library grid</string>
     <string name="settings_library_grid_columns">Library grid columns</string>
+    <!-- Translators: Settings page with contrast, text size, animation and blur options. -->
+    <string name="accessibility_title">Accessibility</string>
+    <string name="accessibility_overview">Contrast, text size, animations and blur</string>
+    <!-- Translators: Replaces a switch's description when the phone or computer already has this option on. -->
+    <string name="accessibility_set_by_system">Turned on in your system settings</string>
+    <!-- Translators: Choice that keeps the text size or animations chosen in the phone's or computer's own settings. -->
+    <string name="accessibility_follow_system">Follow system</string>
+    <string name="accessibility_readability">Readability</string>
+    <string name="accessibility_high_contrast">High contrast</string>
+    <string name="accessibility_high_contrast_description">Use stronger colors and plain player backgrounds</string>
+    <string name="accessibility_text_size">Minimum text size</string>
+    <string name="accessibility_text_size_description">Enlarges text without changing icons and controls. A larger system text size stays in effect.</string>
+    <!-- Translators: Text size choice. %1$d is the percentage; %2$s is the percent symbol. -->
+    <string name="accessibility_text_size_percent">%1$d%2$s</string>
+    <string name="accessibility_motion">Motion and effects</string>
+    <string name="accessibility_animations">Animations</string>
+    <string name="accessibility_animations_description">Change how much the app moves</string>
+    <!-- Translators: Animation choices. -->
+    <string name="accessibility_animations_faster">Faster</string>
+    <string name="accessibility_animations_reduced">Reduced</string>
+    <string name="accessibility_animations_off">Off</string>
+    <string name="accessibility_animations_faster_description">Animations take half the time</string>
+    <string name="accessibility_animations_reduced_description">Keeps fades, but stops movement, scrolling titles and animated covers</string>
+    <string name="accessibility_animations_off_description">Changes appear at once, and lyrics highlight by line</string>
+    <string name="accessibility_animations_system_reduced">Your system settings reduce motion</string>
+    <string name="accessibility_animations_system_off">Your system settings turn animations off</string>
+    <string name="accessibility_disable_blur">Turn off blur</string>
+    <string name="accessibility_disable_blur_description">Replace blurred backgrounds with plain colors and gradients</string>
     <string name="settings_interface_density_summary">Size of text, icons and controls across the app</string>
     <string name="settings_initial_tab_summary">Choose which tab opens when the app starts</string>
     <string name="settings_bottom_navigation_summary">Keep navigation at the bottom on wide screens</string>

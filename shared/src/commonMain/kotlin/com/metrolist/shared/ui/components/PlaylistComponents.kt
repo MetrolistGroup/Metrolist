@@ -51,6 +51,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import org.jetbrains.compose.resources.DrawableResource
@@ -255,7 +256,7 @@ private fun ExpandablePlaylistTitle(
         },
         modifier =
             modifier
-                .animateContentSize()
+                .animateContentSize(resizeMotion())
                 .focusOutline(RoundedCornerShape(8.dp))
                 .then(
                     if (canExpand || isExpanded) {

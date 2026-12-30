@@ -185,10 +185,25 @@ internal fun SettingsUiRegistryBuilder.registerMiniPlayerSettings(
                 description =
                     stringResource(
                         when {
-                            blurAvailability == ContentBlurAvailability.UNSUPPORTED -> Res.string.mini_player_content_blur_unsupported
-                            blurAvailability == ContentBlurAvailability.AVAILABLE -> Res.string.mini_player_content_blur_description
-                            host.platform == SettingsPlatform.IOS -> Res.string.mini_player_content_blur_reduce_transparency
-                            else -> Res.string.mini_player_content_blur_battery_saver
+                            blurAvailability == ContentBlurAvailability.UNSUPPORTED -> {
+                                Res.string.mini_player_content_blur_unsupported
+                            }
+
+                            blurAvailability == ContentBlurAvailability.AVAILABLE -> {
+                                if (settings.allowsContentBlur) {
+                                    Res.string.mini_player_content_blur_description
+                                } else {
+                                    Res.string.mini_player_content_blur_accessibility
+                                }
+                            }
+
+                            host.platform == SettingsPlatform.IOS -> {
+                                Res.string.mini_player_content_blur_reduce_transparency
+                            }
+
+                            else -> {
+                                Res.string.mini_player_content_blur_battery_saver
+                            }
                         },
                     ),
                 checked = settings.miniPlayerContentBlur && blurAvailability != ContentBlurAvailability.UNSUPPORTED,
