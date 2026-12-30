@@ -3040,7 +3040,6 @@
     <string name="mini_player_shape_motion">Obracaj kształt ciastka podczas odtwarzania</string>
     <string name="mini_player_progress_overlay">Okrągły wskaźnik postępu na okładce</string>
     <string name="mini_player_artwork_playback">Stuknij okładkę, aby odtworzyć lub wstrzymać</string>
-    <string name="mini_player_play_pause_button">Przycisk odtwórz/wstrzymaj</string>
     <string name="statistics_continuous_mode">Ciągły</string>
     <string name="statistics_calendar_mode">Kalendarz</string>
     <string name="lyrics_provider_user">Użytkownik</string>
@@ -3099,7 +3098,6 @@
     <string name="settings_app_layout_summary">Wybierz podział okna między treść a odtwarzacz</string>
     <string name="settings_swipe_sensitivity_summary">Dostosuj łatwość zmiany utworu gestem przesunięcia</string>
     <string name="settings_player_control_summary">Pokaż ten element sterowania w rozwiniętym odtwarzaczu</string>
-    <string name="settings_mini_player_control_summary">Pokaż ten element sterowania w miniodtwarzaczu</string>
     <string name="settings_mini_player_progress_summary">Pokaż postęp odtwarzania wokół okładki w miniodtwarzaczu</string>
     <string name="settings_normalization_summary">Wyrównaj głośność utworów, aby uniknąć dużych różnic</string>
     <string name="settings_loudness_target_summary">Ustaw docelową głośność przy włączonej normalizacji dźwięku</string>
