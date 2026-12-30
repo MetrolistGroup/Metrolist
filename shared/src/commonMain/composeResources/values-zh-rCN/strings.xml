@@ -1994,7 +1994,6 @@
     <string name="settings_app_layout_summary">选择内容和播放器在窗口中的布局</string>
     <string name="settings_swipe_sensitivity_summary">调整滑动切换歌曲的灵敏度</string>
     <string name="settings_player_control_summary">在展开的播放器中显示此控件</string>
-    <string name="settings_mini_player_control_summary">在迷你播放器中显示此控件</string>
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周围显示播放进度</string>
     <string name="settings_normalization_summary">平衡歌曲之间的音量，避免音量变化过大</string>
     <string name="settings_loudness_target_summary">启用音频标准化时设置目标音量</string>
