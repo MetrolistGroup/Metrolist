@@ -31,7 +31,11 @@ import com.metrolist.shared.update.NIGHTLY_TAG
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -419,12 +423,12 @@ object AppUpdateManager {
                 mutableState.value = AppUpdateState.Error(UpdateFailure.NO_APK, release)
                 return@withLock
             }
-            runCatching {
+            val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
+            val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
+            val output = File(updateDir, "Metrolist-${release.version}.apk")
+            try {
                 check(asset.size in 1..MAX_APK_BYTES) { "Invalid update size" }
-                val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updateDir.listFiles()?.forEach(File::delete)
-                val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
-                val output = File(updateDir, "Metrolist-${release.version}.apk")
                 val request =
                     Request
                         .Builder()
@@ -433,59 +437,71 @@ object AppUpdateManager {
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
-                call.execute().use { response ->
-                    check(response.isSuccessful) { "Download returned ${response.code}" }
-                    val body = checkNotNull(response.body)
-                    val responseLength = body.contentLength()
-                    if (responseLength >= 0 && responseLength != asset.size) {
-                        packageMismatch = true
-                        error("Update response size mismatch")
-                    }
-                    check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                    val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
-                    body.byteStream().use { input ->
-                        partial.outputStream().buffered().use { target ->
-                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                if (downloaded + count > asset.size) packageMismatch = true
-                                check(downloaded + count <= asset.size && downloaded + count <= MAX_APK_BYTES) {
-                                    "Update exceeded the expected size"
+                val cancelRegistration = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
+                try {
+                    call.execute().use { response ->
+                        check(response.isSuccessful) { "Download returned ${response.code}" }
+                        val body = checkNotNull(response.body)
+                        val responseLength = body.contentLength()
+                        if (responseLength >= 0 && responseLength != asset.size) {
+                            packageMismatch = true
+                            error("Update response size mismatch")
+                        }
+                        check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
+                        val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
+                        body.byteStream().use { input ->
+                            partial.outputStream().buffered().use { target ->
+                                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                while (true) {
+                                    currentCoroutineContext().ensureActive()
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    if (downloaded + count > asset.size) packageMismatch = true
+                                    check(downloaded + count <= asset.size && downloaded + count <= MAX_APK_BYTES) {
+                                        "Update exceeded the expected size"
+                                    }
+                                    check(updateDir.usableSpace > count + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
+                                    target.write(buffer, 0, count)
+                                    downloaded += count
+                                    val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
+                                    mutableState.value = AppUpdateState.Downloading(release, progress)
                                 }
-                                check(updateDir.usableSpace > count + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                                target.write(buffer, 0, count)
-                                downloaded += count
-                                val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
-                                mutableState.value = AppUpdateState.Downloading(release, progress)
                             }
                         }
                     }
+                } finally {
+                    cancelRegistration?.dispose()
                 }
                 if (downloaded != asset.size || (!skipVerification && !verifyDigest(partial, asset.digest))) {
                     packageMismatch = true
                     partial.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
-                    return@runCatching
+                    return@withLock
                 }
                 check(partial.renameTo(output)) { "Could not finalize update" }
                 // Android's installer still rejects an update signed by a different key.
                 if (!skipVerification && !verifyApkIdentity(context, output)) {
                     output.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
-                    return@runCatching
+                    return@withLock
                 }
                 if (!crashRecovery) Settings.shared.pendingUpdateReleaseJson = json.encodeToString(release)
                 mutableState.value = AppUpdateState.Downloaded(release, output, verified = !skipVerification)
-            }.onFailure {
+            } catch (e: CancellationException) {
+                partial.delete()
+                mutableState.value = AppUpdateState.Available(release)
+                throw e
+            } catch (_: Throwable) {
+                partial.delete()
                 mutableState.value =
                     if (activeDownload?.isCanceled() == true) {
                         AppUpdateState.Available(release)
                     } else {
                         AppUpdateState.Error(UpdateFailure.DOWNLOAD, release)
                     }
+            } finally {
+                activeDownload = null
             }
-            activeDownload = null
         }
         packageMismatch
     }
