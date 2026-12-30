@@ -119,9 +119,17 @@ object DisplayProfiles {
         data object Failed : DecodeResult
     }
 
+    private data class FontFallback(
+        val profileId: String,
+        val savedFontName: String,
+        val retainedFontName: String,
+    )
+
     private val writeLock = SynchronizedObject()
 
     @Volatile private var cache: Pair<String, DecodeResult> = "" to DecodeResult.Ok(emptyList())
+
+    @Volatile private var activeFontFallback: FontFallback? = null
 
     val profiles: List<DisplayProfile>
         get() = profiles(Settings.shared)
@@ -217,8 +225,10 @@ object DisplayProfiles {
                 availabilityCheck == null ||
                 availabilityCheck(requestedAppFont)
         var nextAppFont = if (appFontAvailable) requestedAppFont ?: previousAppFont else previousAppFont
+        var skippedAppFontName: String? = null
         if (!appFontAvailable) {
             unavailableAndroidFontId = requestedAppFont.name
+            skippedAppFontName = requestedAppFont.name
         }
         snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let { fontId ->
             val handler = androidFontRestoreHandler
@@ -300,6 +310,16 @@ object DisplayProfiles {
         snapshot.showMiniPlayerPlaylistButton?.let { settings.showMiniPlayerPlaylistButton = it }
         snapshot.showMiniPlayerLikeButton?.let { settings.showMiniPlayerLikeButton = it }
         snapshot.showMiniPlayerSubscribeButton?.let { settings.showMiniPlayerSubscribeButton = it }
+        activeFontFallback =
+            skippedAppFontName
+                ?.takeIf { it != nextAppFont.name }
+                ?.let { savedFontName ->
+                    FontFallback(
+                        profileId = profile.id,
+                        savedFontName = savedFontName,
+                        retainedFontName = nextAppFont.name,
+                    )
+                }
         settings.activeDisplayProfileId = profile.id
         return ApplyResult(unavailableAndroidFontId = unavailableAndroidFontId)
     }
@@ -322,6 +342,7 @@ object DisplayProfiles {
                 val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized false
                 val raw = json.encodeToJsonElement(DisplayProfile.serializer(), profile).jsonObject
                 persistEntries(listOf(CatalogEntry.Valid(profile, raw)) + catalog.entries, settings)
+                activeFontFallback = null
                 settings.activeDisplayProfileId = profile.id
                 true
             }
@@ -339,7 +360,9 @@ object DisplayProfiles {
                     .filterIsInstance<CatalogEntry.Valid>()
                     .firstOrNull { it.profile.id == id }
                     ?: return@synchronized null
-            val snapshot = captureCurrent(settings)
+            val fallback = currentFontFallback(existing.profile, settings)
+            val captured = captureCurrent(settings)
+            val snapshot = if (fallback != null) captured.copy(appFont = fallback.savedFontName) else captured
             val now = Clock.System.now().toEpochMilliseconds()
             val updatedProfile = existing.profile.copy(snapshot = snapshot, updatedAtEpochMs = now)
             val newSnapshotObj = json.encodeToJsonElement(DisplayProfileSnapshot.serializer(), snapshot).jsonObject
@@ -365,6 +388,9 @@ object DisplayProfiles {
                 },
                 settings,
             )
+            if (activeFontFallback?.profileId != id) {
+                activeFontFallback = null
+            }
             settings.activeDisplayProfileId = id
             updatedProfile
         }
@@ -413,6 +439,9 @@ object DisplayProfiles {
             val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized
             val remaining = catalog.entries.filterNot { it is CatalogEntry.Valid && it.profile.id == id }
             persistEntries(remaining, settings)
+            if (activeFontFallback?.profileId == id) {
+                activeFontFallback = null
+            }
             if (settings.activeDisplayProfileId == id) {
                 settings.activeDisplayProfileId = ""
             }
@@ -425,6 +454,7 @@ object DisplayProfiles {
     ): Boolean {
         val saved = profile.snapshot
         val current = captureCurrent(settings)
+        val appFontFallbackActive = currentFontFallback(profile, settings) != null
         return enumDiffers(saved.themeMode, current.themeMode, ThemeMode.entries) ||
             (saved.autoPureBlack != null && saved.autoPureBlack != current.autoPureBlack) ||
             (saved.materialYouEnabled != null && saved.materialYouEnabled != current.materialYouEnabled) ||
@@ -432,7 +462,7 @@ object DisplayProfiles {
             (saved.matugenTheme != null && saved.matugenTheme != current.matugenTheme) ||
             (saved.selectedThemeColor != null && saved.selectedThemeColor != current.selectedThemeColor) ||
             enumDiffers(saved.themePaletteStyle, current.themePaletteStyle, ThemePaletteStyle.entries) ||
-            enumDiffers(saved.appFont, current.appFont, FontOption.entries) ||
+            (!appFontFallbackActive && enumDiffers(saved.appFont, current.appFont, FontOption.entries)) ||
             (
                 saved.androidActiveFontId != null &&
                     saved.androidActiveFontId != CUSTOM_ANDROID_FONT_ID &&
@@ -556,6 +586,25 @@ object DisplayProfiles {
         val raw = entries.filterIsInstance<CatalogEntry.Raw>()
         settings.displayProfilesJson =
             json.encodeToString(JsonArray.serializer(), JsonArray(valid.map { it.raw } + raw.map { it.element }))
+    }
+
+    private fun currentFontFallback(
+        profile: DisplayProfile,
+        settings: Settings,
+    ): FontFallback? {
+        val fallback = activeFontFallback ?: return null
+        if (settings.activeDisplayProfileId != fallback.profileId) {
+            activeFontFallback = null
+            return null
+        }
+        if (settings.appFont.name != fallback.retainedFontName) {
+            activeFontFallback = null
+            return null
+        }
+        if (fallback.profileId != profile.id || fallback.savedFontName != profile.snapshot.appFont) {
+            return null
+        }
+        return fallback
     }
 
     private fun <T : Enum<T>> enumDiffers(

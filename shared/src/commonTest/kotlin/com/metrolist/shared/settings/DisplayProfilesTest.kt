@@ -234,4 +234,43 @@ class DisplayProfilesTest {
             (afterOverwrite["snapshot"]?.jsonObject?.get("futureSnapshotField") as? JsonPrimitive)?.contentOrNull,
         )
     }
+
+    @Test
+    fun unavailableAppFontFallbackIsNotModifiedAndPreservedOnUpdate() {
+        val previousCheck = DisplayProfiles.appFontAvailabilityCheck
+        try {
+            val settings =
+                Settings(MapSettings()).apply {
+                    themeMode = ThemeMode.DARK
+                    appFont = FontOption.MAPLE_MONO
+                }
+            val saved = assertNotNull(DisplayProfiles.saveCurrent("Mono", settings))
+
+            settings.appFont = FontOption.SYSTEM
+            DisplayProfiles.appFontAvailabilityCheck = { option -> option == FontOption.INTER }
+
+            val result = DisplayProfiles.apply(saved, settings)
+            assertEquals(FontOption.MAPLE_MONO.name, result.unavailableAndroidFontId)
+            assertEquals(FontOption.SYSTEM, settings.appFont)
+            assertEquals(saved.id, settings.activeDisplayProfileId)
+            assertFalse(DisplayProfiles.isModified(saved, settings))
+
+            settings.themeMode = ThemeMode.LIGHT
+            assertTrue(DisplayProfiles.isModified(saved, settings))
+
+            val updatedOther = assertNotNull(DisplayProfiles.overwrite(saved.id, settings))
+            assertEquals(ThemeMode.LIGHT.name, updatedOther.snapshot.themeMode)
+            assertEquals(FontOption.MAPLE_MONO.name, updatedOther.snapshot.appFont)
+            assertFalse(DisplayProfiles.isModified(updatedOther, settings))
+
+            settings.appFont = FontOption.INTER
+            assertTrue(DisplayProfiles.isModified(updatedOther, settings))
+
+            val updatedFont = assertNotNull(DisplayProfiles.overwrite(saved.id, settings))
+            assertEquals(FontOption.INTER.name, updatedFont.snapshot.appFont)
+            assertFalse(DisplayProfiles.isModified(updatedFont, settings))
+        } finally {
+            DisplayProfiles.appFontAvailabilityCheck = previousCheck
+        }
+    }
 }
