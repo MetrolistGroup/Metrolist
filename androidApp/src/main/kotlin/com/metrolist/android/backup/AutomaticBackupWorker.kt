@@ -15,6 +15,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.metrolist.android.App
+import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.defaultBackupFilename
 import com.metrolist.shared.db.MusicDatabase
@@ -77,7 +78,11 @@ class AutomaticBackupWorker(
                         if (targetDirectory.startsWith("content://")) {
                             pruneSafBackups(applicationContext, targetDirectory.toUri(), devicePrefix)
                         } else {
-                            pruneBackups(defaultOrCustomFileDirectory(applicationContext, targetDirectory), devicePrefix)
+                            pruneBackups(
+                                directory = defaultOrCustomFileDirectory(applicationContext, targetDirectory),
+                                devicePrefix = devicePrefix,
+                                includeLegacy = targetDirectory.isBlank(),
+                            )
                         }
                     }
                 pruneSucceeded = result.isSuccess
@@ -120,7 +125,14 @@ class AutomaticBackupWorker(
                         manager.backup(destination).getOrThrow()
                     }
                 if (backupResult.isFailure) return Result.retry()
-                val pruneResult = runCatching { pruneBackups(directory, devicePrefix) }
+                val pruneResult =
+                    runCatching {
+                        pruneBackups(
+                            directory = directory,
+                            devicePrefix = devicePrefix,
+                            includeLegacy = customDirectory.isBlank(),
+                        )
+                    }
                 if (pruneResult.isFailure) {
                     enqueuePruneWork(customDirectory)
                 }
@@ -154,13 +166,15 @@ class AutomaticBackupWorker(
     private fun pruneBackups(
         directory: File,
         devicePrefix: String,
+        includeLegacy: Boolean,
     ) {
         val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
         directory
-            .listFiles { file -> isOwnedTempFile(file, devicePrefix) && file.lastModified() in 1L..staleBeforeMillis }
-            ?.forEach { it.delete() }
+            .listFiles { file ->
+                isOwnedTempFile(file, devicePrefix, includeLegacy) && file.lastModified() in 1L..staleBeforeMillis
+            }?.forEach { it.delete() }
         directory
-            .listFiles { file -> isOwnedBackupZip(file, devicePrefix) }
+            .listFiles { file -> isOwnedBackupZip(file, devicePrefix, includeLegacy) }
             .orEmpty()
             .sortedByDescending(File::lastModified)
             .drop(MAX_RETAINED_BACKUPS)
@@ -221,7 +235,7 @@ class AutomaticBackupWorker(
                 deferredGrantReleases.remove(directory)
                 return
             }
-            if (isDirectoryInUse(context, directory, drainingWorkId)) {
+            if (isDirectoryInUse(context, directory, drainingWorkId) || AudioCacheManager.isCustomTreeInUse(directory)) {
                 deferredGrantReleases.add(directory)
                 return
             }
@@ -245,7 +259,8 @@ class AutomaticBackupWorker(
                 !hasCachedAudioInTree &&
                 settings.autoBackupDirectory != directory &&
                 settings.customDownloadPath != directory &&
-                !isDirectoryInUse(context, directory, drainingWorkId)
+                !isDirectoryInUse(context, directory, drainingWorkId) &&
+                !AudioCacheManager.isCustomTreeInUse(directory)
             ) {
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 val _ = runCatching { context.contentResolver.releasePersistableUriPermission(treeUri, flags) }
@@ -280,12 +295,30 @@ class AutomaticBackupWorker(
         private fun isOwnedBackupZip(
             file: File,
             prefix: String = BACKUP_FILENAME_PREFIX,
-        ): Boolean = file.isFile && file.name.startsWith("$prefix-") && file.extension == "zip"
+            includeLegacy: Boolean = false,
+        ): Boolean =
+            file.isFile &&
+                file.extension == "zip" &&
+                (file.name.startsWith("$prefix-") || (includeLegacy && isLegacyBackupStem(file.name.removeSuffix(".zip"))))
 
         private fun isOwnedTempFile(
             file: File,
             prefix: String = BACKUP_FILENAME_PREFIX,
-        ): Boolean = file.isFile && file.name.startsWith(".$prefix-") && file.name.endsWith(".tmp")
+            includeLegacy: Boolean = false,
+        ): Boolean =
+            file.isFile &&
+                file.name.endsWith(".tmp") &&
+                (
+                    file.name.startsWith(".$prefix-") ||
+                        (includeLegacy && isLegacyBackupStem(file.name.removePrefix(".").removeSuffix(".zip.tmp")))
+                )
+
+        private fun isLegacyBackupStem(stem: String): Boolean {
+            if (!stem.startsWith("$BACKUP_FILENAME_PREFIX-")) return false
+            val suffix = stem.removePrefix("$BACKUP_FILENAME_PREFIX-")
+            return suffix.length == BACKUP_TIMESTAMP_LENGTH &&
+                runCatching { LocalDateTime.parse(suffix, BACKUP_TIMESTAMP_FORMATTER) }.isSuccess
+        }
 
         private fun defaultOrCustomFileDirectory(
             context: Context,

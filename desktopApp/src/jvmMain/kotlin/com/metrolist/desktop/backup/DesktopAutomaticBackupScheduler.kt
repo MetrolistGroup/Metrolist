@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.concurrent.withLock
 
 object DesktopAutomaticBackupScheduler {
@@ -44,8 +46,12 @@ object DesktopAutomaticBackupScheduler {
                     snapshotFlow { settings.credentialsPending }.first { !it }
                     val directory = backupDirectory()
                     val devicePrefix = deviceBackupPrefix(settings)
+                    val isDefaultDirectory = settings.autoBackupDirectory.isBlank()
                     if (pruningPending) {
-                        val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory, devicePrefix) } }
+                        val pruneResult =
+                            withContext(Dispatchers.IO) {
+                                runCatching { pruneBackups(directory, devicePrefix, includeLegacy = isDefaultDirectory) }
+                            }
                         pruningPending = pruneResult.isFailure
                         if (pruneResult.isFailure) {
                             AppLogger.warning(
@@ -69,7 +75,10 @@ object DesktopAutomaticBackupScheduler {
                                 }
                             }
                         if (result.isSuccess) {
-                            val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory, devicePrefix) } }
+                            val pruneResult =
+                                withContext(Dispatchers.IO) {
+                                    runCatching { pruneBackups(directory, devicePrefix, includeLegacy = isDefaultDirectory) }
+                                }
                             pruningPending = pruneResult.isFailure
                             if (pruningPending) {
                                 AppLogger.warning(
@@ -119,13 +128,15 @@ object DesktopAutomaticBackupScheduler {
     private fun pruneBackups(
         directory: File,
         devicePrefix: String,
+        includeLegacy: Boolean,
     ) = DesktopBackupRestoreManager.backupLock.withLock {
         val staleBeforeMillis = System.currentTimeMillis() - STALE_TEMP_AGE_MILLIS
         directory
-            .listFiles { file -> isOwnedTempFile(file, devicePrefix) && file.lastModified() in 1L..staleBeforeMillis }
-            ?.forEach { it.delete() }
+            .listFiles { file ->
+                isOwnedTempFile(file, devicePrefix, includeLegacy) && file.lastModified() in 1L..staleBeforeMillis
+            }?.forEach { it.delete() }
         directory
-            .listFiles { file -> isOwnedBackupZip(file, devicePrefix) }
+            .listFiles { file -> isOwnedBackupZip(file, devicePrefix, includeLegacy) }
             .orEmpty()
             .sortedByDescending(File::lastModified)
             .drop(MAX_RETAINED_BACKUPS)
@@ -135,14 +146,34 @@ object DesktopAutomaticBackupScheduler {
     private fun isOwnedBackupZip(
         file: File,
         prefix: String = BACKUP_FILENAME_PREFIX,
-    ): Boolean = file.isFile && file.name.startsWith("$prefix-") && file.extension == "zip"
+        includeLegacy: Boolean = false,
+    ): Boolean =
+        file.isFile &&
+            file.extension == "zip" &&
+            (file.name.startsWith("$prefix-") || (includeLegacy && isLegacyBackupStem(file.name.removeSuffix(".zip"))))
 
     private fun isOwnedTempFile(
         file: File,
         prefix: String = BACKUP_FILENAME_PREFIX,
-    ): Boolean = file.isFile && file.name.startsWith(".$prefix-") && file.name.endsWith(".tmp")
+        includeLegacy: Boolean = false,
+    ): Boolean =
+        file.isFile &&
+            file.name.endsWith(".tmp") &&
+            (
+                file.name.startsWith(".$prefix-") ||
+                    (includeLegacy && isLegacyBackupStem(file.name.removePrefix(".").removeSuffix(".zip.tmp")))
+            )
+
+    private fun isLegacyBackupStem(stem: String): Boolean {
+        if (!stem.startsWith("$BACKUP_FILENAME_PREFIX-")) return false
+        val suffix = stem.removePrefix("$BACKUP_FILENAME_PREFIX-")
+        return suffix.length == BACKUP_TIMESTAMP_LENGTH &&
+            runCatching { LocalDateTime.parse(suffix, BACKUP_TIMESTAMP_FORMATTER) }.isSuccess
+    }
 
     private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
+    private const val BACKUP_TIMESTAMP_LENGTH = 15
+    private val BACKUP_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
     private const val MAX_RETAINED_BACKUPS = 10
     private const val STALE_TEMP_AGE_MILLIS = 60 * 60 * 1_000L
