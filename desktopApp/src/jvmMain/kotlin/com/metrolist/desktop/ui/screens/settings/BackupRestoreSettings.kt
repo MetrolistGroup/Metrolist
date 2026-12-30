@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
+import com.metrolist.desktop.backup.supportsPrivateBackupFiles
 import com.metrolist.desktop.spotifyimport.DesktopAmazonMusicImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopAppleMusicImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopDeezerImportFlow
@@ -78,6 +79,7 @@ import com.metrolist.shared.generated.resources.automatic_backup_directory
 import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
 import com.metrolist.shared.generated.resources.automatic_backup_directory_choose_countdown
 import com.metrolist.shared.generated.resources.automatic_backup_directory_default
+import com.metrolist.shared.generated.resources.automatic_backup_directory_invalid
 import com.metrolist.shared.generated.resources.automatic_backup_directory_permission_lost
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
 import com.metrolist.shared.generated.resources.automatic_backup_location
@@ -899,8 +901,16 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 try {
                                     pickDesktopDirectory(getString(Res.string.automatic_backup_directory))
                                         ?.let { directory ->
-                                            appSettings.autoBackupDirectory = directory.path
-                                            DesktopAutomaticBackupScheduler.schedule()
+                                            val supported =
+                                                withContext(Dispatchers.IO) {
+                                                    runCatching { supportsPrivateBackupFiles(directory.toPath()) }.getOrDefault(false)
+                                                }
+                                            if (supported) {
+                                                appSettings.autoBackupDirectory = directory.path
+                                                DesktopAutomaticBackupScheduler.schedule()
+                                            } else {
+                                                status = getString(Res.string.automatic_backup_directory_invalid)
+                                            }
                                         }
                                 } catch (e: CancellationException) {
                                     throw e
