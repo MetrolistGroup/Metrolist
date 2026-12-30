@@ -71,6 +71,10 @@ suspend fun setStoredPlaylistBookmarked(
                         ),
                     )
                 }
+                if (bookmarked) {
+                    LibraryDeletionTracker.clearDeletedPlaylist(id)
+                    if (remoteId != null) LibraryDeletionTracker.clearDeletedPlaylist(remoteId)
+                }
                 LibraryBookmarkMutations.record(accountKey, "playlist:${(remoteId ?: id).removePrefix("VL")}", bookmarked)
             }
         }

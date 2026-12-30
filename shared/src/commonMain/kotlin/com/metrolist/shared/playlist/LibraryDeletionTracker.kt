@@ -59,6 +59,14 @@ object LibraryDeletionTracker {
         persist()
     }
 
+    fun clearDeletedPlaylist(id: String) =
+        synchronized(lock) {
+            ensureLoaded()
+            if (deletedKeysWithTimestamp.remove("playlist:${id.removePrefix("VL")}") != null) {
+                persist()
+            }
+        }
+
     fun trackDeletedSong(id: String) =
         synchronized(lock) {
             ensureLoaded()
