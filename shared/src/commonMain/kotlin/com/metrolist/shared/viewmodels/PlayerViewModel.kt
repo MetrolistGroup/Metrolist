@@ -224,6 +224,9 @@ class PlayerViewModel(
     private val animatedCoverFetch = CanvasFetchRequest(viewModelScope)
     private val musicVideoCanvasFetch = CanvasFetchRequest(viewModelScope)
     private val canvasVisible = MutableStateFlow(false)
+
+    /** The song whose canvas lookups ran while its canvas was hidden, which skips the canvas sources. */
+    private var skippedCanvasSongId: String? = null
     private var counterpartFetchJob: Job? = null
     private var albumFetchJob: Job? = null
     private var retimeLyricsJob: Job? = null
@@ -249,6 +252,7 @@ class PlayerViewModel(
             if (isNewSong) {
                 canvasPlaybackRecovery.reset()
                 lastProcessedSongId = song?.id
+                skippedCanvasSongId = song?.id?.takeIf { it in Settings.shared.hiddenCanvasSongIds }
                 lyricsFetchJob?.cancel()
                 _uiState.value.lyricsProviderSearch?.cancel()
                 animatedCoverFetch.invalidate()
@@ -733,11 +737,12 @@ class PlayerViewModel(
         hidden: Boolean,
     ) {
         Settings.shared.setCanvasHidden(songId, hidden)
-        if (hidden) return
-        // Lookups skip hidden canvases, so the song may not have one loaded yet.
+        // Repeating finished lookups would hold back a known canvas while they are pending.
+        if (hidden || skippedCanvasSongId != songId) return
         canvasPreloader.forget(songId)
         val current = _uiState.value.currentSong?.takeIf { it.id == songId } ?: return
         val song = playerConnection.currentSong.value?.takeIf { it.id == songId } ?: return
+        skippedCanvasSongId = null
         if (current.spotifyAnimatedCoverUrl == null) {
             animatedCoverFetch.invalidate()
             fetchAnimatedCover(song)
@@ -746,6 +751,10 @@ class PlayerViewModel(
             musicVideoCanvasFetch.invalidate()
             fetchMusicVideoCanvas(song)
         }
+    }
+
+    private fun markCanvasLookupSkipped(songId: String) {
+        if (songId == lastProcessedSongId && songId in Settings.shared.hiddenCanvasSongIds) skippedCanvasSongId = songId
     }
 
     private fun invalidateAnimatedCoverRequest(songId: String) {
@@ -810,6 +819,7 @@ class PlayerViewModel(
                         Logger.w("Canvas", "Music video Canvas lookup failed", error)
                         null
                     }
+                if (canvas == null) markCanvasLookupSkipped(song.id)
                 if (_uiState.value.currentSong?.id == song.id) {
                     _uiState.value =
                         _uiState.value.copy(
@@ -909,6 +919,7 @@ class PlayerViewModel(
         animatedCoverFetch
             .launch(requestKey) {
                 val songId = song.id
+                markCanvasLookupSkipped(songId)
                 _uiState.value =
                     _uiState.value.copy(
                         currentSong =

@@ -1412,7 +1412,15 @@ fun PlayerScreen(
             movableContentOf<Modifier> { artworkModifier -> artworkOverlayContent(artworkModifier) }
         }
     val animatedCoverReady = renderAnimatedCover && (currentCanvasLayer?.key in canvasLayers.ready || canvasLayers.isVisible)
-    val usesCanvasThumbnail = canRenderCanvasThumbnail && (animatedCoverReady || canvasLayers.hasPresented(currentCanvasLayer))
+    // Only the portrait layout keeps a small cover, so other layouts hold the still cover until the canvas has a frame.
+    val keepsSmallCover =
+        with(LocalDensity.current) { playerLayoutMode(windowSize.width.toDp(), windowSize.height.toDp()) } == PlayerLayoutMode.PORTRAIT
+    val usesCanvasThumbnail =
+        canRenderCanvasThumbnail &&
+            (
+                animatedCoverReady || canvasLayers.hasPresented(currentCanvasLayer) ||
+                    (keepsSmallCover && canvasLayers.isRestoring(currentCanvasLayer))
+            )
     LaunchedEffect(currentSong?.id, uiState.nextCanvasSongId, uiState.previousCanvasSongId) {
         canvasLayers.failed =
             canvasLayers.failed
@@ -1422,6 +1430,7 @@ fun PlayerScreen(
                 }.toSet()
     }
     LaunchedEffect(currentSong?.id) {
+        canvasLayers.cancelRestore()
         canvasLayers.failed = canvasLayers.failed.filterNot { it.first == currentSong?.id }.toSet()
     }
     LaunchedEffect(currentSong?.appleMusicAnimatedCoverUrl) {
@@ -1447,7 +1456,7 @@ fun PlayerScreen(
     fun setCanvasHidden(hidden: Boolean) {
         val songId = currentSong?.id ?: return
         hapticManager.perform(HapticEvent.PRESS)
-        if (hidden) canvasLayers.clearPresented()
+        if (hidden) canvasLayers.clearPresented() else canvasLayers.restore(songId)
         viewModel.setCanvasHidden(songId, hidden)
     }
     val onHideCanvas = { setCanvasHidden(true) }.takeIf { isCanvasBackdropVisible }
