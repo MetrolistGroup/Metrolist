@@ -62,6 +62,7 @@ import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.generated.resources.spotify_preview_summary
 import com.metrolist.shared.generated.resources.spotify_selected_playlist_count
 import com.metrolist.shared.generated.resources.spotify_track_limit_warning
+import com.metrolist.shared.playlistimport.ImportRunningNotice
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -224,6 +225,7 @@ internal fun SpotifyPlaylistPreviewSheet(
         onDismissRequest = onBack,
     ) {
         if (playlists.size > 1) {
+            ImportRunningNotice(Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 20.dp),

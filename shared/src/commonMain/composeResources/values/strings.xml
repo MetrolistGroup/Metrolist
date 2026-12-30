@@ -5330,6 +5330,15 @@
     <!-- Translators: Progress or status message for matching tracks short in the playlist import. %1$d is the current track number; %2$d is the total track count. -->
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
     <string name="import_status_search_paused">YouTube Music is limiting searches. Checked %1$d of %2$d, waiting to continue…</string>
+    <!-- Translators: Shown before importing a playlist. -->
+    <string name="import_keep_running">You can leave this screen. Please keep Metrolist running until the import finishes. Closing the app stops the import.</string>
+    <string name="import_keep_running_ios">Please keep Metrolist open until the import finishes. iOS may pause the import in the background. Closing the app stops it.</string>
+    <!-- Translators: %1$d is the number of source tracks checked, %2$d the total, and %3$d the number of songs saved. -->
+    <string name="import_queue_progress">Checked %1$d of %2$d songs. Saved %3$d.</string>
+    <string name="import_queue_waiting">Waiting to retry. Checked %1$d of %2$d songs. Saved %3$d.</string>
+    <!-- Translators: Compact progress in the desktop title bar. -->
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">Waiting to retry</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->

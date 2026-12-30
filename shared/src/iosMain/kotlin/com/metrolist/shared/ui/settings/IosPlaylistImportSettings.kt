@@ -20,7 +20,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,7 +57,10 @@ import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
 import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
+import com.metrolist.shared.generated.resources.import_keep_running_ios
 import com.metrolist.shared.generated.resources.import_notification_partial
+import com.metrolist.shared.generated.resources.import_queue_progress
+import com.metrolist.shared.generated.resources.import_queue_waiting
 import com.metrolist.shared.generated.resources.import_source_text_file
 import com.metrolist.shared.generated.resources.import_status_failed
 import com.metrolist.shared.generated.resources.import_status_fetching_metadata
@@ -94,11 +96,14 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import platform.UIKit.UIApplication
+import platform.UIKit.UIBackgroundTaskInvalid
 
 class PlaylistImportFile(
     val name: String,
@@ -109,6 +114,7 @@ class PlaylistImportFile(
 @Suppress("FunctionName")
 fun IosPlaylistImportSettings(
     database: MusicDatabase,
+    appScope: CoroutineScope,
     modifier: Modifier = Modifier,
     onPickPlaylistFile: (suspend () -> PlaylistImportFile?)? = null,
     scrollable: Boolean = true,
@@ -129,7 +135,9 @@ fun IosPlaylistImportSettings(
     var destination by remember { mutableStateOf<PlaylistImportManager.Destination>(PlaylistImportManager.Destination.NewLocal) }
     var progress by remember { mutableStateOf<ImportProgressState>(ImportProgressState.Idle) }
     var operation by remember { mutableStateOf<Job?>(null) }
-    IosKeepScreenOnEffect(operation != null)
+    val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
+    val busy = operation != null || activeImport?.isRunning == true
+    IosKeepScreenOnEffect(busy)
     var duplicate by remember { mutableStateOf<ImportProgressState.DuplicateDetected?>(null) }
     val defaultImportedPlaylistTitle = stringResource(Res.string.import_default_imported_playlist_title)
     val textFileSource = stringResource(Res.string.import_source_text_file)
@@ -140,10 +148,6 @@ fun IosPlaylistImportSettings(
             album = stringResource(Res.string.album),
             track = stringResource(Res.string.track),
         )
-
-    DisposableEffect(Unit) {
-        onDispose { operation?.cancel() }
-    }
 
     fun loadPlaylist(file: PlaylistImportFile? = null) {
         operation?.cancel()
@@ -212,8 +216,8 @@ fun IosPlaylistImportSettings(
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
-    LaunchedEffect(pendingPlaylistLink, operation) {
-        if (pendingPlaylistLink == null || operation != null) return@LaunchedEffect
+    LaunchedEffect(pendingPlaylistLink, busy) {
+        if (pendingPlaylistLink == null || busy) return@LaunchedEffect
         PendingPlaylistImport.take()?.let {
             input = it
             loadPlaylist()
@@ -225,30 +229,45 @@ fun IosPlaylistImportSettings(
         skipDuplicateCheck: Boolean = false,
     ) {
         duplicate = null
-        val statusId = PlaylistImportStatusManager.startImport(title, provider?.name ?: title)
+        val name = title
+        val session = manager.importSession()
+        val statusId = PlaylistImportStatusManager.startImport(name, provider?.name ?: name)
         operation =
-            scope.launch {
+            appScope.launch {
                 val currentJob = checkNotNull(currentCoroutineContext()[Job])
                 PlaylistImportStatusManager.attachJob(statusId, currentJob)
+                var task = UIBackgroundTaskInvalid
+
+                fun finishBackgroundTask() {
+                    if (task != UIBackgroundTaskInvalid) {
+                        UIApplication.sharedApplication.endBackgroundTask(task)
+                        task = UIBackgroundTaskInvalid
+                    }
+                }
                 try {
                     if (!skipDuplicateCheck) {
-                        val existing = UnifiedPlaylistImporter.checkForDuplicate(database, title, target)
+                        val existing = UnifiedPlaylistImporter.checkForDuplicate(database, name, target)
                         if (existing != null) {
                             duplicate = existing
                             PlaylistImportStatusManager.clear(statusId)
                             return@launch
                         }
                     }
+                    task =
+                        UIApplication.sharedApplication.beginBackgroundTaskWithName("MetrolistPlaylistImport") {
+                            finishBackgroundTask()
+                        }
                     val _ =
                         UnifiedPlaylistImporter
                             .executeImport(
                                 manager,
-                                title,
+                                name,
                                 tracks,
                                 target,
                                 provider,
                                 sourceYouTubePlaylistId,
                                 coverUrl,
+                                session,
                             ) {
                                 progress = it
                                 PlaylistImportStatusManager.updateProgress(statusId, it)
@@ -273,6 +292,7 @@ fun IosPlaylistImportSettings(
                         )
                     }
                 } finally {
+                    finishBackgroundTask()
                     if (operation === currentJob) operation = null
                 }
             }
@@ -294,7 +314,7 @@ fun IosPlaylistImportSettings(
             minLines = 2,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { loadPlaylist() }, enabled = operation == null && input.isNotBlank(), shapes = ButtonDefaults.shapes()) {
+            Button(onClick = { loadPlaylist() }, enabled = !busy && input.isNotBlank(), shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.load_playlist))
             }
             if (onPickPlaylistFile != null) {
@@ -322,7 +342,7 @@ fun IosPlaylistImportSettings(
                                 }
                             }
                     },
-                    enabled = operation == null,
+                    enabled = !busy,
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.import_action_choose_file))
@@ -339,6 +359,13 @@ fun IosPlaylistImportSettings(
                 singleLine = true,
             )
             Text(stringResource(Res.string.import_tracks_found, tracks.size), style = MaterialTheme.typography.bodyMedium)
+            if (provider == ImportSourceType.SPOTIFY) {
+                Text(
+                    stringResource(Res.string.import_keep_running_ios),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(stringResource(Res.string.or_choose_existing_playlist), style = MaterialTheme.typography.titleSmall)
             DestinationChoice(
                 selected = destination == PlaylistImportManager.Destination.NewLocal,
@@ -364,7 +391,7 @@ fun IosPlaylistImportSettings(
             }
             Button(
                 onClick = { startImport(destination) },
-                enabled = operation == null && title.isNotBlank() && tracks.isNotEmpty(),
+                enabled = !busy && title.isNotBlank() && tracks.isNotEmpty(),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(Res.string.import_action_start))
@@ -472,6 +499,15 @@ private fun ImportProgressMessage(state: ImportProgressState) {
                 )
             }
 
+            is ImportProgressState.Importing -> {
+                stringResource(
+                    if (state.paused) Res.string.import_queue_waiting else Res.string.import_queue_progress,
+                    state.checked,
+                    state.total,
+                    state.saved,
+                )
+            }
+
             is ImportProgressState.SavingToLibrary -> {
                 stringResource(Res.string.import_status_saving_tracks, state.saved, state.total)
             }
@@ -550,7 +586,13 @@ private fun ImportProgressMessage(state: ImportProgressState) {
                     }
 
                     ImportErrorKey.Generic -> {
-                        stringResource(Res.string.import_error_generic)
+                        if (state.cause is PlaylistImportManager.IncompleteImportException) {
+                            state.message
+                        } else {
+                            stringResource(
+                                Res.string.import_error_generic,
+                            )
+                        }
                     }
 
                     null -> {
