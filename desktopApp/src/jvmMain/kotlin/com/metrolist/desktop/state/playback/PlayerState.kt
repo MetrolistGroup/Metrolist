@@ -3442,6 +3442,28 @@ object PlayerState {
         val allPlayable = BlockedContent.filterPlayableSongs(songs)
         if (allPlayable.isEmpty()) return
         val filterOffline = shouldEnforceOfflineLocally()
+        if (filterOffline) {
+            val remoteStart = allPlayable.randomShuffleStartIndex(currentTrack?.id) ?: return
+            if (deviceConnect.intercept(
+                    DcPlaybackCommand(
+                        DcPlaybackAction.REPLACE_QUEUE,
+                        songs = allPlayable,
+                        index = remoteStart,
+                        finite = true,
+                        enabled = true,
+                        preserveHistory = false,
+                    ),
+                    expectedQueue = queue.snapshots.value,
+                    requireActiveSession = false,
+                )
+            ) {
+                if (advanceGeneration) {
+                    _playbackReplacementGeneration.incrementAndGet()
+                    _explicitPlaybackGeneration.updateAndGet { it + 1 }
+                }
+                return
+            }
+        }
         val playable =
             if (filterOffline) {
                 val availableIds = offlinePlayableSongIds(allPlayable)
@@ -4582,12 +4604,14 @@ object PlayerState {
 
     private fun offlinePlayableSongIds(songs: List<SongItem>): Set<String> {
         if (songs.isEmpty()) return emptySet()
+        val downloadedIds = DownloadManager.downloadedFiles.value.mapTo(hashSetOf()) { it.songId }
+        val cachedIds = SongCacheManager.cachedSongIds.value
         val available = mutableSetOf<String>()
         val remaining = mutableSetOf<String>()
         for (song in songs) {
             if (song.isLocal || song.id.startsWith("local_") ||
-                DownloadManager.getLocalAudioPath(song.id) != null ||
-                SongCacheManager.getCachedFilePath(song.id) != null
+                song.id in downloadedIds ||
+                song.id in cachedIds
             ) {
                 available += song.id
             } else {
