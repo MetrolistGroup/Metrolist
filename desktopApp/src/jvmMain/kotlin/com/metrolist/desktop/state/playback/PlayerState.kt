@@ -16,6 +16,7 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.storage.DownloadManager
+import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.window.playbackWindowVisibility
@@ -4604,13 +4605,13 @@ object PlayerState {
 
     private fun offlinePlayableSongIds(songs: List<SongItem>): Set<String> {
         if (songs.isEmpty()) return emptySet()
-        val downloadedIds = DownloadManager.downloadedFiles.value.mapTo(hashSetOf()) { it.songId }
+        val downloadStates = DownloadManager.downloadStates.value
         val cachedIds = SongCacheManager.cachedSongIds.value
         val available = mutableSetOf<String>()
         val remaining = mutableSetOf<String>()
         for (song in songs) {
             if (song.isLocal || song.id.startsWith("local_") ||
-                song.id in downloadedIds ||
+                downloadStates[song.id] == DownloadState.DOWNLOADED ||
                 song.id in cachedIds
             ) {
                 available += song.id
@@ -4976,20 +4977,24 @@ object PlayerState {
                     return@enqueueOrStartQueue
                 }
                 val queuedAdditions = additions.map(SongItem::asManuallyAddedQueueItem)
-                val startIndex =
-                    if (shouldEnforceOfflineLocally()) {
+                val offlineBlocked = shouldEnforceOfflineLocally()
+                val offlineStartIndex =
+                    if (offlineBlocked) {
                         offlinePlayableStartIndex(queuedAdditions, 0)
-                            ?: run {
-                                reportOfflinePlaybackUnavailable()
-                                return@enqueueOrStartQueue
-                            }
                     } else {
                         0
                     }
-                replaceQueue(queuedAdditions, startIndex)
+                if (offlineBlocked && offlineStartIndex == null && startPlaying) {
+                    reportOfflinePlaybackUnavailable()
+                    return@enqueueOrStartQueue
+                }
+                replaceQueue(queuedAdditions, offlineStartIndex ?: 0)
                 val track = queue.currentItem() ?: return@enqueueOrStartQueue
                 updateCurrentTrack(track, startArtworkFetch = true)
                 desiredPlayback.value = startPlaying
+                if (offlineBlocked && offlineStartIndex == null) {
+                    return@enqueueOrStartQueue
+                }
                 playTrackInternal(
                     track,
                     emptyList(),
