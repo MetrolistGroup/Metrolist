@@ -1406,7 +1406,6 @@
     <string name="settings_app_layout_summary">Kies hoe de inhoud en speler het venster verdelen</string>
     <string name="settings_swipe_sensitivity_summary">Stel in hoe makkelijk een veegbeweging het nummer wisselt</string>
     <string name="settings_player_control_summary">Toon dit bedieningselement in de uitgeklapte speler</string>
-    <string name="settings_mini_player_control_summary">Toon dit bedieningselement in de minispeler</string>
     <string name="settings_mini_player_progress_summary">Toon de afspeelvoortgang rond de hoes van de minispeler</string>
     <string name="settings_normalization_summary">Stem het volume tussen nummers af om grote verschillen te voorkomen</string>
     <string name="settings_loudness_target_summary">Stel het doelvolume in wanneer audionormalisatie aanstaat</string>
