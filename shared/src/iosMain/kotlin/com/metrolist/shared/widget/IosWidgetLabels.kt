@@ -3,6 +3,7 @@ package com.metrolist.shared.widget
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
+import com.metrolist.shared.generated.resources.appearance_mini_player
 import com.metrolist.shared.generated.resources.choose_something_below
 import com.metrolist.shared.generated.resources.listening
 import com.metrolist.shared.generated.resources.next
@@ -23,6 +24,7 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.widget_description
 import com.metrolist.shared.generated.resources.widget_expressive_description
 import com.metrolist.shared.generated.resources.widget_expressive_player
+import com.metrolist.shared.generated.resources.widget_mini_player_description
 import com.metrolist.shared.generated.resources.widget_music_player
 import com.metrolist.shared.generated.resources.widget_playlists_description
 import com.metrolist.shared.generated.resources.widget_recognizer_description
@@ -55,6 +57,8 @@ private const val LABELS_KEY = "MetrolistWidgetLabels"
 private data class WidgetLabels(
     val musicPlayer: String,
     val musicPlayerDescription: String,
+    val miniPlayer: String,
+    val miniPlayerDescription: String,
     val expressivePlayer: String,
     val expressivePlayerDescription: String,
     val turntable: String,
@@ -101,6 +105,8 @@ internal object IosWidgetLabels {
         return WidgetLabels(
             musicPlayer = text(Res.string.widget_music_player),
             musicPlayerDescription = text(Res.string.widget_description),
+            miniPlayer = text(Res.string.appearance_mini_player),
+            miniPlayerDescription = text(Res.string.widget_mini_player_description),
             expressivePlayer = text(Res.string.widget_expressive_player),
             expressivePlayerDescription = text(Res.string.widget_expressive_description),
             turntable = text(Res.string.widget_turntable),

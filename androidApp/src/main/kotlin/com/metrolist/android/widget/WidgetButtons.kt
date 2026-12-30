@@ -26,6 +26,7 @@ internal enum class WidgetButtonSize(
     SMALL(R.layout.widget_button_small, 32),
     MEDIUM(R.layout.widget_button_medium, 40),
     LARGE(R.layout.widget_button_large, 48),
+    MINI(R.layout.widget_button_mini, 36),
     FILL(R.layout.widget_button_fill, 36),
     ROUND(R.layout.widget_button_round, 38),
     TRANSPORT(R.layout.widget_button_round, 28),
@@ -50,12 +51,19 @@ internal class WidgetButtonColors(
     val quietPlay: Boolean = false,
     /** Draws no background behind a button that stands alone. */
     val plain: Boolean = false,
+    /** Keeps every button a circle, without the scalloped shapes. */
+    val round: Boolean = false,
+    /** Colors only the heart of a liked song, without a highlighted background. */
+    val likedContent: ((ColorScheme) -> Color)? = null,
 ) {
     companion object {
         val Secondary = WidgetButtonColors({ it.secondaryContainer }, { it.onSecondaryContainer })
         val Tertiary = WidgetButtonColors({ it.tertiaryContainer }, { it.onTertiaryContainer })
         val QuietTertiary = WidgetButtonColors({ it.tertiaryContainer }, { it.onTertiaryContainer }, quietPlay = true)
         val Plain = WidgetButtonColors({ it.secondaryContainer }, { it.onSurface }, quietPlay = true, plain = true)
+
+        /** The colors of ExpressiveMiniPlayer. */
+        val MiniPlayer = WidgetButtonColors({ it.onPrimary }, { it.primary }, round = true, likedContent = { it.error })
     }
 }
 
@@ -133,7 +141,8 @@ private fun RemoteViews.bindButton(
     colors: WidgetButtonColors,
 ) {
     val isPlay = control == WidgetControl.PLAY_PAUSE
-    val active = control.isActive(controls)
+    val likedContent = colors.likedContent.takeIf { control == WidgetControl.LIKE && controls.isLiked }
+    val active = control.isActive(controls) && likedContent == null
     val enabled = control.isEnabled(controls)
     val quiet = isPlay && colors.quietPlay && !active
     val container: (ColorScheme) -> Color =
@@ -145,6 +154,7 @@ private fun RemoteViews.bindButton(
         }
     val content: (ColorScheme) -> Color =
         when {
+            likedContent != null -> likedContent
             quiet -> { scheme -> scheme.onPrimaryContainer }
             isPlay -> { scheme -> scheme.onPrimary }
             active -> { scheme -> scheme.onTertiary }
@@ -160,6 +170,10 @@ private fun RemoteViews.bindButton(
                     R.id.widget_button_shape,
                     if (active) R.drawable.widget_play_pill_selected_bg else R.drawable.widget_play_pill_bg,
                 )
+            }
+
+            colors.round -> {
+                setImageViewResource(R.id.widget_button_shape, R.drawable.widget_circle_bg)
             }
 
             isPlay || size == WidgetButtonSize.SCALED -> {

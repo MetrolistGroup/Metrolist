@@ -26,6 +26,8 @@
 		D7A10000000000000000B003 /* PlaylistsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155C18549BD63935F207B551 /* PlaylistsWidget.swift */; };
 		D7A10000000000000000B004 /* WidgetPreviewHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A10000000000000000A002 /* WidgetPreviewHost.swift */; };
 		D7A10000000000000000B005 /* MetrolistWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A10000000000000000A001 /* MetrolistWidgets.swift */; };
+		D7A10000000000000000B006 /* MiniPlayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A10000000000000000A003 /* MiniPlayerWidget.swift */; };
+		D7A10000000000000000B007 /* MiniPlayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A10000000000000000A003 /* MiniPlayerWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,6 +68,7 @@
 		30BA608FB3434B789256FEB4 /* NowPlayingWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingWidget.swift; sourceTree = "<group>"; };
 		6248ACE966564BD7937F290B /* PlaybackControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackControlIntent.swift; sourceTree = "<group>"; };
 		F88ACBAD9E8F02926BB986E7 /* WidgetSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSupport.swift; sourceTree = "<group>"; };
+		D7A10000000000000000A003 /* MiniPlayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayerWidget.swift; sourceTree = "<group>"; };
 		D7A10000000000000000A001 /* MetrolistWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetrolistWidgets.swift; sourceTree = "<group>"; };
 		D7A10000000000000000A002 /* WidgetPreviewHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPreviewHost.swift; sourceTree = "<group>"; };
 		155C18549BD63935F207B551 /* PlaylistsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistsWidget.swift; sourceTree = "<group>"; };
@@ -104,6 +107,7 @@
 				F88ACBAD9E8F02926BB986E7 /* WidgetSupport.swift */,
 				155C18549BD63935F207B551 /* PlaylistsWidget.swift */,
 				D7A10000000000000000A001 /* MetrolistWidgets.swift */,
+				D7A10000000000000000A003 /* MiniPlayerWidget.swift */,
 				D7A10000000000000000A002 /* WidgetPreviewHost.swift */,
 				3840ED34997DC88E980A6CA2 /* RecognizerWidget.swift */,
 				4BF0479C26964C05BF45A59C /* Info.plist */,
@@ -298,6 +302,7 @@
 				B1C2D3E4F5061728394A5B87 /* MetrolistShortcuts.swift in Sources */,
 				A11B22C33344455566677780 /* PlaybackControlIntent.swift in Sources */,
 				D7A10000000000000000B001 /* WidgetSupport.swift in Sources */,
+				D7A10000000000000000B006 /* MiniPlayerWidget.swift in Sources */,
 				D7A10000000000000000B002 /* NowPlayingWidget.swift in Sources */,
 				D7A10000000000000000B003 /* PlaylistsWidget.swift in Sources */,
 				D7A10000000000000000B004 /* WidgetPreviewHost.swift in Sources */,
@@ -314,6 +319,7 @@
 				96B3E66B2B6AF5A1F0C1FECB /* PlaylistsWidget.swift in Sources */,
 				25B3F5634E26EDB56585E644 /* RecognizerWidget.swift in Sources */,
 				D7A10000000000000000B005 /* MetrolistWidgets.swift in Sources */,
+				D7A10000000000000000B007 /* MiniPlayerWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

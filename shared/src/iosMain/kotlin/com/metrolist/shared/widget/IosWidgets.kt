@@ -304,6 +304,7 @@ internal data class WidgetColors(
     val surfaceContainerHighest: Long,
     val onSurface: Long,
     val onSurfaceVariant: Long,
+    val error: Long? = null,
 )
 
 @Serializable
@@ -355,6 +356,7 @@ private fun ColorScheme.toWidgetColors(): WidgetColors =
         surfaceContainerHighest = surfaceContainerHighest.argb(),
         onSurface = onSurface.argb(),
         onSurfaceVariant = onSurfaceVariant.argb(),
+        error = error.argb(),
     )
 
 private fun Color.argb(): Long = toArgb().toLong() and 0xFFFFFFFFL

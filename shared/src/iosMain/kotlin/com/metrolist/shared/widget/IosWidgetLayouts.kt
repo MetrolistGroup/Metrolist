@@ -60,7 +60,7 @@ private val WidgetKind.families: List<WidgetFamilySize>
     get() =
         when (this) {
             WidgetKind.MUSIC, WidgetKind.PLAYLISTS -> WidgetFamilySize.entries
-            WidgetKind.EXPRESSIVE -> listOf(WidgetFamilySize.SMALL, WidgetFamilySize.MEDIUM)
+            WidgetKind.MINI_PLAYER, WidgetKind.EXPRESSIVE -> listOf(WidgetFamilySize.SMALL, WidgetFamilySize.MEDIUM)
             WidgetKind.TURNTABLE -> listOf(WidgetFamilySize.SMALL, WidgetFamilySize.LARGE)
         }
 
@@ -71,6 +71,8 @@ private data class IosWidgetLayout(
     val medium: WidgetControlGroups,
     val large: WidgetControlGroups,
     val hidden: Set<WidgetContent>,
+    // The mini player widget follows the artwork shape of the in-app mini player.
+    val cookieArtwork: Boolean,
 )
 
 private fun WidgetLayout.forIos(kind: WidgetKind): IosWidgetLayout {
@@ -81,7 +83,13 @@ private fun WidgetLayout.forIos(kind: WidgetKind): IosWidgetLayout {
         }
         return groups.fitting(slots(kind, size))
     }
-    return IosWidgetLayout(groups(WidgetFamilySize.SMALL), groups(WidgetFamilySize.MEDIUM), groups(WidgetFamilySize.LARGE), hidden)
+    return IosWidgetLayout(
+        small = groups(WidgetFamilySize.SMALL),
+        medium = groups(WidgetFamilySize.MEDIUM),
+        large = groups(WidgetFamilySize.LARGE),
+        hidden = hidden,
+        cookieArtwork = Settings.shared.expressiveMiniPlayerCookieArtwork,
+    )
 }
 
 /** How many 28pt buttons fit next to the rest of the content. */
@@ -91,6 +99,11 @@ private fun WidgetLayout.slots(
 ): Int {
     val artwork = shows(WidgetContent.ARTWORK)
     return when (kind) {
+        // Its 36pt buttons get a row of their own when they do not fit beside the title.
+        WidgetKind.MINI_PLAYER -> {
+            if (size == WidgetFamilySize.SMALL) 3 else 6
+        }
+
         WidgetKind.EXPRESSIVE -> {
             if (size == WidgetFamilySize.SMALL) 3 else 4
         }

@@ -43,6 +43,7 @@ internal data class WidgetThemeConfig(
     val selectedThemeColor: Long,
     val paletteStyle: ThemePaletteStyle,
     val highContrast: Boolean,
+    val miniPlayerCookieArtwork: Boolean,
 ) {
     companion object {
         fun fromSettings(): WidgetThemeConfig =
@@ -54,6 +55,7 @@ internal data class WidgetThemeConfig(
                 selectedThemeColor = Settings.shared.selectedThemeColor,
                 paletteStyle = Settings.shared.themePaletteStyle,
                 highContrast = Settings.shared.highContrast,
+                miniPlayerCookieArtwork = Settings.shared.expressiveMiniPlayerCookieArtwork,
             )
     }
 }
