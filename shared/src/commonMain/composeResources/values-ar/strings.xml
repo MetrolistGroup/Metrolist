@@ -3143,7 +3143,6 @@
     <string name="mini_player_shape_motion">تدوير شكل الكعكة أثناء التشغيل</string>
     <string name="mini_player_progress_overlay">دائرة تقدّم صورة الغلاف</string>
     <string name="mini_player_artwork_playback">اضغط صورة الغلاف للتشغيل أو الإيقاف المؤقت</string>
-    <string name="mini_player_play_pause_button">زر التشغيل/الإيقاف المؤقت</string>
     <string name="statistics_continuous_mode">مستمر</string>
     <string name="statistics_calendar_mode">تقويم</string>
     <string name="lyrics_provider_user">المستخدم</string>
@@ -3202,7 +3201,6 @@
     <string name="settings_app_layout_summary">اختر كيفية توزيع المحتوى والمشغل داخل النافذة</string>
     <string name="settings_swipe_sensitivity_summary">اضبط مدى سهولة تبديل الأغاني بالسحب</string>
     <string name="settings_player_control_summary">أظهر عنصر التحكم هذا في المشغل الموسع</string>
-    <string name="settings_mini_player_control_summary">أظهر عنصر التحكم هذا في المشغل المصغر</string>
     <string name="settings_mini_player_progress_summary">أظهر تقدم التشغيل حول غلاف المشغل المصغر</string>
     <string name="settings_normalization_summary">وازن مستوى الصوت بين الأغاني لتجنب الفروق الكبيرة</string>
     <string name="settings_loudness_target_summary">حدد مستوى الصوت المستهدف عند تفعيل تسوية الصوت</string>
