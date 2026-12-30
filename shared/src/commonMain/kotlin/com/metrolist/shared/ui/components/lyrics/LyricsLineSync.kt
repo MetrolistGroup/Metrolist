@@ -146,7 +146,7 @@ fun rememberLyricsLineSyncState(
         remember(processedItems, lyrics.size) { buildLyricsItemIndex(processedItems, lyrics.size).firstLineListIndex }
     val timelineItems = remember(processedItems, displayLyrics) { buildLyricsTimelineItems(processedItems, displayLyrics) }
     val gaps = remember(processedItems) { processedItems.filterIsInstance<LyricsListItem.Indicator>() }
-    val animationStyle = LyricsAnimationStyle.fromString(Settings.shared.lyricsAnimationStyle)
+    val animationStyle = LyricsAnimationStyle.current()
     val romanizationActive = Settings.shared.isLyricsRomanizationActive
     val isWordByWord =
         remember(lyrics, isLrcSynced, animationStyle, romanizationActive) {

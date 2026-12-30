@@ -138,6 +138,8 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerArtistLine
 import com.metrolist.shared.ui.player.PlayerArtworkCornerRadius
 import com.metrolist.shared.ui.player.PlayerArtworkShape
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -183,12 +185,13 @@ internal fun playerContentColor(): Color {
     val color by animateColorAsState(
         targetValue =
             when {
-                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current -> {
+                Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.SOLID &&
+                    !LocalFullscreenArtworkIsStacked.current -> {
                     MaterialTheme.colorScheme.onSurface
                 }
 
                 !LocalFullscreenArtworkIsStacked.current &&
-                    Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
+                    Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
                     MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> {
                     Color.Black
                 }
@@ -398,7 +401,7 @@ private fun PlayerDisplayHeader(
                 iterations = 1,
                 initialDelayMillis = 2000,
                 style = artistStyle.copy(fontSize = artistStyle.fontSize * artistScale, lineHeight = artistStyle.lineHeight * artistScale),
-                color = textColor.copy(alpha = 0.8f),
+                color = textColor.dimmed(0.8f),
                 modifier = Modifier.weight(1f).playerControlAlpha(),
             )
             Spacer(Modifier.width(16.dp))
@@ -763,7 +766,12 @@ fun PlayerCoreContent(
             animateDpAsState(
                 targetValue = height,
                 // The layout transition already moves the artwork, so a second animation would lag behind it.
-                animationSpec = if (sideBySideFraction > 0f) snap() else tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+                animationSpec =
+                    if (sideBySideFraction > 0f) {
+                        snap()
+                    } else {
+                        spatialMotion(tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+                    },
                 label = "animatedArtworkSize",
             )
         }
@@ -987,7 +995,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
         }
     }
 
-    val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current
+    val isSolid = Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val textSecondaryColor by animateColorAsState(
         targetValue =
@@ -997,7 +1005,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                 isSolid -> MaterialTheme.colorScheme.onSurfaceVariant
 
                 !LocalFullscreenArtworkIsStacked.current &&
-                    Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
+                    Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
                     MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> Color.Black.copy(alpha = 0.7f)
 
                 else -> Color.White.copy(alpha = 0.7f)

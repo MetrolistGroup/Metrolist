@@ -100,6 +100,7 @@ import com.metrolist.shared.ui.components.visibleRecommendations
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
@@ -380,7 +381,7 @@ fun FloatingSearchOverlay(
                             MetrolistIcons.Default.Search,
                             null,
                             Modifier.size(24.dp),
-                            tint = colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            tint = colorScheme.onSurfaceVariant.dimmed(0.7f),
                         )
                         Spacer(Modifier.width(16.dp))
                         Box(Modifier.weight(1f)) {
@@ -429,7 +430,7 @@ fun FloatingSearchOverlay(
                                     MetrolistIcons.Default.Close,
                                     stringResource(Res.string.clear),
                                     Modifier.size(18.dp),
-                                    tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    tint = colorScheme.onSurfaceVariant.dimmed(0.6f),
                                 )
                             }
                         }

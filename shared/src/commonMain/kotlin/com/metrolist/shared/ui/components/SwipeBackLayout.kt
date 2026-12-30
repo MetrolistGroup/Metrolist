@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.theme.spatialMotion
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -150,9 +151,11 @@ fun SwipeBackLayout(
                                     animatable.animateTo(
                                         targetValue = target,
                                         animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                                stiffness = Spring.StiffnessMediumLow,
+                                            spatialMotion(
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                                    stiffness = Spring.StiffnessMediumLow,
+                                                ),
                                             ),
                                     ) {
                                         dragOffset = value
@@ -165,9 +168,11 @@ fun SwipeBackLayout(
                                     animatable.animateTo(
                                         targetValue = 0f,
                                         animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                                stiffness = Spring.StiffnessMediumLow,
+                                            spatialMotion(
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                                    stiffness = Spring.StiffnessMediumLow,
+                                                ),
                                             ),
                                     ) {
                                         dragOffset = value

@@ -67,6 +67,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerGradientBackground
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.resizeMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -86,12 +88,12 @@ fun LyricsDrawer(
         enter =
             expandHorizontally(
                 expandFrom = Alignment.End,
-                animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
+                animationSpec = spatialMotion(tween(durationMillis = 280, easing = EaseOutCubic)),
             ) + fadeIn(animationSpec = tween(200)),
         exit =
             shrinkHorizontally(
                 shrinkTowards = Alignment.End,
-                animationSpec = tween(durationMillis = 250, easing = EaseOutCubic),
+                animationSpec = spatialMotion(tween(durationMillis = 250, easing = EaseOutCubic)),
             ) + fadeOut(animationSpec = tween(150)),
     ) {
         DesktopLyricsContent(
@@ -112,14 +114,14 @@ internal fun DesktopLyricsContent(
 ) {
     val activeSeedColor = UiState.seedColor
 
-    val isImmersiveBg = Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID
+    val isImmersiveBg = Settings.shared.displayedPlayerBackgroundStyle != PlayerBackgroundStyle.SOLID
     val isLightLiquidBg =
-        Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID && colorScheme.surface.luminance() >= 0.5f
+        Settings.shared.displayedPlayerBackgroundStyle == PlayerBackgroundStyle.LIQUID && colorScheme.surface.luminance() >= 0.5f
     val immersiveForeground = if (isLightLiquidBg) Color.Black else Color.White
 
     val textBackgroundColor by animateColorAsState(
         targetValue =
-            when (Settings.shared.playerBackgroundStyle) {
+            when (Settings.shared.displayedPlayerBackgroundStyle) {
                 PlayerBackgroundStyle.BLURRED_ARTWORK,
                 PlayerBackgroundStyle.GRADIENT,
                 PlayerBackgroundStyle.ANIMATED_GRADIENT,
@@ -158,7 +160,7 @@ internal fun DesktopLyricsContent(
     ) {
         val drawerContent = @Composable {
             if (isImmersiveBg) {
-                val style = Settings.shared.playerBackgroundStyle
+                val style = Settings.shared.displayedPlayerBackgroundStyle
                 val hasArtwork = style == PlayerBackgroundStyle.BLURRED_ARTWORK || style == PlayerBackgroundStyle.LIQUID
                 LyricsContrastScrim(
                     backgroundColors =
@@ -275,8 +277,8 @@ internal fun DesktopLyricsContent(
 
                 AnimatedVisibility(
                     visible = LyricsState.showLyricsOffsetEditor,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
+                    enter = expandVertically(resizeMotion()) + fadeIn(),
+                    exit = shrinkVertically(resizeMotion()) + fadeOut(),
                 ) {
                     LyricsOffsetEditor(
                         offsetMs = LyricsState.currentLyricsOffsetMs,
@@ -297,7 +299,7 @@ internal fun DesktopLyricsContent(
             value = isVisible
         }
         Box(modifier = Modifier.fillMaxSize()) {
-            when (Settings.shared.playerBackgroundStyle) {
+            when (Settings.shared.displayedPlayerBackgroundStyle) {
                 PlayerBackgroundStyle.GRADIENT -> {
                     PlayerGradientBackground(getGradientColors(activeSeedColor), animate = false) {
                         drawerContent()

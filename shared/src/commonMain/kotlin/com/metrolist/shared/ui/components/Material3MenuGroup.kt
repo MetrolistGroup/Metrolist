@@ -30,6 +30,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 @Composable
@@ -65,7 +66,7 @@ internal fun Material3MenuGroupItem(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .animateContentSize(),
+                .animateContentSize(resizeMotion()),
         shape = shape,
         colors =
             item.cardColors ?: CardDefaults.cardColors(

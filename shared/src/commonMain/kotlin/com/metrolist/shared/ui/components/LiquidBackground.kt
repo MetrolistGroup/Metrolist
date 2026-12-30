@@ -32,6 +32,7 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.size.Precision
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -160,7 +161,7 @@ fun LiquidBackground(
             .currentStateAsState()
             .value
             .isAtLeast(Lifecycle.State.STARTED)
-    val rotationEnabled = animate && isPlaying && visible && started
+    val rotationEnabled = animate && isPlaying && visible && started && !rememberReducedMotion()
     LaunchedEffect(rotationEnabled, visibility, frameInterval) {
         if (!rotationEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->

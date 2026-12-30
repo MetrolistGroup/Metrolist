@@ -151,6 +151,7 @@ import com.metrolist.desktop.utils.NativeMemoryTrimmer
 import com.metrolist.desktop.utils.STOP_OMARCHY_URL
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.SkiaCacheCleaner
+import com.metrolist.desktop.utils.SystemAccessibilityEffect
 import com.metrolist.desktop.utils.SystemMediaManager
 import com.metrolist.desktop.utils.TaskbarProgressManager
 import com.metrolist.desktop.utils.ThemeUtils
@@ -262,6 +263,7 @@ import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.AppMotionDurationScale
 import com.metrolist.shared.ui.utils.LocalDesktopScrollableBox
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
@@ -367,7 +369,7 @@ private fun DesktopWindowScope.AppContent(
         DisplayWakeLockEffect(contentObscured = { UiState.showSettings && settingsFullyVisible })
         val isDarkCaption =
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
-                Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
+                Settings.shared.displayedPlayerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
             } else {
                 !colorScheme.background.isLight()
             }
@@ -1426,7 +1428,7 @@ private fun runDesktopApp(args: Array<String>) {
 
     disableNucleusErrorDialog()
 
-    desktopApplication {
+    desktopApplication(AppMotionDurationScale) {
         if (!uiVisible) {
             SideEffect { uiDisposed.complete(Unit) }
             LaunchedEffect(Unit) { awaitCancellation() }
@@ -1677,6 +1679,7 @@ private fun runDesktopApp(args: Array<String>) {
             icon = dynamicIcon,
             minimumSize = DpSize(800.dp, 500.dp),
         ) {
+            SystemAccessibilityEffect()
             LaunchedEffect(awtFrame, taoWindow) {
                 val frame = awtFrame
                 if (frame != null) {

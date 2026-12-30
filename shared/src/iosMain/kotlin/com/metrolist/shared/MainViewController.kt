@@ -120,6 +120,7 @@ import com.metrolist.shared.ui.settings.PlaylistImportFile
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.IosDensityProvider
+import com.metrolist.shared.ui.theme.IosSystemAccessibilityEffect
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.utils.FilteredSkiaImageDecoder
@@ -195,6 +196,7 @@ fun handleOpenUrl(url: String) {
 
 @Composable
 fun MetrolistIOSApp() {
+    IosSystemAccessibilityEffect()
     IosDisplayRegionsHost {
         IosDensityProvider {
             // The app resolves strings before MobileApp installs its theme.

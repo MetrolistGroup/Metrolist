@@ -30,6 +30,7 @@ fun rememberMetrolistSettingsRegistry(
     val contentBlurAvailability = rememberContentBlurAvailability()
     val builder = SettingsUiRegistryBuilder()
     builder.registerAppearanceSettings(host, contentBlurAvailability)
+    builder.registerAccessibilitySettings()
     builder.registerPlaybackSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
@@ -259,6 +260,7 @@ fun rememberMetrolistSettingsRegistry(
     builder.rootGroup(
         stringResource(Res.string.settings_interface),
         SettingsPageId.APPEARANCE,
+        SettingsPageId.ACCESSIBILITY,
         SettingsPageId.CONTENT,
     )
     builder.rootGroup(

@@ -79,6 +79,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtworkCropRect
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
@@ -634,12 +635,18 @@ private fun LandscapeFullscreenThumbnailBackground(
                     .fillMaxHeight()
                     .width(artWidth)
                     .align(Alignment.CenterStart)
-                    .artworkHorizontalProgressiveBlur(
-                        leftStartFraction = if (leftProgressiveFraction > 0f) 0.02f else 0f,
-                        leftEndFraction = leftProgressiveFraction,
-                        rightStartFraction = 0.82f,
-                        rightEndFraction = 0.98f,
-                        maxRadius = 56.dp,
+                    .then(
+                        if (Settings.shared.removesBlur) {
+                            Modifier
+                        } else {
+                            Modifier.artworkHorizontalProgressiveBlur(
+                                leftStartFraction = if (leftProgressiveFraction > 0f) 0.02f else 0f,
+                                leftEndFraction = leftProgressiveFraction,
+                                rightStartFraction = 0.82f,
+                                rightEndFraction = 0.98f,
+                                maxRadius = 56.dp,
+                            )
+                        },
                     ),
         ) {
             PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->

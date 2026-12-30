@@ -39,7 +39,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -72,7 +71,6 @@ import com.metrolist.shared.settings.MiniPlayerLayout
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
-import com.metrolist.shared.settings.miniPlayerBackground
 import com.metrolist.shared.settings.miniPlayerButtons
 import com.metrolist.shared.ui.components.MiniPlayerBackgroundImage
 import com.metrolist.shared.ui.components.MiniPlayerButtons
@@ -86,7 +84,10 @@ import com.metrolist.shared.ui.components.isDark
 import com.metrolist.shared.ui.components.miniPlayerContainerColor
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.turn
@@ -130,14 +131,14 @@ fun ExpressiveMiniPlayer(
     val canSkipNext = controls.canSkipNext
     val canSkipPrevious = controls.canSkipPrevious
     val scheme = MaterialTheme.colorScheme
-    val background = settings.miniPlayerBackground(MiniPlayerType.EXPRESSIVE).forArtwork(song.previewThumbnailUrl)
+    val background = settings.displayedMiniPlayerBackground(MiniPlayerType.EXPRESSIVE).forArtwork(song.previewThumbnailUrl)
     val containerColor = miniPlayerContainerColor(background, scheme.primaryContainer)
     val onContainer = if (background.isDark) Color.White else scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
-    val artworkMotionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val artworkMotionScale = rememberMotionDurationScale()
     val artworkMotionEnabled =
         settings.expressiveMiniPlayerCookieArtwork && settings.expressiveMiniPlayerShapeMotion &&
             artworkMotionScale > 0f && !rememberReducedMotion()
@@ -185,9 +186,11 @@ fun ExpressiveMiniPlayer(
                                         Animatable(from).animateTo(
                                             targetValue = 0f,
                                             animationSpec =
-                                                spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessLow,
+                                                spatialMotion(
+                                                    spring(
+                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                        stiffness = Spring.StiffnessLow,
+                                                    ),
                                                 ),
                                         ) { dragOffsetX = value }
                                     }
@@ -308,7 +311,7 @@ fun ExpressiveMiniPlayer(
                     Text(
                         text = song.artists.displayNames(),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                        color = onContainer.copy(alpha = 0.7f),
+                        color = onContainer.dimmed(0.7f),
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

@@ -39,6 +39,7 @@ import com.metrolist.shared.constants.AnimatedArtworkCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverCacheJsonKey
 import com.metrolist.shared.constants.AnimatedCoverCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverResolutionKey
+import com.metrolist.shared.constants.AnimationPreferenceKey
 import com.metrolist.shared.constants.AppIconKey
 import com.metrolist.shared.constants.AppLanguageKey
 import com.metrolist.shared.constants.AppleMusicArtistCacheJsonKey
@@ -101,6 +102,7 @@ import com.metrolist.shared.constants.DevtoolsBenchmarkClientsKey
 import com.metrolist.shared.constants.DevtoolsPlaybackClientKey
 import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
+import com.metrolist.shared.constants.DisableBlurKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
@@ -134,6 +136,7 @@ import com.metrolist.shared.constants.HideNonMusicalVideosKey
 import com.metrolist.shared.constants.HidePlaylistRecommendationsKey
 import com.metrolist.shared.constants.HideRecentSearchesKey
 import com.metrolist.shared.constants.HideShortSongsKey
+import com.metrolist.shared.constants.HighContrastKey
 import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
 import com.metrolist.shared.constants.IosCustomFontFileKey
 import com.metrolist.shared.constants.IosCustomFontNameKey
@@ -179,6 +182,7 @@ import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MiniPlayerContentBlurKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
+import com.metrolist.shared.constants.MinimumTextScaleKey
 import com.metrolist.shared.constants.MixedPlaylistsJsonKey
 import com.metrolist.shared.constants.ModernMiniPlayerButtonsKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
@@ -527,6 +531,63 @@ class Settings(
     var immersivePlayer by preference(false)
     var isExpanded by preference(false)
     var densityScaleFactor by preference(DensityScaleKey, 1f)
+    var highContrast by preference(HighContrastKey, false)
+    var animationPreference by preference(AnimationPreferenceKey, AnimationPreference.SYSTEM)
+    var disableBlur by preference(DisableBlurKey, false)
+    var minimumTextScale by preference(MinimumTextScaleKey, 1f)
+
+    /** What the operating system asks for. Each platform host keeps this current while the app runs. */
+    var systemAccessibility by mutableStateOf(SystemAccessibility())
+
+    val contrastLevel: Float
+        get() = if (highContrast) 1f else systemAccessibility.contrast
+
+    val usesHighContrast: Boolean
+        get() = contrastLevel >= 1f
+
+    /** Multiplies animation durations. The app can shorten what the system allows, never lengthen it. */
+    val motionScale: Float
+        get() =
+            when (animationPreference) {
+                AnimationPreference.OFF -> 0f
+                AnimationPreference.FASTER -> minOf(systemAccessibility.motionScale, FASTER_MOTION_SCALE)
+                AnimationPreference.SYSTEM, AnimationPreference.REDUCED -> systemAccessibility.motionScale
+            }
+
+    val reducesMotion: Boolean
+        get() = animationPreference == AnimationPreference.REDUCED || systemAccessibility.reducedMotion || motionScale <= 0f
+
+    val removesBlur: Boolean
+        get() = disableBlur || systemAccessibility.blurDisabled
+
+    fun textScale(platformScale: Float): Float =
+        maxOf(platformScale, systemAccessibility.textScale, TextScale.fromValue(minimumTextScale).value)
+
+    /** [playerBackgroundStyle] without what the accessibility settings rule out. */
+    val displayedPlayerBackgroundStyle: PlayerBackgroundStyle
+        get() {
+            val style = playerBackgroundStyle
+            val hasBlur = style == PlayerBackgroundStyle.BLURRED_ARTWORK || style == PlayerBackgroundStyle.LIQUID
+            return when {
+                usesHighContrast -> PlayerBackgroundStyle.SOLID
+                removesBlur && hasBlur -> PlayerBackgroundStyle.GRADIENT
+                reducesMotion && style == PlayerBackgroundStyle.ANIMATED_GRADIENT -> PlayerBackgroundStyle.GRADIENT
+                else -> style
+            }
+        }
+
+    fun displayedMiniPlayerBackground(type: MiniPlayerType): MiniPlayerBackground {
+        val style = miniPlayerBackground(type)
+        return when {
+            usesHighContrast && style != MiniPlayerBackground.SOLID_BLACK -> MiniPlayerBackground.DEFAULT
+            removesBlur && style == MiniPlayerBackground.BLURRED_ARTWORK -> MiniPlayerBackground.GRADIENT
+            else -> style
+        }
+    }
+
+    val allowsContentBlur: Boolean
+        get() = !removesBlur && !usesHighContrast
+
     var androidRefreshRateMode by preference(AndroidRefreshRateModeKey, AndroidRefreshRateMode.SYSTEM)
     var enableLandscapeScaling by preference(EnableLandscapeScalingKey, false)
     var multilineSongTitles by preference(MultilineSongTitlesKey, false)
@@ -541,8 +602,12 @@ class Settings(
 
     var hasCanvasToggle = false
 
+    /** [enableAnimatedCovers], unless motion is reduced. */
+    val showsAnimatedCovers: Boolean
+        get() = enableAnimatedCovers && !reducesMotion
+
     val isCanvasEnabled: Boolean
-        get() = if (hasCanvasToggle) playerCanvasEnabled else enableAnimatedCovers
+        get() = !reducesMotion && if (hasCanvasToggle) playerCanvasEnabled else enableAnimatedCovers
 
     private var hiddenCanvasSongIdsJson by preference(HiddenCanvasSongIdsJsonKey, "[]")
 
@@ -561,7 +626,7 @@ class Settings(
     fun isCanvasEnabledFor(songId: String): Boolean = isCanvasEnabled && songId !in hiddenCanvasSongIds
 
     val isAnimatedArtworkOrCanvasEnabled: Boolean
-        get() = isCanvasEnabled || enableAnimatedCovers
+        get() = isCanvasEnabled || showsAnimatedCovers
 
     var audioQuality by preference("AUTO")
     var audioNormalization by preference(false)

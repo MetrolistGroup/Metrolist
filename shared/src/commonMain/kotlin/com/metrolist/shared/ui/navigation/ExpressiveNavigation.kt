@@ -3,7 +3,7 @@ package com.metrolist.shared.ui.navigation
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -64,7 +64,7 @@ internal fun Modifier.navigationSharedElement(
     val scope = LocalNavSharedTransitionScope.current ?: return this
     val visibility = LocalNavVisibilityScope.current ?: return this
     if (!rememberNavigationMotion().enabled) return this
-    val spatial = MotionScheme.expressive().defaultSpatialSpec<Rect>()
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
     return with(scope) {
         sharedElement(
             rememberSharedContentState(key),

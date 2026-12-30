@@ -60,7 +60,7 @@ internal fun Modifier.desktopPlayerArtwork(songId: String?): Modifier {
             animatedVisibilityScope = visibility,
             boundsTransform = BoundsTransform { _, _ -> DesktopPlayerMotion.artworkBounds },
             // Covers can arrive mid-transition. Keep their layers in the owning tree even while loading.
-            renderInOverlayDuringTransition = !Settings.shared.enableAnimatedCovers,
+            renderInOverlayDuringTransition = !Settings.shared.showsAnimatedCovers,
         )
     }
 }

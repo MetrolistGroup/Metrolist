@@ -5,22 +5,17 @@
 
 package com.metrolist.android.ui.theme
 
-import android.app.UiModeManager
-import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +34,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
+import com.metrolist.shared.ui.theme.AppMotionProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
@@ -46,6 +42,7 @@ import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
+import com.metrolist.shared.ui.theme.rememberAppMotionScheme
 import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
@@ -78,7 +75,7 @@ fun MetrolistTheme(
             }
         }
 
-    val motionScheme = remember { MotionScheme.expressive() }
+    val motionScheme = rememberAppMotionScheme()
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {
@@ -94,8 +91,10 @@ fun MetrolistTheme(
             motionScheme = motionScheme,
         ) {
             CompositionLocalProvider(LocalIsTv provides isTv) {
-                MetrolistHapticsProvider {
-                    FocusOutlineProvider(enabled = isTv, content = content)
+                AppMotionProvider {
+                    MetrolistHapticsProvider {
+                        FocusOutlineProvider(enabled = isTv, content = content)
+                    }
                 }
             }
         }
@@ -110,7 +109,7 @@ private fun rememberAppColorScheme(
     dynamicColor: Boolean,
 ): ColorScheme {
     val context = LocalContext.current
-    val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
+    val contrast = Settings.shared.contrastLevel
     if (!dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
         return rememberDynamicColorScheme(themeColor, darkTheme, themeColorFromArtwork, contrast)
     }
@@ -119,7 +118,8 @@ private fun rememberAppColorScheme(
     val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
     return remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
         val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
-        if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
+        // The system's own colors only have the contrast chosen in the system.
+        if (contrast == Settings.shared.systemAccessibility.contrast && shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
             systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
                 Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
                 generated()
@@ -144,20 +144,6 @@ private fun SystemBarIconContrast(darkTheme: Boolean) {
             }
         }
     }
-}
-
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-@Composable
-private fun rememberSystemContrast(context: Context): Float {
-    val modeManager = remember(context) { context.getSystemService(UiModeManager::class.java) }
-    var contrast by remember(modeManager) { mutableFloatStateOf(modeManager.contrast) }
-    DisposableEffect(modeManager) {
-        val listener = UiModeManager.ContrastChangeListener { contrast = it }
-        modeManager.addContrastChangeListener(context.mainExecutor, listener)
-        contrast = modeManager.contrast
-        onDispose { modeManager.removeContrastChangeListener(listener) }
-    }
-    return contrast
 }
 
 fun Bitmap.extractThemeColor(): Color = ThemeColorExtractor().extractSeedColor(this)

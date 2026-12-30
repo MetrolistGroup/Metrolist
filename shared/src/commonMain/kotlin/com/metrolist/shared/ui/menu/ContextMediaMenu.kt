@@ -105,6 +105,7 @@ import com.metrolist.shared.ui.components.isAutoPlaylistIcon
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
@@ -336,12 +337,18 @@ fun CursorDropdownMenu(
             visible = { it },
             enter =
                 fadeIn(animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)) +
-                    scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)) +
-                    expandVertically(expandFrom = Alignment.Top, animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)),
+                    scaleIn(initialScale = 0.85f, animationSpec = spatialMotion(spring(dampingRatio = 0.7f, stiffness = 500f))) +
+                    expandVertically(
+                        expandFrom = Alignment.Top,
+                        animationSpec = spatialMotion(spring(dampingRatio = 0.7f, stiffness = 500f)),
+                    ),
             exit =
                 fadeOut(animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f)) +
-                    scaleOut(targetScale = 0.85f, animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f)) +
-                    shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f)),
+                    scaleOut(targetScale = 0.85f, animationSpec = spatialMotion(spring(dampingRatio = 0.8f, stiffness = 600f))) +
+                    shrinkVertically(
+                        shrinkTowards = Alignment.Top,
+                        animationSpec = spatialMotion(spring(dampingRatio = 0.8f, stiffness = 600f)),
+                    ),
         ) {
             Surface(
                 shape = ComponentShapes.MenuExteriorShape,

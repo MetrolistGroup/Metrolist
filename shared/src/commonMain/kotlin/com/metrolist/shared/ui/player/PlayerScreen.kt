@@ -285,6 +285,8 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
+import com.metrolist.shared.ui.theme.resizeMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.requestFocusWhenReady
 import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -1067,7 +1069,7 @@ internal fun SeekFeedbackOverlay(
     val seekDescription = stringResource(Res.string.seek_feedback_description, directionLabel, label)
     val density = LocalDensity.current
     val nudgeDistance = with(density) { 12.dp.toPx() }
-    val supportsBlur = supportsNativeBlur()
+    val supportsBlur = supportsNativeBlur() && !Settings.shared.removesBlur
     val labelShadow =
         remember(density) {
             Shadow(
@@ -1363,7 +1365,7 @@ fun PlayerScreen(
     LaunchedEffect(blockedByOfflineMode) { canvasLayers.failed = emptySet() }
     LaunchedEffect(
         playerThumbnailStyle,
-        Settings.shared.enableAnimatedCovers,
+        Settings.shared.showsAnimatedCovers,
         Settings.shared.isCanvasEnabled,
         Settings.shared.canvasEnabledSources,
         Settings.shared.canvasContentOrder,
@@ -1380,7 +1382,7 @@ fun PlayerScreen(
             canvasLayers.failed,
             artworkAllowedOnNetwork,
             Settings.shared.isCanvasEnabled,
-            Settings.shared.enableAnimatedCovers,
+            Settings.shared.showsAnimatedCovers,
             Settings.shared.canvasContentOrder,
             Settings.shared.canvasEnabledSources,
             Settings.shared.musicVideoPlaybackEnabled,
@@ -1452,7 +1454,7 @@ fun PlayerScreen(
         { setCanvasHidden(false) }.takeIf {
             canvasHidden && Settings.shared.isCanvasEnabled && artworkAllowedOnNetwork && !showVideoSurface && !uiState.isLyricsVisible
         }
-    val playerBackground = Settings.shared.playerBackgroundStyle
+    val playerBackground = Settings.shared.displayedPlayerBackgroundStyle
     val playerAppColorScheme = MaterialTheme.colorScheme
     val usesArtworkBackdrop =
         playerBackground != PlayerBackgroundStyle.SOLID ||
@@ -1564,9 +1566,11 @@ fun PlayerScreen(
                 if (!allowArtworkExpansion) {
                     snap()
                 } else {
-                    spring(
-                        stiffness = Spring.StiffnessMediumLow,
-                        dampingRatio = Spring.DampingRatioNoBouncy,
+                    spatialMotion(
+                        spring(
+                            stiffness = Spring.StiffnessMediumLow,
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                        ),
                     )
                 }
             }
@@ -2796,10 +2800,12 @@ fun PlayerScreen(
                                                 val activeLyricsSpace by animateFloatAsState(
                                                     targetValue = if (activeLyricsFillHeight && activeLyricsVisible) 1f else 0f,
                                                     animationSpec =
-                                                        tween(
-                                                            durationMillis = 450,
-                                                            delayMillis = if (activeLyricsVisible) 0 else 200,
-                                                            easing = FastOutSlowInEasing,
+                                                        spatialMotion(
+                                                            tween(
+                                                                durationMillis = 450,
+                                                                delayMillis = if (activeLyricsVisible) 0 else 200,
+                                                                easing = FastOutSlowInEasing,
+                                                            ),
                                                         ),
                                                     label = "activeLyricsSpace",
                                                 )
@@ -3002,8 +3008,8 @@ fun PlayerScreen(
 
                                 AnimatedVisibility(
                                     visible = uiState.isLyricsVisible && showLyricsOffsetEditor,
-                                    enter = expandVertically() + fadeIn(),
-                                    exit = shrinkVertically() + fadeOut(),
+                                    enter = expandVertically(resizeMotion()) + fadeIn(),
+                                    exit = shrinkVertically(resizeMotion()) + fadeOut(),
                                 ) {
                                     LyricsOffsetEditor(
                                         offsetMs = uiState.lyricsOffsetMs,
@@ -3042,8 +3048,8 @@ fun PlayerScreen(
                                                 (!compactLyrics || screenWidth >= 480.dp) &&
                                                     (usesCanvasThumbnail || uiState.isLyricsVisible || artworkBesideTitle) &&
                                                     currentSong?.displayThumbnail != null,
-                                            enter = expandHorizontally(clip = false) + fadeIn(),
-                                            exit = shrinkHorizontally(clip = false) + fadeOut(),
+                                            enter = expandHorizontally(animationSpec = resizeMotion(), clip = false) + fadeIn(),
+                                            exit = shrinkHorizontally(animationSpec = resizeMotion(), clip = false) + fadeOut(),
                                         ) {
                                             // In short windows this is the only cover, so it also brings the canvas back.
                                             val onSmallCoverClick = onHideCanvas ?: onShowCanvas.takeIf { artworkBesideTitle }

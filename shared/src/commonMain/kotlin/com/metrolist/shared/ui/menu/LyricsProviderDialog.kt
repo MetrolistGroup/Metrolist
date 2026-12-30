@@ -4,6 +4,10 @@ package com.metrolist.shared.ui.menu
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +81,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.formatDuration
@@ -148,7 +153,11 @@ fun LyricsProviderDialog(
                                         }
                                         ExpandButton(group.expanded) { search.toggle(group.provider) }
                                     }
-                                    AnimatedVisibility(group.expanded) {
+                                    AnimatedVisibility(
+                                        group.expanded,
+                                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
+                                    ) {
                                         Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
                                             val results = group.results.orEmpty()
                                             results.forEachIndexed { resultIndex, result ->
@@ -195,7 +204,7 @@ private fun LyricsResultCard(
         Column(
             Modifier
                 .fillMaxWidth()
-                .animateContentSize()
+                .animateContentSize(resizeMotion())
                 .tvFocusHighlight(outlined = true)
                 .clickable(onClick = onSelect)
                 .padding(12.dp),

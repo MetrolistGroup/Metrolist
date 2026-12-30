@@ -3503,7 +3503,7 @@ class MusicPlayer internal constructor(
     private fun nowPlayingAnimatedArtworkSettingsKey(): List<Any> =
         listOf(
             Settings.shared.isCanvasEnabled,
-            Settings.shared.enableAnimatedCovers,
+            Settings.shared.showsAnimatedCovers,
             Settings.shared.canvasEnabledSources,
             Settings.shared.animatedCoverResolution,
             Settings.shared.disableAnimatedArtworkOnMobileData,
@@ -3512,7 +3512,7 @@ class MusicPlayer internal constructor(
     private fun isNowPlayingAnimatedArtworkEnabled(): Boolean =
         Settings.shared.isAnimatedArtworkAllowedOnNetwork() &&
             CanvasContentSource.APPLE_MUSIC in CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources) &&
-            CanvasContentSource.APPLE_MUSIC.isEnabled(Settings.shared.isCanvasEnabled, Settings.shared.enableAnimatedCovers)
+            CanvasContentSource.APPLE_MUSIC.isEnabled(Settings.shared.isCanvasEnabled, Settings.shared.showsAnimatedCovers)
 
     private fun clearNowPlayingAnimatedArtwork(updateInfo: Boolean) {
         animatedArtworkJob?.cancel()

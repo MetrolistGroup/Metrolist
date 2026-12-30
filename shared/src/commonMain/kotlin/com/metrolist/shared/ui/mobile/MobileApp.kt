@@ -313,6 +313,7 @@ import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
+import com.metrolist.shared.ui.theme.slideMotion
 import com.metrolist.shared.ui.utils.LocalContentBackdrop
 import com.metrolist.shared.ui.utils.contentBackdropSource
 import com.metrolist.shared.ui.utils.rememberContentBackdrop
@@ -1612,6 +1613,7 @@ fun MobileApp(
                                                 addAll(
                                                     listOf(
                                                         SettingsPageId.APPEARANCE,
+                                                        SettingsPageId.ACCESSIBILITY,
                                                         SettingsPageId.FONTS,
                                                         SettingsPageId.PLAYER,
                                                         SettingsPageId.CONTENT,
@@ -2490,8 +2492,8 @@ private fun MobileHomeShuffleFab(
 ) {
     AnimatedVisibility(
         visible = visibleState.value,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
+        enter = fadeIn() + slideInVertically(slideMotion()) { it / 2 },
+        exit = fadeOut() + slideOutVertically(slideMotion()) { it / 2 },
         modifier = modifier,
     ) {
         FloatingActionButton(

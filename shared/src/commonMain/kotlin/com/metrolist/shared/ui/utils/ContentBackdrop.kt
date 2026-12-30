@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import com.metrolist.shared.settings.Settings
 import kotlin.math.ceil
 
 enum class ContentBlurAvailability {
@@ -60,7 +61,11 @@ private val ContentBackdropBlurRadius = 24.dp
 
 @Composable
 fun rememberContentBackdrop(enabled: Boolean): ContentBackdrop? {
-    if (!enabled || rememberContentBlurAvailability() != ContentBlurAvailability.AVAILABLE) return null
+    if (!enabled || !Settings.shared.allowsContentBlur ||
+        rememberContentBlurAvailability() != ContentBlurAvailability.AVAILABLE
+    ) {
+        return null
+    }
     // Android stops tracking repaints of a recorded layer across an activity stop, so record a new one after each start.
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return null

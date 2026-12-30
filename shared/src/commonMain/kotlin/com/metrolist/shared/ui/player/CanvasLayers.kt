@@ -89,7 +89,7 @@ internal class CanvasLayers {
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
                 canvasEnabled = Settings.shared.isCanvasEnabledFor(song.id),
-                animatedCoversEnabled = Settings.shared.enableAnimatedCovers,
+                animatedCoversEnabled = Settings.shared.showsAnimatedCovers,
                 failedUrls = allFailedUrls,
                 contentOrder = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder),
                 enabledSources =

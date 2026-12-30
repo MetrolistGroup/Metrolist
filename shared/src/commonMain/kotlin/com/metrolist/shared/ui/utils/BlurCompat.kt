@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.settings.Settings
 
 internal expect val renderEffectBlurSupported: Boolean
 
@@ -18,7 +19,7 @@ fun Modifier.nativeBlurCompat(
     offscreen: Boolean = false,
     enabled: Boolean = true,
 ): Modifier =
-    if (enabled && supportsNativeBlur() && radiusPx > 0f) {
+    if (enabled && supportsNativeBlur() && !Settings.shared.removesBlur && radiusPx > 0f) {
         graphicsLayer {
             renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
             if (offscreen) {
