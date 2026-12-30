@@ -2976,7 +2976,6 @@
     <string name="mini_player_shape_motion">Ruota la forma a biscotto quando è in riproduzione</string>
     <string name="mini_player_progress_overlay">Cerchio di avanzamento sulla copertina</string>
     <string name="mini_player_artwork_playback">Tocca la copertina per riprodurre o mettere in pausa</string>
-    <string name="mini_player_play_pause_button">Pulsante Riproduci/Pausa</string>
     <string name="statistics_continuous_mode">Continuo</string>
     <string name="statistics_calendar_mode">Calendario</string>
     <string name="lyrics_provider_user">Utente</string>
@@ -3032,7 +3031,6 @@
     <string name="settings_app_layout_summary">Scegli come contenuti e lettore si dividono la finestra</string>
     <string name="settings_swipe_sensitivity_summary">Regola la facilità con cui uno scorrimento cambia brano</string>
     <string name="settings_player_control_summary">Mostra questo controllo nel lettore espanso</string>
-    <string name="settings_mini_player_control_summary">Mostra questo controllo nel mini lettore</string>
     <string name="settings_mini_player_progress_summary">Mostra l'avanzamento della riproduzione intorno alla copertina nel mini lettore</string>
     <string name="settings_normalization_summary">Bilancia il volume tra i brani per evitare grandi differenze</string>
     <string name="settings_loudness_target_summary">Imposta l'intensità sonora di riferimento quando la normalizzazione audio è attiva</string>
