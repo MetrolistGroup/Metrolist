@@ -15,6 +15,7 @@ import com.metrolist.shared.api.SongVote
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.auth.isDelegatedSessionLookupPending
+import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.auth.supportedYouTubeAuthCredential
@@ -182,10 +183,9 @@ object SongLikeState {
                 .drop(1)
                 .collect { connected ->
                     if (!connected || Settings.shared.credentialsPending || Settings.shared.innerTubeCookie.isBlank()) return@collect
-                    when {
-                        isDelegatedSessionLookupPending() -> requestDelegatedSessionResolution(onReconnect = true)
-                        pendingVotes().isNotEmpty() -> syncPendingVotesAsync()
-                    }
+                    // A saved personal identity may still need publishing to the live session.
+                    requestDelegatedSessionResolution(onReconnect = true)
+                    if (!isDelegatedSessionLookupPending() && pendingVotes().isNotEmpty()) syncPendingVotesAsync()
                 }
         }
         scope.launch {
@@ -200,7 +200,8 @@ object SongLikeState {
                     if (PlaybackNetworkStateStore.current.connected && YouTubeSyncState.failures.value["likes"] === failure &&
                         !Settings.shared.credentialsPending && !isDelegatedSessionLookupPending()
                     ) {
-                        failure.retry()
+                        // The recorded failure can predate channel discovery. Start a new read for the live session.
+                        refreshLikesFromRemote(force = true)
                     }
                 }
             }
@@ -1132,8 +1133,10 @@ object SongLikeState {
     ) {
         if (!isCurrentLikesSession(session) || !GlobalInnerTube.instance.hasSapCookieAuth(session)) return
         YouTubeSyncState.failed(operation) {
-            if (isCurrentLikesSession(session)) {
-                if (operation == "votes") syncPendingVotes() else refreshLikesFromRemote(force = true)
+            if (operation == "votes") {
+                if (isCurrentLikesSession(session)) syncPendingVotes()
+            } else if (isCurrentLikesSession(session) || GlobalInnerTube.instance.sessionSnapshot().isDelegationInstallationOf(session)) {
+                refreshLikesFromRemote(force = true)
             }
         }
     }
