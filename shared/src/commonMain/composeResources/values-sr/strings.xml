@@ -1220,7 +1220,6 @@
     <string name="settings_app_layout_summary">Izaberite kako sadržaj i plejer dele prozor</string>
     <string name="settings_swipe_sensitivity_summary">Podesite koliko lako prevlačenje menja pesmu</string>
     <string name="settings_player_control_summary">Prikaži ovu kontrolu u proširenom plejeru</string>
-    <string name="settings_mini_player_control_summary">Prikaži ovu kontrolu u mini-plejeru</string>
     <string name="settings_mini_player_progress_summary">Prikaži napredak reprodukcije oko omota mini-plejera</string>
     <string name="settings_normalization_summary">Ujednači jačinu zvuka pesama da ne bi bilo velikih razlika</string>
     <string name="settings_loudness_target_summary">Postavite ciljnu jačinu zvuka kada je normalizacija uključena</string>
