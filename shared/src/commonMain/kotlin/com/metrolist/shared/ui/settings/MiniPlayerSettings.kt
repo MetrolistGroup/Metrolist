@@ -201,7 +201,11 @@ internal fun SettingsUiRegistryBuilder.registerMiniPlayerSettings(
                 id = "buttons",
                 title = stringResource(Res.string.mini_player_buttons),
                 description = stringResource(layout.buttonsDescription, layout.maxButtons),
-            ) { onChanged -> key(layout) { MiniPlayerButtonsSetting(layout, onChanged) } }
+            ) { onChanged ->
+                val buttons = settings.miniPlayerButtons(layout)
+                // A drag belongs to the order it started with, even if a second pointer edits the list.
+                key(layout, buttons) { MiniPlayerButtonsSetting(layout, buttons, onChanged) }
+            }
             action(
                 id = "resetButtons",
                 title = resetTitle,
@@ -401,16 +405,17 @@ fun ShrinkToFitWidth(
 @Composable
 private fun MiniPlayerButtonsSetting(
     layout: MiniPlayerLayout,
+    visible: List<MiniPlayerButton>,
     onChanged: () -> Unit,
 ) {
     val settings = Settings.shared
     val haptics = rememberMetrolistHaptics()
-    val visible = settings.miniPlayerButtons(layout)
     val hidden = layout.choices.filter { it !in visible }
     val full = visible.size >= layout.maxButtons
 
     fun update(change: (List<MiniPlayerButton>) -> List<MiniPlayerButton>) {
-        settings.setMiniPlayerButtons(layout, change(settings.miniPlayerButtons(layout)))
+        if (settings.miniPlayerButtons(layout) != visible) return
+        settings.setMiniPlayerButtons(layout, change(visible))
         onChanged()
     }
 
@@ -419,7 +424,7 @@ private fun MiniPlayerButtonsSetting(
         to: Int,
         feedback: Boolean = true,
     ) {
-        if (from == to) return
+        if (from == to || from !in visible.indices || to !in visible.indices) return
         if (feedback) haptics.perform(HapticEvent.DRAG_SNAP)
         update { buttons -> buttons.toMutableList().apply { add(to, removeAt(from)) } }
     }

@@ -528,7 +528,8 @@ internal fun MiniPlayerPreview(wide: Boolean) {
     val isPlaying by (playerConnection?.isPlaying ?: stopped).collectAsState(initial = false)
     val position = (playerConnection?.currentPosition ?: noTime).collectAsState(initial = 0L)
     val duration = (playerConnection?.duration ?: noTime).collectAsState(initial = 0L)
-    val state = rememberMiniPlayerPreviewState(currentSong, isPlaying, { position.value }, { duration.value })
+    val displayedSong = currentSong?.let { SongMetadataState.displayed(it) }
+    val state = rememberMiniPlayerPreviewState(displayedSong, isPlaying, { position.value }, { duration.value })
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val active = lifecycleState == Lifecycle.State.RESUMED
     if (Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE) {

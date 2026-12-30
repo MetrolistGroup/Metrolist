@@ -207,6 +207,10 @@ class LegacySettingsMigrationTest {
         settings.setMiniPlayerButtons(MiniPlayerLayout.VINTAGE, emptyList())
         val backup = settings.exportBackupSettings()
 
+        val retyped = PortableSetting("showExpressiveMiniPlayerLikeButton", SettingType.STRING, "true")
+        settings.importBackupSettings(PortableSettings(entries = listOf(retyped)))
+        assertEquals(reordered, settings.miniPlayerButtons(MiniPlayerLayout.EXPRESSIVE))
+
         settings.importBackupSettings(olderBackup)
         assertEquals(olderButtons, settings.miniPlayerButtons(MiniPlayerLayout.EXPRESSIVE))
 

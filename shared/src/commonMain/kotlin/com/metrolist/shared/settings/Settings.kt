@@ -1423,7 +1423,12 @@ class Settings(
         validatePortableSettings(backup)
         val normalized =
             backup.copy(entries = backup.entries.map { it.copy(value = normalizeLegacyStringSetting(it.key, it.value)) })
-        val replacedKeys = miniPlayerButtonKeysReplacedBy(normalized.entries.mapTo(mutableSetOf(), PortableSetting::key))
+        val supportedKeys =
+            normalized.entries
+                .asSequence()
+                .filter(::isSupported)
+                .mapTo(mutableSetOf(), PortableSetting::key)
+        val replacedKeys = miniPlayerButtonKeysReplacedBy(supportedKeys)
         importSettings(normalized, backupExcludedKeys, backupCredentialKeys + ArtistNameAliasesJsonKey + replacedKeys)
     }
 
