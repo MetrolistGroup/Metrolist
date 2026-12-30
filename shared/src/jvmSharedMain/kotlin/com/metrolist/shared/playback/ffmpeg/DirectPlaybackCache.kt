@@ -13,9 +13,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -34,6 +37,13 @@ object DirectPlaybackCache {
     private const val MAX_CAPTURE_BYTES = 512L * 1024 * 1024
     private const val UNKNOWN_SIZE_STAGING_HEADROOM_BYTES = 16L * 1024 * 1024
     private const val FETCH_RANGE_TRANSIENT_RETRIES = 2
+
+    private val mutableChanges = MutableStateFlow(0L)
+    val changes: StateFlow<Long> = mutableChanges.asStateFlow()
+
+    private fun notifyChanged() {
+        mutableChanges.update { it + 1L }
+    }
 
     private data class Key(
         val videoId: String,
@@ -350,6 +360,7 @@ object DirectPlaybackCache {
                 captures.filterKeys { it.videoId == videoId }.also { captures.keys.removeAll(it.keys) }
             }
         dropped.values.forEach(Capture::discard)
+        if (dropped.isNotEmpty()) notifyChanged()
     }
 
     fun clear(directory: File? = null) {
@@ -360,6 +371,7 @@ object DirectPlaybackCache {
             }
         snapshot.forEach(Capture::discard)
         directory?.let(::reconcileDirectory)
+        notifyChanged()
     }
 
     // Keeps the captures that fit a new cache limit, so a limit change does not cut the song that plays off from the
@@ -377,6 +389,7 @@ object DirectPlaybackCache {
             }
         }
         dropped.forEach(Capture::discard)
+        if (dropped.isNotEmpty()) notifyChanged()
     }
 
     suspend fun awaitCompletion(

@@ -4,6 +4,9 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
+import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import kotlinx.coroutines.flow.combine
 
 internal data class SongOfflineSnapshot(
@@ -26,12 +29,21 @@ internal fun desktopSongOfflineAvailability(
     database: MusicDatabase,
     downloads: () -> List<DownloadedFile> = { DownloadManager.downloadedFiles.value },
     cachedIds: () -> Set<String> = { SongCacheManager.cachedSongIds.value },
-    sessionCachedIds: () -> Set<String> = { SongCacheManager.allSessionPreCachedSongIds() },
+    sessionCachedIds: () -> Set<String> = {
+        SongCacheManager.allSessionPreCachedSongIds(
+            sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint(),
+        )
+    },
     downloadPath: (String) -> String? = DownloadManager::getLocalAudioPath,
     cachePath: (String) -> String? = SongCacheManager::getCachedFilePath,
 ): OfflineSongAvailability =
     object : OfflineSongAvailability {
-        override val changes = combine(DownloadManager.downloadedFiles, SongCacheManager.cachedSongIds) { _, _ -> }
+        override val changes =
+            combine(
+                DownloadManager.downloadedFiles,
+                SongCacheManager.cachedSongIds,
+                DirectPlaybackCache.changes,
+            ) { _, _, _ -> }
 
         override suspend fun songIds(): Set<String> {
             val indexedDownloads = downloads()
