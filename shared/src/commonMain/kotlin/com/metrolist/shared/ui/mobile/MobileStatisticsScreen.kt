@@ -80,7 +80,7 @@ internal fun MobileStatisticsScreen(
             // Keep the local statistics available when YouTube is unreachable.
         }
     }
-    LaunchedEffect(database, period, mode, dateRange, refreshKey) {
+    LaunchedEffect(database, period, mode, dateRange, refreshKey, LastFmHistoryCache.connectedUser) {
         database.historyChanges().collectLatest {
             isLoading = true
             loadFailed = false

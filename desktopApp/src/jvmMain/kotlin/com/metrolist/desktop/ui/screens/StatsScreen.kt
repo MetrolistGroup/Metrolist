@@ -128,7 +128,7 @@ fun StatsScreen() {
         }
     }
 
-    LaunchedEffect(period, mode, dateRange, refreshKey, LayoutUtils.contentRefreshKey) {
+    LaunchedEffect(period, mode, dateRange, refresh, LastFmHistoryCache.connectedUser) {
         isLoading = true
         loadFailed = false
         artistLookupGeneration++
