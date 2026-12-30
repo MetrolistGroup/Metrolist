@@ -1200,7 +1200,6 @@
     <string name="settings_app_layout_summary">Vyberte rozdelenie okna medzi obsah a prehrávač</string>
     <string name="settings_swipe_sensitivity_summary">Nastavte, ako ľahko potiahnutie zmení skladbu</string>
     <string name="settings_player_control_summary">Zobraziť tento ovládací prvok v rozbalenom prehrávači</string>
-    <string name="settings_mini_player_control_summary">Zobraziť tento ovládací prvok v miniprehrávači</string>
     <string name="settings_mini_player_progress_summary">Zobraziť priebeh prehrávania okolo obalu v miniprehrávači</string>
     <string name="settings_normalization_summary">Vyrovnať hlasitosť skladieb a predísť veľkým rozdielom</string>
     <string name="settings_loudness_target_summary">Nastavte cieľovú hlasitosť pri zapnutej normalizácii zvuku</string>
