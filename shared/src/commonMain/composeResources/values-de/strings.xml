@@ -1758,6 +1758,7 @@
     <string name="widget_settings_buttons_description">Zum Neuanordnen ziehen. Eine Schaltfläche mit der davorliegenden verknüpfen, um einen gemeinsamen Hintergrund zu nutzen.</string>
     <string name="widget_settings_corners_description">Zum Neuanordnen ziehen. Jede Gruppe befindet sich in einer Ecke. Bis zu zwei miteinander verknüpfte Schaltflächen können sich einen Platz teilen.</string>
     <string name="widget_settings_content">Inhalt</string>
+    <string name="widget_content_progress">Fortschrittsbalken</string>
     <string name="widget_size_small">Klein</string>
     <string name="widget_size_medium">Medium</string>
     <string name="widget_size_large">Groß</string>
@@ -2449,6 +2450,9 @@
     <string name="import_status_fetching_tracks">Lade Songs: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Gleiche ab: %1$d von %2$d…</string>
     <string name="import_status_search_paused">YouTube Music schränkt Suchanfragen ein. %1$d Von %2$d überprüft, warte darauf fortzufahren…</string>
+    <string name="import_queue_waiting">Warte auf erneuten Versuch. %1$d von %2$d Songs geprüft. %3$d gespeichert.</string>
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">Warte auf erneuten Versuch</string>
     <string name="import_status_saving_tracks">Speichere in Bibliothek: %1$d / %2$d…</string>
     <string name="import_status_completed">Import abgeschlossen</string>
     <plurals name="import_unresolved_songs">
@@ -2973,6 +2977,8 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="mini_player_progress_overlay">Cover Fortschrittskreis</string>
     <string name="mini_player_artwork_playback">Cover zum Spielen und Pausieren antippen</string>
     <string name="mini_player_buttons">Schaltflächen</string>
+    <string name="mini_player_content_blur">Inhalt hinter dem Player unscharf machen</string>
+    <string name="mini_player_preview">Mini-Player-Vorschau</string>
     <string name="statistics_continuous_mode">Fortlaufend</string>
     <string name="statistics_calendar_mode">Kalender</string>
     <string name="lyrics_provider_user">Benutzer</string>
@@ -3026,10 +3032,13 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="settings_library_density_summary">Anzahl der Spalten im Bibliotheksraster</string>
     <string name="settings_library_grid_columns">Spalten im Bibliotheksraster</string>
     <string name="accessibility_title">Barrierefreiheit</string>
+    <string name="accessibility_overview">Kontrast, Textgröße, Animationen und Unschärfe</string>
+    <string name="accessibility_set_by_system">In deinen Systemeinstellungen eingeschaltet</string>
     <string name="accessibility_follow_system">System folgen</string>
     <string name="accessibility_readability">Lesbarkeit</string>
     <string name="accessibility_high_contrast">Hoher Kontrast</string>
     <string name="accessibility_text_size">Minimale Textgröße</string>
+    <string name="accessibility_text_size_description">Text vergrößern ohne Symbole und Steuerungen zu ändern. Eine größere Systemtextgröße bleibt wirksam.</string>
     <string name="accessibility_text_size_percent">%1$d%2$s</string>
     <string name="accessibility_motion">Bewegung und Effekte</string>
     <string name="accessibility_animations">Animationen</string>
