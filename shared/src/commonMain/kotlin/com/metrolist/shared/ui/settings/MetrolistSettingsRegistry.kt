@@ -250,7 +250,6 @@ fun rememberMetrolistSettingsRegistry(
         MetrolistIcons.Outlined.Settings,
         SettingsTone.NEUTRAL,
     )
-    // Not in a root group: the settings app bar opens it, and search still finds it.
     customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
@@ -260,13 +259,11 @@ fun rememberMetrolistSettingsRegistry(
     )
 
     builder.rootGroup(
-        stringResource(Res.string.settings_interface),
+        stringResource(Res.string.settings_appearance_interface),
         *listOfNotNull(
             SettingsPageId.APPEARANCE,
             SettingsPageId.ACCESSIBILITY,
             SettingsPageId.WIDGETS.takeIf { host.widgetPreviews != null },
-            SettingsPageId.CONTENT,
-            SettingsPageId.ANDROID_AUTO.takeIf { it in host.availablePages },
         ).toTypedArray(),
     )
     builder.rootGroup(
@@ -274,16 +271,28 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
     builder.rootGroup(
-        stringResource(Res.string.settings_storage_data),
-        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
-            .filter {
-                it in host.availablePages
-            }.toTypedArray(),
+        stringResource(Res.string.settings_content_discovery),
+        SettingsPageId.CONTENT,
     )
     builder.rootGroup(
-        stringResource(Res.string.settings_application_about),
+        stringResource(Res.string.settings_data_privacy),
+        *listOfNotNull(
+            SettingsPageId.STORAGE.takeIf { it in host.availablePages },
+            SettingsPageId.BACKUP_RESTORE.takeIf { it in host.availablePages },
+            SettingsPageId.PRIVACY,
+        ).toTypedArray(),
+    )
+    builder.rootGroup(
+        stringResource(Res.string.settings_devices_links),
+        *listOf(
+            SettingsPageId.ANDROID_AUTO,
+            SettingsPageId.SUPPORTED_LINKS,
+        ).filter { it in host.availablePages }
+            .toTypedArray(),
+    )
+    builder.rootGroup(
+        stringResource(Res.string.settings_application),
         *listOf(
             SettingsPageId.UPDATES,
             SettingsPageId.DEVTOOLS,
