@@ -107,6 +107,7 @@ import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
@@ -204,8 +205,10 @@ fun PlaylistScreen(
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
+    val networkState by PlaybackNetworkStateStore.state.collectAsState()
     val hasMore = PlaylistAlbumState.playlistHasMore
-    val playbackValues = if (hasMore) null else SongMetadataState.playbackValues(sortMode)
+    val deferSorting = hasMore && (PlaylistAlbumState.isPlaylistLoading || networkState.connected)
+    val playbackValues = if (deferSorting) null else SongMetadataState.playbackValues(sortMode)
     val displayedSongs =
         remember(
             songs,
@@ -482,7 +485,7 @@ fun PlaylistScreen(
         latestPlaylistPlayback.value = request
         val generation = PlayerState.reserveExplicitPlaybackGeneration()
         val navigationChange = navigator.state.containers.change
-        PlaylistAlbumState.withCompletePlaylist { all ->
+        PlaylistAlbumState.withCompletePlaylist(allowPartialWhenOffline = true) { all ->
             playbackScope.launch {
                 val values = playbackValues ?: SongMetadataState.playbackValuesSnapshot(sortMode)
                 if (
@@ -670,7 +673,7 @@ fun PlaylistScreen(
                     canReorder = isEditable && !PlaylistAlbumState.playlistHasMore && !PlaylistAlbumState.isPlaylistReordering,
                     onSortChange = {
                         val selected = it
-                        PlaylistAlbumState.withCompletePlaylist {
+                        PlaylistAlbumState.withCompletePlaylist(allowPartialWhenOffline = true) {
                             Settings.shared.setPlaylistSongSorting(
                                 "playlist:${playlistInfo?.id.orEmpty()}",
                                 SavedPlaylistSongSorting(selected, selected.directionOnSelection(sortDirection)),
