@@ -23,9 +23,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -70,6 +71,11 @@ sealed interface GatewayEvent {
         val code: Int,
     ) : GatewayEvent
 
+    class Reconnect(
+        override val generation: Long,
+        val resume: ReconnectAction.Resume?,
+    ) : GatewayEvent
+
     data class RefreshToken(
         override val generation: Long,
     ) : GatewayEvent
@@ -83,7 +89,6 @@ sealed interface GatewayEvent {
 }
 
 class DiscordGateway(
-    private val tokenProvider: suspend () -> String,
     private val externalScope: CoroutineScope,
     private val httpClient: HttpClient,
     private val connectionAllowed: () -> Boolean = { true },
@@ -153,7 +158,7 @@ class DiscordGateway(
         val connectedDeferred = CompletableDeferred<Unit>()
 
         val connectionJob =
-            externalScope.launch {
+            externalScope.launch(start = CoroutineStart.LAZY) {
                 try {
                     httpClient.webSocket(url, request = {
                         header("User-Agent", DiscordDefaults.userAgent)
@@ -164,7 +169,11 @@ class DiscordGateway(
                         }
                         val accepted =
                             synchronized(connectionLock) {
-                                if (!isCurrent(generation) || !connectionAllowed()) return@synchronized false
+                                if (!isCurrent(generation) || this@DiscordGateway.connectionJob == null ||
+                                    !connectionAllowed()
+                                ) {
+                                    return@synchronized false
+                                }
                                 session = this
                                 isOpen = true
                                 lastAckAtMs = MetrolistClock.nowMs()
@@ -175,6 +184,16 @@ class DiscordGateway(
                             close(CloseReason(4000, "superseded"))
                             return@webSocket
                         }
+                        val handshakeTimeout =
+                            externalScope.launch {
+                                delay(HANDSHAKE_TIMEOUT)
+                                synchronized(connectionLock) {
+                                    if (isCurrent(generation) && isOpen && stableAt == null) {
+                                        Logger.w(TAG, "Gateway did not become ready")
+                                        restart(generation)
+                                    }
+                                }
+                            }
                         connectedDeferred.complete(Unit)
 
                         try {
@@ -190,21 +209,15 @@ class DiscordGateway(
                             logDiscordFailure("WebSocket incoming loop failed", e)
                             Logger.e(TAG, "WebSocket incoming loop error", e)
                         } finally {
-                            val reason = closeReason.await()
+                            handshakeTimeout.cancel()
+                            val reason = withTimeoutOrNull(2_000.milliseconds) { closeReason.await() }
                             val code = reason?.code?.toInt() ?: 4000
                             val rejected = if (code == 4002) submittedActivityFor(generation) else null
                             handleClose(code, generation, rejectedActivity = rejected)
                         }
                     }
                 } catch (e: CancellationException) {
-                    synchronized(connectionLock) {
-                        if (isCurrent(generation)) {
-                            heartbeatJob?.cancel()
-                            heartbeatJob = null
-                            session = null
-                            isOpen = false
-                        }
-                    }
+                    handleClose(4000, generation)
                     throw e
                 } catch (e: Throwable) {
                     logDiscordFailure("WebSocket connection failed", e)
@@ -212,7 +225,7 @@ class DiscordGateway(
                     if (!connectedDeferred.isCompleted) {
                         connectedDeferred.completeExceptionally(e)
                     }
-                    handleClose(4000, generation = generation, force = true)
+                    handleClose(4000, generation)
                 }
             }
         connectionJob.invokeOnCompletion { error ->
@@ -222,12 +235,12 @@ class DiscordGateway(
             if (isCurrent(generation)) this.connectionJob = connectionJob else connectionJob.cancel()
         }
 
+        connectionJob.start()
         return try {
-            val connected = withTimeoutOrNull(15000.milliseconds) { connectedDeferred.await() } != null
+            val connected = withTimeoutOrNull(HANDSHAKE_TIMEOUT) { connectedDeferred.await() } != null
             if (!connected) {
                 logDiscordFailure("WebSocket connection timed out", IllegalStateException("Handshake timed out"))
-                connectionJob.cancelAndJoin()
-                externalScope.launch { handleClose(4000, generation = generation, force = true) }
+                restart(generation)
             }
             generation.takeIf { connected && isCurrent(it) }
         } catch (e: CancellationException) {
@@ -376,7 +389,9 @@ class DiscordGateway(
                 onSent?.invoke(generation)
                 true
             } catch (cancelled: CancellationException) {
-                throw cancelled
+                // A cancelled socket must not cancel the presence sender or the gateway event collector.
+                currentCoroutineContext().ensureActive()
+                false
             } catch (error: Throwable) {
                 logDiscordFailure("Failed to send WebSocket frame", error)
                 Logger.e(TAG, "Failed to send frame", error)
@@ -406,17 +421,16 @@ class DiscordGateway(
         send(wrapOp(OP_IDENTIFY, d), generation)
     }
 
-    private fun resume(
+    internal fun resume(
         generation: Long,
-        sessionId: String,
-        seq: Int,
+        resume: ReconnectAction.Resume,
         token: String,
     ) {
         val d =
             buildJsonObject {
                 put("token", token)
-                put("session_id", sessionId)
-                put("seq", seq)
+                put("session_id", resume.sessionId)
+                put("seq", resume.seq)
             }
         send(wrapOp(OP_RESUME, d), generation)
     }
@@ -452,7 +466,7 @@ class DiscordGateway(
         val s = json["s"]?.jsonPrimitive?.intOrNull
 
         synchronized(connectionLock) {
-            if (!isCurrent(generation)) return
+            if (!isCurrent(generation) || !isOpen) return
             if (s != null && s > 0) currentSeq = s
 
             when (op) {
@@ -487,7 +501,7 @@ class DiscordGateway(
                     val resumable = d?.jsonPrimitive?.booleanOrNull ?: false
                     Logger.w(TAG, "INVALID_SESSION resumable=$resumable")
                     if (!resumable) forgetSession()
-                    close(4000, "invalid session")
+                    restart(generation, resumable)
                 }
 
                 OP_HEARTBEAT -> {
@@ -496,23 +510,34 @@ class DiscordGateway(
 
                 OP_RECONNECT -> {
                     Logger.w(TAG, "RECONNECT requested")
-                    close(4000, "reconnect requested")
+                    restart(generation)
                 }
             }
         }
     }
 
-    private suspend fun handleClose(
+    // A dead socket may never finish a close handshake. Start recovery independently of its reader.
+    private fun restart(
+        generation: Long,
+        resumable: Boolean = false,
+    ) {
+        val reader = synchronized(connectionLock) { if (isCurrent(generation)) connectionJob else null }
+        handleClose(4000, generation, resumable = resumable)
+        reader?.cancel()
+    }
+
+    private fun handleClose(
         code: Int,
         generation: Long,
-        force: Boolean = false,
         rejectedActivity: ActivityPayload? = null,
+        resumable: Boolean = false,
     ) {
         val fatal = GatewayEvent.Fatal(generation, code, rejectedActivity)
         val action =
             synchronized(connectionLock) {
                 if (!connectionGeneration.isCurrent(generation)) return
-                if (!force && !isOpen && session == null) return
+                if (connectionJob == null) return
+                connectionJob = null
                 isOpen = false
                 heartbeatJob?.cancel()
                 heartbeatJob = null
@@ -520,54 +545,31 @@ class DiscordGateway(
 
                 // Discord can reject the first presence after READY. Keep backing off across short sessions.
                 if (stableAt?.hasPassedNow() == true) reconnectBackoff.reset()
+                // If a resume failed before RESUMED, start a new session on the initial gateway.
+                if (stableAt == null && !resumable) forgetSession()
                 stableAt = null
-                // A failed handshake on a resume host must retry through the initial Gateway.
-                if (force) forgetSession()
                 val decision = DiscordReconnectStrategy.decide(code, _sessionId != null, currentSeq, _sessionId)
                 if (decision is ReconnectAction.SurfaceFatal || decision is ReconnectAction.ReIdentify) forgetSession()
                 if (decision is ReconnectAction.SurfaceFatal) rejection.value = fatal
                 decision
             }
-        _events.emit(GatewayEvent.Disconnected(generation, code))
-
+        _events.tryEmit(GatewayEvent.Disconnected(generation, code))
         when (action) {
             is ReconnectAction.SurfaceFatal -> {
-                _events.emit(fatal)
+                _events.tryEmit(fatal)
             }
 
             is ReconnectAction.RefreshAndReIdentify -> {
-                _events.emit(GatewayEvent.RefreshToken(generation))
+                _events.tryEmit(GatewayEvent.RefreshToken(generation))
             }
 
             is ReconnectAction.Resume, is ReconnectAction.ReIdentify -> {
-                delay(reconnectBackoff.nextDelayMs(rateLimited = code == 4008).milliseconds)
-                performReconnect(action, generation)
-            }
-        }
-    }
-
-    private suspend fun performReconnect(
-        action: ReconnectAction,
-        previous: Long,
-    ) {
-        try {
-            val generation = connect(previous) ?: return
-            val token = tokenProvider()
-            when (action) {
-                is ReconnectAction.Resume -> {
-                    resume(generation, action.sessionId, action.seq, token)
+                val waitMs = reconnectBackoff.nextDelayMs(rateLimited = code == 4008)
+                externalScope.launch {
+                    delay(waitMs.milliseconds)
+                    if (isCurrent(generation)) _events.emit(GatewayEvent.Reconnect(generation, action as? ReconnectAction.Resume))
                 }
-
-                is ReconnectAction.ReIdentify -> {
-                    identify(token, generation)
-                }
-
-                else -> {}
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            Logger.e(TAG, "performReconnect failed", e)
         }
     }
 
@@ -585,7 +587,7 @@ class DiscordGateway(
                     if (!isActive || !isOpen || !isCurrent(generation)) break
                     if (MetrolistClock.nowMs() - lastAckAtMs > intervalMs + 15000L) {
                         Logger.w(TAG, "Heartbeat timeout")
-                        close(4000, "heartbeat timeout")
+                        restart(generation)
                         break
                     }
                     heartbeat(currentSeq, generation)
@@ -612,6 +614,7 @@ class DiscordGateway(
         private const val TAG = "DiscordSvc"
         private const val GATEWAY_QUERY = "v=10&encoding=json"
         private const val DEFAULT_GATEWAY_URL = "wss://gateway.discord.gg/?$GATEWAY_QUERY"
+        private val HANDSHAKE_TIMEOUT = 15_000.milliseconds
         private const val DEFAULT_HEARTBEAT_MS = 41250L
 
         private const val OP_DISPATCH = 0
