@@ -257,9 +257,9 @@
     <string name="storage">Speicher</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">Musikvideoqualität</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Standardauflösung für Musikvideos</string>
-    <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatisch</string>
+    <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Autom.</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Videoauflösung</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Ändere die Auflösung für dieses Musikvideo</string>
+    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Die Auflösung für dieses Musikvideo ändern</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Aktuelle Wiedergabe</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Musikvideo-Cache</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Musikvideo-Cache leeren</string>
@@ -298,7 +298,7 @@
     <string name="apple_music_artist_videos_title">Apple Music-Künstlerprofilvideos</string>
     <string name="apple_music_artist_videos_description">Animierte Apple Music-Profilvideos auf Künstlerseiten abspielen, falls verfügbar</string>
     <string name="apple_music_artist_video_quality_title">Qualität der Künstlerprofilvideos</string>
-    <string name="apple_music_artist_video_quality_description">Wähle die maximale Auflösung für animierte Künstlerprofilvideos</string>
+    <string name="apple_music_artist_video_quality_description">Die maximale Auflösung für animierte Künstlerprofilvideos auswählen</string>
     <string name="youtube_canvas_quality">YouTube Canvas-Qualität</string>
     <string name="youtube_canvas_quality_desc">Auflösung für YouTube-Musikvideos, die als Canvas-Hintergründe genutzt werden</string>
     <string name="youtube_video_canvas">YouTube-Video-Canvas</string>
@@ -599,23 +599,23 @@
     <string name="lyrics_respect_agent_positioning_desc">Lyrics basierend auf der Gesangsrolle ausrichten, z.B. Hintergrundgesang</string>
     <string name="active_lyrics_alignment">Aktive Ausrichtung der Lyricszeilen</string>
     <string name="lyrics_alignment">Lyrics-Ausrichtung</string>
-    <string name="lyrics_behavior">Lyrics-Verhalten</string>
-    <string name="lyrics_source_preference">Manuelle Lyrics-Quellen</string>
+    <string name="lyrics_behavior">Lyricsverhalten</string>
+    <string name="lyrics_source_preference">Manuelle Lyricsquellen</string>
     <string name="lyrics_hide_status_bar_fullscreen">Mediensteuerung im Vollbild ausblenden</string>
-    <string name="lyrics_hide_status_bar_fullscreen_desc">Blende die Mediensteuerung im Vollbildmodus aus</string>
+    <string name="lyrics_hide_status_bar_fullscreen_desc">Die Mediensteuerung, wenn Lyrics im Vollbildmodus sind, ausblenden</string>
     <string name="lyrics_change_on_tap">Lyrics zum Springen antippen</string>
     <string name="lyrics_change_on_tap_desc">Wenn die Funktion aktiviert ist, springt die Wiedergabe zum Anfang der Zeile, auf die du tippst. Wenn sie deaktiviert ist, hat Tippen keinen Effekt.</string>
     <string name="lyrics_auto_scroll">Lyrics automatisch scrollen</string>
     <string name="lyrics_auto_scroll_desc">Synchronisierte Lyrics automatisch mit der Wiedergabe scrollen</string>
-    <string name="lyrics_show_on_player">Aktive Lyrics-Zeile</string>
-    <string name="lyrics_show_on_player_desc">Die derzeitige Lyrics-Zeile im Player anzeigen</string>
-    <string name="lyrics_active_line_above_artwork">Lyrics über dem Bild</string>
+    <string name="lyrics_show_on_player">Aktive Lyricszeile</string>
+    <string name="lyrics_show_on_player_desc">Die derzeitige Lyricszeile im Player anzeigen</string>
+    <string name="lyrics_active_line_above_artwork">Lyrics über dem Cover</string>
     <string name="lyrics_active_line_above_artwork_desc">Die aktuelle Textzeile über dem Albumcover anzeigen, statt darunter</string>
     <string name="lyrics_display">Anzeige</string>
     <string name="lyrics_accessibility">Eingabehilfe</string>
-    <string name="lyrics_active_by_real_timing">Lyrics anhand der Zeitstempel hervorheben</string>
+    <string name="lyrics_active_by_real_timing">Lyrics anhand ihrer Zeitstempel hervorheben</string>
     <string name="lyrics_active_by_real_timing_description">Jede Zeile wird nur während ihres eigenen Zeitfensters hervorgehoben, auch wenn sich Zeilen überschneiden</string>
-    <string name="lyrics_progressive_blur">Progressive Lyrics-Unschärfe</string>
+    <string name="lyrics_progressive_blur">Progressive Lyricsunschärfe</string>
     <string name="lyrics_progressive_blur_description">Zeilen zu den Rändern hin zunehmend unscharf darstellen, während die aktive Zeile klar bleibt</string>
     <string name="lyrics_plus_lighter">Aufhellend</string>
     <string name="lyrics_plus_lighter_desc">Lyrics auf flüssigen Hintergründen mit dem aufhellenden Mischmodus heller darstellen</string>
@@ -634,18 +634,18 @@
     <string name="blocked_artists">Blockierte Künstler</string>
     <string name="blocked_artists_desc">Künstler in Warteschlangen, Empfehlungen und Statistiken blockiert</string>
     <string name="blocked_artists_empty">Keine blockierten Künstler</string>
-    <string name="blocked_artists_empty_desc">Blockiere einen Künstler im Player-Menü, um ihn von der Wiedergabe und den Empfehlungen auszuschließen</string>
+    <string name="blocked_artists_empty_desc">Einen Künstler im Player-Menü blockieren, um ihn von der Wiedergabe und den Empfehlungen auszuschließen</string>
     <plurals name="blocked_artists_count">
         <item quantity="one">%1$d Künstler blockiert</item>
         <item quantity="other">%1$d Künstler blockiert</item>
     </plurals>
     <!-- Settings: Android Auto -->
     <string name="android_auto_pinned_playlists">Angepinnte Fahr-Playlists</string>
-    <string name="android_auto_pinned_playlists_order">Die Playlisten werden auf dem Startbildschirm des Fahrzeugs in der Reihenfolge angezeigt, in der Sie sie angeheftet haben.</string>
+    <string name="android_auto_pinned_playlists_order">Die Playlists werden auf dem Startbildschirm des Fahrzeugs in der Reihenfolge angezeigt, in der du sie angeheftet hast.</string>
     <string name="android_auto_pinned_playlists_count">Angepinnt: %1$d von %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Fahr-Playlists auswählen</string>
     <string name="android_auto_pinned_playlist_mode">Playlist-Wiedergabe</string>
-    <string name="android_auto_pinned_playlist_mode_desc">Lege fest, wie angepinnte Fahr-Playlists gestartet werden</string>
+    <string name="android_auto_pinned_playlist_mode_desc">Festlegen, wie angepinnte Fahr-Playlists gestartet werden</string>
     <string name="android_auto_play_in_order">In Reihenfolge abspielen</string>
     <string name="android_auto_show_tracks">Songs anzeigen</string>
     <string name="android_auto_no_playlists">Keine Playlists verfügbar.</string>
@@ -653,12 +653,12 @@
     <string name="android_auto_youtube_playlist">YouTube-Playlist</string>
     <string name="android_auto_driving_playlists">Fahr-Playlists</string>
     <string name="android_auto_song_playback_mode">Wiedergabe bei Songauswahl</string>
-    <string name="android_auto_song_playback_mode_desc">Wähle aus, was abgespielt wird, wenn du in den Suchergebnissen auf einen Song klickst</string>
+    <string name="android_auto_song_playback_mode_desc">Auswählen, was abgespielt wird, wenn du in den Suchergebnissen auf einen Song klickst</string>
     <string name="android_auto_play_queue">Suchergebnisse als Warteschlange</string>
     <string name="android_auto_play_single_song">Nur der ausgewählte Song</string>
     <string name="android_auto_play_radio">Radio-Mix mit ausgewähltem Song</string>
     <string name="android_auto_templates">Auf den Fahrer ausgerichtete Fahrzeugdisplays</string>
-    <string name="android_auto_templates_desc">Zeige in Android Auto die Startseitenbereiche und einen Vollbild-Wiedergabebildschirm an. Deaktiviere diese Option, um den Standard-Medienbrowser zu verwenden. Verbinde dein Smartphone erneut, um die Änderung zu übernehmen.</string>
+    <string name="android_auto_templates_desc">In Android Auto die Startseitenbereiche und einen Vollbild-Wiedergabebildschirm anzeigen. Diese Option deaktivieren, um den Standard-Medienbrowser zu verwenden. Dein Smartphone erneut verbinden, um die Änderung zu übernehmen.</string>
     <string name="android_auto_voice_search_name_conflict">Namenskonflikte bei der Sprachsuche</string>
     <string name="android_auto_voice_search_name_conflict_desc">Wähle aus, ob ein Name, der sowohl mit einem Titel als auch mit einem Interpreten übereinstimmt, die Liste der Titel oder die Liste der Titel dieses Interpreten anführt.</string>
     <string name="android_auto_voice_search_prefer_song">Song bevorzugen</string>
@@ -676,12 +676,12 @@
     <string name="voice_search">Sprachsuche</string>
     <string name="voice_search_prompt">Was möchtest du hören?</string>
     <string name="voice_search_unavailable">Die Sprachsuche ist auf diesem Gerät nicht verfügbar.</string>
-    <string name="voice_search_setting_desc">Nutze die Mikrofon-Taste für die Sprachsuche. Halte den Tab "Suche" gedrückt, um Musik in der Umgebung zu erkennen.</string>
+    <string name="voice_search_setting_desc">Die Mikrofon-Taste für die Sprachsuche nutzen. Den Tab „Suche“ gedrückt halten, um Musik in der Umgebung zu erkennen.</string>
     <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">Sichern &amp; Importieren</string>
     <string name="spotify_sign_in">Bei Spotify anmelden</string>
     <string name="spotify_sign_in_again">Erneut anmelden</string>
-    <string name="spotify_choose_playlists_supporting">Wähle die Playlists aus, die du in Metrolist importieren möchtest.</string>
+    <string name="spotify_choose_playlists_supporting">Die Playlists auswählen, die du in Metrolist importieren möchtest.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d Playlist ausgewählt</item>
         <item quantity="other">%1$d Playlists ausgewählt</item>
@@ -690,10 +690,10 @@
         <item quantity="one">%1$d Playlist</item>
         <item quantity="other">%1$d Playlists</item>
     </plurals>
-    <string name="spotify_track_limit_warning">Spotify-Importe sind auf die ersten 5.000 Titel pro Playlist beschränkt.</string>
+    <string name="spotify_track_limit_warning">Spotify-Importe sind auf die ersten 5.000 Sons pro Playlist beschränkt.</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="one">%1$d Titel</item>
-        <item quantity="other">%1$d Titel</item>
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
     </plurals>
     <string name="spotify_login_page_failed">Spotify-Anmeldung konnte nicht geladen werden: %1$s</string>
     <string name="import_playlist">Playlist importieren</string>
@@ -701,15 +701,15 @@
     <string name="playlist_name">Name der Playlist</string>
     <string name="load_playlist">Playlist laden</string>
     <string name="local_playlist">Lokal</string>
-    <string name="or_choose_existing_playlist">Oder wähle eine bestehende Playlist aus</string>
+    <string name="or_choose_existing_playlist">Oder eine bestehende Playlist auswählen</string>
     <plurals name="playlist_import_success">
-        <item quantity="one">%1$d Titel importiert</item>
-        <item quantity="other">%1$d Titel importiert</item>
+        <item quantity="one">%1$d Song importiert</item>
+        <item quantity="other">%1$d Songs importiert</item>
     </plurals>
     <string name="backup_restore_export_desc">Einstellungen, Bibliotheksdatenbank, Playlists, Likes und Verlauf in eine ZIP-Datei exportieren</string>
-    <string name="backup_share_title">Sicherungsdatei teilen</string>
+    <string name="backup_share_title">Back-up teilen</string>
     <string name="backup_share_desc">Erstelle ein Back-up und sende es direkt an eine andere App</string>
-    <string name="backup_restore_import_desc">Stelle ein Metrolist-Backup wieder her. Die App startet nach erfolgreicher Wiederherstellung neu.</string>
+    <string name="backup_restore_import_desc">Ein Metrolist-Back-up wiederherstellen. Die App startet nach erfolgreicher Wiederherstellung neu.</string>
     <string name="backup_restore_busy">Führe aus…</string>
     <string name="automatic_backup">Automatisches Back-up</string>
     <string name="automatic_backup_description">Speichere automatisch eine lokales Back-up und bewahre die 10 neuesten Kopien auf.</string>
