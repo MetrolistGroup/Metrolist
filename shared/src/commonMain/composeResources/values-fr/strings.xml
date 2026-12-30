@@ -2986,7 +2986,6 @@
     <string name="mini_player_shape_motion">Rotation du biscuit pendant la lecture</string>
     <string name="mini_player_progress_overlay">Barre de progression circulaire</string>
     <string name="mini_player_artwork_playback">Appuyer sur la pochette pour mettre en pause</string>
-    <string name="mini_player_play_pause_button">Lecture/pause</string>
     <string name="statistics_continuous_mode">Glissant</string>
     <string name="statistics_calendar_mode">Calendaire</string>
     <string name="lyrics_provider_user">Utilisateur</string>
@@ -3045,7 +3044,6 @@
     <string name="settings_app_layout_summary">Choisissez la répartition du contenu et du lecteur dans la fenêtre</string>
     <string name="settings_swipe_sensitivity_summary">Réglez la facilité à changer de titre par balayage</string>
     <string name="settings_player_control_summary">Affiche cette commande dans le lecteur</string>
-    <string name="settings_mini_player_control_summary">Affiche cette commande dans le mini-lecteur</string>
     <string name="settings_mini_player_progress_summary">Affiche la barre de progression sous forme de cercle autour de la pochette du mini-lecteur</string>
     <string name="settings_normalization_summary">Équilibre le volume entre chaque titre pour éviter de trop grands écarts</string>
     <string name="settings_loudness_target_summary">Volume cible pour la normalisation audio</string>
