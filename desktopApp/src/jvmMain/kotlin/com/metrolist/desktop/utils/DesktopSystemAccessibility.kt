@@ -21,11 +21,12 @@ import kotlinx.coroutines.withContext
 internal fun SystemAccessibilityEffect() {
     val focused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(focused) {
-        Settings.shared.systemAccessibility = withContext(Dispatchers.IO) { readSystemAccessibility() }
+        val current = withContext(Dispatchers.IO) { readSystemAccessibility() } ?: return@LaunchedEffect
+        Settings.shared.systemAccessibility = current
     }
 }
 
-private fun readSystemAccessibility(): SystemAccessibility =
+private fun readSystemAccessibility(): SystemAccessibility? =
     when {
         OsUtil.isWindows -> readWindowsAccessibility()
         OsUtil.isMac -> readMacAccessibility()
@@ -93,25 +94,23 @@ private fun readMacAccessibility(): SystemAccessibility =
         SystemAccessibility()
     }
 
-private fun readLinuxAccessibility(): SystemAccessibility =
-    parsePortalAccessibility(
-        WaylandScale
-            .runCommand(
-                "gdbus",
-                "call",
-                "--session",
-                "--timeout",
-                "2",
-                "--dest",
-                "org.freedesktop.portal.Desktop",
-                "--object-path",
-                "/org/freedesktop/portal/desktop",
-                "--method",
-                "org.freedesktop.portal.Settings.ReadAll",
-                "['org.freedesktop.appearance', 'org.gnome.desktop.interface', 'org.gnome.desktop.a11y.interface', " +
-                    "'org.kde.kdeglobals.KDE']",
-            ).orEmpty(),
-    )
+private fun readLinuxAccessibility(): SystemAccessibility? =
+    WaylandScale
+        .runCommand(
+            "gdbus",
+            "call",
+            "--session",
+            "--timeout",
+            "2",
+            "--dest",
+            "org.freedesktop.portal.Desktop",
+            "--object-path",
+            "/org/freedesktop/portal/desktop",
+            "--method",
+            "org.freedesktop.portal.Settings.ReadAll",
+            "['org.freedesktop.appearance', 'org.gnome.desktop.interface', 'org.gnome.desktop.a11y.interface', " +
+                "'org.kde.kdeglobals.KDE']",
+        )?.let(::parsePortalAccessibility)
 
 private val portalHighContrast = Regex("'contrast': <uint32 1>|'high-contrast': <true>")
 private val portalReducedMotion = Regex("'reduced-motion': <(?:uint32 1|'reduce')>")

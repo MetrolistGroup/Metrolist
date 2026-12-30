@@ -560,8 +560,11 @@ class Settings(
     val removesBlur: Boolean
         get() = disableBlur || systemAccessibility.blurDisabled
 
-    fun textScale(platformScale: Float): Float =
-        maxOf(platformScale, systemAccessibility.textScale, TextScale.fromValue(minimumTextScale).value)
+    fun textScale(platformScale: Float): Float {
+        val system = maxOf(platformScale, systemAccessibility.textScale ?: platformScale)
+        val minimum = TextScale.fromValue(minimumTextScale)
+        return if (minimum == TextScale.SYSTEM) system else maxOf(system, minimum.value)
+    }
 
     /** [playerBackgroundStyle] without what the accessibility settings rule out. */
     val displayedPlayerBackgroundStyle: PlayerBackgroundStyle

@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -450,13 +451,14 @@ private fun Intent.isRecognitionRelaunchedFromHistory(): Boolean =
 private fun rememberTextScaledDensity(): Density {
     val density = LocalDensity.current
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     val fontScale = Settings.shared.textScale(density.fontScale)
-    return remember(context, density, fontScale) {
+    return remember(context, configuration, density, fontScale) {
         if (fontScale == density.fontScale) {
             density
         } else {
-            val configuration = Configuration(context.resources.configuration).apply { this.fontScale = fontScale }
-            Density(context.createConfigurationContext(configuration))
+            val scaled = Configuration(configuration).apply { this.fontScale = fontScale }
+            Density(context.createConfigurationContext(scaled))
         }
     }
 }

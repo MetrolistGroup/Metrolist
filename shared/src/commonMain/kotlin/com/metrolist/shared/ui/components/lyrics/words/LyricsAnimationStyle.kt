@@ -148,10 +148,13 @@ fun WordLevelLyrics(
         }
 
         LyricsAnimationStyle.SIMPLE -> {
+            val original = LyricsAnimationStyle.fromString(Settings.shared.lyricsAnimationStyle)
+            val keepVocalRange =
+                Settings.shared.reducesMotion && (original == LyricsAnimationStyle.EXPRESSIVE || original == LyricsAnimationStyle.BRACCATO)
             SimpleWordAnimation(
                 mainText = mainText,
                 words = words,
-                isActiveLine = isActiveLine,
+                isActiveLine = if (keepVocalRange) isVocalActive else isActiveLine,
                 positionProvider = positionProvider,
                 lyricStyle = lyricStyle,
                 lineColor = lineColor,

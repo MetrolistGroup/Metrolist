@@ -170,6 +170,7 @@ import com.metrolist.shared.ui.settings.ShrinkToFitWidth
 import com.metrolist.shared.ui.settings.rememberMiniPlayerPreviewState
 import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -330,7 +331,7 @@ fun MiniPlayer(
         val startOffset = dragOffset.value
         offsetResetJob =
             coroutineScope.launch {
-                Animatable(0f).animateTo(1f, animationSpec) {
+                Animatable(0f).animateTo(1f, spatialMotion(animationSpec)) {
                     dragOffset.value = startOffset * (1f - value)
                 }
                 dragOffset.value = Offset.Zero

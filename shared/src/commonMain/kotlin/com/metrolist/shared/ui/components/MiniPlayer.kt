@@ -221,7 +221,7 @@ fun MiniPlayer(
                             returnAnimation?.cancel()
                             returnAnimation =
                                 coroutineScope.launch {
-                                    Animatable(dragOffsetX).animateTo(0f) { dragOffsetX = value }
+                                    Animatable(dragOffsetX).animateTo(0f, spatialMotion(spring())) { dragOffsetX = value }
                                 }
                         },
                         onHorizontalDrag = { change, dragAmount ->

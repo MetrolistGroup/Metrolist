@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.utils.pixelsToImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -223,8 +224,10 @@ internal fun FullscreenArtworkBleed(
     // Both bitmaps start on a multiple of SOFT_DIVISOR so the quarter-width part lines up with the detail part.
     val detailTop = fullscreenArtworkDetailTop(container.width, artHeight)
     val softTop = detailTop + ceil(DETAIL_HEIGHT * container.width / SOFT_DIVISOR).toInt() * SOFT_DIVISOR
-    var bleed by remember(key) { mutableStateOf(bleedCache[key]) }
-    LaunchedEffect(key, artwork) {
+    val allowBlur = !Settings.shared.removesBlur && !Settings.shared.usesHighContrast
+    var bleed by remember(key, allowBlur) { mutableStateOf(if (allowBlur) bleedCache[key] else null) }
+    LaunchedEffect(key, artwork, allowBlur) {
+        if (!allowBlur) return@LaunchedEffect
         // The mini player's smaller image can arrive first; a bleed built from it would keep the cover blurry, so rebuild
         // once the full-size one lands.
         val current = bleed
@@ -252,7 +255,7 @@ internal fun FullscreenArtworkBleed(
         Modifier.fillMaxSize().drawWithCache {
             val tone = bleed?.tone
             // A viewport too short for a continuation never builds a bleed, so its scrim falls back to plain dark.
-            val needsBleed = container.height > detailTop
+            val needsBleed = allowBlur && container.height > detailTop
             val showScrim = tone != null || !needsBleed
             val textTop = fullscreenTextTop(textBounds, size.height)
             val fadeTop = textTop - size.height * SCRIM_FADE

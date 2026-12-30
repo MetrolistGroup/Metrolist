@@ -13,7 +13,7 @@ data class SystemAccessibility(
     val reducedMotion: Boolean = false,
     val blurDisabled: Boolean = false,
     /** Only for systems whose text size does not already reach Compose through its density. */
-    val textScale: Float = 1f,
+    val textScale: Float? = null,
 )
 
 internal const val FASTER_MOTION_SCALE = 0.5f

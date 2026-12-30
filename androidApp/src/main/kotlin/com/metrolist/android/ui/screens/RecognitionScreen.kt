@@ -197,6 +197,8 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.morphSafe
+import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
@@ -429,7 +431,7 @@ fun RecognitionScreen(
                             scaleIn(spatialMotion(tween(220, delayMillis = 60)), initialScale = 0.94f)
                     ).togetherWith(
                         fadeOut(tween(100)) + scaleOut(spatialMotion(tween(120)), targetScale = 0.94f),
-                    ).using(SizeTransform(clip = false))
+                    ).using(SizeTransform(clip = false) { _, _ -> resizeMotion() })
                 },
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 label = "recognition_status",
@@ -736,10 +738,11 @@ private fun RecognitionHero(
     if (kind == HeroKind.None) return
     val captureLabel = stringResource(if (isListening) Res.string.cancel else Res.string.recognize)
     val motionActive = recognitionMotionActive()
-    val audioLevel by MusicRecognitionService.audioLevel.collectAsState()
+    val audioLevel =
+        if (kind == HeroKind.Capture && !rememberReducedMotion()) MusicRecognitionService.audioLevel.collectAsState().value else 0f
     val smoothLevel by animateFloatAsState(
-        targetValue = if (kind == HeroKind.Capture) audioLevel else 0f,
-        animationSpec = tween(durationMillis = 120),
+        targetValue = audioLevel,
+        animationSpec = spatialMotion(tween(durationMillis = 120)),
         label = "audio_level",
     )
     var elapsedSeconds by remember { mutableIntStateOf(0) }

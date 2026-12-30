@@ -235,7 +235,7 @@ fun PlaybackProgressSlider(
                         // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
                         val amplitude by animateFloatAsState(
                             targetValue = if (isPlaying) 1f else 0f,
-                            animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
+                            animationSpec = if (motionEnabled) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
                             label = "amplitude",
                         )
                         val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }

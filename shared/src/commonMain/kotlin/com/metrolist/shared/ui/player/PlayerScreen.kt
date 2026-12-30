@@ -2051,6 +2051,7 @@ fun PlayerScreen(
                                                 )
                                             }
                                         } else if (
+                                            !Settings.shared.removesBlur && !Settings.shared.usesHighContrast &&
                                             playerBackground != PlayerBackgroundStyle.BLURRED_ARTWORK &&
                                             usesFullscreenThumbnail && showVideoSurface && currentSong?.displayThumbnail != null
                                         ) {
@@ -3133,7 +3134,7 @@ fun PlayerScreen(
                                                 targetState = currentSong?.id,
                                                 transitionSpec = {
                                                     (fadeIn(titleEffectsSpec) togetherWith fadeOut(titleEffectsSpec))
-                                                        .using(SizeTransform(clip = false))
+                                                        .using(SizeTransform(clip = false) { _, _ -> resizeMotion() })
                                                 },
                                                 contentAlignment = Alignment.CenterStart,
                                                 label = "titleAnimation",
