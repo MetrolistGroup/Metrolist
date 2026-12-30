@@ -1049,7 +1049,13 @@ internal class AutomotiveMediaLibrary(
             .albumsByNameAsc(includeBookmarked = true)
             .first()
             .map { album ->
-                AlbumItem(album.id, album.title, album.thumbnailUrl, album.artists.map { ArtistTiny(it.id, it.name) })
+                AlbumItem(
+                    id = album.id,
+                    title = album.title,
+                    thumbnail = album.thumbnailUrl,
+                    artists = album.artists.map { ArtistTiny(it.id, it.name) },
+                    isExplicit = album.album.explicit,
+                )
             }.filter { album ->
                 album.title.containsNormalized(normalized) ||
                     strongTitleMatch(query, album.title, album.artists.map { it.name }) ||
