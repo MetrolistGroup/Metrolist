@@ -301,8 +301,12 @@ fun FullscreenPlayerView(
                     }
                 }
                 if (stackedArtwork && lyricsFraction > 0f) {
-                    // The lyrics cover the artwork, so it softens and darkens to keep them readable.
-                    BlurredArtworkBackdrop(Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction })
+                    val backdrop = Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction }
+                    if (Settings.shared.removesBlur || Settings.shared.usesHighContrast) {
+                        Box(backdrop.fillMaxSize().background(controlsBackdrop))
+                    } else {
+                        BlurredArtworkBackdrop(backdrop)
+                    }
                 }
                 AnimatedVisibility(
                     visible = bleedsArtwork,

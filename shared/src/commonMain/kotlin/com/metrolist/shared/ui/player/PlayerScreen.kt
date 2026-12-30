@@ -314,6 +314,7 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
+internal const val ACTIVE_LYRICS_FADE_OUT_MS = 200
 
 // A quick skip ends before this, so only a swipe held to look at the next song shows its card.
 private const val ARTWORK_PREVIEW_DELAY_MS = 250L
@@ -2798,16 +2799,15 @@ fun PlayerScreen(
                                                 var activeLyricsBlockHeight by remember { mutableIntStateOf(0) }
                                                 // While no lyric line shows, the artwork slides to the middle of the lyrics block's space.
                                                 // It leaves only after the lines have faded out, and returns before they fade back in.
+                                                val closingDelay = if (activeLyricsVisible) 0 else ACTIVE_LYRICS_FADE_OUT_MS
                                                 val activeLyricsSpace by animateFloatAsState(
                                                     targetValue = if (activeLyricsFillHeight && activeLyricsVisible) 1f else 0f,
                                                     animationSpec =
-                                                        spatialMotion(
-                                                            tween(
-                                                                durationMillis = 450,
-                                                                delayMillis = if (activeLyricsVisible) 0 else 200,
-                                                                easing = FastOutSlowInEasing,
-                                                            ),
-                                                        ),
+                                                        if (Settings.shared.reducesMotion) {
+                                                            snap(delayMillis = closingDelay)
+                                                        } else {
+                                                            tween(450, delayMillis = closingDelay, easing = FastOutSlowInEasing)
+                                                        },
                                                     label = "activeLyricsSpace",
                                                 )
                                                 val activeLyricsLine = @Composable { lineModifier: Modifier ->

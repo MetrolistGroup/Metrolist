@@ -2312,7 +2312,7 @@ internal fun ActiveLyricsLine(
         visible = isVisible,
         // A filled block keeps its size; its text fades in once the caller has moved the artwork back.
         enter = if (fillHeight) fadeIn(tween(300, delayMillis = 300)) else expandVertically(resizeMotion()) + fadeIn(),
-        exit = if (fillHeight) fadeOut(tween(200)) else shrinkVertically(resizeMotion()) + fadeOut(),
+        exit = if (fillHeight) fadeOut(tween(ACTIVE_LYRICS_FADE_OUT_MS)) else shrinkVertically(resizeMotion()) + fadeOut(),
         modifier = modifier,
     ) {
         BoxWithConstraints(

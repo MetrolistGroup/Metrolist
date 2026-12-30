@@ -6,6 +6,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -812,7 +813,7 @@ fun PlayerCoreContent(
             )
         val overflowActions = overflow.map { it.menuAction(dialogs, toggleWindowFullscreen, playerMenu::dismiss) }
         // A short window has no room for artwork, but the lyrics in its place still need some.
-        val minLyricsHeight by animateDpAsState(if (lyrics != null) 200.dp else 0.dp)
+        val minLyricsHeight by animateDpAsState(if (lyrics != null) 200.dp else 0.dp, spatialMotion(spring()))
         val controlsAlpha = rememberUpdatedState(abs(2f * sideBySideFraction - 1f).coerceIn(0f, 1f))
         val controlsAlphaProvider = remember { { controlsAlpha.value } }
         val content = @Composable {
