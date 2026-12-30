@@ -16,6 +16,8 @@ Android and iOS report changes while the app runs. Desktop reads the values when
 
 Material turns containers light in a dark theme as contrast rises, and dark in a light one. Many rows draw surface text on a container, so `withReadableContainers` keeps containers near the surface. High contrast also replaces artwork behind the player with a plain color, and `Color.dimmed` stops fading secondary text. Text drawn directly on artwork, such as in the full-screen artwork style, keeps its existing scrim.
 
+High contrast and Turn off blur pause the live blur behind the mini player and its settings preview. Both keep the saved background and blur choices so they return when the accessibility settings allow them.
+
 ## Motion
 
 `AppMotionDurationScale` is a Compose `MotionDurationScale`. Android puts it in the activity's recomposer and AWT windows inherit it from `desktopApplication`, so it reaches every animation in dialogs and popups too. Compose for iOS creates its own scale, and `IosSystemAccessibilityEffect` writes to that internal class, so check it after a Compose update.
