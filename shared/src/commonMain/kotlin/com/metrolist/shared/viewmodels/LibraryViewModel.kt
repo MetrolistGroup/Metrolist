@@ -619,7 +619,7 @@ class LibraryViewModel(
                 val completeRefresh = musicResult.complete && podcastsResult.isSuccess && episodesResult.isSuccess
                 if (canReconcile && completeRefresh) {
                     val allRemoteKeys = (musicItems + podcasts + episodes).mapTo(mutableSetOf(), ::libraryItemKey)
-                    LibraryDeletionTracker.reconcile(allRemoteKeys)
+                    LibraryDeletionTracker.reconcile(allRemoteKeys, reconciledBeforeMs = scanStartedAt - 60_000L)
                 }
                 database?.let {
                     synchronizeRemote(
