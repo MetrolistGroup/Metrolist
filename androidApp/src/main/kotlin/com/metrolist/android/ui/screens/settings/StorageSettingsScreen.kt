@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -178,7 +179,7 @@ fun StorageSettingsScreen(
     var onCacheWarningConfirm by remember { mutableStateOf<suspend () -> Unit>({}) }
     var migrationFailed by remember { mutableStateOf(false) }
     var folderAccessFailed by remember { mutableStateOf(false) }
-    var migrationInProgress by remember { mutableStateOf(false) }
+    val migrationInProgress by audioCacheManager.downloadMigrationInProgress.collectAsState()
     var storageOperationFailed by remember { mutableStateOf(false) }
     var activeStorageOperations by remember { mutableIntStateOf(0) }
 
@@ -217,15 +218,11 @@ fun StorageSettingsScreen(
         Settings.shared.downloadLocation = location
         downloadLocation = location
         migrationFailed = false
-        migrationInProgress = true
+        val migration = audioCacheManager.startDownloadLocationMigration()
         coroutineScope.launch {
-            runCatching { audioCacheManager.migrateDownloadsToConfiguredLocation() }
-                .onFailure {
-                    if (it is CancellationException) throw it
-                    migrationFailed = true
-                    Timber.w(it, "Failed to migrate downloads")
-                }
-            migrationInProgress = false
+            if (migration.await().isFailure) {
+                migrationFailed = true
+            }
             downloadSize = audioCacheManager.getDownloadSizeBytes()
         }
     }

@@ -64,9 +64,12 @@ import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
@@ -74,6 +77,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -310,6 +315,10 @@ class AudioCacheManager(
     private val storageLock = AudioStorageLock()
     private val automixLock = AudioStorageLock()
     private val cacheGeneration = AtomicLong()
+    private val migrationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val activeMigrations = AtomicLong(0L)
+    private val _downloadMigrationInProgress = MutableStateFlow(false)
+    val downloadMigrationInProgress: StateFlow<Boolean> = _downloadMigrationInProgress.asStateFlow()
     internal val sabrPlaybackCache = SabrPlaybackCache()
 
     suspend fun isDownloaded(
@@ -1030,6 +1039,20 @@ class AudioCacheManager(
             database.dao().updateCachedInfo(songId, kind == KIND_CACHE)
         }
     }
+
+    fun startDownloadLocationMigration(): Deferred<Result<Unit>> =
+        migrationScope.async {
+            _downloadMigrationInProgress.value = activeMigrations.incrementAndGet() > 0L
+            try {
+                runCatching { migrateDownloadsToConfiguredLocation() }
+                    .onFailure {
+                        if (it is CancellationException) throw it
+                        Timber.w(it, "Failed to migrate downloads")
+                    }
+            } finally {
+                _downloadMigrationInProgress.value = activeMigrations.decrementAndGet() > 0L
+            }
+        }
 
     suspend fun migrateDownloadsToConfiguredLocation() =
         withContext(Dispatchers.IO) {
