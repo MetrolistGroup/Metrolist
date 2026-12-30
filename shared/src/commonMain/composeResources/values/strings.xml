@@ -6061,7 +6061,28 @@
     <string name="mini_player_shape_motion">Rotate cookie shape while playing</string>
     <string name="mini_player_progress_overlay">Artwork progress circle</string>
     <string name="mini_player_artwork_playback">Tap artwork to play or pause</string>
-    <string name="mini_player_play_pause_button">Play/pause button</string>
+    <!-- Translators: Heading above the list of buttons in the mini player settings. -->
+    <string name="mini_player_buttons">Buttons</string>
+    <!-- Translators: Explains the button list in the mini player settings. %1$d is the highest number of buttons, 3 or 4. -->
+    <string name="mini_player_buttons_description">Turn on up to %1$d buttons. Drag to reorder.</string>
+    <!-- Translators: Explains the button list of the mini player whose artwork is the play button. %1$d is the highest number of buttons, 3 or 4. -->
+    <string name="mini_player_buttons_modern_description">The artwork plays and pauses. Turn on up to %1$d buttons beside the title and drag to reorder.</string>
+    <!-- Translators: Explains the button list of the wide mini player on tablets. %1$d is the highest number of buttons, 3 or 4. -->
+    <string name="mini_player_buttons_wide_description">The wide player always shows its playback controls. Turn on up to %1$d buttons beside the title and drag to reorder.</string>
+    <!-- Translators: Action that restores the default buttons and their order for the selected mini player type. -->
+    <string name="mini_player_buttons_reset">Reset buttons to default</string>
+    <!-- Translators: Switch that makes the mini player translucent over a blurred view of the page behind it. -->
+    <string name="mini_player_content_blur">Blur content behind the player</string>
+    <!-- Translators: Explains the switch. "Blurred artwork" is one of the player background styles, translated in the string blurred_artwork. -->
+    <string name="mini_player_content_blur_description">See the page through the player as it scrolls. The Blurred artwork background blurs the song cover instead.</string>
+    <!-- Translators: Shown under the switch while the system's Battery Saver is on. -->
+    <string name="mini_player_content_blur_battery_saver">Paused while Battery Saver is on</string>
+    <!-- Translators: Shown under the switch while the iOS accessibility setting Reduce Transparency is on. -->
+    <string name="mini_player_content_blur_reduce_transparency">Paused while Reduce Transparency is on</string>
+    <!-- Translators: Shown under the disabled switch on older Android versions. -->
+    <string name="mini_player_content_blur_unsupported">Requires Android 12L or later</string>
+    <!-- Translators: Accessibility label of the mini player preview in settings. -->
+    <string name="mini_player_preview">Mini player preview</string>
     <string name="statistics_continuous_mode">Continuous</string>
     <string name="statistics_calendar_mode">Calendar</string>
     <string name="lyrics_provider_user">User</string>
@@ -6121,7 +6142,6 @@
     <string name="settings_app_layout_summary">Choose how content and the player share the window</string>
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swipe changes tracks</string>
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
-    <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>

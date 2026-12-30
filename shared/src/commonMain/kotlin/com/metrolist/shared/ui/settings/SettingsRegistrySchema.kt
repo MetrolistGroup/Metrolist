@@ -39,6 +39,8 @@ enum class SettingsPlatform {
     IOS,
 }
 
+internal val SettingsPreviewMaxHeight = 300.dp
+
 enum class SettingsPageId {
     APPEARANCE,
     APPEARANCE_NAVIGATION,
@@ -139,6 +141,9 @@ data class SharedSettingsHost(
     val editSidebarEnabled: Boolean = true,
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
+    val miniPlayerPreview: @Composable () -> Unit = { SharedMiniPlayerPreview() },
+    // Whether the Vintage mini player is the wide bar with its own button row.
+    val usesWideMiniPlayer: Boolean = false,
     val audioOutputDevices: List<AudioOutputDevice> = emptyList(),
     val playbackSpeedEnabled: Boolean = true,
     val isAudioProcessingAvailable: Boolean = true,
@@ -234,6 +239,8 @@ data class SettingsPageRegistration(
     val groups: List<SettingsGroupRegistration>,
     val custom: Boolean = false,
     val searchTerms: List<String> = emptyList(),
+    val preview: (@Composable (Modifier) -> Unit)? = null,
+    val previewMaxHeight: Dp = SettingsPreviewMaxHeight,
 )
 
 data class SettingsRootGroupRegistration(
@@ -524,13 +531,26 @@ internal class SettingsUiRegistryBuilder {
         icon: ImageVector,
         tone: SettingsTone,
         searchTerms: List<String> = emptyList(),
+        preview: (@Composable (Modifier) -> Unit)? = null,
+        previewMaxHeight: Dp = SettingsPreviewMaxHeight,
         content: @Composable SettingsPageRegistryBuilder.() -> Unit,
     ) {
         val builder = SettingsPageRegistryBuilder()
         builder.content()
         val groups = builder.build()
         val orderedGroups = remember(id, groups) { groups.prioritized(id) }
-        pages += SettingsPageRegistration(id, title, subtitle, icon, tone, orderedGroups, searchTerms = searchTerms)
+        pages +=
+            SettingsPageRegistration(
+                id,
+                title,
+                subtitle,
+                icon,
+                tone,
+                orderedGroups,
+                searchTerms = searchTerms,
+                preview = preview,
+                previewMaxHeight = previewMaxHeight,
+            )
     }
 
     fun customPage(

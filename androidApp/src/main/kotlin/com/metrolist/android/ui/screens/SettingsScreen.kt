@@ -48,7 +48,9 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.components.AppIconSelectorDialog
+import com.metrolist.android.ui.components.MiniPlayerPreview
 import com.metrolist.android.ui.components.getAvailableAppIcons
+import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -96,6 +98,7 @@ import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.contentCountryCodes
+import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.ui.settings.PlayerLyricsSettingsPreview
 import com.metrolist.shared.ui.settings.SettingsChangeEffect
@@ -400,6 +403,12 @@ fun SettingsScreen(
         context.startActivitySafely(fallback)
     }
 
+    val usesWideMiniPlayer =
+        shouldUseDesktopMiniPlayer(
+            useDesktopUi = LocalUseDesktopUi.current,
+            smallestScreenWidthDp = configuration.smallestScreenWidthDp,
+            miniPlayerType = SharedPreferences.shared.miniPlayerType,
+        )
     Box(Modifier.fillMaxSize()) {
         SharedSettingsScreen(
             host =
@@ -415,6 +424,8 @@ fun SettingsScreen(
                             isBuffering = castState?.isBuffering == true,
                         )
                     },
+                    usesWideMiniPlayer = usesWideMiniPlayer,
+                    miniPlayerPreview = { MiniPlayerPreview(wide = usesWideMiniPlayer) },
                     rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,

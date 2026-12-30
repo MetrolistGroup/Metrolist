@@ -62,7 +62,7 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 | --- | --- | --- |
 | Android standard and modern miniplayer, including its wide layout | Sharp artwork under the existing scrim | Expanded-player software blur with the same scrim and a 200 ms artwork fade |
 | Shared standard and modern miniplayer | Sharp artwork under the existing scrim | Same software fallback and fade |
-| Expressive miniplayer | Solid Material container and sharp artwork slot by design | Unchanged |
+| Expressive miniplayer | Solid Material container and sharp artwork slot by design | Same by default; its Blurred artwork background uses the shared software fallback |
 | Expanded player and lyrics artwork backgrounds | Software-blurred artwork, with a stronger scrim while processing | Same blur, now cached across background instances |
 | Fullscreen player backdrop | Sharp artwork at 35 percent opacity | Software-blurred artwork at the same opacity, with an artwork fade |
 | Fullscreen thumbnail backdrop and bottom extension | Software blur and software-generated progressive artwork bleed | Unchanged rendering and motion |
@@ -75,7 +75,17 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 | Seek feedback | White arrow without the optional blurred shadow icon; text keeps its shadow | Unchanged; the unsupported icon blur is explicitly gated |
 | Lyrics text shadows and glow masks | Text rasterizer shadows and cached glyph masks | Unchanged; these do not require RenderEffect |
 
-The background-style settings still select solid, gradient or blurred artwork. Expressive style still uses its own Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
+The background-style settings still select solid, gradient or blurred artwork. The Expressive mini player stores its choice separately from the other two styles and defaults to its Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
+
+## Mini player customization
+
+`MiniPlayerCustomization.kt` stores one ordered button list per layout: Expressive, Modern, Vintage and the wide bar that replaces Vintage on tablets with a mouse. A blank list means the user has not edited it, so it follows the on/off switches of older versions. `MiniPlayerButtons` draws every layout's row. A row with a transport button stays left to right in RTL, and a row that does not fit scrolls instead of taking the title's space.
+
+The settings preview draws the platform's own renderer. `SharedSettingsHost.miniPlayerPreview` supplies it, with actions that do nothing, and the preview pane drops pointer and focus input.
+
+"Blur content behind the player" is separate from the Blurred artwork background, which blurs the cover. `contentBackdropSource` records the app content into a graphics layer, and the player sheet draws that layer again with a blur under a 75 percent tint. The sheet turns opaque in the first fifth of its expansion. The player must stay outside the recorded content, or it would draw itself.
+
+The live blur needs API 32. API 31 has RenderEffect but does not redraw a layer that is drawn in two places when only its children change, so the blur would freeze while a list scrolls. Battery Saver on Android and Reduce Transparency on iOS pause it, and the player is then opaque. Video that plays in a `SurfaceView` behind the player cannot be captured.
 
 ## Desktop artwork blur
 
