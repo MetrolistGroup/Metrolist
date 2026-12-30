@@ -104,10 +104,10 @@ private fun needsPersonalIdentityRecovery(
 
 /**
  * Retries the brand page lookup when the signed-in account has none stored, which happens after an offline start,
- * a service-only start or a failed lookup. Runs in the background, skips while a lookup is running and waits
- * [delegatedSessionRetryInterval] between attempts for the same account.
+ * a service-only start or a failed lookup. Reconnecting can retry immediately because the last request
+ * may have lost its connection. Other requests wait [delegatedSessionRetryInterval] for the same account.
  */
-internal fun requestDelegatedSessionResolution() {
+internal fun requestDelegatedSessionResolution(onReconnect: Boolean = false) {
     if (!PlaybackNetworkStateStore.current.connected) return
     val cookie = Settings.shared.innerTubeCookie
     if (!hasSupportedYouTubeAuthCookie(cookie)) return
@@ -116,14 +116,12 @@ internal fun requestDelegatedSessionResolution() {
     val needsRecovery = needsPersonalIdentityRecovery(cookie, dataSyncId, authUser)
     if (dataSyncId.isNotBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId && !needsRecovery) return
     val attemptKey = if (needsRecovery) "recovery:$dataSyncId" else dataSyncId.ifBlank { cookie }
-    val due =
-        delegatedSessionLock.withLock {
-            val last = lastDelegatedSessionAttempt
-            (last == null || last.first != attemptKey || last.second.elapsedNow() >= delegatedSessionRetryInterval).also { due ->
-                if (due) lastDelegatedSessionAttempt = attemptKey to TimeSource.Monotonic.markNow()
-            }
-        }
-    if (due) launchDelegatedSessionResolution(waitIfRunning = false)
+    delegatedSessionLock.withLock {
+        val last = lastDelegatedSessionAttempt
+        if (!onReconnect && last != null && last.first == attemptKey && last.second.elapsedNow() < delegatedSessionRetryInterval) return
+        lastDelegatedSessionAttempt = attemptKey to TimeSource.Monotonic.markNow()
+    }
+    launchDelegatedSessionResolution(waitIfRunning = false)
 }
 
 private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
@@ -156,13 +154,14 @@ private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
         } finally {
             if (holdsMutex) delegatedSessionMutex.unlock()
         }
-        // Retry likes requests cancelled when the account identity or brand page was installed.
-        if (installed) {
+        val resolved = !isDelegatedSessionLookupPending()
+        // Confirming a personal account can finish discovery without replacing the live session.
+        if (installed || (resolved && "likes" in YouTubeSyncState.failures.value)) {
             SongLikeState.refreshLikesFromRemoteAsync()
-        } else if (!isDelegatedSessionLookupPending()) {
+        } else if (resolved) {
             SongLikeState.syncPendingVotesAsync()
         }
-        if (!isDelegatedSessionLookupPending()) {
+        if (resolved) {
             // Cookie-only validation can read the personal profile before discovery selects a brand account.
             AuthManager().fetchAndSaveAccountInfo()
         }

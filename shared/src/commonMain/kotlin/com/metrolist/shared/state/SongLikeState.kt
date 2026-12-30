@@ -182,7 +182,7 @@ object SongLikeState {
                 .collect { connected ->
                     if (!connected || Settings.shared.credentialsPending || Settings.shared.innerTubeCookie.isBlank()) return@collect
                     when {
-                        isDelegatedSessionLookupPending() -> requestDelegatedSessionResolution()
+                        isDelegatedSessionLookupPending() -> requestDelegatedSessionResolution(onReconnect = true)
                         "likes" in YouTubeSyncState.failures.value -> refreshLikesFromRemoteAsync()
                         pendingVotes().isNotEmpty() -> syncPendingVotesAsync()
                     }

@@ -3,6 +3,7 @@ package com.metrolist.shared.viewmodels
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
+import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.ArtistFilter
@@ -408,10 +409,10 @@ class LibraryViewModel(
         }
         scope.launch {
             var initialSession = true
-            GlobalYouTube.innerTube.sessionFlow
-                .map { it.delegatedSessionId }
+            repository.sessionFlow
+                .map { it.delegatedSessionId to GlobalYouTube.innerTube.hasSapCookieAuth(it) }
                 .distinctUntilChanged()
-                .collect { pageId ->
+                .collect { (pageId, _) ->
                     refresh(force = !initialSession || pageId != null)
                     initialSession = false
                 }
@@ -530,6 +531,12 @@ class LibraryViewModel(
         force: Boolean,
         retryAttempt: Int,
     ) {
+        val requestSession = repository.sessionSnapshot()
+        // Expiry clears the live session but keeps the saved login. Resume when sessionFlow reports sign-in.
+        if (!GlobalYouTube.innerTube.hasSapCookieAuth(requestSession) && hasSupportedYouTubeAuthCookie(Settings.shared.innerTubeCookie)) {
+            _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
+            return
+        }
         val accountKey = currentLibraryAccountKey()
         val pageId = currentLibraryPageId()
         // A retry before the first complete sync is still on the same account.
@@ -598,7 +605,7 @@ class LibraryViewModel(
                 }
                 val podcasts = podcastsResult.getOrDefault(emptyList())
                 val episodes = episodesResult.getOrDefault(emptyList())
-                if (!isCurrentRefresh()) {
+                if (!isCurrentRefresh() || repository.sessionSnapshot() != requestSession) {
                     pendingRefresh = true
                     return@launch
                 }
@@ -749,7 +756,7 @@ class LibraryViewModel(
             } catch (e: CancellationException) {
                 if (generation == refreshGeneration) _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
                 currentCoroutineContext().ensureActive()
-                if (repository.sessionSnapshot() != bookmarkSnapshot.session) pendingRefresh = true
+                if (repository.sessionSnapshot() != requestSession) pendingRefresh = true
                 throw e
             } catch (e: Exception) {
                 if (isCurrentRefresh()) {
