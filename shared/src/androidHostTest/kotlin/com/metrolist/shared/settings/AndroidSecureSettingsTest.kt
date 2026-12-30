@@ -1,6 +1,7 @@
 package com.metrolist.shared.settings
 
 import android.content.Context
+import com.metrolist.shared.discord.storeDiscordTokens
 import com.russhwolf.settings.MapSettings
 import org.junit.Before
 import org.junit.Test
@@ -11,6 +12,7 @@ import org.robolectric.annotation.Config
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -53,6 +55,31 @@ class AndroidSecureSettingsTest {
         val reopened = AndroidSecureSettings(context, backing, keyAccess)
         assertEquals("Current account", reopened.getStringOrNull("accountName"))
         assertNull(reopened.getStringOrNull("accountEmail"))
+    }
+
+    @Test
+    fun discordRotationCanRetryAfterKeystoreRecovery() {
+        val context = RuntimeEnvironment.getApplication()
+        val backing = MapSettings()
+        val keys = TestKeyAccess(available = true)
+
+        fun reopen() = Settings(AndroidSecureSettings(context, backing, keys))
+
+        reopen().storeDiscordTokens("old-access", "old-refresh")
+        keys.available = false
+        val settings = reopen()
+        assertFailsWith<IllegalStateException> { settings.storeDiscordTokens("new-access", "new-refresh") }
+
+        keys.available = true
+        val previous = reopen()
+        assertEquals("old-access", previous.discordAccessToken)
+        assertEquals("old-refresh", previous.discordRefreshToken)
+        settings.storeDiscordTokens("new-access", "new-refresh")
+        val restored = reopen()
+        assertEquals("new-access", restored.discordAccessToken)
+        assertEquals("new-refresh", restored.discordRefreshToken)
+        assertFalse(backing.hasKey("discordAccessToken"))
+        assertFalse(backing.hasKey("discordRefreshToken"))
     }
 
     @Test

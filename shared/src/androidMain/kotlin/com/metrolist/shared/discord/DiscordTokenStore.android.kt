@@ -60,11 +60,10 @@ actual object DiscordTokenStore {
             }
         if (access != null) {
             val refresh = legacy.getString(REFRESH_TOKEN_KEY, null)?.let(decrypt).orEmpty()
-            settings.discordRefreshToken = refresh
+            settings.storeDiscordTokens(access, refresh)
             settings.discordExpiresAt = legacy.getLong(EXPIRES_AT_KEY, 0L)
             settings.discordDeviceVendorId = legacy.getString(DEVICE_VENDOR_ID_KEY, null).orEmpty()
             settings.discordClientUuid = legacy.getString(CLIENT_UUID_KEY, null).orEmpty()
-            settings.discordAccessToken = access
             settings.flush()
         }
         check(legacy.edit().clear().commit()) { "Could not remove migrated Discord credentials" }
@@ -76,9 +75,8 @@ actual object DiscordTokenStore {
         expiresInSec: Long,
     ) {
         val settings = Settings.shared
-        settings.discordRefreshToken = refreshToken
+        settings.storeDiscordTokens(accessToken, refreshToken)
         settings.discordExpiresAt = if (expiresInSec > 0) System.currentTimeMillis() / 1000L + expiresInSec else 0L
-        settings.discordAccessToken = accessToken
     }
 
     actual fun retrieve(): String? = Settings.shared.discordAccessToken.takeIf(String::isNotEmpty)

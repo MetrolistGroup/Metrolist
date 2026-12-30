@@ -179,7 +179,6 @@ object DiscordRpcManager {
         this.httpClient = httpClient
         this.gateway =
             DiscordGateway(
-                { "Bearer ${accessToken ?: ""}" },
                 scope,
                 httpClient,
                 connectionAllowed = ::connectionAllowed,
@@ -325,6 +324,7 @@ object DiscordRpcManager {
     private suspend fun performConnection(
         token: String,
         generation: Long,
+        retry: GatewayEvent.Reconnect?,
     ) {
         fun current() =
             accountGeneration.isCurrent(generation) && accessToken == token &&
@@ -333,15 +333,21 @@ object DiscordRpcManager {
         val expected =
             synchronized(accountLock) {
                 if (!current() || gateway !== activeGateway) return
+                if (retry != null && !activeGateway.isCurrent(retry.generation)) return
                 _connectionStatus.value = Status.Authorizing
                 PlaybackEventLog.info(PlaybackEventKind.SYNC, "Discord gateway connecting.")
                 presenceSender?.setReady(false)
                 ready = false
-                activeGateway.prepareIdentify()
+                if (retry?.resume != null) retry.generation else activeGateway.prepareIdentify()
             }
         try {
             val connected = activeGateway.connect(expected) ?: return
-            if (current()) activeGateway.identify("Bearer $token", connected)
+            if (!current()) return
+            if (retry?.resume != null) {
+                activeGateway.resume(connected, retry.resume, "Bearer $token")
+            } else {
+                activeGateway.identify("Bearer $token", connected)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -711,7 +717,10 @@ object DiscordRpcManager {
 
     private fun currentRefreshToken(): String? = unsavedRotation?.result?.refreshToken ?: DiscordTokenStore.getRefreshToken()
 
-    private fun reconnect(freshLogin: Boolean = false): Job? {
+    private fun reconnect(
+        freshLogin: Boolean = false,
+        retry: GatewayEvent.Reconnect? = null,
+    ): Job? {
         if (!connectionAllowed()) return null
         val generation = accountGeneration.current()
         return scope.launch {
@@ -720,6 +729,7 @@ object DiscordRpcManager {
                 val refreshToken =
                     synchronized(accountLock) {
                         if (!connectionAllowed() || !accountGeneration.isCurrent(generation) || ready) return@withLock
+                        if (retry != null && gateway?.isCurrent(retry.generation) != true) return@withLock
                         if (refreshRetryGeneration != generation) {
                             // Local backoff belongs to the account. Discord's Retry-After covers the route.
                             refreshRetryGeneration = generation
@@ -762,7 +772,8 @@ object DiscordRpcManager {
                 }
                 currentCoroutineContext().ensureActive()
                 refreshBackoff.reset()
-                performConnection(accessToken ?: return@withLock, generation)
+                // A new access token requires a fresh session even when the previous socket could resume.
+                performConnection(accessToken ?: return@withLock, generation, retry.takeIf { refreshToken == null })
             }
         }
     }
@@ -906,7 +917,10 @@ object DiscordRpcManager {
         if (!current()) return
         if (event is GatewayEvent.Ready && connectionAllowed()) {
             val clear = DiscordPresence.buildPresenceUpdate(PresenceStatus.Online, activities = emptyList())
-            val sent = activeGateway.sendPresenceAndAwait(clear, source = null, expectedGeneration = event.generation)
+            val sent =
+                withTimeoutOrNull(5.seconds) {
+                    activeGateway.sendPresenceAndAwait(clear, source = null, expectedGeneration = event.generation)
+                } == true
             if (!sent) PlaybackEventLog.warn(PlaybackEventKind.SYNC, "Discord initial presence clear failed.")
         }
         synchronized(accountLock) {
@@ -952,6 +966,10 @@ object DiscordRpcManager {
                     pendingPresence = null
                     lastActivity = null
                     setError(if (event.activity != null) "discord_error_activity_rejected" else "discord_error_gateway_configuration")
+                }
+
+                is GatewayEvent.Reconnect -> {
+                    reconnect(retry = event)
                 }
 
                 is GatewayEvent.RefreshToken -> {

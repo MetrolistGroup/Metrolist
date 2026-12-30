@@ -34,15 +34,3 @@ actual object DiscordTokenStore {
         Logger.d(TAG, "tokenStore: cleared")
     }
 }
-
-internal fun Settings.storeDiscordTokens(
-    accessToken: String,
-    refreshToken: String,
-) {
-    applyStringBatch(
-        mapOf(
-            Settings::discordAccessToken.name to accessToken,
-            Settings::discordRefreshToken.name to refreshToken,
-        ),
-    )
-}
