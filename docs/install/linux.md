@@ -71,9 +71,11 @@ Inside the sandbox, the download folder can only be Downloads or Music. Update w
 
 ## Update and uninstall
 
-Directly launched AppImages in a writable directory can update in place from Settings > Updates and relaunch after Metrolist exits. The updater uses the running AppImage as a zsync seed when the release publishes its `.zsync` control file, falls back to a full AppImage download if delta assembly fails, verifies the release asset's SHA-256 digest, and replaces the file atomically while preserving its permissions. It needs write access to both the AppImage and its directory; otherwise the update action opens the release page. Errors leave the running AppImage untouched.
+Open **Settings > Updates** and choose **Install** to update a downloaded AppImage. Metrolist needs write access to the file and its directory. Otherwise, it opens the release in your browser. For package manager installs, use the package manager even if Metrolist offers **Install**. Replacing the file directly leaves the package manager's version record out of date.
 
-Release and nightly AppImages also carry update information, so [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and AppImageLauncher can update them in place. Stable AppImages follow stable releases; the nightly follows nightly builds. Update package-manager installs through their package manager. To update by hand, back up, quit, then replace the AppImage with a verified download of the same architecture. Deleting an AppImage leaves profile data and music outside it. Sign out first to remove saved sessions, and preserve backups before clearing data.
+Metrolist reuses matching blocks of the current AppImage when possible and downloads the full file if needed. It checks the SHA-256 digest before replacing the file and keeps its permissions. A failed download or verification leaves the current file intact. If Metrolist closes but does not reopen, start the updated AppImage yourself.
+
+Release and nightly AppImages also carry update information, so [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and AppImageLauncher can update them in place. Stable AppImages follow stable releases; the nightly follows nightly builds. To update by hand, back up, quit, then replace the AppImage with a verified download of the same architecture. Deleting an AppImage leaves profile data and music outside it. Sign out first to remove saved sessions, and preserve backups before clearing data.
 
 ## Common problems
 

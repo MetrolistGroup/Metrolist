@@ -91,10 +91,12 @@ class AppRunTest(unittest.TestCase):
         (self.app / 'com.metrolist.desktop.desktop').rename(self.app / nightly.name)
         self.launch()
         self.assertTrue(legacy.exists())
-        self.assertTrue(stable.exists())
+        self.assertFalse(stable.exists())
+        stable.write_text(other)
         legacy.write_text(nightly.read_text())
         self.launch()
         self.assertFalse(legacy.exists())
+        self.assertEqual(other, stable.read_text())
 
     def test_extracted_packages_do_not_install_an_appimage_entry(self):
         del self.env['APPIMAGE']

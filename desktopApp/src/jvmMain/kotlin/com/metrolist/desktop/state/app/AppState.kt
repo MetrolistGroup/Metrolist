@@ -85,9 +85,7 @@ object AppState {
         val update = DesktopUpdateManager.availableUpdate(releases)
         if (UiState.availableUpdate?.updateKey != update?.updateKey) UiState.updateDownloadError = null
         UiState.availableUpdate = update
-        val installOption = DesktopUpdateManager.installOption(update)
-        UiState.canInstallUpdate = installOption.canInstall
-        UiState.updateInstallsAppImage = installOption.canInstall && installOption.installsAppImage
+        UiState.canInstallUpdate = UiState.availableUpdate?.let { DesktopUpdateManager.canInstall(it) } == true
     }
 
     fun setFollowNightlyUpdates(enabled: Boolean) {
@@ -96,7 +94,6 @@ object AppState {
             // The next check may fail or already be running; the old offer is no longer eligible.
             UiState.availableUpdate = null
             UiState.canInstallUpdate = false
-            UiState.updateInstallsAppImage = false
             UiState.updateDownloadError = null
         }
         checkForUpdates()
@@ -202,7 +199,6 @@ object AppState {
         if (UiState.isDownloadingUpdate || UiState.isCheckingForUpdates || UiState.updateManagerStarted) return
         UiState.isDownloadingUpdate = true
         UiState.updateDownloadError = null
-        val appImage = UiState.updateInstallsAppImage
         updateDownloadJob =
             scope.launch {
                 try {
@@ -217,14 +213,13 @@ object AppState {
                             onSuccess = {},
                             onFailure = {
                                 AppLogger.warning("Updates", "Update installation failed", it)
-                                UiState.updateDownloadError =
-                                    getString(
-                                        if (appImage) {
-                                            Res.string.could_not_update_appimage
-                                        } else {
-                                            Res.string.could_not_download_update_manager
-                                        },
-                                    )
+                                val message =
+                                    if (OsUtil.isLinux) {
+                                        Res.string.could_not_update_appimage
+                                    } else {
+                                        Res.string.could_not_download_update_manager
+                                    }
+                                UiState.updateDownloadError = getString(message)
                             },
                         )
                 } finally {

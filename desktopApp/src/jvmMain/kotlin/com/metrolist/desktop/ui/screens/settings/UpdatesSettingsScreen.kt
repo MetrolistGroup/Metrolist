@@ -73,6 +73,7 @@ import com.metrolist.shared.ui.update.UpdateInfo
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.update.followsNightlyUpdates
+import com.metrolist.shared.utils.OsUtil
 import org.jetbrains.compose.resources.stringResource
 import java.text.DateFormat
 import java.util.Date
@@ -132,29 +133,12 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                                     Text(
                                         stringResource(
                                             when {
-                                                UiState.updateManagerStarted -> {
-                                                    Res.string.updates_installing_title
-                                                }
-
-                                                UiState.isDownloadingUpdate -> {
-                                                    if (UiState.updateInstallsAppImage) {
-                                                        Res.string.updates_downloading_title
-                                                    } else {
-                                                        Res.string.update_downloading_manager
-                                                    }
-                                                }
-
-                                                UiState.updateDownloadError != null -> {
-                                                    Res.string.updates_retry
-                                                }
-
-                                                UiState.canInstallUpdate -> {
-                                                    Res.string.updates_install
-                                                }
-
-                                                else -> {
-                                                    Res.string.action_download
-                                                }
+                                                UiState.updateManagerStarted -> Res.string.updates_installing_title
+                                                UiState.isDownloadingUpdate && OsUtil.isWindows -> Res.string.update_downloading_manager
+                                                UiState.isDownloadingUpdate -> Res.string.updates_downloading_title
+                                                UiState.updateDownloadError != null -> Res.string.updates_retry
+                                                UiState.canInstallUpdate -> Res.string.updates_install
+                                                else -> Res.string.action_download
                                             },
                                         ),
                                     )

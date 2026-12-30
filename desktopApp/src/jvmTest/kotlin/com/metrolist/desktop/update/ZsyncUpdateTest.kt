@@ -24,12 +24,9 @@ class ZsyncUpdateTest {
         val target = fixture("target.bin")
         val control = parseZsyncControlFile(fixture("target.bin.zsync"))
 
-        assertEquals("0.6.6", control.version)
-        assertEquals("target.bin", control.filename)
         assertEquals(2048, control.blocksize)
         assertEquals(target.size.toLong(), control.length)
         assertEquals(ZsyncHashLengths(seqMatches = 1, rsumBytes = 2, checksumBytes = 5), control.hashLengths)
-        assertEquals(listOf("target.bin"), control.urls)
         assertEquals("becb048499075b4d7f31951763e8fd5d5a3341b3", control.sha1)
         assertEquals(6, control.blocks.size)
         assertEquals("31d6cfe0d16ae931b73c59d7e0c089c0", md4(ByteArray(0)).toHex())
@@ -82,7 +79,6 @@ class ZsyncUpdateTest {
         runBlocking {
             val target = fixture("target.bin")
             val control = parseZsyncControlFile(fixture("target-seq2.zsync"))
-            assertEquals("0.6.2", control.version)
             assertEquals(ZsyncHashLengths(seqMatches = 2, rsumBytes = 2, checksumBytes = 5), control.hashLengths)
             val directory = Files.createTempDirectory("metrolist-zsync-seq2-test-")
             val source = directory.resolve("old.AppImage")

@@ -26,7 +26,8 @@ private const val MAX_CONTROL_HEADER_BYTES = 1 shl 20
 private const val MAX_BLOCKSIZE = 1 shl 20
 private const val MAX_BLOCKS = 1_000_000
 private const val SCAN_CHUNK_SIZE = 4 * 1024 * 1024
-private const val RANGE_GAP_THRESHOLD = 16L * 1024
+private const val MIN_RANGE_GAP = 16L * 1024
+private const val MAX_RANGE_REQUESTS = 32
 
 internal data class ZsyncHashLengths(
     val seqMatches: Int,
@@ -41,25 +42,17 @@ internal class ZsyncBlockChecksum(
 )
 
 internal class ZsyncControlFile(
-    val version: String,
-    val filename: String?,
-    val mtime: String?,
     val blocksize: Int,
     val length: Long,
     val hashLengths: ZsyncHashLengths,
-    val urls: List<String>,
-    val sha1: String?,
+    val sha1: String,
     val blocks: List<ZsyncBlockChecksum>,
 )
 
 internal fun parseZsyncControlFile(bytes: ByteArray): ZsyncControlFile {
-    var version = ""
-    var filename: String? = null
-    var mtime: String? = null
     var blocksize: Int? = null
     var length: Long? = null
     var hashLengths = ZsyncHashLengths(seqMatches = 1, rsumBytes = 4, checksumBytes = 16)
-    val urls = mutableListOf<String>()
     var sha1: String? = null
     var offset = 0
 
@@ -77,18 +70,6 @@ internal fun parseZsyncControlFile(bytes: ByteArray): ZsyncControlFile {
         val key = line.substring(0, colon)
         val value = line.substring(colon + 1).trimStart(' ')
         when (key) {
-            "zsync" -> {
-                version = value
-            }
-
-            "Filename" -> {
-                filename = value
-            }
-
-            "MTime" -> {
-                mtime = value
-            }
-
             "Blocksize" -> {
                 val parsed = value.toIntOrNull() ?: throw IllegalArgumentException("Invalid zsync block size")
                 require(parsed > 0 && parsed <= MAX_BLOCKSIZE && (parsed and (parsed - 1)) == 0) {
@@ -103,17 +84,13 @@ internal fun parseZsyncControlFile(bytes: ByteArray): ZsyncControlFile {
                 length = parsed
             }
 
-            "URL" -> {
-                urls.add(value)
-            }
-
             "Hash-Lengths" -> {
                 val parts = value.split(',')
                 require(parts.size == 3) { "Invalid zsync hash lengths" }
                 val seqMatches = parts[0].toIntOrNull() ?: throw IllegalArgumentException("Invalid zsync hash lengths")
                 val rsumBytes = parts[1].toIntOrNull() ?: throw IllegalArgumentException("Invalid zsync hash lengths")
                 val checksumBytes = parts[2].toIntOrNull() ?: throw IllegalArgumentException("Invalid zsync hash lengths")
-                require(seqMatches in 1..2 && rsumBytes in 1..4 && checksumBytes in 3..16) {
+                require(seqMatches in 1..2 && rsumBytes in 2..4 && checksumBytes in 3..16) {
                     "Invalid zsync hash lengths"
                 }
                 hashLengths = ZsyncHashLengths(seqMatches, rsumBytes, checksumBytes)
@@ -130,12 +107,13 @@ internal fun parseZsyncControlFile(bytes: ByteArray): ZsyncControlFile {
 
     val blockSize = checkNotNull(blocksize) { "Zsync control file has no block size" }
     val fileLength = checkNotNull(length) { "Zsync control file has no length" }
+    val fileSha1 = checkNotNull(sha1) { "Zsync control file has no SHA-1 digest" }
     val blockCountLong = (fileLength - 1) / blockSize + 1
     require(blockCountLong in 1..MAX_BLOCKS.toLong()) { "Zsync control file has too many blocks" }
     val blockCount = blockCountLong.toInt()
     val entrySize = hashLengths.rsumBytes + hashLengths.checksumBytes
     val requiredBytes = offset.toLong() + blockCount.toLong() * entrySize
-    require(requiredBytes <= bytes.size.toLong()) { "Zsync block checksums are incomplete" }
+    require(requiredBytes == bytes.size.toLong()) { "Zsync block checksums have the wrong size" }
 
     val blocks = ArrayList<ZsyncBlockChecksum>(blockCount)
     for (index in 0 until blockCount) {
@@ -143,7 +121,6 @@ internal fun parseZsyncControlFile(bytes: ByteArray): ZsyncControlFile {
         val rsumBytes = hashLengths.rsumBytes
         val (rsumA, rsumB) =
             when (rsumBytes) {
-                1 -> 0 to (bytes[start].toInt() and 0xFF)
                 2 -> 0 to bytes.be16(start)
                 3 -> (bytes[start].toInt() and 0xFF) to bytes.be16(start + 1)
                 else -> bytes.be16(start) to bytes.be16(start + 2)
@@ -158,7 +135,7 @@ internal fun parseZsyncControlFile(bytes: ByteArray): ZsyncControlFile {
         )
     }
 
-    return ZsyncControlFile(version, filename, mtime, blockSize, fileLength, hashLengths, urls, sha1, blocks)
+    return ZsyncControlFile(blockSize, fileLength, hashLengths, fileSha1, blocks)
 }
 
 internal suspend fun assembleZsync(
@@ -179,11 +156,9 @@ internal suspend fun assembleZsync(
         assembly.downloadMissing(onCall) { report() }
         check(assembly.isComplete) { "The AppImage is missing zsync blocks" }
         file.setLength(control.length)
-        file.fd.sync()
     }
     currentCoroutineContext().ensureActive()
-    val expectedSha1 = checkNotNull(control.sha1) { "Zsync control file has no SHA-1 digest" }
-    check(sha1Hex(destination) == expectedSha1) { "AppImage SHA-1 verification failed" }
+    check(sha1Hex(destination) == control.sha1) { "AppImage SHA-1 verification failed" }
 }
 
 private suspend fun sha1Hex(path: Path): String {
@@ -211,7 +186,7 @@ private class ZsyncAssembly(
     private val checksumBytes = control.hashLengths.checksumBytes
     private val rsumAMask =
         when (control.hashLengths.rsumBytes) {
-            1, 2 -> 0
+            2 -> 0
             3 -> 0xFF
             else -> 0xFFFF
         }
@@ -223,26 +198,14 @@ private class ZsyncAssembly(
             while (size < targets.size * 2) size = size shl 1
             size - 1
         }
-    private val hashTable = IntArray(tableMask + 1) { -1 }
+    private val buckets = IntArray(tableMask + 1) { -1 }
     private val nextBlock = IntArray(targets.size) { -1 }
-    private val bitHash = LongArray(BIT_HASH_WORDS)
 
     init {
         targets.forEachIndexed { blockId, block ->
-            val a = block.rsumA and rsumAMask
-            val b = block.rsumB
-            val hash = rsumHash(a, b)
-            val bit = hash and BIT_HASH_MASK
-            bitHash[bit ushr 6] = bitHash[bit ushr 6] or (1L shl (bit and 63))
-            var slot = hash and tableMask
-            while (hashTable[slot] != -1) {
-                val head = hashTable[slot]
-                val target = targets[head]
-                if ((target.rsumA and rsumAMask) == a && target.rsumB == b) break
-                slot = (slot + 1) and tableMask
-            }
-            nextBlock[blockId] = hashTable[slot]
-            hashTable[slot] = blockId
+            val bucket = rsumHash(block.rsumA, block.rsumB) and tableMask
+            nextBlock[blockId] = buckets[bucket]
+            buckets[bucket] = blockId
         }
     }
 
@@ -280,80 +243,93 @@ private class ZsyncAssembly(
         data: ByteArray,
         ownedLength: Int,
     ) {
-        var r0 = calcRsum(data, 0, blocksize)
-        var r1 = if (seqMatches > 1) calcRsum(data, blocksize, blocksize) else ZERO_RSUM
+        val hasNext = seqMatches > 1
+        // Plain ints, because this loop runs once per byte of the installed AppImage.
+        var a0 = 0
+        var b0 = 0
+        var a1 = 0
+        var b1 = 0
         var cursor = 0
+        var restart = true
         while (cursor < ownedLength) {
-            val matched = matchAt(data, cursor, r0, r1)
+            if (restart) {
+                val current = calcRsum(data, cursor, blocksize)
+                a0 = current.a
+                b0 = current.b
+                if (hasNext) {
+                    val next = calcRsum(data, cursor + blocksize, blocksize)
+                    a1 = next.a
+                    b1 = next.b
+                }
+                restart = false
+            }
+            val matched = matchAt(data, cursor, a0, b0, a1, b1)
             if (matched > 0) {
                 cursor += blocksize * matched
-                if (cursor < ownedLength) {
-                    r0 = calcRsum(data, cursor, blocksize)
-                    r1 = if (seqMatches > 1) calcRsum(data, cursor + blocksize, blocksize) else ZERO_RSUM
-                }
+                restart = true
                 continue
             }
             val outgoing = data[cursor].toInt() and 0xFF
             val incoming = data[cursor + blocksize].toInt() and 0xFF
-            r0 =
-                Rsum(
-                    (r0.a + incoming - outgoing) and 0xFFFF,
-                    (r0.b + ((r0.a + incoming - outgoing) and 0xFFFF) - shiftedOut(outgoing)) and 0xFFFF,
-                )
-            if (seqMatches > 1) {
+            a0 = (a0 + incoming - outgoing) and 0xFFFF
+            b0 = (b0 + a0 - (outgoing shl blockshift)) and 0xFFFF
+            if (hasNext) {
                 val incomingNext = data[cursor + blocksize * 2].toInt() and 0xFF
-                r1 =
-                    Rsum(
-                        (r1.a + incomingNext - incoming) and 0xFFFF,
-                        (r1.b + ((r1.a + incomingNext - incoming) and 0xFFFF) - shiftedOut(incoming)) and 0xFFFF,
-                    )
+                a1 = (a1 + incomingNext - incoming) and 0xFFFF
+                b1 = (b1 + a1 - (incoming shl blockshift)) and 0xFFFF
             }
             cursor++
         }
     }
 
+    /** Fills every missing block that matches the data at [cursor] and returns how many source blocks were used. */
     private fun matchAt(
         data: ByteArray,
         cursor: Int,
-        r0: Rsum,
-        r1: Rsum,
+        a0: Int,
+        b0: Int,
+        a1: Int,
+        b1: Int,
     ): Int {
-        val a = r0.a and rsumAMask
-        val b = r0.b
-        val hash = rsumHash(a, b)
-        val bit = hash and BIT_HASH_MASK
-        if ((bitHash[bit ushr 6] and (1L shl (bit and 63))) == 0L) return 0
-        var slot = hash and tableMask
-        while (true) {
-            val head = hashTable[slot]
-            if (head == -1) return 0
-            val headTarget = targets[head]
-            if ((headTarget.rsumA and rsumAMask) == a && headTarget.rsumB == b) {
-                var blockId = head
-                while (blockId >= 0) {
-                    if (!known[blockId]) {
-                        if (seqMatches > 1 && blockId + 1 < totalBlocks) {
-                            val nextTarget = targets[blockId + 1]
-                            if ((nextTarget.rsumA and rsumAMask) == (r1.a and rsumAMask) &&
-                                nextTarget.rsumB == r1.b &&
-                                matches(blockId, md4(data, cursor, blocksize)) &&
-                                matches(blockId + 1, md4(data, cursor + blocksize, blocksize))
-                            ) {
-                                writeBlock(blockId, data, cursor)
-                                writeBlock(blockId + 1, data, cursor + blocksize)
-                                return 2
-                            }
-                        } else if (matches(blockId, md4(data, cursor, blocksize))) {
-                            writeBlock(blockId, data, cursor)
-                            return 1
-                        }
-                    }
-                    blockId = nextBlock[blockId]
-                }
-                return 0
+        val bucket = rsumHash(a0 and rsumAMask, b0) and tableMask
+        var digest: ByteArray? = null
+        var nextDigest: ByteArray? = null
+        var matched = 0
+        var previous = -1
+        var blockId = buckets[bucket]
+        while (blockId != -1) {
+            val candidate = blockId
+            blockId = nextBlock[candidate]
+            if (known[candidate]) {
+                // Unlink filled blocks so repeated source data does not walk them again at every byte.
+                if (previous == -1) buckets[bucket] = blockId else nextBlock[previous] = blockId
+                continue
             }
-            slot = (slot + 1) and tableMask
+            previous = candidate
+            if (!hasRsum(candidate, a0, b0)) continue
+            // The final block has no successor to confirm it.
+            val checksNext = seqMatches > 1 && candidate + 1 < totalBlocks
+            if (checksNext && !hasRsum(candidate + 1, a1, b1)) continue
+            val currentDigest = digest ?: md4(data, cursor, blocksize).also { digest = it }
+            if (!matches(candidate, currentDigest)) continue
+            if (checksNext) {
+                val followingDigest = nextDigest ?: md4(data, cursor + blocksize, blocksize).also { nextDigest = it }
+                if (!matches(candidate + 1, followingDigest)) continue
+                writeBlock(candidate + 1, data, cursor + blocksize)
+            }
+            writeBlock(candidate, data, cursor)
+            matched = maxOf(matched, if (checksNext) 2 else 1)
         }
+        return matched
+    }
+
+    private fun hasRsum(
+        blockId: Int,
+        a: Int,
+        b: Int,
+    ): Boolean {
+        val target = targets[blockId]
+        return target.rsumA == (a and rsumAMask) && target.rsumB == b
     }
 
     private fun matches(
@@ -432,11 +408,10 @@ private class ZsyncAssembly(
                         ) { "Update range response did not match the request" }
                     }
                     val body = checkNotNull(response.body) { "Update download had no body" }
-                    val expectedLength = rangeEnd - rangeStart + 1
+                    var remaining = rangeEnd - rangeStart + 1
                     val contentLength = body.contentLength()
-                    check(contentLength < 0 || contentLength == expectedLength) { "Update download size mismatch" }
+                    check(contentLength < 0 || contentLength == remaining) { "Update download size mismatch" }
                     body.byteStream().use { input ->
-                        var remaining = rangeEnd - rangeStart + 1
                         var blockId = (rangeStart / blocksize).toInt()
                         while (remaining > 0) {
                             currentCoroutineContext().ensureActive()
@@ -471,7 +446,17 @@ private class ZsyncAssembly(
         }
     }
 
+    /** Merges across ever larger gaps of known data until the download fits in [MAX_RANGE_REQUESTS]. */
     private fun missingByteRanges(): List<Pair<Long, Long>> {
+        var maxGap = MIN_RANGE_GAP
+        while (true) {
+            val ranges = missingByteRanges(maxGap)
+            if (ranges.size <= MAX_RANGE_REQUESTS) return ranges
+            maxGap *= 2
+        }
+    }
+
+    private fun missingByteRanges(maxGap: Long): List<Pair<Long, Long>> {
         val ranges = mutableListOf<Pair<Long, Long>>()
         var blockId = 0
         while (blockId < totalBlocks) {
@@ -485,7 +470,7 @@ private class ZsyncAssembly(
             val end = minOf(blockId.toLong() * blocksize - 1, control.length - 1)
             if (ranges.isNotEmpty()) {
                 val previous = ranges.last()
-                if (start - previous.second - 1 <= RANGE_GAP_THRESHOLD) {
+                if (start - previous.second - 1 <= maxGap) {
                     ranges[ranges.lastIndex] = previous.first to end
                     continue
                 }
@@ -495,20 +480,13 @@ private class ZsyncAssembly(
         return ranges
     }
 
-    private fun shiftedOut(byte: Int): Int = if (blockshift >= 16) 0 else (byte shl blockshift) and 0xFFFF
-
     private data class Rsum(
         val a: Int,
         val b: Int,
     )
 
     private companion object {
-        val ZERO_RSUM = Rsum(0, 0)
         val CONTENT_RANGE = Regex("""bytes (\d+)-(\d+)/(\d+|\*)""")
-
-        const val BIT_HASH_BITS = 18
-        const val BIT_HASH_MASK = (1 shl BIT_HASH_BITS) - 1
-        const val BIT_HASH_WORDS = (1 shl BIT_HASH_BITS) ushr 6
 
         fun rsumHash(
             a: Int,

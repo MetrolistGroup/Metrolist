@@ -5,9 +5,7 @@
 
 package com.metrolist.desktop.update
 
-import com.metrolist.desktop.utils.delayedLinuxRelaunchCommand
-import com.metrolist.desktop.utils.desktopRestartCommand
-import com.metrolist.desktop.utils.prepareDesktopRelaunch
+import com.metrolist.desktop.utils.startDesktopRestartHelper
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.update_not_published_stable
@@ -43,7 +41,7 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
-import java.nio.file.attribute.PosixFilePermissions
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 
 object DesktopUpdateManager {
@@ -68,16 +66,10 @@ object DesktopUpdateManager {
         val inApp: Boolean,
     )
 
-    data class UpdateInstallOption(
-        val canInstall: Boolean,
-        val installsAppImage: Boolean,
-    )
-
     suspend fun checkForRecovery(): Result<RecoveryRelease?> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val releasesJson = getReleaseJson(RELEASES_URL)
-                val target = installation()
                 // A crash offers the nightly even on the stable channel, since it may already carry the fix.
                 (findUpdate(releasesJson, BuildConfig.APP_VERSION) ?: newNightly(parseReleases(releasesJson), confirm = false))
                     ?.let {
@@ -86,7 +78,7 @@ object DesktopUpdateManager {
                             it.installAsset?.digest,
                             it.version,
                             it.url,
-                            target != null && it.canInstall(target),
+                            it.canInstall(installation()),
                         )
                     }
             }
@@ -151,19 +143,6 @@ object DesktopUpdateManager {
 
     suspend fun canInstall(release: GitHubDesktopRelease): Boolean = withContext(Dispatchers.IO) { release.canInstall(installation()) }
 
-    suspend fun installOption(release: GitHubDesktopRelease?): UpdateInstallOption =
-        withContext(Dispatchers.IO) {
-            val target = installation()
-            if (release == null) {
-                UpdateInstallOption(canInstall = false, installsAppImage = false)
-            } else {
-                UpdateInstallOption(
-                    canInstall = release.canInstall(target),
-                    installsAppImage = target is DesktopInstallation.AppImage,
-                )
-            }
-        }
-
     fun cancelDownload() {
         activeDownload?.cancel()
     }
@@ -182,14 +161,19 @@ object DesktopUpdateManager {
             try {
                 runCatching {
                     val installation = checkNotNull(installation()) { "Metrolist installation was not found" }
-                    val release = getRelease("$API_BASE/releases/tags/$tag")
+                    val release =
+                        json.decodeFromString<GitHubDesktopRelease>(getReleaseJson("$API_BASE/releases/tags/$tag", installing = true))
                     val errorMsg = getString(Res.string.update_not_published_stable)
                     check(release.tagName == tag && release.canInstall(installation)) { errorMsg }
+                    val asset = checkNotNull(release.installAsset) { "Release $tag has no update for this platform" }
+                    check(assetDigest != null || !release.isNightly) { "The offered nightly has no digest" }
+                    check(assetDigest == null || asset.digest == assetDigest) { "Release $tag changed after it was offered" }
+                    check(asset.state == "uploaded") { "The update is not ready" }
+                    val expectedDigest = parseGitHubSHA256(asset.digest)
                     when (installation) {
-                        is DesktopInstallation.Windows -> installWindowsUpdate(release, installation, assetDigest, onLaunched)
-                        is DesktopInstallation.AppImage -> installAppImageUpdate(release, installation, assetDigest, onLaunched)
+                        is DesktopInstallation.Windows -> installWindowsUpdate(installation.root, asset, expectedDigest, onLaunched)
+                        is DesktopInstallation.AppImage -> installAppImageUpdate(installation, release, asset, expectedDigest, onLaunched)
                     }
-                    Unit
                 }.onFailure { if (it is CancellationException) throw it }
             } finally {
                 activeDownload = null
@@ -197,19 +181,13 @@ object DesktopUpdateManager {
         }
 
     private suspend fun installWindowsUpdate(
-        release: GitHubDesktopRelease,
-        installation: DesktopInstallation.Windows,
-        assetDigest: String?,
+        root: Path,
+        asset: GitHubDesktopAsset,
+        expectedDigest: ByteArray,
         onLaunched: suspend () -> Unit,
     ) {
-        val asset = checkNotNull(release.installer) { "Release ${release.tagName} does not contain an installer" }
-        check(assetDigest != null || !release.isNightly) { "The offered nightly installer has no digest" }
-        check(assetDigest == null || asset.digest == assetDigest) { "Release ${release.tagName} changed after it was offered" }
-        check(asset.state == "uploaded") { "The update manager is not ready" }
         check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
-        val expectedDigest = parseGitHubSHA256(asset.digest)
-
-        val managerDirectory = installation.root.resolve("manager")
+        val managerDirectory = root.resolve("manager")
         Files.createDirectories(managerDirectory)
         val partial = managerDirectory.resolve("MetrolistManager.new.exe")
         val destination = managerDirectory.resolve("MetrolistManager.exe")
@@ -239,44 +217,44 @@ object DesktopUpdateManager {
     }
 
     private suspend fun installAppImageUpdate(
-        release: GitHubDesktopRelease,
         installation: DesktopInstallation.AppImage,
-        assetDigest: String?,
+        release: GitHubDesktopRelease,
+        asset: GitHubDesktopAsset,
+        expectedDigest: ByteArray,
         onLaunched: suspend () -> Unit,
     ) {
-        val asset = checkNotNull(release.appImage) { "Release ${release.tagName} does not contain an AppImage" }
-        check(assetDigest != null || !release.isNightly) { "The offered nightly AppImage has no digest" }
-        check(assetDigest == null || asset.digest == assetDigest) { "Release ${release.tagName} changed after it was offered" }
-        check(asset.state == "uploaded") { "The AppImage update is not ready" }
         check(asset.size in 1..MAX_APPIMAGE_BYTES) { "The AppImage has an invalid size" }
-        val expectedDigest = parseGitHubSHA256(asset.digest)
         val target = installation.path
-        val parent = checkNotNull(target.parent) { "The AppImage has no parent directory" }
-        val partial = Files.createTempFile(parent, ".${target.fileName}.", ".download")
+        val parent = checkNotNull(target.parent)
+        val partial = Files.createTempFile(parent, ".metrolist-", ".download")
         try {
+            // Closing the crash window exits the process without unwinding this coroutine.
+            partial.toFile().deleteOnExit()
             if (!tryAssembleZsync(release, asset, target, partial, expectedDigest)) {
                 downloadVerified(asset, partial, expectedDigest)
             }
             currentCoroutineContext().ensureActive()
-            check(Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) && Files.isWritable(target)) {
-                "The AppImage is no longer writable"
-            }
-            applyAppImagePermissions(partial, target)
-            syncFile(partial)
+            Files.setPosixFilePermissions(partial, Files.getPosixFilePermissions(target, LinkOption.NOFOLLOW_LINKS))
+            check(Files.isExecutable(partial)) { "The updated AppImage cannot be executed" }
+            FileChannel.open(partial, StandardOpenOption.WRITE).use { it.force(true) }
+            val command =
+                buildList {
+                    add(target.toString())
+                    // The AppImage runtime consumes this flag before launching Metrolist.
+                    if (installation.extracted) add("--appimage-extract-and-run")
+                }
             currentCoroutineContext().ensureActive()
-            Files.move(
-                partial,
-                target,
-                StandardCopyOption.ATOMIC_MOVE,
-                StandardCopyOption.REPLACE_EXISTING,
-            )
-            syncDirectory(parent)
-            currentCoroutineContext().ensureActive()
+            // Start the waiting helper before replacement so a launch failure leaves the old image intact.
             withContext(NonCancellable) {
-                ProcessBuilder(delayedLinuxRelaunchCommand(desktopRestartCommand()))
-                    .prepareDesktopRelaunch()
-                    .inheritIO()
-                    .start()
+                val helper = startDesktopRestartHelper(command)
+                try {
+                    check(appImageInstallation() == installation) { "The AppImage changed during the update" }
+                    Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                } catch (error: Exception) {
+                    helper.destroyForcibly()
+                    throw error
+                }
+                syncDirectory(parent)
                 onLaunched()
             }
         } finally {
@@ -296,7 +274,9 @@ object DesktopUpdateManager {
                 ?: return false
         if (zsyncAsset.size !in 1..MAX_ZSYNC_CONTROL_BYTES) return false
         return try {
-            val control = parseZsyncControlFile(downloadControl(zsyncAsset))
+            val output = ByteArrayOutputStream(zsyncAsset.size.toInt())
+            downloadTo(zsyncAsset, output, parseGitHubSHA256(zsyncAsset.digest)) {}
+            val control = parseZsyncControlFile(output.toByteArray())
             check(control.length == asset.size) { "The zsync control file is for another AppImage" }
             assembleZsync(
                 control = control,
@@ -309,36 +289,16 @@ object DesktopUpdateManager {
                     mutableDownloadProgress.value = ((knownBytes * 100) / totalBytes).toInt().coerceIn(0, 100)
                 }
             }
-            verifyFileSha256(destination, asset.size, expectedDigest)
+            Files.newInputStream(destination).use { input ->
+                copyVerifiedUpdate(input, OutputStream.nullOutputStream(), asset.size, expectedDigest) {}
+            }
             true
         } catch (error: Exception) {
             if (error is CancellationException) throw error
             currentCoroutineContext().ensureActive()
-            val _ = runCatching { Files.deleteIfExists(destination) }
+            mutableDownloadProgress.value = null
             false
         }
-    }
-
-    private fun applyAppImagePermissions(
-        partial: Path,
-        target: Path,
-    ) {
-        val permissions = runCatching { Files.getPosixFilePermissions(target) }.getOrNull()
-        if (permissions != null) {
-            Files.setPosixFilePermissions(partial, permissions)
-        } else {
-            val defaultPermissions = PosixFilePermissions.fromString("rwxr-xr-x")
-            val _ =
-                runCatching { Files.setPosixFilePermissions(partial, defaultPermissions) }
-                    .onFailure {
-                        partial.toFile().setReadable(true, false)
-                        partial.toFile().setExecutable(true, false)
-                    }
-        }
-    }
-
-    private fun syncFile(path: Path) {
-        FileChannel.open(path, StandardOpenOption.WRITE).use { it.force(true) }
     }
 
     private fun syncDirectory(path: Path) {
@@ -348,28 +308,10 @@ object DesktopUpdateManager {
             }
     }
 
-    private suspend fun verifyFileSha256(
-        path: Path,
-        expectedSize: Long,
-        expectedDigest: ByteArray,
-    ) {
-        check(Files.size(path) == expectedSize) { "Update size mismatch" }
-        val digest = MessageDigest.getInstance("SHA-256")
-        Files.newInputStream(path).use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                val count = input.read(buffer)
-                if (count < 0) break
-                digest.update(buffer, 0, count)
-            }
-        }
-        check(MessageDigest.isEqual(digest.digest(), expectedDigest)) { "Update SHA-256 verification failed" }
-    }
-
-    private fun getRelease(url: String): GitHubDesktopRelease = json.decodeFromString(getReleaseJson(url))
-
-    private fun getReleaseJson(url: String): String {
+    private suspend fun getReleaseJson(
+        url: String,
+        installing: Boolean = false,
+    ): String {
         val request =
             Request
                 .Builder()
@@ -378,45 +320,12 @@ object DesktopUpdateManager {
                 .header("X-GitHub-Api-Version", "2026-03-10")
                 .header("User-Agent", "Metrolist-Desktop/${BuildConfig.APP_VERSION}")
                 .build()
-        return client.newCall(request).execute().use { response ->
+        val call = client.newCall(request)
+        if (installing) activeDownload = call
+        currentCoroutineContext().ensureActive()
+        return call.execute().use { response ->
             check(response.isSuccessful) { "GitHub returned ${response.code}" }
             checkNotNull(response.body).string()
-        }
-    }
-
-    private suspend fun downloadControl(asset: GitHubDesktopAsset): ByteArray {
-        val request =
-            Request
-                .Builder()
-                .url(asset.downloadUrl)
-                .header("User-Agent", "Metrolist-Desktop/${BuildConfig.APP_VERSION}")
-                .build()
-        val call = client.newCall(request)
-        activeDownload = call
-        try {
-            currentCoroutineContext().ensureActive()
-            call.execute().use { response ->
-                check(response.isSuccessful) { "Update download returned ${response.code}" }
-                val body = checkNotNull(response.body)
-                check(body.contentLength() < 0 || body.contentLength() == asset.size) { "Update download size mismatch" }
-                val output = ByteArrayOutputStream()
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                var total = 0L
-                body.byteStream().use { input ->
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        check(total <= MAX_ZSYNC_CONTROL_BYTES) { "Zsync control file is too large" }
-                        output.write(buffer, 0, count)
-                    }
-                }
-                check(total == asset.size) { "Update download size mismatch" }
-                return output.toByteArray()
-            }
-        } finally {
-            activeDownload = null
         }
     }
 
@@ -424,6 +333,20 @@ object DesktopUpdateManager {
         asset: GitHubDesktopAsset,
         destination: Path,
         expectedDigest: ByteArray,
+    ) {
+        Files
+            .newOutputStream(destination, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS)
+            .buffered()
+            .use { output ->
+                downloadTo(asset, output, expectedDigest) { mutableDownloadProgress.value = it }
+            }
+    }
+
+    private suspend fun downloadTo(
+        asset: GitHubDesktopAsset,
+        output: OutputStream,
+        expectedDigest: ByteArray,
+        onProgress: (Int) -> Unit,
     ) {
         val request =
             Request
@@ -440,9 +363,7 @@ object DesktopUpdateManager {
                 val body = checkNotNull(response.body)
                 check(body.contentLength() < 0 || body.contentLength() == asset.size) { "Update download size mismatch" }
                 body.byteStream().buffered().use { input ->
-                    Files.newOutputStream(destination).buffered().use { output ->
-                        copyVerifiedUpdate(input, output, asset.size, expectedDigest) { mutableDownloadProgress.value = it }
-                    }
+                    copyVerifiedUpdate(input, output, asset.size, expectedDigest, onProgress)
                 }
             }
         } finally {
@@ -491,18 +412,32 @@ object DesktopUpdateManager {
             ) {
                 "The running application is not the registered installation"
             }
-            DesktopInstallation.Windows(root, registeredVersion)
+            DesktopInstallation.Windows(root)
         }.getOrNull()
 
     private fun appImageInstallation(): DesktopInstallation.AppImage? =
         runCatching {
-            val value = System.getenv("APPIMAGE")?.takeIf { it.isNotBlank() } ?: return null
-            val path = Path.of(value)
-            if (!path.isAbsolute) return null
-            val parent = path.parent ?: return null
-            if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) return null
-            if (!Files.isWritable(path) || !Files.isWritable(parent)) return null
-            DesktopInstallation.AppImage(path)
+            val path = Path.of(System.getenv("APPIMAGE") ?: return null)
+            if (!path.isAbsolute || path.parent == null || !Files.isWritable(path.parent)) return null
+            if (!Files.isExecutable(path) || !Files.isWritable(path)) return null
+            // A package launched by another AppImage can inherit its APPIMAGE and APPDIR.
+            val appDir = Path.of(System.getenv("APPDIR") ?: return null).toRealPath()
+            val executable = Path.of("/proc/self/exe").toRealPath()
+            if (executable != appDir.resolve("lib/native/Metrolist") && executable != appDir.resolve("bin/Metrolist.bin")) return null
+            val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+            if (!attributes.isRegularFile) return null
+            // A moved AppImage can leave a different executable at the original path.
+            Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS).use { input ->
+                input.skipNBytes(8)
+                if (!input.readNBytes(3).contentEquals(byteArrayOf(0x41, 0x49, 0x02))) return null
+            }
+            DesktopInstallation.AppImage(
+                path = path,
+                fileKey = checkNotNull(attributes.fileKey()),
+                modified = attributes.lastModifiedTime().toMillis(),
+                size = attributes.size(),
+                extracted = appDir.fileName.toString().startsWith("appimage_extracted_"),
+            )
         }.getOrNull()
 }
 
@@ -619,11 +554,14 @@ internal fun isNewerDesktopVersion(
 internal sealed interface DesktopInstallation {
     data class Windows(
         val root: Path,
-        val version: String,
     ) : DesktopInstallation
 
     data class AppImage(
         val path: Path,
+        val fileKey: Any,
+        val modified: Long,
+        val size: Long,
+        val extracted: Boolean,
     ) : DesktopInstallation
 }
 

@@ -67,6 +67,15 @@ install_desktop_entry() {
         rm -f "$entry"
         return 1
     fi
+    # An in-place channel switch keeps the same path. Leave separate installations alone.
+    case "$app_id" in
+        com.metrolist.desktop) other="$data_home/applications/com.metrolist.desktop.nightly.desktop" ;;
+        com.metrolist.desktop.nightly) other="$data_home/applications/com.metrolist.desktop.desktop" ;;
+        *) other= ;;
+    esac
+    if is_own_entry "$other" && grep -qxF "Exec=env \"$launcher\" %u" "$other"; then
+        rm -f -- "$other"
+    fi
     # The nightly removes only an entry that starts itself, because the other one belongs to the stable AppImage.
     if is_own_entry "$legacy" &&
         { [ "$app_id" = com.metrolist.desktop ] || grep -qxF "Exec=env \"$launcher\" %u" "$legacy"; }; then
