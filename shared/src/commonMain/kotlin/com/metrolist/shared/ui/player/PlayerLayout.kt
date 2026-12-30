@@ -505,7 +505,7 @@ internal fun TabletPlayerContent(
                                             .artworkSeekGestures(
                                                 seekEnabled = !isListenTogetherGuest,
                                                 stepMs = artworkSeekStepMs,
-                                                onTap = onShowCanvas,
+                                                onShowCanvas = onShowCanvas,
                                                 tapLabel = onShowCanvas?.let { stringResource(Res.string.show_canvas) },
                                                 progressive = Settings.shared.seekExtraSeconds,
                                                 onSeek = onArtworkSeek,
@@ -1514,7 +1514,7 @@ internal fun LandscapePlayerContent(
                                         ).artworkSeekGestures(
                                             seekEnabled = !isListenTogetherGuest,
                                             stepMs = artworkSeekStepMs,
-                                            onTap = onShowCanvas,
+                                            onShowCanvas = onShowCanvas,
                                             tapLabel = onShowCanvas?.let { stringResource(Res.string.show_canvas) },
                                             progressive = Settings.shared.seekExtraSeconds,
                                             onSeek = onArtworkSeek,
