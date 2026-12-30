@@ -3434,7 +3434,25 @@ object PlayerState {
         advanceGeneration: Boolean = true,
         expectedReplacementGeneration: Long? = null,
     ) {
-        val playable = BlockedContent.filterPlayableSongs(songs)
+        if (expectedReplacementGeneration != null &&
+            playbackReplacementGeneration != expectedReplacementGeneration
+        ) {
+            return
+        }
+        val allPlayable = BlockedContent.filterPlayableSongs(songs)
+        if (allPlayable.isEmpty()) return
+        val filterOffline = shouldEnforceOfflineLocally()
+        val playable =
+            if (filterOffline) {
+                val availableIds = offlinePlayableSongIds(allPlayable)
+                allPlayable.filter { it.isLocal || it.id.startsWith("local_") || it.id in availableIds }
+            } else {
+                allPlayable
+            }
+        if (filterOffline && playable.isEmpty()) {
+            reportOfflinePlaybackUnavailable()
+            return
+        }
         val startIndex = playable.randomShuffleStartIndex(currentTrack?.id) ?: return
         playTrack(
             playable[startIndex],
@@ -3518,14 +3536,46 @@ object PlayerState {
             return
         }
 
+        var targetTrack = track
+        var targetStartIndex = startIndex
+        var targetQueueEntryKey = queueEntryKey
+        if (shouldEnforceOfflineLocally()) {
+            if (list != null && list.isEmpty()) {
+                if (!playsFromStorage(track)) {
+                    reportOfflinePlaybackUnavailable()
+                    return
+                }
+            } else {
+                val effectiveIndex = (startIndex ?: index).coerceIn(0, songs.lastIndex)
+                val resolvedIndex =
+                    offlinePlayableStartIndex(songs, effectiveIndex)
+                        ?: run {
+                            reportOfflinePlaybackUnavailable()
+                            return
+                        }
+                if (resolvedIndex != effectiveIndex) {
+                    targetTrack = songs[resolvedIndex]
+                    targetStartIndex = resolvedIndex
+                    if (queueEntryKey != null) {
+                        targetQueueEntryKey =
+                            if (list === queue.items.value) {
+                                queue.state.value.entries.getOrNull(resolvedIndex)?.key
+                            } else {
+                                null
+                            }
+                    }
+                }
+            }
+        }
+
         playTrackInternal(
-            track,
+            targetTrack,
             list,
             startPaused = !(startPlayingOverride ?: localSongChangeStartsPlayback()),
             songsOnly = songsOnly || (list === queue.items.value && queue.recommendationsSongsOnly),
             shuffleModeEnabled = shuffleModeEnabled,
-            startIndex = startIndex,
-            queueEntryKey = queueEntryKey,
+            startIndex = targetStartIndex,
+            queueEntryKey = targetQueueEntryKey,
             expectedReplacementGeneration = expectedReplacementGeneration,
             mixingOrigin = mixingOrigin,
         )
@@ -4509,11 +4559,76 @@ object PlayerState {
         return true
     }
 
-    private fun savedQueueIndex(backward: Boolean): Int? =
-        nextOfflineQueueIndex(queue.items.value, queue.currentIndex.value, repeatMode == RepeatMode.ALL, backward, ::playsFromStorage)
+    private fun shouldEnforceOfflineLocally(): Boolean =
+        PlaybackNetworkStateStore.blocked.value &&
+            !castManager.state.value.isConnected &&
+            !isListenTogetherGuest() &&
+            !deviceConnect.isFollowing
+
+    private fun reportOfflinePlaybackUnavailable() {
+        scope.launch {
+            val message = getString(Res.string.playback_error_offline_mode)
+            if (PlaybackNetworkStateStore.blocked.value) {
+                reportPlayerError(message)
+            }
+        }
+    }
+
+    private fun sessionPreCachedSongIds(songIds: Set<String>): Set<String> {
+        if (songIds.isEmpty()) return emptySet()
+        val sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint()
+        return SongCacheManager.sessionPreCachedSongIds(songIds, playbackAudioQuality(), sessionFingerprint)
+    }
+
+    private fun offlinePlayableSongIds(songs: List<SongItem>): Set<String> {
+        if (songs.isEmpty()) return emptySet()
+        val available = mutableSetOf<String>()
+        val remaining = mutableSetOf<String>()
+        for (song in songs) {
+            if (song.isLocal || song.id.startsWith("local_") ||
+                DownloadManager.getLocalAudioPath(song.id) != null ||
+                SongCacheManager.getCachedFilePath(song.id) != null
+            ) {
+                available += song.id
+            } else {
+                remaining += song.id
+            }
+        }
+        if (remaining.isEmpty()) return available
+        val captured = sessionPreCachedSongIds(remaining)
+        return if (captured.isEmpty()) available else available + captured
+    }
+
+    private fun offlinePlayableStartIndex(
+        songs: List<SongItem>,
+        startIndex: Int,
+    ): Int? {
+        if (songs.isEmpty()) return null
+        val index = startIndex.coerceIn(0, songs.lastIndex)
+        val availableIds = offlinePlayableSongIds(songs)
+        val isPlayable: (SongItem) -> Boolean = { song ->
+            !isSongBlocked(song) && (song.isLocal || song.id.startsWith("local_") || song.id in availableIds)
+        }
+        if (isPlayable(songs[index])) return index
+        val repeatAll = repeatMode == RepeatMode.ALL
+        return nextOfflineQueueIndex(songs, index, repeatAll, backward = false, isPlayable)
+            ?: nextOfflineQueueIndex(songs, index, repeatAll, backward = true, isPlayable)
+    }
+
+    private fun savedQueueIndex(backward: Boolean): Int? {
+        val items = queue.items.value
+        val available = offlinePlayableSongIds(items)
+        return nextOfflineQueueIndex(items, queue.currentIndex.value, repeatMode == RepeatMode.ALL, backward) { song ->
+            song.isLocal || song.id.startsWith("local_") || song.id in available
+        }
+    }
 
     private fun playsFromStorage(song: SongItem): Boolean =
-        song.isLocal || DownloadManager.getLocalAudioPath(song.id) != null || SongCacheManager.getCachedFilePath(song.id) != null
+        song.isLocal ||
+            song.id.startsWith("local_") ||
+            DownloadManager.getLocalAudioPath(song.id) != null ||
+            SongCacheManager.getCachedFilePath(song.id) != null ||
+            song.id in sessionPreCachedSongIds(setOf(song.id))
 
     fun skipPrevious(
         fromListenTogether: Boolean = false,
@@ -4836,7 +4951,18 @@ object PlayerState {
                 ) {
                     return@enqueueOrStartQueue
                 }
-                replaceQueue(additions.map(SongItem::asManuallyAddedQueueItem))
+                val queuedAdditions = additions.map(SongItem::asManuallyAddedQueueItem)
+                val startIndex =
+                    if (shouldEnforceOfflineLocally()) {
+                        offlinePlayableStartIndex(queuedAdditions, 0)
+                            ?: run {
+                                reportOfflinePlaybackUnavailable()
+                                return@enqueueOrStartQueue
+                            }
+                    } else {
+                        0
+                    }
+                replaceQueue(queuedAdditions, startIndex)
                 val track = queue.currentItem() ?: return@enqueueOrStartQueue
                 updateCurrentTrack(track, startArtworkFetch = true)
                 desiredPlayback.value = startPlaying
