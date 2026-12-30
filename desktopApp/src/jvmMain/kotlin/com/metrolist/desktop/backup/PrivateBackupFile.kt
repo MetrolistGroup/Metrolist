@@ -13,10 +13,12 @@ import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.EnumSet
 
-internal fun supportsPrivateBackupFiles(directory: Path): Boolean {
-    val store = Files.getFileStore(directory)
-    return store.supportsFileAttributeView("posix") || store.supportsFileAttributeView("acl")
-}
+internal fun supportsPrivateBackupFiles(directory: Path): Boolean =
+    runCatching {
+        val probe = createPrivateBackupFile(directory, ".metrolist-write-probe-")
+        Files.deleteIfExists(probe)
+        true
+    }.getOrDefault(false)
 
 internal fun createPrivateBackupFile(
     directory: Path,
