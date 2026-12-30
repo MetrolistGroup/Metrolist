@@ -31,6 +31,7 @@ import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.storage.PlaylistDownloadBatch
 import com.metrolist.shared.storage.PlaylistSubscription
@@ -1346,7 +1347,16 @@ object DownloadManager {
     internal suspend fun deleteDownloadsAndAwait(songIds: Collection<String>) {
         val ids = songIds.filter(::isValidSongId).toSet()
         if (ids.isEmpty()) return
-        withContext(downloadDispatcher) { deleteStoredDownloads(ids) }
+        withContext(downloadDispatcher) {
+            deleteStoredDownloads(ids)
+            val remaining =
+                synchronized(metadataLock) {
+                    _downloadedFiles.value.mapTo(mutableSetOf()) { it.songId } +
+                        pendingSongs.keys +
+                        activeJobs.keys
+                }
+            database?.let { DownloadedAlbums.reconcileRemoved(it, ids, remaining) }
+        }
     }
 
     private fun deleteStoredDownloads(ids: Set<String>) {
@@ -1410,6 +1420,8 @@ object DownloadManager {
             val ids = _downloadStates.value.keys + _downloadedFiles.value.map { it.songId } + activeJobs.keys + enrichmentJobs.keys
             deleteStoredDownloads(ids)
             check(_downloadedFiles.value.isEmpty()) { "Some downloads could not be deleted" }
+            DownloadedPlaylists.ids().forEach(DownloadedPlaylists::stop)
+            DownloadedAlbums.clear()
         }
     }
 

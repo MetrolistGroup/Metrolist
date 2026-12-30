@@ -80,6 +80,47 @@ object DownloadedAlbums {
         val normalized = normalize(id) ?: return
         synchronized(lock) { Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(ids() - normalized) }
     }
+
+    fun clear() {
+        synchronized(lock) { Settings.shared.keepDownloadedAlbumsJson = "[]" }
+    }
+
+    suspend fun reconcileRemoved(
+        database: MusicDatabase,
+        removedSongIds: Set<String>,
+        remainingSongIds: Set<String>,
+    ) {
+        if (removedSongIds.isEmpty()) return
+        val tracked = ids()
+        if (tracked.isEmpty()) return
+        if (remainingSongIds.isEmpty()) {
+            synchronized(lock) { Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(ids() - tracked) }
+            return
+        }
+        val dao = database.dao()
+        val songsByAlbum = dao.getAlbumSongMapsByIds(tracked.toList()).groupBy({ it.albumId }, { it.songId })
+        val removedSongAlbums =
+            dao
+                .getSongsByIds(removedSongIds.toList())
+                .mapNotNullTo(mutableSetOf()) { it.song.albumId }
+        val affectedAlbums =
+            tracked.filter { albumId ->
+                albumId in removedSongAlbums ||
+                    songsByAlbum[albumId].orEmpty().any { it in removedSongIds }
+            }
+        if (affectedAlbums.isEmpty()) return
+        val remainingSongAlbums =
+            dao
+                .getSongsByIds(remainingSongIds.toList())
+                .mapNotNullTo(mutableSetOf()) { it.song.albumId }
+        val toStop =
+            affectedAlbums.filterTo(mutableSetOf()) { albumId ->
+                albumId !in remainingSongAlbums &&
+                    songsByAlbum[albumId].orEmpty().none { it in remainingSongIds }
+            }
+        if (toStop.isEmpty()) return
+        synchronized(lock) { Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(ids() - toStop) }
+    }
 }
 
 object DownloadedPlaylists {

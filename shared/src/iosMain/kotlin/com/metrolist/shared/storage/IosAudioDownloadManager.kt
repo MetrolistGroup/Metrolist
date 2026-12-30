@@ -398,12 +398,27 @@ class IosAudioDownloadManager(
                 activeTransfers[songId]?.also { it.cancel() }
             }
         active?.join()
-        return withContext(Dispatchers.IO) {
-            storageMutex.withLock {
-                val entry = database.dao().cachedAudio(songId)?.takeIf { it.kind == KIND_DOWNLOAD } ?: return@withLock false
-                removeStoredAudio(entry)
+        val removed =
+            withContext(Dispatchers.IO) {
+                storageMutex.withLock {
+                    val entry = database.dao().cachedAudio(songId)?.takeIf { it.kind == KIND_DOWNLOAD } ?: return@withLock false
+                    removeStoredAudio(entry)
+                }
             }
+        val pending =
+            queueMutex.withLock {
+                readQueue()
+                    .filter {
+                        it.state == IosDownloadQueueState.QUEUED ||
+                            it.state == IosDownloadQueueState.RUNNING ||
+                            it.state == IosDownloadQueueState.PAUSED
+                    }.mapTo(mutableSetOf()) { it.song.id }
+            }
+        withContext(Dispatchers.IO) {
+            val remaining = pending + database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first()
+            DownloadedAlbums.reconcileRemoved(database, setOf(songId), remaining)
         }
+        return removed
     }
 
     suspend fun clearDownloads() {
@@ -427,6 +442,10 @@ class IosAudioDownloadManager(
                 entries.forEach { entry -> if (!removeStoredAudio(entry)) removed = false }
                 check(removed) { "Could not remove all audio files" }
             }
+        }
+        queueMutex.withLock {
+            DownloadedPlaylists.ids().forEach(DownloadedPlaylists::stop)
+            DownloadedAlbums.clear()
         }
     }
 

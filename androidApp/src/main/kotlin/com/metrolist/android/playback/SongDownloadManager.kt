@@ -23,6 +23,7 @@ import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.playback.IncompleteAudioDownloadException
@@ -30,6 +31,7 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.storage.PlaylistDownloadBatch
 import com.metrolist.shared.storage.PlaylistSubscription
@@ -53,6 +55,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -150,13 +153,25 @@ class SongDownloadManager(
     suspend fun removeDownload(song: SongItem): Boolean {
         cancel(song).join()
         persistence.flush()
-        return audioCacheManager.removeDownload(song.id)
+        val removed = audioCacheManager.removeDownload(song.id)
+        reconcileTrackedAlbums(setOf(song.id))
+        return removed
+    }
+
+    suspend fun reconcileTrackedAlbums(removedSongIds: Set<String>) {
+        if (removedSongIds.isEmpty() || DownloadedAlbums.ids().isEmpty()) return
+        queueRestored.await()
+        val pending = synchronized(queueLock) { readQueue().filter { it.isPending }.mapTo(mutableSetOf()) { it.song.id } }
+        val downloaded = withContext(Dispatchers.IO) { database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first().toSet() }
+        withContext(Dispatchers.IO) {
+            DownloadedAlbums.reconcileRemoved(database, removedSongIds, downloaded + pending)
+        }
     }
 
     suspend fun clearDownloads(): Boolean {
         cancelAll(clearHistory = true).join()
         persistence.flush()
-        return audioCacheManager.clearDownloads()
+        return audioCacheManager.clearDownloads().also { if (it) DownloadedAlbums.clear() }
     }
 
     suspend fun download(song: SongItem): Boolean = downloadAll(listOf(song)) > 0

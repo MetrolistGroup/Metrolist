@@ -924,7 +924,19 @@ class LibraryViewModel(
                             remoteBookmarkSnapshot,
                         )
                     val currentLocal = LibraryBookmarkMutations.filterRemoved(loadedLocal, localReadSnapshot)
-                    val reconciled = activeReconciliationFilter?.filter(currentLocal, accountKey) ?: currentLocal
+                    val showDownloaded = Settings.shared.showDownloadedCollectionsInLibrary
+                    val trackedPlaylistIds = if (showDownloaded) DownloadedPlaylists.ids() else emptySet()
+                    val trackedAlbumIds = if (showDownloaded) DownloadedAlbums.ids() else emptySet()
+                    fun isDownloadedCollection(item: YTItem): Boolean =
+                        showDownloaded &&
+                            when (item) {
+                                is PlaylistItem -> item.isDownloaded || trackedDownloadPlaylistId(item.id) in trackedPlaylistIds
+                                is AlbumItem -> item.isDownloaded || item.id in trackedAlbumIds
+                                else -> false
+                            }
+                    val reconciled =
+                        activeReconciliationFilter?.filter(currentLocal, accountKey, keep = ::isDownloadedCollection)
+                            ?: currentLocal
                     val local =
                         if (useStoredPlaylists) {
                             reconciled
@@ -932,7 +944,8 @@ class LibraryViewModel(
                             // Stored remote bookmarks have no owner. Only reuse rows confirmed for this account.
                             val remoteKeys = accountRemoteItems.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf(), ::libraryItemKey)
                             reconciled.filter { item ->
-                                item !is PlaylistItem || item.isLocal || libraryItemKey(item) in remoteKeys ||
+                                item !is PlaylistItem || item.isLocal || isDownloadedCollection(item) ||
+                                    libraryItemKey(item) in remoteKeys ||
                                     LibraryBookmarkMutations.choice(libraryItemKey(item)) == true
                             }
                         }
@@ -1578,10 +1591,12 @@ internal class LibraryReconciliationFilter(
     fun filter(
         local: List<YTItem>,
         currentAccountKey: String,
+        keep: (YTItem) -> Boolean = { false },
     ): List<YTItem> {
         if (accountKey != currentAccountKey) return local
         val newerChoices = LibraryBookmarkMutations.newerChoices(bookmarkSnapshot)
         return local.filter { item ->
+            if (keep(item)) return@filter true
             val key = libraryItemKey(item)
             newerChoices[key]
                 ?: (key !in trackedRemoteKeys || key in currentRemoteKeys || (item.libraryAddedAt ?: Long.MIN_VALUE) > scanStartedAt)
