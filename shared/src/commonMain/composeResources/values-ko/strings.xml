@@ -2865,7 +2865,6 @@
     <string name="mini_player_shape_motion">재생 중 쿠키 모양 회전</string>
     <string name="mini_player_progress_overlay">아트워크 원형 진행 표시</string>
     <string name="mini_player_artwork_playback">아트워크를 탭하여 재생/일시중지</string>
-    <string name="mini_player_play_pause_button">재생/일시중지 버튼</string>
     <string name="statistics_continuous_mode">최근 기간</string>
     <string name="statistics_calendar_mode">달력 기준</string>
     <string name="lyrics_provider_user">사용자</string>
@@ -2924,7 +2923,6 @@
     <string name="settings_app_layout_summary">창에서 콘텐츠와 플레이어를 배치하는 방식 선택</string>
     <string name="settings_swipe_sensitivity_summary">밀어서 곡을 바꾸는 민감도 조절</string>
     <string name="settings_player_control_summary">확장된 플레이어에 이 컨트롤 표시</string>
-    <string name="settings_mini_player_control_summary">미니 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_progress_summary">미니 플레이어 아트워크 둘레에 재생 진행 상황 표시</string>
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
     <string name="settings_loudness_target_summary">오디오 음량 평준화가 켜져 있을 때 목표 음량 설정</string>
