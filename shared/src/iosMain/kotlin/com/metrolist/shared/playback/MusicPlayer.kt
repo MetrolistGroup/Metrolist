@@ -147,6 +147,8 @@ import platform.AVFoundation.forwardPlaybackEndTime
 import platform.AVFoundation.loadedTimeRanges
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.playImmediatelyAtRate
+import platform.AVFoundation.playbackBufferEmpty
 import platform.AVFoundation.prerollAtRate
 import platform.AVFoundation.preventsDisplaySleepDuringVideoPlayback
 import platform.AVFoundation.rate
@@ -333,6 +335,10 @@ class MusicPlayer internal constructor(
     // Set while the mixed start of the current bridge file plays, since the previous song can still be heard there.
     private var bridgeOverlap: BridgeOverlap? = null
     private val retiredBridgeFiles = mutableListOf<String>()
+
+    // The items that play a song as PCM.
+    private val pcmSongs = mutableListOf<Pair<AVPlayerItem, IosPcmSong>>()
+    private var undecodableSongId: String? = null
     internal val sleepTimerProgress = MutableSharedFlow<Pair<Long, Long>>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     internal fun setUiObserving(observing: Boolean) {
@@ -769,6 +775,14 @@ class MusicPlayer internal constructor(
                             } else {
                                 PlaybackReadiness.BUFFERING
                             }
+                        // A song decoded on this phone arrives far faster than it plays, so its start need not wait for more of it.
+                        val pcmSong = currentPcmSong()
+                        if (pcmSong?.hasStarted == false && wantsPlayback && _isWaitingToPlay.value &&
+                            currentItem.status == AVPlayerItemStatusReadyToPlay && !currentItem.playbackBufferEmpty
+                        ) {
+                            pcmSong.hasStarted = true
+                            activePlayer.playImmediatelyAtRate(_playbackSpeed.value)
+                        }
                         if (currentItem.status == AVPlayerItemStatusReadyToPlay && isRendering) resourceReloadFallback = null
                         val durSec = CMTimeGetSeconds(currentItem.duration)
                         val actualDurMs = if (durSec.isFinite() && durSec > 0) (durSec * 1000).toLong() else 0L
@@ -1047,6 +1061,14 @@ class MusicPlayer internal constructor(
                     if (!singlePlayer && !completeCrossfadeBridge()) discardCrossfadeBridge()
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
+                    // A song that waits for the car to connect can change its format without being heard.
+                    val song = _currentSong.value
+                    val resource = _currentPlaybackResource.value
+                    if (!wantsPlayback && !isQueueTransitionPending && bridgeFile == null && currentPcmSong() == null &&
+                        song != null && resource != null && playsAsPcm(song, resource)
+                    ) {
+                        val _ = replacePlaybackResource(song, resource)
+                    }
                 }
                 if (wasAirPlay != airPlayRoute) {
                     applyPlaybackVolume()
@@ -1159,9 +1181,12 @@ class MusicPlayer internal constructor(
         audioCaptureFailure = null
         val tapCapable = canUseIosAudioProcessingTap(resource, url)
         val shouldInstallTap = tapCapable && needsAudioTap(resource)
+        val asPcm = resource != null && playsAsPcm(song, resource)
+        // The prepared player holds the song's own stream, so only its download is of use then.
+        val preparedCapture = preparedPlayback?.takeIf { asPcm && it.song.id == song.id }?.capture?.also { it.retainOwner() }
         val reusablePrepared =
             preparedPlayback?.takeIf {
-                !preservePlaybackInstance && it.song.id == song.id && it.resource.url == url &&
+                !asPcm && !preservePlaybackInstance && it.song.id == song.id && it.resource.url == url &&
                     it.resource.headers == headers && (!shouldInstallTap || it.audioTapInstalled || it.audioTapAttempted)
             }
 
@@ -1239,6 +1264,7 @@ class MusicPlayer internal constructor(
         }
 
         val capture = if (reusablePrepared != null) reusablePrepared.capture else resource?.let { playbackCache?.acquire(it) }
+        playbackCache?.release(preparedCapture)
         if (resource != null && resource.requiresIosAudioCapture && capture == null) {
             audioCaptureFailure = IosAudioCaptureFailure(resource, if (preservePlaybackInstance) wasPlaying else startPlaying)
             val fallback = resourceReloadFallback
@@ -1259,12 +1285,14 @@ class MusicPlayer internal constructor(
             }
             return false
         }
+        val pcmSong = if (asPcm) IosPcmSong(IosCrossfadeBridgeSource(resource, capture), scope) else null
         val asset =
-            reusablePrepared?.asset ?: capture?.asset ?: AVURLAsset(
+            pcmSong?.asset ?: reusablePrepared?.asset ?: capture?.asset ?: AVURLAsset(
                 uRL = nsUrl,
                 options = headers.takeIf { it.isNotEmpty() }?.let { mapOf("AVURLAssetHTTPHeaderFieldsKey" to it) },
             )
         val playerItem = reusablePrepared?.item ?: AVPlayerItem(asset = asset)
+        pcmSong?.let { pcmSongs += playerItem to it }
         playerItem.audioTimePitchAlgorithm = audioTimePitchAlgorithm(_playbackSpeed.value)
         retireBridgeFile()
         if (reusablePrepared != null) {
@@ -2564,9 +2592,52 @@ class MusicPlayer internal constructor(
 
     private fun purgeRetiredBridgeFiles() {
         // A fading tail or a reload fallback can still play a retired file.
-        if (retiredBridgeFiles.isEmpty() || fadingOut != null || resourceReloadFallback != null) return
-        retiredBridgeFiles.forEach { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
-        retiredBridgeFiles.clear()
+        if (fadingOut == null && resourceReloadFallback == null) {
+            retiredBridgeFiles.forEach { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
+            retiredBridgeFiles.clear()
+        }
+        if (pcmSongs.isEmpty()) return
+        val playable = listOf(player.currentItem, fadingOut?.player?.currentItem, resourceReloadFallback?.item)
+        val retired = pcmSongs.filter { it.first !in playable }
+        retired.forEach { it.second.close() }
+        pcmSongs.removeAll(retired)
+    }
+
+    /**
+     * Whether [song] plays as PCM, like the crossfade file that can follow it. Its start may not have to wait for that, so a
+     * stream has to be one that is downloaded before it plays anyway.
+     */
+    private fun playsAsPcm(
+        song: SongItem,
+        resource: PlaybackResource,
+    ): Boolean {
+        if (!singlePlayerRoute || player !is AVQueuePlayer || !Settings.shared.crossfadeEnabled || isListenTogetherActive()) return false
+        if (song.id == undecodableSongId || (!resource.isWebmOpus() && NSURL.URLWithString(resource.url)?.isFileURL() != true)) return false
+        val seconds = song.duration?.takeIf { it > 0L } ?: resource.durationSeconds?.takeIf { it > 0L } ?: return false
+        return seconds * 1000 <= CROSSFADE_BRIDGE_MAX_SONG_MS && hasSpaceForIosCrossfadeBridge(seconds.toDouble())
+    }
+
+    private fun currentPcmSong(): IosPcmSong? {
+        val item = player.currentItem ?: return null
+        return pcmSongs.firstOrNull { it.first == item }?.second
+    }
+
+    /** Whether the current song plays as PCM, which takes a complete download. */
+    internal fun playsPcm(): Boolean = bridgeFile != null || currentPcmSong() != null
+
+    /** Plays a song that can't be decoded ahead from its own stream. */
+    private fun replaceFailedPcmSong(): Boolean {
+        val song = _currentSong.value ?: return false
+        val resource = _currentPlaybackResource.value ?: return false
+        if (currentPcmSong() == null) return false
+        // Leaving a song ends its download, and the next song is about to replace it.
+        if (isQueueTransitionPending) return true
+        undecodableSongId = song.id
+        // The failed item is nothing to fall back to, but an earlier one still is.
+        val fallback = resourceReloadFallback
+        val replaced = play(song, resource.url, resource.headers, resource, preservePlaybackInstance = true)
+        if (replaced) resourceReloadFallback = fallback
+        return replaced
     }
 
     // The start of a bridge file also holds the previous song's tail, so that part is replayed from the song's own stream.
@@ -3167,6 +3238,7 @@ class MusicPlayer internal constructor(
 
     internal fun handlePlaybackFailed(error: NSError? = player.currentItem?.error) {
         if (_loadError.value == null) {
+            if (replaceFailedPcmSong()) return
             failedPlaybackWanted = wantsPlayback
             val failedResource = _currentPlaybackResource.value
             playbackCapture?.let { capture ->

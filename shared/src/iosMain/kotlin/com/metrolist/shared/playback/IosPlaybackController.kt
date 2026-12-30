@@ -1290,6 +1290,8 @@ internal class IosPlaybackController(
                         !player.isCrossfadeReportingActive.value
                 },
             ) { resource ->
+                // This song is downloaded already, and a new stream would bring back a format that crossfades with a gap.
+                if (player.playsPcm()) return@observe true
                 val song = player.currentSong.value ?: return@observe false
                 val instance = player.playbackInstance.value?.first
                 val generation = requestGeneration
