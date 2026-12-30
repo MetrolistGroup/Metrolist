@@ -134,8 +134,6 @@ fun StatsScreen() {
         artistIds.clear()
         var refreshArtistLookups = false
         try {
-            val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
-
             fun show(snapshot: HistoryStatisticsSnapshot) {
                 val songs = snapshot.songs
                 val artists = snapshot.artists
@@ -164,11 +162,17 @@ fun StatsScreen() {
             val lastFm =
                 flow {
                     emit(emptyList<LastFmListen>())
+                    val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
                     val listens = LastFmHistoryCache.listens(sinceMs, untilMs)
                     if (listens.isNotEmpty()) emit(listens)
                 }
             combine(lastFm, database.historyChanges(includeSongMetadata = false)) { listens, _ -> listens }.collectLatest { listens ->
-                show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, listens) })
+                val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
+                val snapshot =
+                    withContext(Dispatchers.IO) {
+                        HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, listens.filter { it.timestampMs in sinceMs..untilMs })
+                    }
+                show(snapshot)
             }
         } catch (error: CancellationException) {
             throw error
