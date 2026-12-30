@@ -11,7 +11,6 @@ import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import io.ktor.utils.io.ByteChannel
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.CancellationException
@@ -26,6 +25,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.ByteString.Companion.encodeUtf8
 import okio.Source
 import okio.buffer
 import okio.use
@@ -61,12 +62,20 @@ object SongUploadQueue {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val transfers = Mutex()
     private var accountWatcher: Job? = null
-    private var refresh: Job? = null
+    private val refresh = MutableStateFlow<Job?>(null)
     private var owner: String? = null
     private val status = MutableStateFlow(UploadProgress())
     val state = status.asStateFlow()
     val active = state.map { it.active }.distinctUntilChanged()
+    val backgroundActive = combine(state, refresh) { progress, job -> progress.active || job != null }.distinctUntilChanged()
     val visible = state.map { it.total > 0 }.distinctUntilChanged()
+
+    private fun InnerTube.SessionSnapshot.uploadAccountKey(): String =
+        listOf(dataSyncId.orEmpty(), delegatedSessionId.orEmpty(), authUser)
+            .joinToString("|") { "${it.length}:$it" }
+            .encodeUtf8()
+            .sha256()
+            .hex()
 
     private fun currentSession(): InnerTube.SessionSnapshot? {
         val settings = Settings.shared
@@ -86,7 +95,7 @@ object SongUploadQueue {
         if (isDelegatedSessionLookupPending()) AuthManager().resolveDelegatedSession()
         val session = currentSession() ?: return null
         if (session != before && !session.isDelegationInstallationOf(before) && !session.isVisitorPublicationOf(before)) return null
-        return session.playbackSessionIdentityFingerprint()
+        return session.uploadAccountKey()
     }
 
     fun enqueue(
@@ -95,8 +104,7 @@ object SongUploadQueue {
         files: List<SongUpload>,
     ): Boolean {
         if (files.isEmpty()) return false
-        val session = currentSession()
-        if (session == null || session.playbackSessionIdentityFingerprint() != account) {
+        if (currentSession()?.uploadAccountKey() != account) {
             files.forEach { it.release() }
             return false
         }
@@ -105,7 +113,7 @@ object SongUploadQueue {
             owner = account
             accountWatcher =
                 CoroutineScope(Dispatchers.Main.immediate).launch {
-                    snapshotFlow { currentSession()?.playbackSessionIdentityFingerprint() }.first { it != account }
+                    snapshotFlow { currentSession()?.uploadAccountKey() }.first { it != account }
                     SongUploadQueue.cancel()
                 }
         }
@@ -116,10 +124,13 @@ object SongUploadQueue {
             try {
                 transfers.withLock {
                     while (pending.isNotEmpty()) {
-                        if (!ownsSession(account)) return@withLock
-                        val result = upload(session, pending.first())
+                        val result = upload(account, pending.first())
                         pending.removeFirst().release()
-                        if (!ownsSession(account)) return@withLock
+                        if (currentSession()?.uploadAccountKey() != account) {
+                            cancel()
+                            return@withLock
+                        }
+                        if (result.success) refreshLibrary(database, account)
                         val current = status.value
                         status.value =
                             if (result.success) {
@@ -127,7 +138,6 @@ object SongUploadQueue {
                             } else {
                                 current.copy(failed = current.failed + 1, percent = 0, error = result)
                             }
-                        if (result.success) refreshLibrary(database, account)
                     }
                 }
             } finally {
@@ -137,14 +147,11 @@ object SongUploadQueue {
         return true
     }
 
-    private fun ownsSession(account: String): Boolean {
-        if (currentSession()?.playbackSessionIdentityFingerprint() == account) return true
-        cancel()
-        return false
-    }
+    private fun sessionFor(account: String): InnerTube.SessionSnapshot =
+        currentSession()?.takeIf { it.uploadAccountKey() == account } ?: throw CancellationException("Upload channel changed")
 
     private suspend fun upload(
-        session: InnerTube.SessionSnapshot,
+        account: String,
         file: SongUpload,
     ): UploadSongResult =
         try {
@@ -153,10 +160,24 @@ object SongUploadQueue {
                 val length = file.size()
                 val channel = ByteChannel(autoFlush = true)
                 var reader: Job? = null
-                try {
+
+                suspend fun send(session: InnerTube.SessionSnapshot) =
                     repository.uploadSong(name, length, session) {
                         reader = launch { writeFile(file, length, channel) }
                         channel
+                    }
+
+                try {
+                    val session = sessionFor(account)
+                    try {
+                        send(session)
+                    } catch (e: CancellationException) {
+                        currentCoroutineContext().ensureActive()
+                        // The locale can change during setup. Never replay a file after its body opened.
+                        if (reader != null) throw e
+                        val latest = sessionFor(account)
+                        if (latest == session) throw e
+                        send(latest)
                     }
                 } finally {
                     channel.cancel(null)
@@ -199,9 +220,8 @@ object SongUploadQueue {
         database: MusicDatabase,
         account: String,
     ) {
-        refresh?.cancel()
-        refresh =
-            scope.launch(Dispatchers.IO) {
+        val next =
+            scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
                 try {
                     val known =
                         database
@@ -209,11 +229,9 @@ object SongUploadQueue {
                             .uploadedSongsByNameAsc()
                             .first()
                             .mapTo(mutableSetOf()) { it.id }
-                    val session = currentSession()?.takeIf { it.playbackSessionIdentityFingerprint() == account } ?: return@launch
-                    repository.awaitProcessedUpload(known, session) { songs ->
-                        database.synchronizeUploadedSongs(songs) {
-                            if (currentSession()?.playbackSessionIdentityFingerprint() != account) throw CancellationException()
-                        }
+                    val requireAccount: () -> Unit = { sessionFor(account) }
+                    repository.awaitProcessedUpload(known, requireAccount) { songs ->
+                        database.synchronizeUploadedSongs(songs, requireAccount)
                         songs.mapTo(known) { it.id }
                     }
                 } catch (e: CancellationException) {
@@ -222,6 +240,12 @@ object SongUploadQueue {
                     // Reopening Uploaded retries the library refresh independently of the completed transfer.
                 }
             }
+        // Replace the poller before releasing the old one so iOS never sees a gap in background work.
+        val previous = refresh.value
+        refresh.value = next
+        next.invokeOnCompletion { refresh.compareAndSet(next, null) }
+        previous?.cancel()
+        next.start()
     }
 
     fun cancel() {

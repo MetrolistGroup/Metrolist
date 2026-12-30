@@ -839,13 +839,22 @@ class YouTubeRepository(
 
     internal suspend fun awaitProcessedUpload(
         knownIds: Set<String>,
-        session: InnerTube.SessionSnapshot,
+        requireAccount: () -> Unit,
         onUpdate: suspend (List<SongItem>) -> Unit,
     ) {
         repeat(UPLOAD_PROCESSING_POLLS) {
             delay(UPLOAD_PROCESSING_POLL_INTERVAL)
-            requireVisitorCompatibleSession(session)
-            val songs = getLibraryUploadSongsResult(limit = null).getOrNull() ?: return@repeat
+            requireAccount()
+            val songs =
+                try {
+                    getLibraryUploadSongsResult(limit = null).getOrNull() ?: return@repeat
+                } catch (_: CancellationException) {
+                    // A later upload can invalidate this cache read without cancelling the queue.
+                    currentCoroutineContext().ensureActive()
+                    requireAccount()
+                    return@repeat
+                }
+            requireAccount()
             if (songs.any { it.id !in knownIds }) onUpdate(songs)
         }
     }

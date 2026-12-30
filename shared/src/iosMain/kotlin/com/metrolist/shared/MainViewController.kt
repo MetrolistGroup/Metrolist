@@ -260,7 +260,7 @@ private fun MetrolistIOSContent() {
             }
         }
         try {
-            SongUploadQueue.active.collect { active ->
+            SongUploadQueue.backgroundActive.collect { active ->
                 if (active) {
                     task =
                         UIApplication.sharedApplication.beginBackgroundTaskWithName("MetrolistSongUpload") {
