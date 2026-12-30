@@ -260,7 +260,7 @@ class IosAudioDownloadManager(
         return storageMutex.withLock {
             ensureDirectories()
             val previous = database.dao().cachedAudio(song.id)?.let { rebaseEntryIfNeeded(it) }
-            if (previous?.kind == KIND_DOWNLOAD && isValidAudio(previous.filePath, KIND_DOWNLOAD)) return@withLock false
+            if (previous != null && canUseDownloadedAudio(previous, isValidAudio(previous.filePath, KIND_DOWNLOAD))) return@withLock false
             val artist = song.artists.joinToString(", ") { it.name }
             val path = uniqueDownloadPath(readableAudioFileName(artist, song.title, song.id), ".m4a", referencedDownloadNames())
             val temporary = "$downloadsDirectory/.${song.id}-${NSUUID().UUIDString}.part"
@@ -270,15 +270,15 @@ class IosAudioDownloadManager(
                     check(NSData.create(it.addressOf(0), mp4.size.toULong()).writeToFile(temporary, atomically = true))
                 }
                 check(fileManager.moveItemAtPath(temporary, toPath = path, error = null))
-                withContext(NonCancellable) {
+                replaceAudioAfterCommit(previous?.filePath, {
                     try {
                         database.indexImportedDownload(song, path, "audio/mp4", mp4.size.toLong(), IOS_DOWNLOAD_LOCATION, previous)
                     } catch (error: Throwable) {
                         deleteManagedFile(path)
                         throw error
                     }
-                    if (previous?.kind == KIND_CACHE) deleteManagedFile(previous.filePath)
-                }
+                    path to Unit
+                }, { deleteManagedFile(it) })
             } finally {
                 deleteManagedFile(temporary)
             }
