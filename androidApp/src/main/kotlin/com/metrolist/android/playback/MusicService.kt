@@ -622,7 +622,8 @@ class MusicService :
             playbackRestoreJob.isCompleted && player.playbackState == Player.STATE_READY && !player.wantsPlayback &&
             player.currentSong.value != null && castManager.state.value.status == CastConnectionStatus.DISCONNECTED &&
             !AndroidDeviceConnect.manager.remote.willStartRemotePlayback &&
-            !AndroidListenTogetherManager.isGuestPlaybackLocked && !shouldPauseLocalPlaybackInBackground()
+            !AndroidListenTogetherManager.isGuestPlaybackLocked && !sleepTimerController.isMediaButtonsLocked &&
+            !shouldPauseLocalPlaybackInBackground()
 
     private fun BluetoothResume.isCurrent() =
         canResumeOnBluetoothConnect() && player.latestQueuePlaybackRequestId == requestId &&
@@ -819,6 +820,9 @@ class MusicService :
                 },
                 onQueueCleared = ::clearPersistedPlaybackState,
                 onExplicitPlay = {
+                    if (::sleepTimerController.isInitialized) {
+                        sleepTimerController.unlockMediaButtons()
+                    }
                     Settings.shared.pendingContinuePlayback = false
                     playingAtStop = null
                 },
@@ -887,6 +891,8 @@ class MusicService :
                         transitions.cancelNextTrackPreload()
                     },
                 elapsedRealtimeMs = SystemClock::elapsedRealtime,
+                isMediaButtonLockAvailable = true,
+                lockMediaButtonsOnExpiry = { Settings.shared.sleepTimerDefaultLockMediaButtons },
             )
         player.startPreloadedNextAtEof = { completedInstance ->
             if (!sleepTimerController.isStopAfterCurrentSong) queueCoordinator.tryStartPreloadedNextAtEof(completedInstance)
@@ -4255,6 +4261,9 @@ class MusicService :
                 (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
                 return true
             }
+            if (sleepTimerController.isMediaButtonsLocked && isLockedMediaButtonIntent(intent)) {
+                return true
+            }
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
 
@@ -4636,6 +4645,9 @@ class MusicService :
             controller: MediaSession.ControllerInfo,
             isForPlayback: Boolean,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            if (isForPlayback && sleepTimerController.isMediaButtonsLocked) {
+                return Futures.immediateCancelledFuture()
+            }
             val generation = if (isForPlayback) PlaybackSelections.reserve() else null
             return serviceScope.future {
                 if (generation != null) automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked, generation)

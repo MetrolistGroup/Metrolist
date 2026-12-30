@@ -253,6 +253,7 @@ import com.metrolist.shared.constants.ShowTaskbarProgressKey
 import com.metrolist.shared.constants.SkipSoundProofArtistsKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
+import com.metrolist.shared.constants.SleepTimerDefaultLockMediaButtonsKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
@@ -375,6 +376,7 @@ class Settings(
     private val sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
     private val sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
     private val sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
+    var sleepTimerDefaultLockMediaButtons by preference(SleepTimerDefaultLockMediaButtonsKey, false)
 
     val sleepTimerDefaults: SleepTimerDefaults
         get() =
@@ -382,6 +384,7 @@ class Settings(
                 durationMinutes = sleepTimerDefaultMinutes.takeIf { it in 1..1439 } ?: SleepTimerDefaults().durationMinutes,
                 finishCurrentSong = sleepTimerDefaultFinishCurrentSong,
                 fadeOut = sleepTimerDefaultFadeOut,
+                lockMediaButtons = sleepTimerDefaultLockMediaButtons,
             )
 
     var autoBackupEnabled by preference(AutoBackupEnabledKey, false)

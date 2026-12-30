@@ -27,6 +27,7 @@ val SponsorBlockEnabledKey = "sponsorBlockEnabled"
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"
 val SleepTimerDefaultFadeOutKey = "sleepTimerDefaultFadeOut"
+val SleepTimerDefaultLockMediaButtonsKey = "sleepTimerDefaultLockMediaButtons"
 val AudioOutputDeviceKey = "audioOutputDevice"
 val AudioOutputDeviceNameKey = "audioOutputDeviceName"
 
