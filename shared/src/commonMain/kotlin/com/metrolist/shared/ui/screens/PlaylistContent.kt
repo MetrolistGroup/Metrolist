@@ -55,6 +55,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_a_song
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.n_hidden_song
+import com.metrolist.shared.generated.resources.partial_duration
 import com.metrolist.shared.generated.resources.partial_song_count
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count_with_hidden
@@ -256,8 +257,14 @@ fun PlaylistContent(
         remember(durationSongs, hasMoreSongs, loadedSongCount) {
             playlistTotalDuration(durationSongs, hasMoreSongs, loadedSongCount)
         }
-    // YouTube's own text is only a fallback until every song has loaded and the total is known.
-    val durationText = duration?.let { totalDurationText(it) } ?: playlist?.durationText?.takeIf(String::isNotBlank)
+    val exactDuration = duration?.takeUnless { it.isPartial }
+    // A shorter partial total would read "Less than one minute+".
+    val partialDuration = duration?.takeIf { it.isPartial && it.seconds >= 60 }
+    // YouTube's own text covers every song, so it is replaced by an exact total but not by a partial one.
+    val durationText =
+        exactDuration?.let { totalDurationText(it.seconds) }
+            ?: playlist?.durationText?.takeIf(String::isNotBlank)
+            ?: partialDuration?.let { stringResource(Res.string.partial_duration, totalDurationText(it.seconds)) }
     val songCountLabel = listOfNotNull(playlist?.viewCount, songCountWithHidden, durationText).joinToString(" • ")
 
     var internalSearchOpen by remember(playlist?.id) { mutableStateOf(searchQuery.isNotBlank()) }
