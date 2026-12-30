@@ -304,7 +304,7 @@ internal data class WidgetColors(
     val surfaceContainerHighest: Long,
     val onSurface: Long,
     val onSurfaceVariant: Long,
-    val error: Long,
+    val error: Long? = null,
 )
 
 @Serializable
