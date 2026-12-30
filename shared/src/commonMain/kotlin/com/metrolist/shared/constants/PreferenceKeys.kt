@@ -217,6 +217,7 @@ val EqualizerCurrentProfileJsonKey = "equalizerCurrentProfileJson"
 val EqualizerActiveProfileIdKey = "equalizerActiveProfileId"
 val DisplayProfilesJsonKey = "displayProfilesJson"
 val ActiveDisplayProfileIdKey = "activeDisplayProfileId"
+val ActiveDisplayProfileFontFallbackKey = "activeDisplayProfileFontFallbackJson"
 val EqualizerEnabledKey = "equalizerEnabled"
 val AudioBoostDbKey = "audioBoostDb"
 

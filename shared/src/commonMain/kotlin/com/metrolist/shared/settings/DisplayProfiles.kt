@@ -119,19 +119,22 @@ object DisplayProfiles {
         data object Failed : DecodeResult
     }
 
+    @Serializable
     private data class FallbackValue(
         val profileId: String,
         val saved: String,
         val retained: String,
     )
 
+    @Serializable
+    private data class PersistedFontFallbacks(
+        val appFont: FallbackValue? = null,
+        val androidFont: FallbackValue? = null,
+    )
+
     private val writeLock = SynchronizedObject()
 
     @Volatile private var cache: Pair<String, DecodeResult> = "" to DecodeResult.Ok(emptyList())
-
-    @Volatile private var activeAppFontFallback: FallbackValue? = null
-
-    @Volatile private var activeAndroidFontFallback: FallbackValue? = null
 
     val profiles: List<DisplayProfile>
         get() = profiles(Settings.shared)
@@ -253,10 +256,14 @@ object DisplayProfiles {
                     settings.androidActiveFontId = fontId
                 }
                 handler == null && availabilityCheck != null -> {
-                    unavailableAndroidFontId = fontId
-                    nextAppFont = previousAppFont
-                    skippedAppFontName = requestedAppFont?.name
-                    skippedAndroidFontId = fontId
+                    if (requestedAppFont != null && requestedAppFont != FontOption.SYSTEM && appFontAvailable) {
+                        skippedAndroidFontId = fontId
+                    } else {
+                        unavailableAndroidFontId = fontId
+                        nextAppFont = previousAppFont
+                        skippedAppFontName = requestedAppFont?.name
+                        skippedAndroidFontId = fontId
+                    }
                 }
                 handler == null -> {
                     settings.androidActiveFontId = fontId
@@ -326,7 +333,7 @@ object DisplayProfiles {
         snapshot.showMiniPlayerPlaylistButton?.let { settings.showMiniPlayerPlaylistButton = it }
         snapshot.showMiniPlayerLikeButton?.let { settings.showMiniPlayerLikeButton = it }
         snapshot.showMiniPlayerSubscribeButton?.let { settings.showMiniPlayerSubscribeButton = it }
-        activeAppFontFallback =
+        val appFontFallback =
             skippedAppFontName
                 ?.takeIf { it != nextAppFont.name }
                 ?.let { savedFontName ->
@@ -336,7 +343,7 @@ object DisplayProfiles {
                         retained = nextAppFont.name,
                     )
                 }
-        activeAndroidFontFallback =
+        val androidFontFallback =
             skippedAndroidFontId
                 ?.takeIf { it != settings.androidActiveFontId }
                 ?.let { savedFontId ->
@@ -346,6 +353,7 @@ object DisplayProfiles {
                         retained = settings.androidActiveFontId,
                     )
                 }
+        saveFallbacks(settings, PersistedFontFallbacks(appFont = appFontFallback, androidFont = androidFontFallback))
         settings.activeDisplayProfileId = profile.id
         return ApplyResult(unavailableAndroidFontId = unavailableAndroidFontId)
     }
@@ -368,8 +376,7 @@ object DisplayProfiles {
                 val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized false
                 val raw = json.encodeToJsonElement(DisplayProfile.serializer(), profile).jsonObject
                 persistEntries(listOf(CatalogEntry.Valid(profile, raw)) + catalog.entries, settings)
-                activeAppFontFallback = null
-                activeAndroidFontFallback = null
+                saveFallbacks(settings, PersistedFontFallbacks())
                 settings.activeDisplayProfileId = profile.id
                 true
             }
@@ -420,12 +427,14 @@ object DisplayProfiles {
                 },
                 settings,
             )
-            if (activeAppFontFallback?.profileId != id) {
-                activeAppFontFallback = null
-            }
-            if (activeAndroidFontFallback?.profileId != id) {
-                activeAndroidFontFallback = null
-            }
+            val currentFallbacks = loadFallbacks(settings)
+            saveFallbacks(
+                settings,
+                PersistedFontFallbacks(
+                    appFont = currentFallbacks.appFont?.takeIf { it.profileId == id },
+                    androidFont = currentFallbacks.androidFont?.takeIf { it.profileId == id },
+                ),
+            )
             settings.activeDisplayProfileId = id
             updatedProfile
         }
@@ -474,12 +483,14 @@ object DisplayProfiles {
             val catalog = decodeCatalog(settings.displayProfilesJson) as? DecodeResult.Ok ?: return@synchronized
             val remaining = catalog.entries.filterNot { it is CatalogEntry.Valid && it.profile.id == id }
             persistEntries(remaining, settings)
-            if (activeAppFontFallback?.profileId == id) {
-                activeAppFontFallback = null
-            }
-            if (activeAndroidFontFallback?.profileId == id) {
-                activeAndroidFontFallback = null
-            }
+            val currentFallbacks = loadFallbacks(settings)
+            saveFallbacks(
+                settings,
+                PersistedFontFallbacks(
+                    appFont = currentFallbacks.appFont?.takeUnless { it.profileId == id },
+                    androidFont = currentFallbacks.androidFont?.takeUnless { it.profileId == id },
+                ),
+            )
             if (settings.activeDisplayProfileId == id) {
                 settings.activeDisplayProfileId = ""
             }
@@ -628,13 +639,35 @@ object DisplayProfiles {
             json.encodeToString(JsonArray.serializer(), JsonArray(valid.map { it.raw } + raw.map { it.element }))
     }
 
+    private fun loadFallbacks(settings: Settings): PersistedFontFallbacks {
+        val raw = settings.activeDisplayProfileFontFallbackJson
+        if (raw.isBlank()) return PersistedFontFallbacks()
+        return runCatching { json.decodeFromString<PersistedFontFallbacks>(raw) }.getOrDefault(PersistedFontFallbacks())
+    }
+
+    private fun saveFallbacks(
+        settings: Settings,
+        fallbacks: PersistedFontFallbacks,
+    ) {
+        val encoded =
+            if (fallbacks.appFont == null && fallbacks.androidFont == null) {
+                ""
+            } else {
+                json.encodeToString(PersistedFontFallbacks.serializer(), fallbacks)
+            }
+        if (settings.activeDisplayProfileFontFallbackJson != encoded) {
+            settings.activeDisplayProfileFontFallbackJson = encoded
+        }
+    }
+
     private fun currentAppFontFallback(
         profile: DisplayProfile,
         settings: Settings,
     ): FallbackValue? {
-        val fallback = activeAppFontFallback ?: return null
+        val fallbacks = loadFallbacks(settings)
+        val fallback = fallbacks.appFont ?: return null
         if (settings.activeDisplayProfileId != fallback.profileId || settings.appFont.name != fallback.retained) {
-            activeAppFontFallback = null
+            saveFallbacks(settings, fallbacks.copy(appFont = null))
             return null
         }
         if (fallback.profileId != profile.id || fallback.saved != profile.snapshot.appFont) {
@@ -647,9 +680,10 @@ object DisplayProfiles {
         profile: DisplayProfile,
         settings: Settings,
     ): FallbackValue? {
-        val fallback = activeAndroidFontFallback ?: return null
+        val fallbacks = loadFallbacks(settings)
+        val fallback = fallbacks.androidFont ?: return null
         if (settings.activeDisplayProfileId != fallback.profileId || settings.androidActiveFontId != fallback.retained) {
-            activeAndroidFontFallback = null
+            saveFallbacks(settings, fallbacks.copy(androidFont = null))
             return null
         }
         if (fallback.profileId != profile.id || fallback.saved != profile.snapshot.androidActiveFontId) {
