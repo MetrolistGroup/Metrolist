@@ -1219,26 +1219,38 @@ class AudioCacheManager(
         promoteCache: Boolean = false,
         storageLocked: Boolean = false,
     ) {
-        val existing =
-            if (kind == KIND_DOWNLOAD && !storageLocked) {
-                storageLock.song(song.id) { database.dao().cachedAudio(song.id) }
-            } else {
-                database.dao().cachedAudio(song.id)
-            }
-        if (existing?.kind == kind) {
-            val available =
-                if (kind == KIND_DOWNLOAD) {
-                    downloadAvailable(existing.filePath, readSpanProbe = true)
-                } else {
-                    audioAvailable(existing.filePath, readSpanProbe = true)
+        val existing: CachedAudioEntity?
+        if (kind == KIND_DOWNLOAD && !storageLocked) {
+            var alreadyAvailable = false
+            existing =
+                storageLock.song(song.id) {
+                    val current = database.dao().cachedAudio(song.id)
+                    if (current?.kind == KIND_DOWNLOAD && downloadAvailable(current.filePath, readSpanProbe = true)) {
+                        val url = current.thumbnailUrl ?: song.thumbnail
+                        if (url != current.thumbnailUrl) database.dao().upsert(current.copy(thumbnailUrl = url))
+                        downloadedArtwork.retain(url)
+                        alreadyAvailable = true
+                    }
+                    current
                 }
-            if (available) {
-                if (kind == KIND_DOWNLOAD) {
-                    val url = existing.thumbnailUrl ?: song.thumbnail
-                    if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
-                    downloadedArtwork.retain(url)
+            if (alreadyAvailable) return
+        } else {
+            existing = database.dao().cachedAudio(song.id)
+            if (existing?.kind == kind) {
+                val available =
+                    if (kind == KIND_DOWNLOAD) {
+                        downloadAvailable(existing.filePath, readSpanProbe = true)
+                    } else {
+                        audioAvailable(existing.filePath, readSpanProbe = true)
+                    }
+                if (available) {
+                    if (kind == KIND_DOWNLOAD) {
+                        val url = existing.thumbnailUrl ?: song.thumbnail
+                        if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
+                        downloadedArtwork.retain(url)
+                    }
+                    return
                 }
-                return
             }
         }
         if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
@@ -1319,7 +1331,17 @@ class AudioCacheManager(
                     }
                     if (!hasIntactAudioContainer(tempFile)) {
                         // Drop the bytes that were rejected, or the next download attempt would copy them again.
-                        if (reuseCache) deleteEntry(existing) else DirectPlaybackCache.discard(resource.videoId)
+                        if (reuseCache) {
+                            if (storageLocked) {
+                                deleteEntry(existing)
+                            } else {
+                                storageLock.song(song.id) {
+                                    if (database.dao().cachedAudio(song.id) == existing) deleteEntry(existing)
+                                }
+                            }
+                        } else {
+                            DirectPlaybackCache.discard(resource.videoId)
+                        }
                         tempFile.delete()
                         error("Stored audio is corrupt")
                     }
@@ -1351,6 +1373,7 @@ class AudioCacheManager(
             val sourceBytes = sourceFile.length()
             val publish: suspend () -> String = {
                 val currentExisting = if (kind == KIND_DOWNLOAD && !storageLocked) database.dao().cachedAudio(song.id) else existing
+                val publishDir = audioDirectory(kind)
                 val extension = extensionForMimeType(storedMimeType)
                 val baseName = if (kind == KIND_DOWNLOAD && (isShared(kind) || isCustom(kind))) downloadFileBaseName(song) else safeId
                 val storedPath =
@@ -1373,7 +1396,7 @@ class AudioCacheManager(
                                 storedMimeType,
                             )
                         } else {
-                            moveAudioToDirectory(sourceFile, cacheDir, "$baseName$extension")
+                            moveAudioToDirectory(sourceFile, publishDir, "$baseName$extension")
                         }
                     }) { path ->
                         val now = System.currentTimeMillis()
@@ -1417,14 +1440,14 @@ class AudioCacheManager(
                         publish()
                     }
                 } else if (storageLocked) {
-                    publish()
+                    publish().also { if (kind == KIND_DOWNLOAD) downloadedArtwork.retain(song.thumbnail) }
                 } else {
-                    storageLock.song(song.id) { publish() }
+                    storageLock.song(song.id) {
+                        publish().also { if (kind == KIND_DOWNLOAD) downloadedArtwork.retain(song.thumbnail) }
+                    }
                 } ?: return
             if (isShared(kind)) scanSharedAudio(storedPath, storedMimeType, song)
-            if (kind == KIND_DOWNLOAD) {
-                downloadedArtwork.retain(song.thumbnail)
-            } else if (Settings.shared.maxImageCacheSize > 0) {
+            if (kind != KIND_DOWNLOAD && Settings.shared.maxImageCacheSize > 0) {
                 song.thumbnail?.let { url ->
                     context.imageLoader.execute(
                         ImageRequest
