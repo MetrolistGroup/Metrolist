@@ -50,7 +50,13 @@ fun parseExternalMusicLink(text: String): ExternalMusicLink? {
 private fun cleanLinkWord(word: String): String {
     if ("](" in word) {
         val target = word.substringAfter("](")
-        return if (')' in target) target.substringBeforeLast(')') else target
+        val destination = if (')' in target) target.substringBeforeLast(')') else target
+        // A Markdown destination may itself be angle-delimited, as in [text](<url>).
+        return if (destination.length >= 2 && destination.startsWith('<') && destination.endsWith('>')) {
+            destination.substring(1, destination.lastIndex)
+        } else {
+            destination
+        }
     }
     if ('<' in word && '>' in word && word.indexOf('<') < word.lastIndexOf('>')) {
         return word.substring(word.indexOf('<') + 1, word.lastIndexOf('>')).trim('<', '>')

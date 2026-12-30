@@ -24,6 +24,7 @@ class ExternalMusicLinkTest {
             "Listen to this: https://open.spotify.com/track/$spotifyId, it is good",
             "Listen to this: https://open.spotify.com/track/$spotifyId.",
             "[Starboy](https://open.spotify.com/track/$spotifyId)",
+            "[Starboy](<https://open.spotify.com/track/$spotifyId>)",
             "metrolist://open?url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F$spotifyId",
         ).forEach { assertEquals(song, parseExternalMusicLink(it), it) }
         assertEquals(
@@ -33,6 +34,7 @@ class ExternalMusicLinkTest {
         assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123"), parseExternalMusicLink("https://spotify.link/AbC123"))
         assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123"), parseExternalMusicLink("(https://spotify.link/AbC123)."))
         assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123."), parseExternalMusicLink("<https://spotify.link/AbC123.>"))
+        assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123."), parseExternalMusicLink("[Starboy](<https://spotify.link/AbC123.>)"))
     }
 
     @Test
