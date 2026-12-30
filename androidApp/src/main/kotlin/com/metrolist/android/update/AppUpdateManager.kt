@@ -289,9 +289,7 @@ object AppUpdateManager {
                     }
 
                     is AppUpdateState.Downloaded -> {
-                        if (!active.file.isFile) {
-                            mutableState.value = AppUpdateState.Available(active.release)
-                        } else if (preserveInstallError || active.installError == null) {
+                        if (active.file.isFile && (preserveInstallError || active.installError == null)) {
                             return@withLock active.release
                         }
                     }
