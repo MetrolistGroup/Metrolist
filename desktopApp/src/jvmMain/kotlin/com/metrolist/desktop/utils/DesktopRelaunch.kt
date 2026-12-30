@@ -62,6 +62,20 @@ internal fun desktopRestartCommand(
     }
 }
 
+internal fun delayedLinuxRelaunchCommand(
+    appCommand: List<String>,
+    pid: Long = ProcessHandle.current().pid(),
+): List<String> {
+    require(appCommand.isNotEmpty()) { "The relaunch command is empty" }
+    return listOf(
+        "/bin/sh",
+        "-c",
+        "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; shift; exec \"$@\"",
+        "metrolist-update-relaunch",
+        pid.toString(),
+    ) + appCommand
+}
+
 internal fun macOSAppRelaunchCommand(appCommand: List<String>): List<String> {
     val executable = appCommand.firstOrNull() ?: return appCommand
     val contentsPath = "/Contents/MacOS/"

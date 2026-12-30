@@ -120,7 +120,7 @@ private fun DesktopCrashScreen(report: CrashReport?) {
                         update = available(target, busy = true)
                         scope.launch {
                             if (target.inApp &&
-                                DesktopUpdateManager.downloadAndLaunch(target.tag, target.installerDigest).isSuccess
+                                DesktopUpdateManager.downloadAndLaunch(target.tag, target.assetDigest).isSuccess
                             ) {
                                 exitProcess(0)
                             }

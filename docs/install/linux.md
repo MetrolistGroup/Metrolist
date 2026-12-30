@@ -71,7 +71,9 @@ Inside the sandbox, the download folder can only be Downloads or Music. Update w
 
 ## Update and uninstall
 
-Release and nightly AppImages carry update information, so [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and AppImageLauncher can update them in place. Stable AppImages follow stable releases; the nightly follows nightly builds. To update by hand, back up, quit, then replace the AppImage with a verified download of the same architecture. Deleting an AppImage leaves profile data and music outside it. Sign out first to remove saved sessions, and preserve backups before clearing data.
+Directly launched AppImages in a writable directory can update in place from Settings > Updates and relaunch after Metrolist exits. The updater uses the running AppImage as a zsync seed when the release publishes its `.zsync` control file, falls back to a full AppImage download if delta assembly fails, verifies the release asset's SHA-256 digest, and replaces the file atomically while preserving its permissions. It needs write access to both the AppImage and its directory; otherwise the update action opens the release page. Errors leave the running AppImage untouched.
+
+Release and nightly AppImages also carry update information, so [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and AppImageLauncher can update them in place. Stable AppImages follow stable releases; the nightly follows nightly builds. Update package-manager installs through their package manager. To update by hand, back up, quit, then replace the AppImage with a verified download of the same architecture. Deleting an AppImage leaves profile data and music outside it. Sign out first to remove saved sessions, and preserve backups before clearing data.
 
 ## Common problems
 

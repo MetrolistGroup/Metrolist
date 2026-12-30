@@ -250,7 +250,7 @@ object DesktopCrashRecovery {
                             val installed =
                                 release.inApp &&
                                     runBlocking {
-                                        DesktopUpdateManager.downloadAndLaunch(release.tag, release.installerDigest).isSuccess
+                                        DesktopUpdateManager.downloadAndLaunch(release.tag, release.assetDigest).isSuccess
                                     }
                             if (installed) exitProcess(0)
                             openUrl(release.url)

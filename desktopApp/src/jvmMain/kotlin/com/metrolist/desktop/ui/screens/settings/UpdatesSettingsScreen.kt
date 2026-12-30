@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.updates_changelogs
 import com.metrolist.shared.generated.resources.updates_check
 import com.metrolist.shared.generated.resources.updates_checking
 import com.metrolist.shared.generated.resources.updates_date
+import com.metrolist.shared.generated.resources.updates_downloading_title
 import com.metrolist.shared.generated.resources.updates_error
 import com.metrolist.shared.generated.resources.updates_install
 import com.metrolist.shared.generated.resources.updates_installing_title
@@ -131,11 +132,29 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                                     Text(
                                         stringResource(
                                             when {
-                                                UiState.updateManagerStarted -> Res.string.updates_installing_title
-                                                UiState.isDownloadingUpdate -> Res.string.update_downloading_manager
-                                                UiState.updateDownloadError != null -> Res.string.updates_retry
-                                                UiState.canInstallUpdate -> Res.string.updates_install
-                                                else -> Res.string.action_download
+                                                UiState.updateManagerStarted -> {
+                                                    Res.string.updates_installing_title
+                                                }
+
+                                                UiState.isDownloadingUpdate -> {
+                                                    if (UiState.updateInstallsAppImage) {
+                                                        Res.string.updates_downloading_title
+                                                    } else {
+                                                        Res.string.update_downloading_manager
+                                                    }
+                                                }
+
+                                                UiState.updateDownloadError != null -> {
+                                                    Res.string.updates_retry
+                                                }
+
+                                                UiState.canInstallUpdate -> {
+                                                    Res.string.updates_install
+                                                }
+
+                                                else -> {
+                                                    Res.string.action_download
+                                                }
                                             },
                                         ),
                                     )
@@ -252,7 +271,7 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                             buildList {
                                 release.publishedAt?.let { add(stringResource(Res.string.updates_date) to it.substringBefore('T')) }
                                 if (UiState.canInstallUpdate && release == pending) {
-                                    release.installer?.let { add(stringResource(Res.string.updates_size) to formatFileSize(it.size)) }
+                                    release.installAsset?.let { add(stringResource(Res.string.updates_size) to formatFileSize(it.size)) }
                                 }
                             },
                     )
