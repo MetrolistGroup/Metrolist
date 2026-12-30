@@ -25,14 +25,13 @@ internal fun createPrivateBackupFile(
             }
 
             store.supportsFileAttributeView("acl") -> {
+                val lookup = directory.fileSystem.userPrincipalLookupService
+                val userName = System.getProperty("user.name")
+                val qualified = System.getenv("USERDOMAIN")?.takeIf(String::isNotBlank)?.let { "$it\\$userName" }
                 val owner =
-                    runCatching { Files.getOwner(directory) }.getOrElse {
-                        val userName = System.getProperty("user.name")
-                        val qualified =
-                            System.getenv("USERDOMAIN")?.takeIf(String::isNotBlank)?.let { "$it\\$userName" }
-                                ?: userName
-                        directory.fileSystem.userPrincipalLookupService.lookupPrincipalByName(qualified)
-                    }
+                    qualified?.let { runCatching { lookup.lookupPrincipalByName(it) }.getOrNull() }
+                        ?: runCatching { lookup.lookupPrincipalByName(userName) }.getOrNull()
+                        ?: Files.getOwner(directory)
                 val acl =
                     listOf(
                         AclEntry
