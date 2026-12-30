@@ -549,6 +549,12 @@ class MusicPlayer internal constructor(
     private val _volume = MutableStateFlow(1f)
     val volume: StateFlow<Float> = _volume.asStateFlow()
     private var sleepTimerGain: Float = 1f
+    private var recordingPreviewMuted = false
+
+    fun setRecordingPreviewMuted(muted: Boolean) {
+        recordingPreviewMuted = muted
+        applyPlaybackVolume()
+    }
 
     fun setSleepTimerGain(gain: Float) {
         sleepTimerGain = gain.coerceIn(0f, 1f)
@@ -1780,10 +1786,11 @@ class MusicPlayer internal constructor(
             } else {
                 0f
             }
+        val localVolume = if (recordingPreviewMuted) 0f else _volume.value
         val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
         player.volume =
             playbackOutputGain(
-                _volume.value,
+                localVolume,
                 sleepTimerGain,
                 if (fading != null) incomingGain else outgoingGain,
                 when {
@@ -1798,7 +1805,7 @@ class MusicPlayer internal constructor(
             fading.audioTapGain.value = tapNormalizationGain(tailNormalizationGain)
             fading.player.volume =
                 playbackOutputGain(
-                    _volume.value,
+                    localVolume,
                     sleepTimerGain,
                     outgoingGain,
                     playerNormalizationGain(tailNormalizationGain, fading.audioTapInstalled),
@@ -1807,7 +1814,7 @@ class MusicPlayer internal constructor(
         preparedPlayback?.let { prepared ->
             prepared.player.volume =
                 playbackOutputGain(
-                    _volume.value,
+                    localVolume,
                     sleepTimerGain,
                     incomingGain,
                     playerNormalizationGain(nextNormalizationGain, prepared.audioTapInstalled),

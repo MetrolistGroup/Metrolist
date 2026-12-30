@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.cast.CastConnectionStatus
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
@@ -17,6 +18,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
+import com.metrolist.shared.ui.playback.RecordingPreviewTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -46,6 +48,28 @@ class DesktopPlaybackController(
             DesktopDeviceConnect.manager.remote.state,
             snapshotFlow { PlayerState.sleepTimerEnabled || PlayerState.sleepTimerStopAfterCurrentSong },
         ) { cast, shared, remote, timer -> !cast.isConnected && !shared && remote.sessionId == null && !timer }
+
+    // Audio playback can prepare a video in the background even when the viewer is closed.
+    private val foregroundVideoLoading: Boolean
+        get() = PlayerState.isVideoResolving && (UiState.showVideoViewer || UiState.showVideoFullscreen || PlayerState.isVideoActive)
+
+    override val canPauseForRecordingPreview: Boolean
+        get() {
+            val remote = DesktopDeviceConnect.manager.remote
+            return PlayerState.castManager.state.value.status == CastConnectionStatus.DISCONNECTED &&
+                !remote.hasActiveOrPendingSession && !remote.willStartRemotePlayback &&
+                !ListenTogetherState.listenTogetherManager.hasActiveOrPendingRoom &&
+                !PlayerState.sleepTimerEnabled && !PlayerState.sleepTimerStopAfterCurrentSong &&
+                !PlayerState.isCrossfading && PlayerState.player.fadingOutSongId.value == null &&
+                !PlayerState.isReconnecting && !PlayerState.isPlaybackLoading && !foregroundVideoLoading
+        }
+
+    override val recordingPreviewVolume: Float get() = Settings.shared.volume
+
+    override fun recordingPreviewTrack() =
+        RecordingPreviewTrack(currentQueueState(), PlayerState.player.currentSong.value, currentPositionMs())
+
+    override fun setRecordingPreviewMuted(muted: Boolean) = PlayerState.setRecordingPreviewMuted(muted)
 
     override val listState =
         combine(PlayerState.player.currentSong, PlayerState.player.isPlaying) { song, playing ->

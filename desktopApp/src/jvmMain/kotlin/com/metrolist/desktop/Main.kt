@@ -220,6 +220,7 @@ import com.metrolist.shared.network.SystemProxySelector
 import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.network.cancelCallsInOfflineMode
 import com.metrolist.shared.playlist.PendingPlaylistAdds
+import com.metrolist.shared.playlistimport.PlaylistImportReviewHost
 import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -708,6 +709,7 @@ private fun DesktopWindowScope.AppContent(
             }
             YouTubeSyncSnackbar(AppState.snackbarHostState)
             PlaylistCollaborationDialogs(remember { GlobalContext.get().get() })
+            PlaylistImportReviewHost()
             val snackbarScheme = rememberUpdatedState(colorScheme)
             PlaylistSaveFeedback(AppState.snackbarHostState)
             PlaylistSnackbarHost(AppState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter)) { data ->

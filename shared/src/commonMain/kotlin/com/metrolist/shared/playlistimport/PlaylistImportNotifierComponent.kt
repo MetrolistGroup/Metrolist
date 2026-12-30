@@ -3,14 +3,17 @@
 package com.metrolist.shared.playlistimport
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -24,6 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,10 +40,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.dismiss
 import com.metrolist.shared.generated.resources.import_cancelled_partial
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_missing
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
+import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_input
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
@@ -65,8 +73,11 @@ import com.metrolist.shared.generated.resources.import_status_fetching_tracks
 import com.metrolist.shared.generated.resources.import_status_matching_tracks_short
 import com.metrolist.shared.generated.resources.import_status_saving_tracks
 import com.metrolist.shared.generated.resources.import_status_search_paused
-import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.DragScrollableColumn
+import com.metrolist.shared.utils.redactDiagnosticText
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -120,12 +131,17 @@ fun PlaylistImportProgressCard(
 ) {
     val current by PlaylistImportStatusManager.activeImport.collectAsState()
     val importInfo = current ?: return
+    if (importInfo.state is UnmatchedSongReview) {
+        PlaylistImportReviewHost()
+        ReopenSongReview(importInfo.state, modifier.fillMaxWidth())
+        return
+    }
     val terminal = !importInfo.isRunning
     val failed = importInfo.state is ImportProgressState.Failed
     val completed = importInfo.state as? ImportProgressState.Completed
 
     LaunchedEffect(importInfo.id, importInfo.state) {
-        if (completed != null && completed.unresolvedTracks.isEmpty()) {
+        if (completed != null && !completed.searchLimited && completed.unresolvedTracks.isEmpty()) {
             delay(6000.milliseconds)
             PlaylistImportStatusManager.dismiss(importInfo.id)
         }
@@ -140,6 +156,7 @@ fun PlaylistImportProgressCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            if (terminal && (failed || importInfo.state.missingTracks().isNotEmpty())) ImportDetailsButton(importInfo)
             IconButton(
                 onClick = {
                     onDismiss?.invoke()
@@ -175,12 +192,17 @@ fun PlaylistImportProgressCard(
 fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
     val current by PlaylistImportStatusManager.activeImport.collectAsState()
     val importInfo = current ?: return
+    if (importInfo.state is UnmatchedSongReview) {
+        ReopenSongReview(importInfo.state, modifier)
+        return
+    }
     val terminal = !importInfo.isRunning
     val failed = importInfo.state is ImportProgressState.Failed
     val completed = importInfo.state as? ImportProgressState.Completed
+    val hasDetails = terminal && (completed == null || completed.searchLimited || completed.unresolvedTracks.isNotEmpty())
 
     LaunchedEffect(importInfo.id, importInfo.state) {
-        if (completed != null && completed.unresolvedTracks.isEmpty()) {
+        if (completed != null && !hasDetails) {
             delay(6000.milliseconds)
             PlaylistImportStatusManager.dismiss(importInfo.id)
         }
@@ -195,6 +217,7 @@ fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            if (hasDetails) ImportDetailsButton(importInfo)
             val queue = importInfo.state as? ImportProgressState.Importing
             if (queue != null) {
                 Text(
@@ -232,6 +255,55 @@ fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
             color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+private fun ImportProgressState.missingTracks(): List<PlaylistImportManager.CsvTrack> =
+    when (this) {
+        is ImportProgressState.Completed -> unresolvedTracks
+        is ImportProgressState.Failed -> cause.missingImportTracks()
+        else -> emptyList()
+    }
+
+@Composable
+private fun ImportDetailsButton(importInfo: ActivePlaylistImport) {
+    var expanded by remember(importInfo.id) { mutableStateOf(false) }
+    val title = stringResource(Res.string.import_error_details_title)
+    Box {
+        IconButton(
+            onClick = { expanded = true },
+            modifier = Modifier.size(24.dp),
+            shapes = IconButtonDefaults.shapes(),
+        ) {
+            Icon(MetrolistIcons.Outlined.Info, contentDescription = title, modifier = Modifier.size(16.dp))
+        }
+        if (!expanded) return@Box
+        val state = importInfo.state
+        val status = state.statusText()
+        val summary = if (state is ImportProgressState.Failed) remember(status) { redactDiagnosticText(status) } else status
+        val tracks = state.missingTracks()
+        if (tracks.isEmpty()) {
+            DropdownMenu(expanded = true, onDismissRequest = { expanded = false }, modifier = Modifier.width(320.dp)) {
+                Text(summary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+        } else {
+            AlertDialog(
+                onDismissRequest = { expanded = false },
+                title = { Text(title) },
+                text = {
+                    DragScrollableColumn(Modifier.heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item { Text(summary) }
+                        items(tracks) { track ->
+                            val label = importTrackDetails(track.title, track.artist)
+                            Text(label, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { expanded = false }) { Text(stringResource(Res.string.close)) }
+                },
+            )
+        }
     }
 }
 
@@ -382,6 +454,7 @@ private fun ImportProgressState.statusText(): String =
             }
         }
 
+        is UnmatchedSongReview,
         is ImportProgressState.DuplicateDetected,
         ImportProgressState.Idle,
         -> {

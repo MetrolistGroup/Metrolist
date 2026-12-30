@@ -75,16 +75,13 @@ object AppleMusicPlaylistImporter {
                     val attrs = item.jsonObject["attributes"]?.jsonObject ?: continue
                     val name = attrs["name"]?.jsonPrimitive?.content ?: getString(Res.string.playlist)
                     val trackCount = attrs["trackCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
-                    val artworkObj = attrs["artwork"]?.jsonObject
-                    val artworkRaw = artworkObj?.get("url")?.jsonPrimitive?.content
-                    val artworkUrl = artworkRaw?.replace("{w}", "300")?.replace("{h}", "300")
                     playlists +=
                         PlaylistMeta(
                             uri = "apple:playlist:$id",
                             name = name,
                             owner = "Apple Music",
                             trackCount = trackCount,
-                            image = artworkUrl,
+                            image = attrs.coverUrl(size = 300),
                         )
                 }
                 nextUrl = root["next"]?.jsonPrimitive?.content
@@ -244,18 +241,7 @@ object AppleMusicPlaylistImporter {
                 ?.jsonPrimitive
                 ?.content
                 ?.toIntOrNull()
-        val artwork =
-            playlistItem["attributes"]
-                ?.jsonObject
-                ?.get("artwork")
-                ?.jsonObject
-        val coverUrl =
-            artwork
-                ?.get("url")
-                ?.jsonPrimitive
-                ?.contentOrNull
-                ?.replace("{w}", "1000")
-                ?.replace("{h}", "1000")
+        val coverUrl = (playlistItem["attributes"] as? JsonObject)?.coverUrl()
 
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
         var nextUrl: String? = "https://api.music.apple.com/v1/catalog/$storefront/playlists/$playlistId/tracks?limit=100"
@@ -358,9 +344,13 @@ object AppleMusicPlaylistImporter {
                 title = title,
                 tracks = tracks,
                 source = "Apple Music",
+                coverUrl = attrs?.coverUrl(),
             ),
         )
     }
+
+    private fun JsonObject.coverUrl(size: Int = 1000): String? =
+        (this["artwork"] as? JsonObject)?.trackText("url")?.replace("{w}", size.toString())?.replace("{h}", size.toString())
 
     private suspend fun fetchPage(
         url: String,

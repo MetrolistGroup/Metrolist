@@ -10,6 +10,7 @@ import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.amazonTrack
 import com.metrolist.shared.playlistimport.importJson
+import com.metrolist.shared.playlistimport.trackText
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -73,7 +74,7 @@ class AmazonMusicImportManager internal constructor(
             val id = obj["playlistId"]?.jsonPrimitive?.content ?: continue
             val name = obj["title"]?.jsonPrimitive?.content ?: continue
             val trackCount = obj["trackCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
-            val imageUrl = obj["imageUrl"]?.jsonPrimitive?.content
+            val imageUrl = obj.trackText("imageUrl")
             playlists +=
                 LoadedPlaylist(
                     id = id,
@@ -136,7 +137,7 @@ class AmazonMusicImportManager internal constructor(
             throw ImportException(ImportErrorKey.IncompleteSource)
         }
         if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
-        return ImportedPlaylistData(title = playlistName, tracks = tracks, source = "Amazon Music")
+        return ImportedPlaylistData(title = playlistName, tracks = tracks, source = "Amazon Music", coverUrl = playlist.image)
     }
 
     private suspend fun HttpResponse.importBody(): String {

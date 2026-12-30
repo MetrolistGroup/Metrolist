@@ -5465,6 +5465,52 @@
     <!-- Translators: Error message about view errors; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for tracks found in the playlist import. %1$d is the track count. -->
     <string name="import_tracks_found">%1$d tracks found</string>
+    <string name="import_selection_count">%1$d of %2$d selected</string>
+    <string name="import_track_metadata_pair">%1$s · %2$s</string>
+    <string name="import_select_results">Select all results</string>
+    <string name="import_select_missing">Select missing</string>
+    <string name="import_update_playlist">Update “%1$s”?</string>
+    <string name="import_update_local">Select songs missing from this local playlist. When you import, they’ll be added to the existing playlist.</string>
+    <string name="import_update_synced">Select songs missing from this YouTube Music playlist. When you import, they’ll be added to the existing playlist.</string>
+    <string name="import_updating_playlist">Updating “%1$s”</string>
+    <string name="import_review_matches">Review matches</string>
+    <string name="import_review_needs">Needs review (%1$d)</string>
+    <string name="import_review_ready">Ready (%1$d)</string>
+    <string name="import_review_skipped">Skipped (%1$d)</string>
+    <string name="import_review_none_pending">All tracks reviewed</string>
+    <string name="import_review_none_ready">No tracks ready yet</string>
+    <string name="import_review_none_skipped">No skipped tracks</string>
+    <string name="import_review_skipped_track">Skipped %1$s</string>
+    <string name="import_review_use_recording">Use recording</string>
+    <string name="import_review_confirm_partial">%1$d ready to import. Songs still waiting for a match will be left out.</string>
+    <string name="import_review_keep_reviewing">Keep reviewing</string>
+    <string name="import_review_songs">Review songs</string>
+    <!-- Translators: The numbers are positions within the same playlist. Both entries matched the same recording. -->
+    <string name="import_review_repeat_entry">Entry %1$d repeats entry %2$d and will be skipped</string>
+    <string name="import_review_hint">Check songs to retry, or choose a recording.</string>
+    <string name="import_review_preview">Preview %1$s</string>
+    <string name="import_review_stop_preview">Stop preview of %1$s</string>
+    <string name="import_review_preview_failed">Could not play this preview. Try another recording or try again.</string>
+    <string name="import_review_retry">Retry (%1$d)</string>
+    <string name="import_review_stop_retry">Stop retry</string>
+    <!-- Translators: %1$s is the time remaining before the next automatic search, in minutes and seconds. -->
+    <string name="import_review_retry_countdown">YouTube Music is limiting searches. Retrying automatically in %1$s.</string>
+    <string name="import_review_retry_countdown_short">Retrying in %1$s</string>
+    <string name="import_review_retry_offline">Matching will resume when you reconnect.</string>
+    <string name="import_review_retry_offline_short">Resumes when online</string>
+    <string name="import_review_retry_failed">Could not finish matching. Retry or choose a recording.</string>
+    <string name="import_review_queued">Queued for matching</string>
+    <string name="import_review_choose">Choose</string>
+    <string name="import_review_change">Change</string>
+    <string name="import_review_replacement">Use %1$s</string>
+    <string name="import_review_failed">Lookup failed</string>
+    <string name="import_review_no_match">No match found</string>
+    <string name="import_review_search">Search YouTube Music</string>
+    <string name="import_review_search_limited">Automatic search limited. Choose a recording or retry later.</string>
+    <string name="import_review_no_suggestions">No close recordings found. Search by song title or artist.</string>
+    <string name="import_review_import">Import (%1$d)</string>
+    <string name="import_review_hide">Hide review</string>
+    <string name="import_compare_failed">Could not compare songs with this playlist. Try again.</string>
     <!-- Translators: Label for destination favorites in the playlist import. -->
     <string name="import_destination_favorites">Favorites</string>
     <!-- Translators: Error message about empty input in the playlist import. -->
@@ -5945,6 +5991,10 @@
     <string name="import_api_invalid_search">Expected a search_allowed boolean.</string>
     <string name="import_api_invalid_duration">Expected whole seconds or -1 for an unknown duration.</string>
     <string name="import_error_incomplete_source">Could not load the complete playlist. Please try again.</string>
+    <string name="import_save_incomplete">Import incomplete. Metrolist confirmed %1$s in \u0022%2$s\u0022. Check the playlist before retrying.</string>
+    <string name="import_save_remaining">Unconfirmed · %1$s</string>
+    <!-- Translators: %1$s is the playlist, %2$d the confirmed entry count and %3$d the number of unconfirmed extra copies. -->
+    <string name="import_save_repeats">Every selected recording is in \u0022%1$s\u0022. Confirmed entries · %2$d\nUnconfirmed extra copies · %3$d</string>
     <string name="ios_screen_privacy">Hide screen previews and recordings</string>
     <string name="ios_screen_privacy_description">Hide app content in the app switcher and during screen recording or mirroring. iOS still allows screenshots.</string>
     <string name="speed_dial_surprise_action">Open a random item</string>

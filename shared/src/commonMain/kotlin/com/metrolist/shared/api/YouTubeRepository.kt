@@ -951,12 +951,13 @@ class YouTubeRepository(
         applyContentFilters: Boolean = true,
         useLocalCache: Boolean = false,
         removeUnavailablePlaylistOnNotFound: Boolean = true,
+        allowOfflineFallback: Boolean = true,
     ): PlaylistPage {
         val id = playlistId.toPlaylistBrowseId()
         val voteRevision = SongLikeState.voteObservationRevision()
         val requestSession = innerTube.sessionSnapshot()
         val membershipSnapshot = if (applyContentFilters) null else playlistMembership.snapshot(requestSession, playlistId)
-        if (!PlaybackNetworkStateStore.current.connected) {
+        if (allowOfflineFallback && !PlaybackNetworkStateStore.current.connected) {
             databaseProvider()
                 ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds(), fallBackToAllSongs = true)
                 ?.let { sections ->
@@ -997,7 +998,7 @@ class YouTubeRepository(
             if (httpResponse.status.value == 404 && innerTube.hasSapCookieAuth(requestSession) && playlistId.isEditablePlaylistId()) {
                 throw PlaylistNotFoundException(playlistId)
             }
-            check(httpResponse.status.isSuccess()) { "Playlist browse failed with HTTP ${httpResponse.status.value}" }
+            if (!httpResponse.status.isSuccess()) throw InnerTubeHttpException("playlist browse", httpResponse.status)
             val response =
                 httpResponse.browseResponseWithVotes(
                     innerTube,
@@ -1020,7 +1021,13 @@ class YouTubeRepository(
             )
         } catch (e: CancellationException) {
             if (canRetrySessionRead(requestSession)) {
-                return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache, removeUnavailablePlaylistOnNotFound)
+                return getPlaylistPageData(
+                    playlistId,
+                    applyContentFilters,
+                    useLocalCache,
+                    removeUnavailablePlaylistOnNotFound,
+                    allowOfflineFallback,
+                )
             }
             throw e
         } catch (e: Exception) {
@@ -1037,6 +1044,7 @@ class YouTubeRepository(
                 throw PlaylistNotFoundException(playlistId)
             }
             Logger.w(TAG, "Playlist browse failed browseId=$id type=${e::class.simpleName}")
+            if (!allowOfflineFallback) throw e
             val sections =
                 databaseProvider()?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds())
                     ?: throw e
@@ -1237,7 +1245,7 @@ class YouTubeRepository(
             }
         requireCurrentSession(page.session)
         if (!response.status.isSuccess()) Logger.w(TAG, "Playlist continuation failed HTTP ${response.status.value}")
-        check(response.status.isSuccess()) { "Playlist continuation failed with HTTP ${response.status.value}" }
+        if (!response.status.isSuccess()) throw InnerTubeHttpException("playlist continuation", response.status)
         val parsed =
             parseBrowseResponse(
                 response.browseResponseWithVotes(
@@ -1989,6 +1997,11 @@ class YouTubeRepository(
         initialFeedbackTokens: List<String>,
         onProgress: (Int) -> Unit = {},
     ) = searchOperations.clearSearchHistory(initialFeedbackTokens, onProgress)
+
+    internal suspend fun searchSongsForReview(query: String): List<SongItem> {
+        check(PlaybackNetworkStateStore.current.connected) { "Network unavailable for track resolution" }
+        return searchOperations.searchSongsForReview(query)
+    }
 
     suspend fun searchFiltered(
         query: String,

@@ -9,6 +9,7 @@ import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.cookieValue
 import com.metrolist.shared.playlistimport.deezerApiUrl
+import com.metrolist.shared.playlistimport.deezerPlaylistCover
 import com.metrolist.shared.playlistimport.deezerTrack
 import com.metrolist.shared.playlistimport.importJson
 import io.ktor.client.HttpClient
@@ -56,14 +57,11 @@ class DeezerImportManager internal constructor(
                 val id = obj["id"]?.jsonPrimitive?.content ?: continue
                 val title = obj["title"]?.jsonPrimitive?.content ?: continue
                 val trackCount = obj["nb_tracks"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
-                val picture =
-                    obj["picture_medium"]?.jsonPrimitive?.content
-                        ?: obj["picture"]?.jsonPrimitive?.content
                 playlists +=
                     LoadedPlaylist(
                         id = id,
                         name = title,
-                        image = picture,
+                        image = obj.deezerPlaylistCover(),
                         trackCount = trackCount,
                     )
             }
@@ -93,6 +91,7 @@ class DeezerImportManager internal constructor(
             loadTracks("https://api.deezer.com/user/me/tracks", likedSongsName, token, onProgress)
         } else {
             loadTracks("https://api.deezer.com/playlist/${playlist.id}/tracks", playlist.name, token, onProgress)
+                .copy(coverUrl = playlist.image)
         }
     }
 

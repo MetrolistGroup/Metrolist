@@ -61,6 +61,7 @@ import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackError
 import com.metrolist.shared.ui.playback.PlaybackUiState
+import com.metrolist.shared.ui.playback.RecordingPreviewTrack
 import com.metrolist.shared.ui.playback.isQualifiedLocalPlay
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.normalizePlaybackTempo
@@ -932,6 +933,22 @@ internal class IosPlaybackController(
                 )
             }
         }.stateIn(scope, SharingStarted.Eagerly, PlaybackUiState())
+
+    override val canPauseForRecordingPreview: Boolean
+        get() {
+            val current = presentationState.value
+            val timer = sleepTimerController.state.value
+            return !castOwnsPlayback && !deviceConnectOwnsPlayback && deviceConnectRemote?.hasActiveOrPendingSession != true &&
+                listenTogether?.hasActiveOrPendingRoom != true && !timer.isActive && !timer.stopAfterCurrentSong &&
+                !player.crossfadeTransitionPending && !player.queueTransitionPending && pendingPlayback.value == null &&
+                !current.isReconnecting && !current.isLoading && !isVideoResolving.value
+        }
+
+    override val recordingPreviewVolume: Float get() = player.volume.value
+
+    override fun recordingPreviewTrack() = RecordingPreviewTrack(player.queueState.value, player.currentSong.value, currentPositionMs())
+
+    override fun setRecordingPreviewMuted(muted: Boolean) = player.setRecordingPreviewMuted(muted)
 
     override val positionFlow: StateFlow<Long> =
         combine(pendingPlayback, player.currentPosition, controllerPlayback, castManager.state) { pending, position, remote, cast ->

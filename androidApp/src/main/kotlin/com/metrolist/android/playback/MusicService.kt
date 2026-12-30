@@ -535,6 +535,7 @@ class MusicService :
     private lateinit var queueCoordinator: AndroidQueueCoordinator
     private lateinit var transitions: AndroidQueueTransitions
     internal val crossfadeState: StateFlow<AndroidCrossfadeState?> get() = transitions.crossfadeState
+    internal val crossfadeTransitionPending: Boolean get() = transitions.isCrossfading || player.fadingOutSongId.value != null
     private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
     val repeatMode: StateFlow<Int> = _repeatMode.asStateFlow()
     private val _shuffleModeEnabled = MutableStateFlow(false)

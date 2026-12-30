@@ -179,11 +179,12 @@ internal class ExtractionDeferred(
         StreamResolveException(StreamResolveException.Reason.NETWORK, "Stream requests are paused after YouTube refused them.", cause)
 }
 
-/** InnerTubeX drops response headers when it throws an HTTP error. Only a caller waiting to retry needs this. */
+/** InnerTubeX drops HTTP error details. Keep the retry delay and block signal only for the current request. */
 internal class RequestRetryAfter : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<RequestRetryAfter>
 
     var delayMs: Long? = null
+    var automatedQueries = false
 }
 
 private class ExtractionAttempt(
@@ -223,7 +224,9 @@ internal class ExtractionCooldownEngine(
             val playerClient =
                 context.headers["X-YouTube-Client-Name"].takeIf { context.url.encodedPath.endsWith("/player") }
             val response = (proceed() as? HttpClientCall)?.response ?: return@intercept
+            val blocked = (retryAfter != null || playerClient != null) && response.isAutomatedQueriesPage()
             if (retryAfter != null && !response.status.isSuccess()) {
+                retryAfter.automatedQueries = blocked
                 retryAfter.delayMs = retryAfterDelayMs(response.headers[HttpHeaders.RetryAfter], Clock.System.now().toEpochMilliseconds())
             }
             if (cooldown == null) return@intercept
@@ -233,7 +236,7 @@ internal class ExtractionCooldownEngine(
                     retryAfter = response.headers[HttpHeaders.RetryAfter],
                     client = playerClient,
                     // YouTube can block searches alone, so only a refused player request pauses playback.
-                    blocked = playerClient != null && response.isAutomatedQueriesPage(),
+                    blocked = playerClient != null && blocked,
                 )
             } catch (error: ExtractionDeferred) {
                 response.bodyAsChannel().cancel(null)

@@ -2,6 +2,7 @@ package com.metrolist.shared.playlistimport
 
 import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_destination_favorites
@@ -43,6 +44,8 @@ data class ImportedPlaylistData(
     val sourcePlaylistCount: Int = 1,
     val sourceYouTubePlaylistId: String? = null,
     val coverUrl: String? = null,
+    /** Only set for a confirmed update in a multi-playlist review. */
+    val existingDestination: PlaylistEntity? = null,
 )
 
 sealed interface ImportProgressState {
@@ -264,53 +267,26 @@ object UnifiedPlaylistImporter {
         provider: ImportSourceType? = null,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        reviewUnmatched: Boolean = false,
         session: PlaybackTrackingSession = manager.importSession(),
         onStateUpdate: (ImportProgressState) -> Unit,
     ): Result<ImportProgressState.Completed> {
         return try {
-            if (tracks.isEmpty()) {
-                val failure =
-                    ImportProgressState.Failed(
-                        message = "",
-                        errorKey = ImportErrorKey.NoTracksToImport,
-                    )
-                onStateUpdate(failure)
-                return Result.failure(ImportException(ImportErrorKey.NoTracksToImport))
-            }
-
-            if (provider == ImportSourceType.SPOTIFY) {
+            if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
+            // Review must finish before the first write, since even a matched track can be deselected.
+            if (provider == ImportSourceType.SPOTIFY && !reviewUnmatched) {
                 val completed = manager.importSpotify(title, tracks, destination, coverUrl, session, onStateUpdate)
                 onStateUpdate(completed)
                 return Result.success(completed)
             }
-
-            var matching =
-                ImportProgressState.ResolvingTracks(
-                    resolved = 0,
-                    total = tracks.size,
-                    currentTrackTitle = tracks.firstOrNull()?.title.orEmpty(),
-                    currentTrackArtist = tracks.firstOrNull()?.artist.orEmpty(),
-                )
-            onStateUpdate(matching)
+            val initial = manager.matchForImport(tracks, destination, provider, 0, tracks.size, reviewUnmatched, session, onStateUpdate)
 
             val resolution =
-                manager.resolveImportTracks(
-                    tracks,
-                    destination,
-                    provider,
-                    session = session,
-                    onSearchPaused = { onStateUpdate(matching.copy(searchPaused = it)) },
-                ) { completed, total, currentTrack ->
-                    matching =
-                        ImportProgressState.ResolvingTracks(
-                            resolved = completed,
-                            total = total,
-                            currentTrackTitle = currentTrack?.title.orEmpty(),
-                            currentTrackArtist = currentTrack?.artist.orEmpty(),
-                        )
-                    onStateUpdate(matching)
+                if (reviewUnmatched && initial.matches.size < tracks.size) {
+                    UnmatchedSongReview(title, manager, initial, destination, provider, coverUrl = coverUrl).awaitChoices(onStateUpdate)
+                } else {
+                    initial.withoutRepeats(destination)
                 }
-
             val resolvedCount = resolution.matches.size
             if (resolvedCount == 0) throw ImportException(resolution.errorKey)
 
@@ -322,7 +298,7 @@ object UnifiedPlaylistImporter {
                     resolution = resolution,
                     destination = destination,
                     provider = provider,
-                    sourceYouTubePlaylistId = sourceYouTubePlaylistId,
+                    sourceYouTubePlaylistId = sourceYouTubePlaylistId.takeIf { resolution === initial },
                     coverUrl = coverUrl,
                 ) { imported, total, _ ->
                     onStateUpdate(ImportProgressState.SavingToLibrary(imported, total))
@@ -331,7 +307,7 @@ object UnifiedPlaylistImporter {
             val finalResult = importResult.getOrThrow()
             val destinationName =
                 when (destination) {
-                    is PlaylistImportManager.Destination.EXISTING -> destination.playlist.name
+                    is PlaylistImportManager.Destination.EXISTING -> finalResult.playlist.name
                     PlaylistImportManager.Destination.NewLocal -> title
                     PlaylistImportManager.Destination.NewSynced -> title
                     PlaylistImportManager.Destination.Favorites -> getString(Res.string.import_destination_favorites)
@@ -364,6 +340,32 @@ object UnifiedPlaylistImporter {
             onStateUpdate(failure)
             Result.failure(e)
         }
+    }
+}
+
+internal suspend fun PlaylistImportManager.matchForImport(
+    tracks: List<PlaylistImportManager.CsvTrack>,
+    destination: PlaylistImportManager.Destination,
+    provider: ImportSourceType?,
+    offset: Int,
+    total: Int,
+    reviewUnmatched: Boolean,
+    session: PlaybackTrackingSession,
+    update: (ImportProgressState) -> Unit,
+): PlaylistImportManager.Resolution {
+    if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
+    var progress = ImportProgressState.ResolvingTracks(offset, total, tracks.first().title, tracks.first().artist)
+    update(progress)
+    return resolveImportTracks(
+        tracks,
+        destination,
+        provider,
+        reviewUnmatched = reviewUnmatched,
+        session = session,
+        onSearchPaused = { update(progress.copy(searchPaused = it)) },
+    ) { done, _, track ->
+        progress = ImportProgressState.ResolvingTracks(offset + done, total, track?.title.orEmpty(), track?.artist.orEmpty())
+        update(progress)
     }
 }
 

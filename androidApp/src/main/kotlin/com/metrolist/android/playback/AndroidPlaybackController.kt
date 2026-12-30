@@ -3,6 +3,7 @@ package com.metrolist.android.playback
 import androidx.media3.common.Player
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
+import com.metrolist.shared.cast.CastConnectionStatus
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
@@ -12,6 +13,7 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackUiState
+import com.metrolist.shared.ui.playback.RecordingPreviewTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,6 +39,25 @@ class AndroidPlaybackController(
             AndroidListenTogetherManager.playbackRequired,
             AndroidDeviceConnect.manager.remote.state,
         ) { cast, inRoom, remote -> !cast.isConnected && !inRoom && remote.sessionId == null }
+
+    override val canPauseForRecordingPreview: Boolean
+        get() {
+            val remote = AndroidDeviceConnect.manager.remote
+            val timer = connection.sleepTimerState.value
+            return connection.isConnected.value && connection.castState.value.status == CastConnectionStatus.DISCONNECTED &&
+                !remote.hasActiveOrPendingSession && !remote.willStartRemotePlayback &&
+                !AndroidListenTogetherManager.playbackRequired.value &&
+                !timer.isActive && !timer.stopAfterCurrentSong && !connection.isReconnecting.value &&
+                !connection.crossfadeTransitionPending && !connection.isPlaybackLoading.value && !connection.isVideoModeResolving.value
+        }
+
+    override val recordingPreviewVolume: Float get() = connection.recordingPreviewVolume
+    override val recordingPreviewSharesAudioFocus: Boolean
+        get() = connection.wantsPlayback && !connection.castState.value.isConnected && !AndroidDeviceConnect.manager.remote.isFollowing
+
+    override fun recordingPreviewTrack() = RecordingPreviewTrack(currentQueueState(), connection.liveCurrentSong, currentPositionMs())
+
+    override fun setRecordingPreviewMuted(muted: Boolean) = connection.setRecordingPreviewMuted(muted)
 
     private val baseState =
         combine(

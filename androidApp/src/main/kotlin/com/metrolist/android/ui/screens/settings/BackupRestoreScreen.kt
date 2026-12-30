@@ -73,7 +73,6 @@ import com.metrolist.android.playlistimport.DeezerLoginScreen
 import com.metrolist.android.playlistimport.PlaylistImportPreparationType
 import com.metrolist.android.playlistimport.TidalLoginScreen
 import com.metrolist.android.playlistimport.containsAndroidInaccessibleReference
-import com.metrolist.android.playlistimport.preparePlaylistBatch
 import com.metrolist.android.playlistimport.preparePlaylistPreview
 import com.metrolist.android.playlistimport.readPlaylistFile
 import com.metrolist.android.spotifyimport.SpotifyLoginScreen
@@ -221,14 +220,18 @@ import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.DuplicatePlaylistActions
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
+import com.metrolist.shared.playlistimport.ImportPlaylistSelection
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportRunningNotice
+import com.metrolist.shared.playlistimport.ImportSongPicker
+import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.missingImportTracks
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.spotifyimport.toLoadedPlaylist
@@ -286,6 +289,12 @@ private data class AccountPlaylistPreparation(
     override fun close() = onClose()
 }
 
+private class AccountPlaylistPreview(
+    val provider: ImportSourceType,
+    val playlists: List<SpotifyImportManager.LoadedPlaylist>,
+    val selection: ImportPlaylistSelection,
+)
+
 private data class ApplePlaylistPreparation(
     val token: String,
     val playlists: List<PlaylistMeta>,
@@ -297,8 +306,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     val importedPlaylistText = stringResource(Res.string.imported_playlist)
     val playlistText = stringResource(Res.string.playlist)
     val unknownText = stringResource(Res.string.unknown)
-    val importProviderSpotifyText = stringResource(Res.string.import_provider_spotify)
-    val importProviderAppleMusicText = stringResource(Res.string.import_provider_apple_music)
 
     val context = LocalContext.current
     val appSettings = Settings.shared
@@ -360,11 +367,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
 
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
     var retainedPreparationRequestId by remember { mutableStateOf<String?>(null) }
-    var showDestinationPicker by remember { mutableStateOf(false) }
+    var destinationSelection by remember { mutableStateOf<ImportSongSelection?>(null) }
     var csvMapping by remember { mutableStateOf<CsvColumnMapping?>(null) }
     var returnToImportInput by remember { mutableStateOf<(() -> Unit)?>(null) }
     var destinationType by remember { mutableStateOf(DestinationType.LOCAL) }
-    var selectedDestinationPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
     val customPlaylistTitle = remember { TextFieldState() }
 
     var errorDetails by remember { mutableStateOf<Pair<String, List<PlaylistImportManager.CsvTrack>>?>(null) }
@@ -380,11 +386,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var showSpotifyPlaylistPicker by remember { mutableStateOf(false) }
     var spotifyPlaylistMetas by remember { mutableStateOf<List<PlaylistMeta>?>(null) }
     var selectedSpotifyPlaylistUris by remember { mutableStateOf(emptySet<String>()) }
-    var showSpotifyPreviewSheet by remember { mutableStateOf(false) }
+    var playlistPreview by remember { mutableStateOf<AccountPlaylistPreview?>(null) }
     var accountPlaylists by remember { mutableStateOf<AccountPlaylistPreparation?>(null) }
     var spotifyLoadWarning by remember { mutableStateOf<String?>(null) }
-    var loadedSpotifyPlaylists by remember { mutableStateOf<List<SpotifyImportManager.LoadedPlaylist>?>(null) }
-    var previewSelectedUri by remember { mutableStateOf<String?>(null) }
+    var spotifyWarningRequest by remember { mutableStateOf<String?>(null) }
 
     var showAppleMusicProviderDialog by remember { mutableStateOf(false) }
     val appleMusicInputUrl = remember { TextFieldState() }
@@ -395,9 +400,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var showAppleMusicPlaylistPicker by remember { mutableStateOf(false) }
     var appleMusicPlaylistMetas by remember { mutableStateOf<List<PlaylistMeta>?>(null) }
     var selectedAppleMusicPlaylistUris by remember { mutableStateOf(emptySet<String>()) }
-    var showAppleMusicPreviewSheet by remember { mutableStateOf(false) }
-    var loadedAppleMusicPlaylists by remember { mutableStateOf<List<SpotifyImportManager.LoadedPlaylist>?>(null) }
-    var appleMusicPreviewSelectedUri by remember { mutableStateOf<String?>(null) }
 
     var showDeezerProviderDialog by remember { mutableStateOf(false) }
     val deezerInputUrl = remember { TextFieldState() }
@@ -664,6 +666,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 if (!ignoreDuplicate) {
                     val dup = UnifiedPlaylistImporter.checkForDuplicate(database, targetTitle, destination)
                     if (dup != null) {
+                        pendingImportData = data
                         duplicateWarning = dup
                         pendingDuplicateDestination = destination
                         return@launch
@@ -677,22 +680,14 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 AndroidPlaylistImportTransfer
                     .start(context, playlistImportManager, data, targetTitle, destination)
                     .onSuccess { showMissingTracks(it) }
-                    .onFailure { error ->
-                        val missing = (error as? PlaylistImportManager.IncompleteImportException)?.missingTracks.orEmpty()
-                        errorDetails = importErrorMessage(error) to missing
-                    }
+                    .onFailure { error -> errorDetails = importErrorMessage(error) to error.missingImportTracks() }
             } finally {
                 isBusy = false
             }
         }
     }
 
-    fun startBatchImport(
-        loaded: List<SpotifyImportManager.LoadedPlaylist>,
-        source: String,
-        provider: ImportSourceType,
-    ) {
-        val imports = preparePlaylistBatch(loaded, source, provider)
+    fun startBatchImport(imports: List<ImportedPlaylistData>) {
         applicationScope.launch(Dispatchers.Main.immediate) {
             isBusy = true
             try {
@@ -700,7 +695,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 AndroidPlaylistImportTransfer
                     .startBatch(context, playlistImportManager, imports)
                     .onSuccess { showMissingTracks(it) }
-                    .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
+                    .onFailure { error -> errorDetails = importErrorMessage(error) to error.missingImportTracks() }
             } finally {
                 isBusy = false
             }
@@ -825,7 +820,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 return@collect
             }
             pendingImportData = null
-            showDestinationPicker = false
+            destinationSelection = null
+            playlistPreview = null
             csvMapping = outcome.csvMapping
             when (outcome.type) {
                 PlaylistImportPreparationType.IMPORT_DATA -> {
@@ -837,7 +833,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     } else {
                         customPlaylistTitle.setTextAndPlaceCursorAtEnd(data.title)
                         pendingImportData = data
-                        showDestinationPicker = true
+                        destinationSelection = outcome.songSelection
                     }
                 }
 
@@ -857,7 +853,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 PlaylistImportPreparationType.SPOTIFY_TRACKS -> {
                     val result = outcome.result.getOrThrow() as SpotifyImportManager.LoadedPlaylists
                     val loaded = result.playlists
-                    if (loadedSpotifyPlaylists !== loaded) {
+                    if (loaded.all { it.tracks.isEmpty() }) {
+                        errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
+                        return@collect
+                    }
+                    if (spotifyWarningRequest != outcome.requestId) {
+                        spotifyWarningRequest = outcome.requestId
                         spotifyLoadWarning =
                             if (result.failedCount > 0) {
                                 getPluralString(Res.plurals.spotify_import_skipped_playlists, result.failedCount, result.failedCount) +
@@ -865,10 +866,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             } else {
                                 null
                             }
-                        previewSelectedUri = loaded.firstOrNull()?.uri
                     }
-                    loadedSpotifyPlaylists = loaded
-                    showSpotifyPreviewSheet = true
+                    playlistPreview = AccountPlaylistPreview(ImportSourceType.SPOTIFY, loaded, outcome.previewSelection(loaded))
                 }
 
                 PlaylistImportPreparationType.APPLE_PLAYLISTS -> {
@@ -883,13 +882,15 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 PlaylistImportPreparationType.APPLE_TRACKS -> {
                     @Suppress("UNCHECKED_CAST")
                     val loaded = outcome.result.getOrThrow() as List<SpotifyImportManager.LoadedPlaylist>
+                    if (loaded.all { it.tracks.isEmpty() }) {
+                        errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
+                        return@collect
+                    }
                     if (loaded.sumOf { it.tracks.size } > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
                         errorDetails = importErrorMessage(ImportException(ImportErrorKey.TooManyTracks)) to emptyList()
                         return@collect
                     }
-                    if (loadedAppleMusicPlaylists !== loaded) appleMusicPreviewSelectedUri = loaded.firstOrNull()?.uri
-                    loadedAppleMusicPlaylists = loaded
-                    showAppleMusicPreviewSheet = true
+                    playlistPreview = AccountPlaylistPreview(ImportSourceType.APPLE_MUSIC, loaded, outcome.previewSelection(loaded))
                 }
             }
         }
@@ -1215,7 +1216,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 initialMapping = csvMapping ?: csv.guessMapping(),
                 onDismiss = {
                     pendingImportData = null
-                    showDestinationPicker = false
+                    destinationSelection = null
                     clearRetainedPreparationResult()
                 },
                 onConfirm = { mapping ->
@@ -1233,21 +1234,23 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             }
                         result
                             .onSuccess { mapped ->
-                                pendingImportData = mapped
+                                pendingImportData = null
                                 AndroidPlaylistImportTransfer.replacePreparationResult(mapped, mapping)
                             }.onFailure { error ->
                                 pendingImportData = null
-                                showDestinationPicker = false
+                                destinationSelection = null
                                 clearRetainedPreparationResult()
                                 errorDetails = importErrorMessage(error) to emptyList()
                             }
                     }
                 },
             )
-        } else if (showDestinationPicker) {
+        } else {
+            val selection = destinationSelection ?: return@let
+            var selectedDestinationPlaylist by remember(data) { mutableStateOf<PlaylistEntity?>(null) }
             val canManagePlaylists = GlobalYouTubeRepository.instance.canManagePlaylists()
             val onBack = {
-                showDestinationPicker = false
+                destinationSelection = null
                 if (!AndroidPlaylistImportTransfer.restorePreviousPreparation()) {
                     val returnToInput = returnToImportInput
                     pendingImportData = null
@@ -1274,7 +1277,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             pluralStringResource(
                                 Res.plurals.import_playlists_notice,
                                 data.sourcePlaylistCount,
-                                pluralStringResource(Res.plurals.n_song, data.tracks.size, data.tracks.size),
+                                pluralStringResource(Res.plurals.n_song, selection.selectedCount, selection.selectedCount),
                                 data.sourcePlaylistCount,
                             ),
                             style = MaterialTheme.typography.bodySmall,
@@ -1357,6 +1360,13 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     }
                 }
                 HorizontalDivider()
+                ImportSongPicker(
+                    selection = selection,
+                    manager = playlistImportManager,
+                    destination = selectedDestinationPlaylist,
+                    coverUrl = data.coverUrl,
+                    modifier = Modifier.fillMaxWidth().weight(1.5f),
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1369,10 +1379,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     Button(
                         modifier = Modifier.tvFocusHighlight(CircleShape),
                         enabled =
-
-                            selectedDestinationPlaylist != null ||
-                                destinationType == DestinationType.FAVORITES ||
-                                customPlaylistTitle.text.isNotBlank(),
+                            selection.canImport &&
+                                (
+                                    selectedDestinationPlaylist != null ||
+                                        destinationType == DestinationType.FAVORITES ||
+                                        customPlaylistTitle.text.isNotBlank()
+                                ),
                         onClick = {
                             val destination =
                                 when {
@@ -1392,8 +1404,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                         PlaylistImportManager.Destination.NewLocal
                                     }
                                 }
-                            showDestinationPicker = false
-                            startUnifiedImport(data, destination)
+                            destinationSelection = null
+                            startUnifiedImport(selection.applyTo(data), destination)
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {
@@ -1576,28 +1588,31 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         )
     }
 
-    loadedSpotifyPlaylists?.let { loaded ->
-        if (showSpotifyPreviewSheet && spotifyLoadWarning == null) {
+    playlistPreview?.let { preview ->
+        if (spotifyLoadWarning == null) {
+            val loaded = preview.playlists
+            val source = if (preview.provider == ImportSourceType.SPOTIFY) spotifySource else appleMusicSource
             SpotifyPlaylistPreviewSheet(
+                title = pluralStringResource(Res.plurals.import_review_playlists, loaded.size, source),
                 playlists = loaded,
-                selectedPlaylistUri = previewSelectedUri,
-                onPlaylistSelected = { previewSelectedUri = it },
+                selection = preview.selection,
+                manager = playlistImportManager,
+                suggestedDestination = { index ->
+                    preview.selection.suggestedDestination(index, editablePlaylists, GlobalYouTubeRepository.instance.canManagePlaylists())
+                },
                 onBack = {
-                    showSpotifyPreviewSheet = false
+                    playlistPreview = null
                     AndroidPlaylistImportTransfer.restorePreviousPreparation()
                 },
-                onContinue = continueImport@{
-                    showSpotifyPreviewSheet = false
+                onContinue = {
+                    if (!preview.selection.canImport) return@SpotifyPlaylistPreviewSheet
+                    playlistPreview = null
                     if (loaded.size > 1) {
-                        startBatchImport(loaded, spotifySource, ImportSourceType.SPOTIFY)
-                        return@continueImport
+                        startBatchImport(preview.selection.selectedImports(source, preview.provider))
+                    } else {
+                        val data = loaded.single().preparePlaylistPreview(source, preview.provider, preview.selection.selection(0).tracks)
+                        AndroidPlaylistImportTransfer.replacePreparationResult(data)
                     }
-                    val data =
-                        preparePlaylistPreview(loaded.singleOrNull(), importProviderSpotifyText, spotifySource, ImportSourceType.SPOTIFY)
-                    customPlaylistTitle.setTextAndPlaceCursorAtEnd(data.title)
-                    pendingImportData = data
-                    AndroidPlaylistImportTransfer.replacePreparationResult(data)
-                    showDestinationPicker = true
                 },
             )
         }
@@ -1665,35 +1680,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 onDismiss = {
                     showAppleMusicPlaylistPicker = false
                     clearRetainedPreparationResult()
-                },
-            )
-        }
-    }
-
-    loadedAppleMusicPlaylists?.let { loaded ->
-        if (showAppleMusicPreviewSheet) {
-            val appleMusicDefaultName = importProviderAppleMusicText
-            SpotifyPlaylistPreviewSheet(
-                title = pluralStringResource(Res.plurals.import_review_playlists, loaded.size, appleMusicDefaultName),
-                playlists = loaded,
-                selectedPlaylistUri = appleMusicPreviewSelectedUri,
-                onPlaylistSelected = { appleMusicPreviewSelectedUri = it },
-                onBack = {
-                    showAppleMusicPreviewSheet = false
-                    AndroidPlaylistImportTransfer.restorePreviousPreparation()
-                },
-                onContinue = continueImport@{
-                    showAppleMusicPreviewSheet = false
-                    if (loaded.size > 1) {
-                        startBatchImport(loaded, appleMusicSource, ImportSourceType.APPLE_MUSIC)
-                        return@continueImport
-                    }
-                    val data =
-                        preparePlaylistPreview(loaded.singleOrNull(), appleMusicDefaultName, appleMusicSource, ImportSourceType.APPLE_MUSIC)
-                    customPlaylistTitle.setTextAndPlaceCursorAtEnd(data.title)
-                    pendingImportData = data
-                    AndroidPlaylistImportTransfer.replacePreparationResult(data)
-                    showDestinationPicker = true
                 },
             )
         }

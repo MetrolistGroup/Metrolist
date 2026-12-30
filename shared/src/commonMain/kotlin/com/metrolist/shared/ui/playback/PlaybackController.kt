@@ -83,12 +83,34 @@ data class PlaybackUiState(
                 (currentQueueIndex > 0 || positionMs > 3000L || repeatMode == RepeatMode.ALL)
 }
 
+/** Read from the local player, since the UI can still be showing the previous track. */
+class RecordingPreviewTrack(
+    queue: MusicQueueState,
+    standaloneSong: SongItem?,
+    val position: Long,
+) {
+    val index = queue.currentIndex
+    private val entry = queue.entries.getOrNull(index)
+    val songId = (entry?.song ?: standaloneSong)?.id
+    val entryKey = entry?.key
+}
+
 interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
     val presentationState: Flow<PlaybackUiState> get() = state
     val positionFlow: StateFlow<Long>? get() = null
     val bufferedPositionFlow: StateFlow<Long>? get() = null
     val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
+
+    // Shared and transitioning players keep their timeline. Only this device's normal output is muted.
+    val canPauseForRecordingPreview: Boolean
+    val recordingPreviewVolume: Float
+    val recordingPreviewSharesAudioFocus: Boolean get() = false
+
+    fun recordingPreviewTrack(): RecordingPreviewTrack
+
+    fun setRecordingPreviewMuted(muted: Boolean)
+
     val playbackVolume: StateFlow<Float>? get() = null
 
     fun setPlaybackVolume(volume: Float) = Unit

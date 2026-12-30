@@ -96,7 +96,7 @@ object PlaylistImportStatusManager {
     ): Unit =
         synchronized(lock) {
             val current = _activeImport.value ?: return@synchronized
-            if (current.id != id || current.state is ImportProgressState.Cancelled) return@synchronized
+            if (current.id != id || !current.isRunning) return@synchronized
             val partial = error as? PlaylistImportManager.CancelledImportException
             _activeImport.value =
                 partial?.let {

@@ -22,6 +22,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.getString
 
+internal fun JsonObject.deezerPlaylistCover(): String? =
+    trackText("picture_xl") ?: trackText("picture_big") ?: trackText("picture_medium") ?: trackText("picture")
+
 object DeezerPlaylistImporter {
     private const val MAX_JSON_RESPONSE_BYTES = 8 * 1024 * 1024
 
@@ -122,7 +125,7 @@ object DeezerPlaylistImporter {
         }
 
         val title = root["title"]?.jsonPrimitive?.content ?: fallbackTitles?.playlist ?: getString(Res.string.playlist)
-        val coverUrl = root["picture_xl"]?.jsonPrimitive?.contentOrNull
+        val coverUrl = root.deezerPlaylistCover()
         val totalExpected = root["nb_tracks"]?.jsonPrimitive?.content?.toIntOrNull()
 
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
@@ -222,6 +225,8 @@ object DeezerPlaylistImporter {
                 title = title,
                 tracks = tracks,
                 source = "Deezer",
+                coverUrl =
+                    root.trackText("cover_xl") ?: root.trackText("cover_big") ?: root.trackText("cover_medium") ?: root.trackText("cover"),
             ),
         )
     }

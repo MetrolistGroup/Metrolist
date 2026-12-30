@@ -473,6 +473,7 @@ class ExoPlaybackPlayer(
     private val sleepingForOffloadState = MutableStateFlow(false)
     private val progressWatchdog = PlaybackProgressWatchdog()
     private var audioOutputEnabled = true
+    private var recordingPreviewMuted = false
     private var outputRecoveryState = AudioOutputRecoveryState()
     private val a2dpMonitor = BluetoothA2dpMonitor(this.context) { maybeRecoverAudioOutput(a2dpStateChanged = true) }
 
@@ -1555,6 +1556,11 @@ class ExoPlaybackPlayer(
         if (restart) exo.prepare()
     }
 
+    override fun setRecordingPreviewMuted(muted: Boolean) {
+        recordingPreviewMuted = muted
+        applyPlaybackGains()
+    }
+
     override fun setAudioOutputEnabled(enabled: Boolean) {
         audioOutputEnabled = enabled
         applyPlaybackGains()
@@ -2596,7 +2602,7 @@ class ExoPlaybackPlayer(
         val tracker = silenceSupport[player]?.playoutTracker ?: return
         player.volume =
             playbackOutputGain(
-                effectivePlaybackVolume(_volume.value, audioOutputEnabled),
+                effectivePlaybackVolume(_volume.value, audioOutputEnabled && !recordingPreviewMuted),
                 sleepTimerGain,
                 if (tracker.fade == null) gain else 1f,
                 if (spliceProcessors[player]?.mixing == true) 1f else resource.normalizationGain().coerceAtMost(1f),

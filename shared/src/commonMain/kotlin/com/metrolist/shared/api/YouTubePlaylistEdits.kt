@@ -577,12 +577,18 @@ internal class YouTubePlaylistEdits(
                 val acknowledgement = response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)
                 val status = acknowledgement["status"]?.jsonPrimitive?.contentOrNull
                 check(status == "STATUS_SUCCEEDED") { "Add song failed with status ${status ?: "missing"}" }
-                playlistMembership.added(currentEditSession(requestSession), id, videoIds, before)
                 setVideoIds =
                     (acknowledgement["playlistEditResults"] as? JsonArray).orEmpty().mapNotNull { result ->
                         val added = (result as? JsonObject)?.get("playlistEditVideoAddedResultData") as? JsonObject
-                        (added?.get("setVideoId") as? JsonPrimitive)?.contentOrNull
+                        (added?.get("setVideoId") as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
                     }
+                // A bare success is valid. Explicit but incomplete receipts need reconciliation before caching.
+                if (videoIds.size > 1 && "playlistEditResults" in acknowledgement) {
+                    check(setVideoIds.size == videoIds.size && setVideoIds.toSet().size == videoIds.size) {
+                        "Incomplete playlist edit receipts"
+                    }
+                }
+                playlistMembership.added(currentEditSession(requestSession), id, videoIds, before)
             }
             Result.success(setVideoIds)
         } catch (e: CancellationException) {

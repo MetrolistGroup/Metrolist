@@ -6,6 +6,7 @@
 package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DownloadQueueJsonKey
+import com.metrolist.shared.constants.ImportMatchCacheJsonKey
 import com.metrolist.shared.constants.PersistentPlaybackStateKey
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
@@ -18,6 +19,7 @@ internal expect fun isDesktopMac(): Boolean
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",
+        ImportMatchCacheJsonKey,
         "lastHomePageJson",
         PersistentPlaybackStateKey,
         "persistentPlaybackPosition",
