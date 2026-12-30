@@ -136,6 +136,7 @@ import com.metrolist.desktop.ui.screens.settings.ApplicationLogsDialog
 import com.metrolist.desktop.ui.screens.settings.IntegrationsOverlay
 import com.metrolist.desktop.ui.screens.settings.SettingsOverlay
 import com.metrolist.desktop.ui.theme.MetrolistTheme
+import com.metrolist.desktop.update.RunningAppImage
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.DesktopImageLoader
@@ -989,7 +990,10 @@ private fun explainWaylandFailure(error: Throwable) {
 }
 
 fun main(args: Array<String>) {
-    if (OsUtil.isLinux) LinuxPortalStartup.useLocalResourceEnvironment()
+    if (OsUtil.isLinux) {
+        RunningAppImage.recordLaunch()
+        LinuxPortalStartup.useLocalResourceEnvironment()
+    }
     if (WaylandFailure.ARGUMENT in args) {
         WaylandFailure.showDialog()
         exitProcess(1)

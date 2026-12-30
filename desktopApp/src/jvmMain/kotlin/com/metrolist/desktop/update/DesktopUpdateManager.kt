@@ -248,7 +248,7 @@ object DesktopUpdateManager {
             withContext(NonCancellable) {
                 val helper = startDesktopRestartHelper(command)
                 try {
-                    check(appImageInstallation() == installation) { "The AppImage changed during the update" }
+                    check(RunningAppImage.current() == installation) { "The AppImage changed during the update" }
                     Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
                 } catch (error: Exception) {
                     helper.destroyForcibly()
@@ -374,7 +374,7 @@ object DesktopUpdateManager {
     private fun installation(): DesktopInstallation? =
         when {
             OsUtil.isWindows -> windowsInstallation()
-            OsUtil.isLinux -> appImageInstallation()
+            OsUtil.isLinux -> RunningAppImage.current()
             else -> null
         }
 
@@ -414,8 +414,19 @@ object DesktopUpdateManager {
             }
             DesktopInstallation.Windows(root)
         }.getOrNull()
+}
 
-    private fun appImageInstallation(): DesktopInstallation.AppImage? =
+// Capture the original file before either the main window or crash recovery can offer an update.
+internal object RunningAppImage {
+    private var launched: DesktopInstallation.AppImage? = null
+
+    fun recordLaunch() {
+        launched = detect()
+    }
+
+    fun current(): DesktopInstallation.AppImage? = launched?.takeIf { it == detect() }
+
+    private fun detect(): DesktopInstallation.AppImage? =
         runCatching {
             val path = Path.of(System.getenv("APPIMAGE") ?: return null)
             if (!path.isAbsolute || path.parent == null || !Files.isWritable(path.parent)) return null
@@ -426,7 +437,7 @@ object DesktopUpdateManager {
             if (executable != appDir.resolve("lib/native/Metrolist") && executable != appDir.resolve("bin/Metrolist.bin")) return null
             val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
             if (!attributes.isRegularFile) return null
-            // A moved AppImage can leave a different executable at the original path.
+            // Type 2 AppImages carry the AI marker and version at offset 8.
             Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS).use { input ->
                 input.skipNBytes(8)
                 if (!input.readNBytes(3).contentEquals(byteArrayOf(0x41, 0x49, 0x02))) return null
