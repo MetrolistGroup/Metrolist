@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">首頁</string>
     <string name="offline_mode">離線模式</string>
+    <string name="offline_mode_desc">讓 Metrolist 不使用行動數據或網路。</string>
     <string name="offline_mode_off">關閉</string>
     <string name="offline_mode_wifi_only">僅限 Wi-Fi</string>
     <string name="offline_mode_wifi_only_desc">當你使用行動數據時，Metrolist 會離線。</string>
@@ -381,7 +382,7 @@
     <string name="discord_status_authorizing">授權中…</string>
     <string name="discord_status_not_initialized">未啟動</string>
     <string name="discord_status_authorized">已授權</string>
-    <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳戶設定中檢查 「分享我的活動」的項目。</string>
+    <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳號設定中檢查 「分享我的活動」的項目。</string>
     <string name="discord_error_denied">Discord拒絕授權。</string>
     <string name="discord_error_connection_failed">無法連結Discord。Metrolist即將自動重試。</string>
     <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
@@ -415,6 +416,7 @@
     <string name="track_transition_fade_desc">兩曲之間流暢淡入淡出</string>
     <string name="settings_content_title">內容</string>
     <string name="settings_content_description">語言、動態、探索</string>
+    <string name="settings_network">網路</string>
     <string name="settings_lyrics_description">歌詞擷取與翻譯</string>
     <string name="settings_privacy_security">隱私與安全</string>
     <string name="settings_privacy_description">歷史紀錄，螢幕擷取限制</string>
@@ -507,7 +509,7 @@
     <string name="appearance_show_search_tab">搜尋分頁</string>
     <string name="appearance_show_library_tab">媒體庫分頁</string>
     <string name="mysterious_fourth_tab">神秘的第四個分頁</string>
-    <string name="mysterious_fourth_tab_description">首頁，搜尋以及導覽分頁已被隱藏。若要再顯示分頁，請開啟帳戶頭像，進到設定重新開啟。</string>
+    <string name="mysterious_fourth_tab_description">首頁，搜尋以及導覽分頁已被隱藏。若要再顯示分頁，請開啟帳號頭像，進到設定重新開啟。</string>
     <string name="appearance_slim_bottom_nav">小按鈕導覽列</string>
     <string name="appearance_slim_bottom_nav_description">從導覽列上移除標籤</string>
     <string name="appearance_floating_bottom_nav">浮動導覽列</string>
@@ -523,7 +525,7 @@
     <string name="appearance_enable_haptic_feedback">觸覺回饋</string>
     <string name="appearance_enable_haptic_feedback_description">按下按鈕和互動時震動</string>
     <string name="appearance_auto_playlists">自動播放清單</string>
-    <string name="appearance_show_liked_playlist">「喜歡」播放清單</string>
+    <string name="appearance_show_liked_playlist">「已按讚」播放清單</string>
     <string name="appearance_show_downloaded_playlist">「已下載」播放清單</string>
     <string name="appearance_show_top_playlist">「熱門」播放清單</string>
     <string name="appearance_show_uploaded_playlist">「已上傳」播放清單</string>
@@ -564,6 +566,7 @@
     <string name="privacy_settings_title">隱私</string>
     <string name="sentry_reporting">當機與效能報告</string>
     <string name="sentry_reporting_desc">將當機、錯誤、效能資料與曲目資訊等播放詳細資料傳送至 Sentry。憑證會被移除。</string>
+    <string name="history_duration_desc">儲存到歷史記錄的最短播放時間</string>
     <string name="privacy_blocklists">黑名單</string>
     <string name="blocked_songs">封鎖的歌曲</string>
     <string name="blocked_songs_desc">還原你不喜歡或封鎖的歌曲</string>
@@ -630,8 +633,11 @@
     <string name="automatic_backup_restore_desc">選擇一個自動備份檔進行還原。</string>
     <string name="metrolist_merge_title">合併 Metrolist 備份</string>
     <string name="foreign_import_title">從其他 App 匯入</string>
-    <string name="foreign_import_success">匯入了 %1$d 首歌，%2$d 個喜歡，%3$d 個播放清單跟 %4$d 次播放次數</string>
+    <string name="foreign_import_success">匯入了 %1$d 首歌，%2$d 個按讚項目，%3$d 個播放清單跟 %4$d 次播放次數</string>
     <string name="foreign_import_error_generic">無法匯入備份</string>
+    <string name="backup_sensitive_title">敏感備份</string>
+    <string name="backup_sensitive_message">備份檔案包含您的 API 金鑰、帳號憑證、驗證 Cookie、會話令牌和其他敏感資訊。任何擁有此文件的人都可以存取您的帳號。請妥善保管，切勿分享。</string>
+    <string name="restore_in_progress">正在恢復備份……\nMetrolist 將自動重新啟動。</string>
     <string name="scrobble_tap_to_disconnect">點擊斷開連接</string>
     <string name="scrobble_connecting">連線中……</string>
     <string name="scrobble_connection_failed">連線失敗</string>
@@ -642,6 +648,7 @@
     <string name="fetched_lyrics">已取得的歌詞</string>
     <string name="clear_fetched_lyrics">清除已取得的歌詞</string>
     <string name="clear_fetched_lyrics_description">從目前的歌詞提供者重新獲取歌詞。你自己的歌詞、你為歌曲選擇的歌詞以及歌詞偏移量將保留。</string>
+    <string name="clear_fetched_lyrics_confirm">刪除所有從提供者取得的歌詞？下次播放歌曲時，歌詞會重新取得。</string>
     <string name="updates_install_method">更新安裝方法</string>
     <string name="updates_install_method_desc">Root 和 Shizuku 會自動安裝更新，無需提示。</string>
     <string name="updates_install_method_system">Android 套件安裝程式</string>
@@ -653,7 +660,9 @@
     <string name="updates_auto_install">自動安裝更新</string>
     <string name="scrobble_create_account">創建帳號</string>
     <string name="scrobble_connected_as">已連接 %1$s</string>
+    <string name="sonosphere_connect_title">連接 Sonosphere</string>
     <string name="sonosphere_token">Token</string>
+    <string name="teal_connect_account">連接你的 Atmosphere 帳號</string>
     <string name="teal_connect_title">連結 Last.fm</string>
     <string name="teal_app_password">密碼</string>
     <string name="teal_invalid_credentials">檢查你的帳號名稱和密碼</string>
@@ -693,6 +702,7 @@
     <string name="player_type_vintage">復古</string>
     <string name="player_type_expressive">活潑</string>
     <string name="player_type_classic">經典</string>
+    <string name="player_thumbnail_style">縮圖</string>
     <string name="player_background_style">背景</string>
     <string name="themed">主題</string>
     <string name="slider_style">進度條樣式</string>
@@ -739,12 +749,14 @@
     <string name="updates_installing_prompt_description">如果出現系統更新提示，請確認。
 在 Android 應用程式更新期間，Metrolist 將短暫關閉。</string>
     <string name="updates_install_prompt_notification_title">更新已準備好安裝</string>
+    <string name="updates_install_prompt_notification_text">點選確認 Android 更新提示</string>
     <string name="updates_install_failed_title">無法安裝更新</string>
     <string name="updates_install_failed_notification_title">Metrolist 更新失敗</string>
     <string name="updates_install_failed_notification_text">點擊查看更新詳情並重試</string>
     <string name="updates_install_status_blocked">安裝因系統或裝置安全設定而被阻止。</string>
     <string name="updates_install_status_conflict">下載的安裝檔無效或已損壞。</string>
     <string name="updates_install_status_incompatible">此 APK 與您的裝置不相容。</string>
+    <string name="updates_install_status_invalid">下載的 APK 檔案無效或已損壞。</string>
     <string name="updates_install_status_storage">空間不足，無法安裝更新。</string>
     <string name="updates_version">Metrolist 版本</string>
     <string name="updates_size">更新大小</string>
@@ -763,6 +775,7 @@
     <string name="updates_channel_name">應用程式更新</string>
     <string name="updates_channel_description">關於新版本 Metrolist 的通知</string>
     <string name="updates_download_failed">更新無法下載。</string>
+    <string name="updates_release_notes_title">Metrolist %1$s 有什麼新內容</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">裝置連線</string>
     <string name="device_connect_beta">Beta</string>
@@ -772,6 +785,7 @@
     <string name="device_connect_name_label">裝置名稱</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
     <string name="device_connect_rescan">重新掃描</string>
+    <string name="device_connect_grant_permission">請求權限</string>
     <string name="device_connect_pair">配對</string>
     <string name="device_connect_paired">已配對</string>
     <string name="device_connect_pairing">配對中……</string>
@@ -801,14 +815,18 @@
     <string name="ai_provider_group_services">翻譯服務</string>
     <string name="ai_connection">連接</string>
     <string name="ai_models">模型</string>
+    <string name="ai_openrouter_oauth_active">已使用 OpenRouter 登入。登入後，應用程式將忽略下方提供的 API 金鑰。</string>
+    <string name="ai_model_same_as_translation">與翻譯模型相同</string>
     <string name="ai_model_search">搜尋模型</string>
     <string name="ai_model_show_all">顯示全部模型</string>
+    <string name="ai_model_custom_id">使用自訂模型 ID</string>
     <string name="ai_model_free">免費</string>
     <string name="ai_model_load_failed">無法載入模型</string>
     <string name="ai_model_api_key_needed">新增 API 金鑰以載入模型列表</string>
     <string name="ai_model_none_found">沒有符合您搜尋的型號</string>
     <string name="openrouter_auth_instruction">貼上 OpenRouter 在瀏覽器中顯示的授權碼。</string>
     <string name="openrouter_auth_code">授權碼</string>
+    <string name="openrouter_sign_in_title">瀏覽器登入</string>
     <string name="openrouter_sign_in_description">使用你的瀏覽器，或輸入 API 金鑰登入</string>
     <string name="ai_test_connection">測試連線</string>
     <string name="ai_test_connection_running">測試中……</string>
@@ -892,6 +910,7 @@
     <string name="liked">已按讚</string>
     <!-- Artist about section -->
     <!-- Menu descriptions -->
+    <string name="account_picker_title">選擇一個 YouTube 頻道</string>
     <string name="information">詳細</string>
     <string name="subscribe">訂閱</string>
     <!-- Sleep timer -->
@@ -957,9 +976,20 @@
     <string name="filter_episodes">單集</string>
     <!-- Shared desktop strings -->
     <string name="app_language">應用程式語言</string>
+    <string name="action_import">匯入</string>
+    <string name="account_user_icon">使用者</string>
+    <string name="account_logout_confirm">登出？</string>
+    <string name="account_sign_in">登入</string>
+    <string name="account_downloading_update">版本 v%1$s 下載中</string>
+    <string name="account_downloading_nightly_update">下載每晚建置更新</string>
+    <string name="account_update_available">v%1$s 版本可用</string>
+    <string name="account_nightly_update_available">新的每晚建置版本可用</string>
+    <string name="cd_account_menu">帳號選單</string>
     <!-- Shared settings UI -->
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">控制項</string>
+    <string name="menu_account">帳號</string>
+    <string name="menu_switch_account">切換帳號……</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">歌曲結尾</string>
     <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
@@ -1005,6 +1035,12 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="imported_playlist">已匯入的播放清單</string>
     <!-- Playlist Imports -->
+    <string name="import_provider_spotify_desc">連接你的帳號或貼上 Spotify 連結</string>
+    <string name="import_provider_apple_music_desc">連接你的帳號或貼上 Apple Music 連結</string>
+    <string name="import_connect_spotify_account">登入 Spotify 帳號</string>
+    <string name="import_spotify_account_playlists">選擇 Spotify 媒體庫</string>
+    <string name="import_connect_apple_music_account">登入 Apple Music 帳號</string>
+    <string name="import_apple_music_account_playlists">選擇 Apple Music 媒體庫</string>
     <string name="import_notification_progress_channel_name">播放清單匯入進度</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
@@ -1187,7 +1223,6 @@
     <string name="mini_player_shape_motion">播放時旋轉餅乾形狀封面</string>
     <string name="mini_player_progress_overlay">封面進度條</string>
     <string name="mini_player_artwork_playback">點擊封面播放或暫停</string>
-    <string name="mini_player_play_pause_button">播放/暫停按鈕</string>
     <string name="statistics_continuous_mode">連續</string>
     <string name="statistics_calendar_mode">日曆</string>
     <string name="lyrics_provider_user">使用者</string>
@@ -1238,7 +1273,6 @@
     <string name="settings_app_layout_summary">選擇內容與播放器在視窗中的配置</string>
     <string name="settings_swipe_sensitivity_summary">調整滑動切換歌曲的靈敏度</string>
     <string name="settings_player_control_summary">在展開的播放器中顯示這個控制項</string>
-    <string name="settings_mini_player_control_summary">在迷你播放器中顯示這個控制項</string>
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周圍顯示播放進度</string>
     <string name="settings_normalization_summary">平衡歌曲之間的音量，避免音量變化過大</string>
     <string name="settings_loudness_target_summary">啟用音訊標準化時設定目標音量</string>
@@ -1272,7 +1306,7 @@
     <string name="ai_setup_language">翻譯成</string>
     <string name="ai_setup_turn_on">開啟翻譯</string>
     <string name="ai_setup_checking">檢查是否有效……</string>
-    <string name="ai_setup_openrouter_step_open">1. 在瀏覽器中開啟 OpenRouter 並登入，或建立免費帳戶。</string>
+    <string name="ai_setup_openrouter_step_open">1. 在瀏覽器中開啟 OpenRouter 並登入，或建立免費帳號。</string>
     <string name="ai_setup_openrouter_step_copy">2. 授權 Metrolist。OpenRouter 會顯示一個金鑰。複製該代碼。</string>
     <string name="ai_setup_openrouter_step_paste">3. 回到這裡並貼上金鑰。</string>
     <string name="ai_setup_openrouter_open">開啟 OpenRouter</string>
