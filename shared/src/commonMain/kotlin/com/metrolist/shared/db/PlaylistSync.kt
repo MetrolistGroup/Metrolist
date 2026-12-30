@@ -15,9 +15,11 @@ import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.isEditablePlaylistId
 import com.metrolist.shared.model.isSyncablePlaylistId
 import com.metrolist.shared.model.parseDisplayCount
+import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.youtube.logging.YtLogger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -170,7 +172,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
 private val playlistMembershipRefreshAge = 5.minutes
 private const val MAX_CACHED_PLAYLIST_REFRESHES = 3
 
-internal enum class MembershipRepairResult { REPAIRED, SKIPPED, FAILED }
+internal enum class MembershipRepairResult { REPAIRED, SKIPPED, FAILED, DEFERRED }
 
 internal class CachedPlaylistMembershipAttempts {
     val mutex = Mutex()
@@ -203,7 +205,7 @@ internal class CachedPlaylistMembershipAttempts {
         when (result) {
             MembershipRepairResult.REPAIRED -> failed.remove(id)
             MembershipRepairResult.FAILED -> failed.add(id)
-            MembershipRepairResult.SKIPPED -> Unit
+            MembershipRepairResult.SKIPPED, MembershipRepairResult.DEFERRED -> Unit
         }
     }
 
@@ -230,9 +232,13 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
     val cached = mutableListOf<PlaylistEntity>()
     val repairedUrgent = mutableSetOf<String>()
     val failedUrgent = mutableSetOf<String>()
+    var deferred = false
 
     suspend fun refreshMembership(entity: PlaylistEntity): MembershipRepairResult {
         val browseId = entity.browseId ?: return MembershipRepairResult.SKIPPED
+        if (!YouTubeSyncState.isAppForeground.value || !PlaybackNetworkStateStore.current.connected) {
+            return MembershipRepairResult.DEFERRED
+        }
         return try {
             val firstPage =
                 repository.getPlaylistPageData(
@@ -265,13 +271,18 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            YtLogger.e("LibrarySync", "Playlist membership repair failed type=${error::class.simpleName}")
-            MembershipRepairResult.FAILED
+            if (error.isHttpTransportException() || !YouTubeSyncState.isAppForeground.value || !PlaybackNetworkStateStore.current.connected) {
+                YtLogger.w("LibrarySync", "Playlist membership repair deferred type=${error::class.simpleName}")
+                MembershipRepairResult.DEFERRED
+            } else {
+                YtLogger.e("LibrarySync", "Playlist membership repair failed type=${error::class.simpleName}")
+                MembershipRepairResult.FAILED
+            }
         }
     }
 
     for (playlist in playlists.distinctBy { it.id.removePrefix("VL") }) {
-        if (!isCurrent()) return
+        if (!isCurrent() || deferred) break
         if (playlist.isLocal || LibraryDeletionTracker.isDeleted(playlist)) continue
         val entity = dao.findPlaylistEntity(playlist.id) ?: continue
         if (entity.isLocal || entity.browseId == null) continue
@@ -289,6 +300,10 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
         when (refreshMembership(entity)) {
             MembershipRepairResult.FAILED -> failedUrgent += entity.id
             MembershipRepairResult.REPAIRED -> repairedUrgent += entity.id
+            MembershipRepairResult.DEFERRED -> {
+                deferred = true
+                break
+            }
             MembershipRepairResult.SKIPPED -> Unit
         }
     }
@@ -312,7 +327,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             }
         }
         for (entity in ordered) {
-            if (!isCurrent()) return
+            if (!isCurrent() || deferred) break
             if (attemptedCount >= MAX_CACHED_PLAYLIST_REFRESHES) break
             val needsRefresh =
                 attempts.isUnresolved(entity.id) ||
@@ -325,9 +340,13 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             attemptedCount++
             val result = refreshMembership(entity)
             if (!isCurrent() || repository.sessionSnapshot() != session) return
+            if (result == MembershipRepairResult.DEFERRED) {
+                deferred = true
+                break
+            }
             attempts.record(entity.id, result)
         }
-        if (isCurrent()) {
+        if (isCurrent() && !deferred) {
             if (!attempts.hasUnresolvedFailures) {
                 YouTubeSyncState.succeeded("playlist-membership")
             } else {
