@@ -461,13 +461,12 @@ internal class AutomotiveMediaLibrary(
         val complete: Boolean,
     )
 
-    // Keeps one ordered result list per connection state, so dropping offline and back restores the same rows.
+    // Keep online rankings across disconnects. Offline searches recheck downloads on each new first page.
     private class SearchSession(
         val identity: List<String>,
     ) {
         val lock = Mutex()
         var online: SearchResults? = null
-        var offline: SearchResults? = null
         var shown: SearchResults? = null
     }
 
@@ -957,14 +956,14 @@ internal class AutomotiveMediaLibrary(
         return session.lock.withLock {
             session.shown?.takeUnless { refresh }?.let { return@withLock it }
             val connected = isNetworkConnected()
-            val previous = if (connected) session.online else session.offline
+            val previous = session.online.takeIf { connected }
             val fresh = previous?.takeIf { it.complete && nowMs() - it.builtAtMs in 0 until SEARCH_RESULTS_TTL_MS }
             val results =
                 fresh ?: buildSearchResults(trimmed, connected).let { built ->
                     // A failed refresh must not replace complete results with a partial list.
                     if (!built.complete && previous?.complete == true) previous else built
                 }
-            if (connected) session.online = results else session.offline = results
+            if (connected) session.online = results
             session.shown = results
             results
         }
@@ -992,9 +991,14 @@ internal class AutomotiveMediaLibrary(
             val libraryAlbums = async(Dispatchers.Default) { if (connected) libraryAlbumMatches(query) else emptyList() }
 
             val candidates = songSearch.await()
-            val songs = playableSongs(filterSongs(candidates?.songs.orEmpty()))
-            val remoteArtists = (artistPage.await()?.items ?: offlineItems.await()).filterIsInstance<ArtistItem>()
-            val remoteAlbums = (albumPage.await()?.items ?: offlineItems.await()).filterIsInstance<AlbumItem>()
+            val localItems = offlineItems.await()
+            val songMatches = candidates?.songs.orEmpty()
+            // A download can be newer than the cached search candidates.
+            val downloads = localItems.filterIsInstance<SongItem>()
+            val matches = if (downloads.isEmpty()) songMatches else (songMatches + downloads).distinctBy { it.id }
+            val songs = playableSongs(filterSongs(matches))
+            val remoteArtists = (artistPage.await()?.items ?: localItems).filterIsInstance<ArtistItem>()
+            val remoteAlbums = (albumPage.await()?.items ?: localItems).filterIsInstance<AlbumItem>()
             val artists = BlockedContent.filterItems(remoteArtists + libraryArtists.await()).filterIsInstance<ArtistItem>()
             val albums = BlockedContent.filterItems(remoteAlbums + libraryAlbums.await()).filterIsInstance<AlbumItem>()
             val ranking =
