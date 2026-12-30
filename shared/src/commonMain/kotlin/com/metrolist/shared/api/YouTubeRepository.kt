@@ -165,6 +165,8 @@ class PlaylistRemovalFailedException : Exception()
 
 class PlaylistSongAlreadyPresentException : Exception()
 
+private class MissingPlaylistContentsException : IllegalStateException("Missing playlist contents")
+
 internal val repositoryJson =
     Json {
         ignoreUnknownKeys = true
@@ -1012,8 +1014,8 @@ class YouTubeRepository(
                 )
             val parsed = parseBrowseResponse(response, classifyPlaylistSuggestions = true)
             val hasHeader = YouTubePlaylistParser.hasPlaylistHeader(response)
-            check(hasHeader || parsed.sections.isNotEmpty() || parsed.continuationBranches.isNotEmpty()) {
-                "Missing playlist contents"
+            if (!hasHeader && parsed.sections.isEmpty() && parsed.continuationBranches.isEmpty()) {
+                throw MissingPlaylistContentsException()
             }
             val sections = YouTubePlaylistParser.parsePlaylistSections(response, parsed, playlistId)
 
@@ -1034,6 +1036,8 @@ class YouTubeRepository(
             throw e
         } catch (e: Exception) {
             requireCurrentSession(requestSession)
+            // An album may still have the full track list in its browse shelf.
+            if (e is MissingPlaylistContentsException) throw e
             if (innerTube.hasSapCookieAuth(requestSession) && playlistId.isEditablePlaylistId() &&
                 (e is PlaylistNotFoundException || (e is InnerTubeHttpException && e.status.value == 404))
             ) {
@@ -1788,7 +1792,12 @@ class YouTubeRepository(
                         continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                     )
                 } else {
-                    getPlaylistPlaybackPage(albumItem.playlistId ?: return loadLocal()).copy(album = albumItem)
+                    try {
+                        getPlaylistPlaybackPage(albumItem.playlistId ?: return loadLocal()).copy(album = albumItem)
+                    } catch (error: MissingPlaylistContentsException) {
+                        val songs = secondaryContents.albumShelfSongs().ifEmpty { throw error }
+                        PlaylistPage(mapOf("songs" to songs), emptyList(), emptySet(), requestSession, albumItem)
+                    }
                 }
             // A failed playlist request falls back to downloaded tracks; storing them would replace the full album.
             if (playlistTracks.isOffline) return loadLocal()
