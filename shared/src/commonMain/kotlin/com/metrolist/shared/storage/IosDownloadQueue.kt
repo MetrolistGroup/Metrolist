@@ -27,6 +27,12 @@ internal class IosDownloadQueue(
 
     fun values(): List<IosDownloadQueueRequest> = requests.values.toList()
 
+    fun nextQueued(): IosDownloadQueueRequest? =
+        requests.values
+            .asSequence()
+            .filter { it.state == AudioDownloadState.QUEUED }
+            .minByOrNull { it.enqueuedAt }
+
     fun replace(queue: List<IosDownloadQueueRequest>) {
         requests.clear()
         queue.filterNot { it.state == AudioDownloadState.COMPLETED }.associateByTo(requests) { it.song.id }
