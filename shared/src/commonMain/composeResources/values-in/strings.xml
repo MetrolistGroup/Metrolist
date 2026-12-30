@@ -2313,7 +2313,6 @@
     <string name="mini_player_shape_motion">Putar bentuk kukis saat lagu memutar</string>
     <string name="mini_player_progress_overlay">Artwork progress lingkaran</string>
     <string name="mini_player_artwork_playback">Tap artwork untuk putar atau jeda</string>
-    <string name="mini_player_play_pause_button">Tombol putar/jeda</string>
     <string name="statistics_continuous_mode">Berkelanjutan</string>
     <string name="statistics_calendar_mode">Kalender</string>
     <string name="lyrics_provider_user">Pengguna</string>
@@ -2366,7 +2365,6 @@
     <string name="settings_app_layout_summary">Pilih pembagian jendela antara konten dan pemutar</string>
     <string name="settings_swipe_sensitivity_summary">Atur sensitivitas geser untuk mengganti lagu</string>
     <string name="settings_player_control_summary">Tampilkan kontrol ini di pemutar yang diperluas</string>
-    <string name="settings_mini_player_control_summary">Tampilkan kontrol ini di pemutar mini</string>
     <string name="settings_mini_player_progress_summary">Tampilkan kemajuan pemutaran di sekeliling sampul pemutar mini</string>
     <string name="settings_normalization_summary">Seimbangkan volume antar lagu agar tidak berbeda jauh</string>
     <string name="settings_loudness_target_summary">Atur volume sasaran saat normalisasi audio aktif</string>
