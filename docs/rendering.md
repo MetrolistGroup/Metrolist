@@ -16,7 +16,7 @@ Only a complete lookup counts as a miss. Timeouts, rate limits and server errors
 
 Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
 
-Tapping the small cover beside the title in the portrait player hides the canvas for that song and shows the large cover. Tapping the large cover brings the canvas back. The choice is saved per song in `hiddenCanvasSongIdsJson`. Canvas lookups and preloads skip hidden songs, while Apple Music animated covers still play when enabled.
+Tapping the small cover beside the title in the portrait player hides the canvas for that song and shows the large cover. Tapping the large cover brings the canvas back. In portrait the cover shrinks as soon as the canvas source is known, and the canvas fades in behind it on its first frame. Landscape layouts have no small cover, so they keep the still cover until that frame. If the canvas fails, the large cover returns. The choice is saved per song in `hiddenCanvasSongIdsJson`. Canvas lookups and preloads skip hidden songs, while Apple Music animated covers still play when enabled.
 
 During a Mix blend the shared player hides the animated cover and closes its decoder. The two cookies only redraw while they move, at the start and the end of the blend.
 
@@ -50,6 +50,16 @@ Expanded-player artwork swipes show neighboring queue covers in portrait, tablet
 
 Transport buttons, seek bars, playback progress and their time labels stay left to right in RTL layouts in every player, mini-player and widget, because they follow playback time and not reading direction. Use `Arrangement.Absolute` for rows that hold them. `PlaybackProgressSlider` sets its own left-to-right direction.
 
+## Widget layouts
+
+`WidgetLayout.kt` in `shared` holds the buttons, groups and content each home screen widget shows, with the limits of every design. Settings stores only changed layouts. `fitting` hides buttons in reverse `WidgetControl` order when space runs out. The turntable applies that order separately to the top and bottom rows so each group stays in its chosen corner.
+
+Android turns a launcher size into a number of slots in `musicWidgetSizePolicy` and `WidgetButtonSize`, and `bindWidgetButtons` adds one RemoteViews per button. iOS widgets have fixed families, so `IosWidgetLayouts` computes the buttons for each family and writes them to the app group for the extension.
+
+The mini player widget copies `ExpressiveMiniPlayer`: its colors, sizes and artwork shape setting. Change both together. Its progress ring is smooth because widgets cannot animate the in-app wave.
+
+The settings previews use the same renderers as the home screen. Android applies the widget's RemoteViews, and the iOS app target compiles the WidgetKit views and hosts them through `WidgetPreviewHost.swift`. Pass `WidgetFamily` to those views as a parameter, because only WidgetKit sets the environment value.
+
 ## Android artwork blur
 
 `supportsNativeBlur()` reports RenderEffect support from API 31. Compose blur modifiers do not blur on API 30 or lower, including Android 10, API 29. Artwork backgrounds use the expanded player's `BlurredArtworkBackground` fallback there. API 31 and 32 retain native blur; API 33 and newer retain the existing artwork shader and progressive blur shaders.
@@ -62,7 +72,7 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 | --- | --- | --- |
 | Android standard and modern miniplayer, including its wide layout | Sharp artwork under the existing scrim | Expanded-player software blur with the same scrim and a 200 ms artwork fade |
 | Shared standard and modern miniplayer | Sharp artwork under the existing scrim | Same software fallback and fade |
-| Expressive miniplayer | Solid Material container and sharp artwork slot by design | Unchanged |
+| Expressive miniplayer | Solid Material container and sharp artwork slot by design | Same by default; its Blurred artwork background uses the shared software fallback |
 | Expanded player and lyrics artwork backgrounds | Software-blurred artwork, with a stronger scrim while processing | Same blur, now cached across background instances |
 | Fullscreen player backdrop | Sharp artwork at 35 percent opacity | Software-blurred artwork at the same opacity, with an artwork fade |
 | Fullscreen thumbnail backdrop and bottom extension | Software blur and software-generated progressive artwork bleed | Unchanged rendering and motion |
@@ -75,7 +85,17 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 | Seek feedback | White arrow without the optional blurred shadow icon; text keeps its shadow | Unchanged; the unsupported icon blur is explicitly gated |
 | Lyrics text shadows and glow masks | Text rasterizer shadows and cached glyph masks | Unchanged; these do not require RenderEffect |
 
-The background-style settings still select solid, gradient or blurred artwork. Expressive style still uses its own Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
+The background-style settings still select solid, gradient or blurred artwork. The Expressive mini player stores its choice separately from the other two styles and defaults to its Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
+
+## Mini player customization
+
+`MiniPlayerCustomization.kt` stores one ordered button list per layout: Expressive, Modern, Vintage and the wide bar that replaces Vintage on tablets with a mouse. A blank list means the user has not edited it, so it follows the on/off switches of older versions. `MiniPlayerButtons` draws every layout's row. A row with a transport button stays left to right in RTL, and a row that does not fit scrolls instead of taking the title's space.
+
+The settings preview draws the platform's own renderer. `SharedSettingsHost.miniPlayerPreview` supplies it, with actions that do nothing, and the preview pane drops pointer and focus input.
+
+"Blur content behind the player" is separate from the Blurred artwork background, which blurs the cover. `contentBackdropSource` records the app content into a graphics layer, and the player sheet draws that layer again with a blur under a 75 percent tint. The sheet turns opaque in the first fifth of its expansion. The player must stay outside the recorded content, or it would draw itself.
+
+The live blur needs API 32. API 31 has RenderEffect but does not redraw a layer that is drawn in two places when only its children change, so the blur would freeze while a list scrolls. Battery Saver on Android and Reduce Transparency on iOS pause it, and the player is then opaque. Video that plays in a `SurfaceView` behind the player cannot be captured.
 
 ## Desktop artwork blur
 

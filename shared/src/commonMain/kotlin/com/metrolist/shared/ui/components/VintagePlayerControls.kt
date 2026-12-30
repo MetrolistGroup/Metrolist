@@ -53,6 +53,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -103,19 +104,21 @@ fun VintagePlayerControls(
             if (scale.value != 1f) {
                 scale.animateTo(
                     targetValue = 1.2f,
-                    animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing),
+                    animationSpec = spatialMotion(tween(durationMillis = 100, easing = FastOutSlowInEasing)),
                 )
                 scale.animateTo(
                     targetValue = 1f,
                     animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow,
+                        spatialMotion(
+                            spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow,
+                            ),
                         ),
                 )
             }
         } else {
-            scale.animateTo(0.95f)
+            scale.animateTo(0.95f, spatialMotion(spring()))
         }
     }
 

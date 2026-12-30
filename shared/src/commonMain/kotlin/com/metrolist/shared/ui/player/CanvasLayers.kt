@@ -41,6 +41,7 @@ internal class CanvasLayers {
     var failed by mutableStateOf(emptySet<Pair<String, String>>())
     private var active by mutableStateOf<CanvasLayer?>(null)
     private var outgoing by mutableStateOf<CanvasLayer?>(null)
+    private var restoringSongId by mutableStateOf<String?>(null)
 
     val isVisible: Boolean
         get() = active?.key in ready || outgoing?.key in ready
@@ -58,17 +59,30 @@ internal class CanvasLayers {
             if (current == null || current.key in ready) {
                 outgoing = active?.takeIf { it.key in ready }
                 active = current
+                if (current != null) restoringSongId = null
             } else if (active?.key?.first != current.key.first) {
                 active = null
             }
         }
     }
 
-    /** Drops the shown canvas, so its next appearance keeps the still cover until a frame is ready. */
+    /** Drops the shown canvas, so its next appearance keeps the still cover until [restore] or a ready frame. */
     fun clearPresented() {
         active = null
         outgoing = null
+        restoringSongId = null
     }
+
+    /** Lets the layout make room for this song's canvas once its source is known, before the first frame is ready. */
+    fun restore(songId: String) {
+        restoringSongId = songId
+    }
+
+    fun cancelRestore() {
+        restoringSongId = null
+    }
+
+    fun isRestoring(layer: CanvasLayer?): Boolean = layer != null && layer.songId == restoringSongId && layer.key !in failed
 
     fun select(
         song: SongUiModel?,
@@ -89,7 +103,7 @@ internal class CanvasLayers {
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
                 canvasEnabled = Settings.shared.isCanvasEnabledFor(song.id),
-                animatedCoversEnabled = Settings.shared.enableAnimatedCovers,
+                animatedCoversEnabled = Settings.shared.showsAnimatedCovers,
                 failedUrls = allFailedUrls,
                 contentOrder = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder),
                 enabledSources =
@@ -168,6 +182,8 @@ internal class CanvasLayers {
                         },
                         onError = {
                             failed = failed + layer.key
+                            // A fallback source waits for its first frame, so the cover does not shrink and grow repeatedly.
+                            cancelRestore()
                             if (layer.key == current?.key) onFrame?.invoke(null)
                             onError(layer)
                         },

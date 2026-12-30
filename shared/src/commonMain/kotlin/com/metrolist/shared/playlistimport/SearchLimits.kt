@@ -7,8 +7,8 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.youtube.playback.AutomaticLookup
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import com.metrolist.shared.youtube.playback.RequestRetryAfter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -81,7 +81,8 @@ internal class SearchLimits(
 ) {
     private val gate = Mutex()
     private val single = Mutex()
-    private val pacing = minimumInterval.takeIf { it.isPositive() }?.let(::SearchPacing)
+    private val paceAll = minimumInterval.isPositive()
+    private val pacing = SearchPacing(if (paceAll) minimumInterval else 350.milliseconds)
 
     private var refusals = 0
 
@@ -92,7 +93,10 @@ internal class SearchLimits(
     private var revision = 0
     private val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
 
-    fun forImport(onPaused: () -> Unit) = SearchLimiter(this, onPaused, waitForCooldown = true)
+    fun forImport(
+        paced: Boolean = false,
+        onPaused: () -> Unit,
+    ) = SearchLimiter(this, onPaused, waitForCooldown = true, paced = paced)
 
     fun forReview() = SearchLimiter(this, {}, waitForCooldown = false)
 
@@ -113,7 +117,7 @@ internal class SearchLimits(
         while (true) {
             val (current, remaining) = gate.withLock { revision to pauseLeft() }
             if (current == waitedFor || remaining <= Duration.ZERO) return current
-            if (!waitForCooldown) throw ImportException(ImportErrorKey.SearchLimited)
+            if (!waitForCooldown || remaining > MAX_IMPORT_RETRY_AFTER) throw ImportException(ImportErrorKey.SearchLimited)
             onPaused(true)
             try {
                 if (countdown == null) {
@@ -139,43 +143,51 @@ internal class SearchLimits(
     /** Share the minimum start interval across imports. Time spent on the request counts toward it. */
     suspend fun <T> inTurn(
         startedAt: Int,
+        paced: Boolean,
         attempt: suspend () -> T,
     ): T? {
-        if (pacing == null && !recentlyRefused) return attempt()
+        if (!paceAll && !paced && !recentlyRefused) return attempt()
         return single.withLock {
             if (gate.withLock { startedAt != revision }) return@withLock null
-            pacing?.awaitStart(recentlyRefused)
+            if (paceAll || paced) {
+                pacing.awaitStart(recentlyRefused)
+                // An outstanding ID lookup can be refused while a queued lookup waits its turn.
+                if (!paceAll && gate.withLock { startedAt != revision }) return@withLock null
+            }
             attempt()
         }
     }
 
-    suspend fun answered(startedAt: Int) {
+    suspend fun answered(
+        startedAt: Int,
+        paced: Boolean,
+    ) {
         gate.withLock {
             // A successful request sent before a newer refusal says nothing about that pause.
             if (startedAt != revision) return@withLock
             refusals = 0
-            pacing?.answered()
+            if (paceAll || paced) pacing.answered()
         }
     }
 
     /** Starts a pause, or returns false when they are used up. Requests that were already on their way share one pause. */
     suspend fun pause(
         startedAt: Int,
-        retryAfterMs: Long?,
+        retryAfter: Duration,
+        paced: Boolean,
     ): Boolean =
         gate.withLock {
             if (startedAt != revision) return@withLock true
             revision++
-            pacing?.refused()
+            pacing.refused()
             if (!recentlyRefused) refusals = 0
             val now = TimeSource.Monotonic.markNow()
-            lastRefusal = now
             // Exhausting this import's retries still leaves a cooldown for subsequent imports.
-            val nextPause = pauses.getOrNull(refusals)
-            val delay = maxOf(nextPause ?: pauses.lastOrNull() ?: Duration.ZERO, retryAfterMs?.milliseconds ?: Duration.ZERO)
-            opensAt = now + delay
+            val nextPause = pauses.getOrNull(refusals) ?: 10.minutes.takeIf { paced && pauses.isNotEmpty() && refusals == pauses.size }
+            opensAt = now + maxOf(nextPause ?: pauses.lastOrNull() ?: Duration.ZERO, retryAfter)
+            lastRefusal = opensAt
             if (nextPause != null) refusals++
-            nextPause != null
+            nextPause != null && retryAfter <= MAX_IMPORT_RETRY_AFTER
         }
 
     private companion object {
@@ -188,6 +200,7 @@ internal class SearchLimiter(
     private val limits: SearchLimits,
     private val onPaused: () -> Unit,
     private val waitForCooldown: Boolean,
+    private val paced: Boolean = false,
     private val countdown: ((Int) -> Unit)? = null,
 ) {
     @Volatile
@@ -210,13 +223,12 @@ internal class SearchLimiter(
                         paused = it
                         onPaused()
                     }
-                limits.inTurn(startedAt) { sendOnce(startedAt, request) }?.let { return it.value }
+                limits.inTurn(startedAt, paced) { sendOnce(startedAt, request) }?.let { return it.value }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (error === refused) throw error
-                if (error is ImportException && error.errorKey == ImportErrorKey.ResolutionFailed) throw error
-                if (!waitForCooldown && error is ImportException && error.errorKey == ImportErrorKey.SearchLimited) {
+                if (!paced && error is ImportException && error.errorKey == ImportErrorKey.ResolutionFailed) throw error
+                if (error is ImportException && error.errorKey == ImportErrorKey.SearchLimited) {
                     refused = error
                     throw error
                 }
@@ -231,15 +243,16 @@ internal class SearchLimiter(
         request: suspend () -> T,
     ): Answer<T>? {
         refused?.let { throw it }
-        val lookup = AutomaticLookup()
+        val lookup = RequestRetryAfter()
         return try {
-            Answer(withContext(lookup) { request() }).also { limits.answered(startedAt) }
+            Answer(withContext(lookup) { request() }).also { limits.answered(startedAt, paced) }
         } catch (error: InnerTubeHttpException) {
-            // A plain 403 can be specific to one song. Only Google's automated queries page signals a block.
+            // A 403 for one recording must not pause the whole import.
             val status = error.status.value
-            if (status != 429 && !(status == 403 && lookup.automatedQueries)) throw error
+            val wait = lookup.delayMs?.milliseconds ?: Duration.ZERO
+            if (status != 429 && !(status == 403 && lookup.automatedQueries) && !wait.isPositive()) throw error
             Logger.w("PlaylistImport", "Automatic lookup refused status=$status")
-            if (!limits.pause(startedAt, lookup.retryAfterMs) || !waitForCooldown) {
+            if (!limits.pause(startedAt, wait, paced) || !waitForCooldown) {
                 throw ImportException(ImportErrorKey.SearchLimited, error).also { refused = it }
             }
             null
@@ -255,15 +268,29 @@ internal class SearchLimiter(
         error: Exception,
     ): Int {
         val permanent = error is InnerTubeHttpException && error.status.value in 400..499 && error.status.value !in setOf(408, 425, 429)
-        if (permanent || attempt + 1 >= ATTEMPTS || !PlaybackNetworkStateStore.current.connected) {
+        if (permanent || !PlaybackNetworkStateStore.current.connected) {
             throw ImportException(ImportErrorKey.ResolutionFailed, error)
         }
-        waitForRetry(RETRY_DELAY * (attempt + 1))
+        if (attempt + 1 >= ATTEMPTS) {
+            val wait = if (paced) QUEUED_RETRIES.getOrNull(attempt + 1 - ATTEMPTS) else null
+            if (wait == null) throw ImportException(ImportErrorKey.ResolutionFailed, error)
+            paused = true
+            onPaused()
+            try {
+                waitForRetry(wait)
+            } finally {
+                paused = false
+                onPaused()
+            }
+        } else {
+            waitForRetry(RETRY_DELAY * (attempt + 1))
+        }
         return attempt + 1
     }
 
     private companion object {
         const val ATTEMPTS = 3
+        val QUEUED_RETRIES = listOf(15.seconds, 1.minutes)
         val RETRY_DELAY = 500.milliseconds
     }
 }

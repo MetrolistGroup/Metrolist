@@ -40,73 +40,36 @@
 
     <!-- Weights split height between rows and width between the transport buttons. -->
     <LinearLayout
+        android:id="@+id/widget_controls"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:baselineAligned="false"
+        android:gravity="center"
         android:layoutDirection="ltr"
-        android:orientation="horizontal"
-        tools:ignore="NestedWeights">
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-        <FrameLayout
-            android:id="@+id/widget_prev_container"
+        <!-- Samples for the widget picker; the manager replaces them. -->
+        <ImageView
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="4dp"
             android:layout_weight="1"
-            android:clickable="true"
-            android:contentDescription="@string/previous"
-            android:focusable="true">
+            android:background="@drawable/widget_button_sample_bg"
+            android:importantForAccessibility="no"
+            android:padding="22dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_skip_previous" />
 
-            <ImageView
-                android:id="@+id/widget_prev_background"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                android:src="@drawable/widget_cookie12_background"
-                android:tint="@color/widget_tertiary_container" />
-
-            <ImageView
-                android:id="@+id/widget_prev"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:padding="22dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_widget_skip_previous"
-                android:tint="@color/widget_on_tertiary_container" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/widget_next_container"
+        <ImageView
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:clickable="true"
-            android:contentDescription="@string/next"
-            android:focusable="true">
-
-            <ImageView
-                android:id="@+id/widget_next_background"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                android:src="@drawable/widget_cookie12_background"
-                android:tint="@color/widget_tertiary_container" />
-
-            <ImageView
-                android:id="@+id/widget_next"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:padding="22dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_widget_skip_next"
-                android:tint="@color/widget_on_tertiary_container" />
-        </FrameLayout>
+            android:background="@drawable/widget_button_sample_bg"
+            android:importantForAccessibility="no"
+            android:padding="22dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_skip_next" />
     </LinearLayout>
 </LinearLayout>

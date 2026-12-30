@@ -39,6 +39,7 @@ import com.metrolist.shared.constants.AnimatedArtworkCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverCacheJsonKey
 import com.metrolist.shared.constants.AnimatedCoverCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverResolutionKey
+import com.metrolist.shared.constants.AnimationPreferenceKey
 import com.metrolist.shared.constants.AppIconKey
 import com.metrolist.shared.constants.AppLanguageKey
 import com.metrolist.shared.constants.AppleMusicArtistCacheJsonKey
@@ -101,6 +102,7 @@ import com.metrolist.shared.constants.DevtoolsBenchmarkClientsKey
 import com.metrolist.shared.constants.DevtoolsPlaybackClientKey
 import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
+import com.metrolist.shared.constants.DisableBlurKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
@@ -114,6 +116,8 @@ import com.metrolist.shared.constants.EqualizerEnabledKey
 import com.metrolist.shared.constants.EqualizerProfilesJsonKey
 import com.metrolist.shared.constants.ExplicitOnlyKey
 import com.metrolist.shared.constants.ExpressiveMiniPlayerArtworkPlaybackKey
+import com.metrolist.shared.constants.ExpressiveMiniPlayerBackgroundStyleKey
+import com.metrolist.shared.constants.ExpressiveMiniPlayerButtonsKey
 import com.metrolist.shared.constants.ExpressiveMiniPlayerCookieArtworkKey
 import com.metrolist.shared.constants.ExpressiveMiniPlayerShapeMotionKey
 import com.metrolist.shared.constants.FloatingNavBarKey
@@ -132,6 +136,7 @@ import com.metrolist.shared.constants.HideNonMusicalVideosKey
 import com.metrolist.shared.constants.HidePlaylistRecommendationsKey
 import com.metrolist.shared.constants.HideRecentSearchesKey
 import com.metrolist.shared.constants.HideShortSongsKey
+import com.metrolist.shared.constants.HighContrastKey
 import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
 import com.metrolist.shared.constants.ImportMatchCacheJsonKey
 import com.metrolist.shared.constants.IosCustomFontFileKey
@@ -176,8 +181,11 @@ import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.metrolist.shared.constants.LyricsYoutubeMusicEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
+import com.metrolist.shared.constants.MiniPlayerContentBlurKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
+import com.metrolist.shared.constants.MinimumTextScaleKey
 import com.metrolist.shared.constants.MixedPlaylistsJsonKey
+import com.metrolist.shared.constants.ModernMiniPlayerButtonsKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
 import com.metrolist.shared.constants.MusicMembershipKey
@@ -275,7 +283,10 @@ import com.metrolist.shared.constants.UpdateInstallMethodKey
 import com.metrolist.shared.constants.UseLegacyShuffleKey
 import com.metrolist.shared.constants.VarispeedKey
 import com.metrolist.shared.constants.VideoViewerVisibleKey
+import com.metrolist.shared.constants.VintageMiniPlayerButtonsKey
 import com.metrolist.shared.constants.VoiceSearchEnabledKey
+import com.metrolist.shared.constants.WideMiniPlayerButtonsKey
+import com.metrolist.shared.constants.WidgetLayoutsJsonKey
 import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
@@ -287,6 +298,11 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.update.ReleaseVersion
+import com.metrolist.shared.widget.WidgetKind
+import com.metrolist.shared.widget.WidgetLayout
+import com.metrolist.shared.widget.decodeWidgetLayouts
+import com.metrolist.shared.widget.encodeWidgetLayouts
+import com.metrolist.shared.widget.normalized
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.get
@@ -463,10 +479,16 @@ class Settings(
     var expressiveMiniPlayerArtworkPlayback by preference(ExpressiveMiniPlayerArtworkPlaybackKey, false)
     var expressiveMiniPlayerCookieArtwork by preference(ExpressiveMiniPlayerCookieArtworkKey, true)
     var expressiveMiniPlayerShapeMotion by preference(ExpressiveMiniPlayerShapeMotionKey, true)
+    internal var expressiveMiniPlayerButtons by preference(ExpressiveMiniPlayerButtonsKey, "")
+    internal var modernMiniPlayerButtons by preference(ModernMiniPlayerButtonsKey, "")
+    internal var vintageMiniPlayerButtons by preference(VintageMiniPlayerButtonsKey, "")
+    internal var wideMiniPlayerButtons by preference(WideMiniPlayerButtonsKey, "")
 
     var miniplayerFocusMode by preference(false)
     var pinMiniplayerOnHyprland by preference(PinMiniplayerOnHyprlandKey, false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
+    internal var expressiveMiniPlayerBackgroundStyle by preference(ExpressiveMiniPlayerBackgroundStyleKey, "DEFAULT")
+    var miniPlayerContentBlur by preference(MiniPlayerContentBlurKey, false)
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
@@ -499,6 +521,27 @@ class Settings(
         tempoPitchPresetsJson = Json.encodeToString(tempoPitchPresets.filterNot { it.id == id })
     }
 
+    private var widgetLayoutsJson by preference(WidgetLayoutsJsonKey, "{}")
+    private val savedWidgetLayouts: Map<WidgetKind, WidgetLayout> by derivedStateOf { decodeWidgetLayouts(widgetLayoutsJson) }
+
+    /** The layout of every customizable widget, with defaults for the unchanged ones. */
+    val widgetLayouts: Map<WidgetKind, WidgetLayout>
+        get() = WidgetKind.entries.associateWith(::widgetLayout)
+
+    fun widgetLayout(kind: WidgetKind): WidgetLayout = savedWidgetLayouts[kind] ?: kind.defaultLayout
+
+    fun setWidgetLayout(
+        kind: WidgetKind,
+        layout: WidgetLayout,
+    ) {
+        val normalized = layout.normalized(kind)
+        // Unchanged widgets stay out of storage so they follow later default layouts.
+        widgetLayoutsJson =
+            encodeWidgetLayouts(
+                if (normalized == kind.defaultLayout) savedWidgetLayouts - kind else savedWidgetLayouts + (kind to normalized),
+            )
+    }
+
     var varispeed by preference(VarispeedKey, false)
     var audioTrackPlaybackParams by preference(AudioTrackPlaybackParamsKey, false)
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")
@@ -516,6 +559,66 @@ class Settings(
     var immersivePlayer by preference(false)
     var isExpanded by preference(false)
     var densityScaleFactor by preference(DensityScaleKey, 1f)
+    var highContrast by preference(HighContrastKey, false)
+    var animationPreference by preference(AnimationPreferenceKey, AnimationPreference.SYSTEM)
+    var disableBlur by preference(DisableBlurKey, false)
+    var minimumTextScale by preference(MinimumTextScaleKey, 1f)
+
+    /** What the operating system asks for. Each platform host keeps this current while the app runs. */
+    var systemAccessibility by mutableStateOf(SystemAccessibility())
+
+    val contrastLevel: Float
+        get() = if (highContrast) 1f else systemAccessibility.contrast
+
+    val usesHighContrast: Boolean
+        get() = contrastLevel >= 1f
+
+    /** Multiplies animation durations. The app can shorten what the system allows, never lengthen it. */
+    val motionScale: Float
+        get() =
+            when (animationPreference) {
+                AnimationPreference.OFF -> 0f
+                AnimationPreference.FASTER -> minOf(systemAccessibility.motionScale, FASTER_MOTION_SCALE)
+                AnimationPreference.SYSTEM, AnimationPreference.REDUCED -> systemAccessibility.motionScale
+            }
+
+    val reducesMotion: Boolean
+        get() = animationPreference == AnimationPreference.REDUCED || systemAccessibility.reducedMotion || motionScale <= 0f
+
+    val removesBlur: Boolean
+        get() = disableBlur || systemAccessibility.blurDisabled
+
+    fun textScale(platformScale: Float): Float {
+        val system = maxOf(platformScale, systemAccessibility.textScale ?: platformScale)
+        val minimum = TextScale.fromValue(minimumTextScale)
+        return if (minimum == TextScale.SYSTEM) system else maxOf(system, minimum.value)
+    }
+
+    /** [playerBackgroundStyle] without what the accessibility settings rule out. */
+    val displayedPlayerBackgroundStyle: PlayerBackgroundStyle
+        get() {
+            val style = playerBackgroundStyle
+            val hasBlur = style == PlayerBackgroundStyle.BLURRED_ARTWORK || style == PlayerBackgroundStyle.LIQUID
+            return when {
+                usesHighContrast -> PlayerBackgroundStyle.SOLID
+                removesBlur && hasBlur -> PlayerBackgroundStyle.GRADIENT
+                reducesMotion && style == PlayerBackgroundStyle.ANIMATED_GRADIENT -> PlayerBackgroundStyle.GRADIENT
+                else -> style
+            }
+        }
+
+    fun displayedMiniPlayerBackground(type: MiniPlayerType): MiniPlayerBackground {
+        val style = miniPlayerBackground(type)
+        return when {
+            usesHighContrast && style != MiniPlayerBackground.SOLID_BLACK -> MiniPlayerBackground.DEFAULT
+            removesBlur && style == MiniPlayerBackground.BLURRED_ARTWORK -> MiniPlayerBackground.GRADIENT
+            else -> style
+        }
+    }
+
+    val allowsContentBlur: Boolean
+        get() = !removesBlur && !usesHighContrast
+
     var androidRefreshRateMode by preference(AndroidRefreshRateModeKey, AndroidRefreshRateMode.SYSTEM)
     var enableLandscapeScaling by preference(EnableLandscapeScalingKey, false)
     var multilineSongTitles by preference(MultilineSongTitlesKey, false)
@@ -530,8 +633,12 @@ class Settings(
 
     var hasCanvasToggle = false
 
+    /** [enableAnimatedCovers], unless motion is reduced. */
+    val showsAnimatedCovers: Boolean
+        get() = enableAnimatedCovers && !reducesMotion
+
     val isCanvasEnabled: Boolean
-        get() = if (hasCanvasToggle) playerCanvasEnabled else enableAnimatedCovers
+        get() = !reducesMotion && if (hasCanvasToggle) playerCanvasEnabled else enableAnimatedCovers
 
     private var hiddenCanvasSongIdsJson by preference(HiddenCanvasSongIdsJsonKey, "[]")
 
@@ -550,7 +657,7 @@ class Settings(
     fun isCanvasEnabledFor(songId: String): Boolean = isCanvasEnabled && songId !in hiddenCanvasSongIds
 
     val isAnimatedArtworkOrCanvasEnabled: Boolean
-        get() = isCanvasEnabled || enableAnimatedCovers
+        get() = isCanvasEnabled || showsAnimatedCovers
 
     var audioQuality by preference("AUTO")
     var audioNormalization by preference(false)
@@ -1413,7 +1520,13 @@ class Settings(
         validatePortableSettings(backup)
         val normalized =
             backup.copy(entries = backup.entries.map { it.copy(value = normalizeLegacyStringSetting(it.key, it.value)) })
-        importSettings(normalized, backupExcludedKeys, backupCredentialKeys + ArtistNameAliasesJsonKey)
+        val supportedKeys =
+            normalized.entries
+                .asSequence()
+                .filter(::isSupported)
+                .mapTo(mutableSetOf(), PortableSetting::key)
+        val replacedKeys = miniPlayerButtonKeysReplacedBy(supportedKeys)
+        importSettings(normalized, backupExcludedKeys, backupCredentialKeys + ArtistNameAliasesJsonKey + replacedKeys)
     }
 
     fun restoreBackupSettingsSnapshot(snapshot: PortableSettings) {

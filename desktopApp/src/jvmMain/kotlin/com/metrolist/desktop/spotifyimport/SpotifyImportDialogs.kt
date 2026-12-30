@@ -2,6 +2,7 @@
 
 package com.metrolist.desktop.spotifyimport
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +32,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -39,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberDialogState
@@ -54,8 +54,9 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.clear_selection
 import com.metrolist.shared.generated.resources.favorites
 import com.metrolist.shared.generated.resources.import_playlists
-import com.metrolist.shared.generated.resources.import_provider_spotify
+import com.metrolist.shared.generated.resources.import_playlists_notice
 import com.metrolist.shared.generated.resources.import_review_playlists
+import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.select_all
 import com.metrolist.shared.generated.resources.spotify_import_choose_destination
@@ -72,10 +73,14 @@ import com.metrolist.shared.generated.resources.spotify_import_selected_count
 import com.metrolist.shared.generated.resources.spotify_playlist_count
 import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.generated.resources.spotify_preview_summary
+import com.metrolist.shared.playlistimport.ImportPlaylistCheckbox
+import com.metrolist.shared.playlistimport.ImportPlaylistSelection
+import com.metrolist.shared.playlistimport.ImportRunningNotice
 import com.metrolist.shared.playlistimport.ImportSongPicker
 import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
+import com.metrolist.shared.playlistimport.importSelectionCount
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -235,22 +240,23 @@ internal fun SpotifyPlaylistPickerDialog(
 
 @Composable
 internal fun SpotifyPlaylistPreviewDialog(
+    providerName: String,
     playlists: List<SpotifyImportManager.LoadedPlaylist>,
-    selectedUri: String,
-    onPlaylistSelected: (String) -> Unit,
+    choices: ImportPlaylistSelection,
+    manager: PlaylistImportManager,
+    destination: PlaylistEntity?,
+    suggestedDestination: PlaylistEntity?,
+    selectedIndex: Int,
+    onPlaylistSelected: (Int) -> Unit,
     onBack: () -> Unit,
     onContinue: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    val selectedPlaylist = playlists.firstOrNull { it.uri == selectedUri } ?: playlists.first()
+    val current = playlists[selectedIndex]
+    val title = pluralStringResource(Res.plurals.import_review_playlists, playlists.size, providerName)
     DesktopDialogWindow(
         onCloseRequest = onDismissRequest,
-        title =
-            pluralStringResource(
-                Res.plurals.import_review_playlists,
-                playlists.size,
-                stringResource(Res.string.import_provider_spotify),
-            ),
+        title = title,
         state = rememberDialogState(width = 980.dp, height = 760.dp),
         visible = true,
     ) {
@@ -262,157 +268,115 @@ internal fun SpotifyPlaylistPreviewDialog(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        Text(
-                            pluralStringResource(
-                                Res.plurals.import_review_playlists,
-                                playlists.size,
-                                stringResource(Res.string.import_provider_spotify),
-                            ),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text(
                             stringResource(
                                 Res.string.spotify_preview_summary,
                                 pluralStringResource(Res.plurals.spotify_playlist_count, playlists.size, playlists.size),
-                                pluralStringResource(
-                                    Res.plurals.spotify_playlist_track_count,
-                                    playlists.sumOf { it.tracks.size },
-                                    playlists.sumOf { it.tracks.size },
-                                ),
+                                pluralStringResource(Res.plurals.spotify_playlist_track_count, choices.totalCount, choices.totalCount),
                             ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        ImportRunningNotice()
                     }
                     HorizontalDivider()
                     Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         DragScrollableColumn(
-                            modifier = Modifier.width(290.dp).fillMaxHeight(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth(0.28f).fillMaxHeight(),
+                            contentPadding = PaddingValues(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            desktopScrollbar = true,
                         ) {
-                            items(playlists, key = SpotifyImportManager.LoadedPlaylist::uri) { playlist ->
-                                val selected = playlist.uri == selectedPlaylist.uri
+                            itemsIndexed(playlists) { index, playlist ->
+                                val selected = index == selectedIndex
+                                val selection = choices.selection(index)
+                                val colors = MaterialTheme.colorScheme
                                 Row(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
-                                            .selectable(
-                                                selected = selected,
-                                                role = Role.RadioButton,
-                                                onClick = { onPlaylistSelected(playlist.uri) },
-                                            ).padding(10.dp),
+                                            .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.surface),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    SpotifyArtwork(playlist.image, playlist.name, 44)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            playlist.name,
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            pluralStringResource(
-                                                Res.plurals.spotify_playlist_track_count,
-                                                playlist.tracks.size,
-                                                playlist.tracks.size,
-                                            ),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
+                                    Row(
+                                        modifier =
+                                            Modifier
+                                                .weight(1f)
+                                                .selectable(
+                                                    selected = selected,
+                                                    role = Role.Tab,
+                                                    onClick = { onPlaylistSelected(index) },
+                                                ).padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        SpotifyArtwork(playlist.image, playlist.name, 44)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                playlist.name,
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                previewTrackCount(selection),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.onSurfaceVariant,
+                                            )
+                                        }
                                     }
+                                    ImportPlaylistCheckbox(selection, playlist.name)
                                 }
                             }
                         }
-                        HorizontalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
-                        Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(20.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                SpotifyArtwork(selectedPlaylist.image, selectedPlaylist.name)
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        selectedPlaylist.name,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        pluralStringResource(
-                                            Res.plurals.spotify_playlist_track_count,
-                                            selectedPlaylist.tracks.size,
-                                            selectedPlaylist.tracks.size,
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            if (selectedPlaylist.reachedTrackLimit) {
+                        VerticalDivider()
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            if (current.reachedTrackLimit) {
                                 Text(
                                     stringResource(Res.string.spotify_import_limit_warning),
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                                     color = MaterialTheme.colorScheme.error,
                                 )
                             }
-                            HorizontalDivider()
-                            key(selectedPlaylist.uri) {
-                                DragScrollableColumn(
+                            key(selectedIndex) {
+                                val selection = choices.selection(selectedIndex)
+                                ImportSongPicker(
+                                    selection = selection,
+                                    manager = manager,
+                                    destination = destination,
+                                    suggestedDestination = suggestedDestination,
                                     modifier = Modifier.fillMaxWidth().weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-                                ) {
-                                    itemsIndexed(
-                                        items = selectedPlaylist.tracks,
-                                        key = { index, _ -> "${selectedPlaylist.uri}:$index" },
-                                    ) { index, track ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(vertical = 7.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                        ) {
-                                            Text(
-                                                (index + 1).toString(),
-                                                modifier = Modifier.width(38.dp),
-                                                textAlign = TextAlign.End,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            Column(Modifier.weight(1f)) {
-                                                Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                if (track.artist.isNotBlank()) {
-                                                    Text(
-                                                        track.artist,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                    showSummary = false,
+                                    header = { ImportSourceHeader(current.name, current.image, selection) },
+                                )
                             }
                         }
                     }
                     HorizontalDivider()
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                importSelectionCount(choices.selectedCount, choices.totalCount),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                pluralStringResource(Res.plurals.spotify_playlist_count, choices.playlistCount, choices.playlistCount),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
                         Spacer(Modifier.width(12.dp))
-                        Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
+                        Button(onClick = onContinue, enabled = choices.canImport, shapes = ButtonDefaults.shapes()) {
                             Text(
                                 if (playlists.size == 1) {
                                     stringResource(Res.string.spotify_import_choose_destination)
                                 } else {
-                                    pluralStringResource(Res.plurals.import_playlists, playlists.size)
+                                    pluralStringResource(Res.plurals.import_playlists, choices.playlistCount)
                                 },
                             )
                         }
@@ -424,23 +388,68 @@ internal fun SpotifyPlaylistPreviewDialog(
 }
 
 @Composable
-internal fun SpotifyDestinationDialog(
+private fun previewTrackCount(selection: ImportSongSelection): String {
+    val total = selection.size
+    return if (selection.selectedCount == total) {
+        pluralStringResource(Res.plurals.spotify_playlist_track_count, total, total)
+    } else {
+        importSelectionCount(selection.selectedCount, total)
+    }
+}
+
+@Composable
+private fun ImportSourceHeader(
+    title: String,
+    image: String?,
+    selection: ImportSongSelection,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        SpotifyArtwork(image, title)
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(previewTrackCount(selection), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+internal fun DesktopImportDestinationDialog(
     selection: ImportSongSelection,
     manager: PlaylistImportManager,
+    sourceName: String,
+    coverUrl: String?,
     playlistName: String,
     existingPlaylists: List<PlaylistEntity>,
     selectedDestination: Destination,
     includeFavorites: Boolean = false,
+    includeSynced: Boolean = true,
+    sourcePlaylistCount: Int = 1,
+    showRunningNotice: Boolean = false,
+    enabled: Boolean = true,
     onNameChange: (String) -> Unit,
     onDestinationSelected: (Destination) -> Unit,
     onImport: () -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onDismissRequest: () -> Unit,
 ) {
+    val title =
+        if (onBack != null) {
+            stringResource(Res.string.spotify_import_choose_destination)
+        } else {
+            pluralStringResource(Res.plurals.import_playlists, sourcePlaylistCount)
+        }
+    val existing = (selectedDestination as? Destination.EXISTING)?.playlist
+    val creating = selectedDestination == Destination.NewSynced || selectedDestination == Destination.NewLocal
     DesktopDialogWindow(
         onCloseRequest = onDismissRequest,
-        title = stringResource(Res.string.spotify_import_choose_destination),
-        state = rememberDialogState(width = 620.dp, height = 680.dp),
+        title = title,
+        state = rememberDialogState(width = 940.dp, height = 680.dp),
         visible = true,
     ) {
         ClearWindowContentOnDispose(awtDialog)
@@ -448,130 +457,113 @@ internal fun SpotifyDestinationDialog(
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxSize()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(
-                            stringResource(Res.string.spotify_import_choose_destination),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(Res.string.spotify_import_destination_description),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .selectable(
-                                        selected = selectedDestination == Destination.NewLocal,
-                                        role = Role.RadioButton,
-                                        onClick = { onDestinationSelected(Destination.NewLocal) },
-                                    ).padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = selectedDestination == Destination.NewLocal, onClick = null)
+                        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        if (showRunningNotice) {
+                            ImportRunningNotice()
+                        } else if (selection.selectedCount >= 1000) {
                             Text(
-                                stringResource(Res.string.spotify_import_create_new_local_playlist),
-                                modifier = Modifier.padding(start = 10.dp),
+                                pluralStringResource(
+                                    Res.plurals.import_playlists_notice,
+                                    sourcePlaylistCount,
+                                    pluralStringResource(Res.plurals.n_song, selection.selectedCount, selection.selectedCount),
+                                    sourcePlaylistCount,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
                             )
-                        }
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .selectable(
-                                        selected = selectedDestination == Destination.NewSynced,
-                                        role = Role.RadioButton,
-                                        onClick = { onDestinationSelected(Destination.NewSynced) },
-                                    ).padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = selectedDestination == Destination.NewSynced, onClick = null)
-                            Text(stringResource(Res.string.spotify_import_create_new_playlist), modifier = Modifier.padding(start = 10.dp))
-                        }
-                        if (selectedDestination == Destination.NewSynced || selectedDestination == Destination.NewLocal) {
-                            OutlinedTextField(
-                                value = playlistName,
-                                onValueChange = onNameChange,
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                label = { Text(stringResource(Res.string.playlist_name)) },
-                            )
-                        }
-                        if (includeFavorites) {
-                            Row(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .selectable(
-                                            selected = selectedDestination == Destination.Favorites,
-                                            role = Role.RadioButton,
-                                            onClick = { onDestinationSelected(Destination.Favorites) },
-                                        ).padding(10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected = selectedDestination == Destination.Favorites, onClick = null)
-                                Text(stringResource(Res.string.favorites), modifier = Modifier.padding(start = 10.dp))
-                            }
-                        }
-                        if (existingPlaylists.isNotEmpty()) {
+                        } else if (includeSynced) {
                             Text(
-                                stringResource(Res.string.spotify_import_existing_playlists),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                stringResource(Res.string.spotify_import_destination_description),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    DragScrollableColumn(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        items(existingPlaylists, key = PlaylistEntity::id) { playlist ->
-                            val selected = (selectedDestination as? Destination.EXISTING)?.playlist?.id == playlist.id
-                            Row(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .selectable(
-                                            selected = selected,
-                                            role = Role.RadioButton,
-                                            onClick = { onDestinationSelected(Destination.EXISTING(playlist)) },
-                                        ).padding(10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected = selected, onClick = null)
-                                Text(
-                                    playlist.name,
-                                    modifier = Modifier.padding(start = 10.dp),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                    HorizontalDivider()
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxWidth(0.38f).fillMaxHeight(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            desktopScrollbar = true,
+                        ) {
+                            item {
+                                DestinationOption(
+                                    stringResource(Res.string.spotify_import_create_new_local_playlist),
+                                    selectedDestination == Destination.NewLocal,
+                                ) { onDestinationSelected(Destination.NewLocal) }
+                            }
+                            if (includeSynced) {
+                                item {
+                                    DestinationOption(
+                                        stringResource(Res.string.spotify_import_create_new_playlist),
+                                        selectedDestination == Destination.NewSynced,
+                                    ) { onDestinationSelected(Destination.NewSynced) }
+                                }
+                            }
+                            if (creating) {
+                                item {
+                                    OutlinedTextField(
+                                        value = playlistName,
+                                        onValueChange = onNameChange,
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                        singleLine = true,
+                                        label = { Text(stringResource(Res.string.playlist_name)) },
+                                    )
+                                }
+                            }
+                            if (includeFavorites) {
+                                item {
+                                    DestinationOption(stringResource(Res.string.favorites), selectedDestination == Destination.Favorites) {
+                                        onDestinationSelected(Destination.Favorites)
+                                    }
+                                }
+                            }
+                            if (existingPlaylists.isNotEmpty()) {
+                                item {
+                                    Text(
+                                        stringResource(Res.string.spotify_import_existing_playlists),
+                                        modifier = Modifier.padding(start = 10.dp, top = 12.dp, bottom = 4.dp),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                            items(existingPlaylists, key = PlaylistEntity::id) { playlist ->
+                                DestinationOption(playlist.name, existing?.id == playlist.id) {
+                                    onDestinationSelected(Destination.EXISTING(playlist))
+                                }
                             }
                         }
+                        VerticalDivider()
+                        ImportSongPicker(
+                            selection = selection,
+                            manager = manager,
+                            destination = existing,
+                            enabled = enabled,
+                            modifier = Modifier.fillMaxHeight().weight(1f),
+                            showSummary = false,
+                            header = { ImportSourceHeader(sourceName, coverUrl, selection) },
+                        )
                     }
                     HorizontalDivider()
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ImportSongPicker(selection, manager, (selectedDestination as? Destination.EXISTING)?.playlist)
-                        Spacer(Modifier.weight(1f))
-                        OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
+                        Text(
+                            importSelectionCount(selection.selectedCount, selection.size),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        OutlinedButton(onClick = onBack ?: onDismissRequest, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(if (onBack != null) Res.string.back else Res.string.cancel))
+                        }
                         Spacer(Modifier.width(12.dp))
                         Button(
-                            enabled =
-                                selection.hasSelection &&
-                                    (
-                                        selectedDestination is Destination.EXISTING || selectedDestination == Destination.Favorites ||
-                                            playlistName.isNotBlank()
-                                    ),
+                            enabled = enabled && selection.canImport && (!creating || playlistName.isNotBlank()),
                             onClick = onImport,
                             shapes = ButtonDefaults.shapes(),
                         ) {
@@ -581,6 +573,26 @@ internal fun SpotifyDestinationDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DestinationOption(
+    label: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+                .padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 10.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -10,9 +10,7 @@
 
 package com.metrolist.android.ui.screens
 
-import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,6 +62,7 @@ import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
+import com.metrolist.android.playback.UploadService
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.component.TransitionEditorSheet
 import com.metrolist.android.ui.components.CollectionCoverEditor
@@ -71,7 +70,6 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
-import com.metrolist.android.utils.displayName
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
 import com.metrolist.android.viewmodels.prepareAutoPlaylistSongs
@@ -83,7 +81,6 @@ import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.refreshUploadedSongs
-import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cached_playlist
@@ -112,7 +109,6 @@ import com.metrolist.shared.generated.resources.stored_remove_selected_title
 import com.metrolist.shared.generated.resources.upload
 import com.metrolist.shared.generated.resources.upload_failed
 import com.metrolist.shared.generated.resources.uploaded_playlist_name
-import com.metrolist.shared.generated.resources.uploaded_song_to_youtube_music
 import com.metrolist.shared.generated.resources.uploading
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
@@ -142,11 +138,12 @@ import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.state.SongUploadQueue
 import com.metrolist.shared.state.observeDownloadedSongIds
+import com.metrolist.shared.ui.UploadQueuePanel
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -162,17 +159,16 @@ import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.localizedErrorMessage
 import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.rememberUploadAction
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.collectionFilterBarText
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
-import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -181,8 +177,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
@@ -235,9 +229,7 @@ fun AutoPlaylistScreen(
 
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    var pendingUploads by remember { mutableIntStateOf(0) }
-    val isUploading = pendingUploads > 0
-    val uploadQueue = remember { Mutex() }
+    val isUploading = currentType == "uploaded" && SongUploadQueue.active.collectAsState(false).value
     var showClearConfirmation by remember { mutableStateOf(false) }
     var showCollectionMenu by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
@@ -566,52 +558,16 @@ fun AutoPlaylistScreen(
         }
     }
 
+    var uploadAccount by rememberSaveable { mutableStateOf<String?>(null) }
     val uploadLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
-            pendingUploads += uris.size
-            // Picked files upload one at a time; picking again while uploading adds to the queue.
-            uris.forEach { uri ->
-                scope.launch {
-                    try {
-                        val result =
-                            uploadQueue.withLock {
-                                withContext(Dispatchers.IO) {
-                                    val fileName = context.displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "upload"
-                                    val contentLength = context.contentLength(uri) ?: 0L
-                                    GlobalYouTubeRepository.instance.uploadSong(fileName, contentLength) {
-                                        requireNotNull(context.contentResolver.openInputStream(uri)).toByteReadChannel(Dispatchers.IO)
-                                    }
-                                }
-                            }
-                        if (result.success) {
-                            Toast.makeText(context, getString(Res.string.uploaded_song_to_youtube_music), Toast.LENGTH_SHORT).show()
-                            if (currentType == "uploaded") {
-                                val knownIds = songs.mapTo(mutableSetOf()) { it.id }
-                                scope.launch {
-                                    GlobalYouTubeRepository.instance.awaitProcessedUpload(knownIds) { processed ->
-                                        if (currentType == "uploaded") {
-                                            scope.launch { database.synchronizeUploadedSongs(processed) }
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            Toast
-                                .makeText(
-                                    context,
-                                    result.localizedErrorMessage(),
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Toast.makeText(context, getString(Res.string.upload_failed), Toast.LENGTH_LONG).show()
-                    } finally {
-                        pendingUploads--
-                    }
-                }
-            }
+            uploadAccount?.let { UploadService.enqueue(context, database, it, uris) }
+            uploadAccount = null
+        }
+    val pickUploads =
+        rememberUploadAction({ Toast.makeText(context, it, Toast.LENGTH_LONG).show() }) { account ->
+            uploadAccount = account
+            uploadLauncher.launchSafely(context, arrayOf("audio/*", "application/ogg", "application/octet-stream")) { uploadAccount = null }
         }
 
     LaunchedEffect(currentType, topPeriod.takeIf { currentType == "top100" }) {
@@ -833,14 +789,7 @@ fun AutoPlaylistScreen(
                                 }
 
                                 "uploaded" -> {
-                                    (
-                                        {
-                                            uploadLauncher.launchSafely(
-                                                context,
-                                                arrayOf("audio/*", "application/ogg", "application/octet-stream"),
-                                            )
-                                        }
-                                    )
+                                    pickUploads
                                 }
 
                                 else -> {
@@ -1059,7 +1008,9 @@ fun AutoPlaylistScreen(
                     },
                     cover = libraryCover(currentType).takeIf { collectionCovers[currentType] == null },
                     aboveOrderControls =
-                        if (currentType == "downloaded") {
+                        if (isUploadedCollection) {
+                            { UploadQueuePanel() }
+                        } else if (currentType == "downloaded") {
                             {
                                 DownloadQueuePanel(
                                     manager = songDownloadManager,
@@ -1394,8 +1345,3 @@ fun AutoPlaylistScreen(
         )
     }
 }
-
-private fun Context.contentLength(uri: Uri): Long? =
-    contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0).takeIf { it >= 0L } else null
-    }

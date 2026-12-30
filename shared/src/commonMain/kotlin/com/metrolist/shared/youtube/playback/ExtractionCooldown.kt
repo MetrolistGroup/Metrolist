@@ -179,18 +179,18 @@ internal class ExtractionDeferred(
         StreamResolveException(StreamResolveException.Reason.NETWORK, "Stream requests are paused after YouTube refused them.", cause)
 }
 
+/** InnerTubeX drops HTTP error details. Keep the retry delay and block signal only for the current request. */
+internal class RequestRetryAfter : AbstractCoroutineContextElement(Key) {
+    companion object Key : CoroutineContext.Key<RequestRetryAfter>
+
+    var delayMs: Long? = null
+    var automatedQueries = false
+}
+
 private class ExtractionAttempt(
     val cooldown: ExtractionCooldown,
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<ExtractionAttempt>
-}
-
-/** InnerTubeX discards error bodies before throwing. Keep only the block signal for this lookup. */
-internal class AutomaticLookup : AbstractCoroutineContextElement(Key) {
-    companion object Key : CoroutineContext.Key<AutomaticLookup>
-
-    var automatedQueries = false
-    var retryAfterMs: Long? = null
 }
 
 /**
@@ -211,34 +211,32 @@ internal class ExtractionCooldownEngine(
     override fun install(client: HttpClient) {
         // The engine itself runs outside the caller's coroutine context, which carries the attempt.
         client.sendPipeline.intercept(HttpSendPipeline.Before) {
-            val cooldown = currentCoroutineContext()[ExtractionAttempt]?.cooldown
-            val lookup = currentCoroutineContext()[AutomaticLookup]
-            if (cooldown == null && lookup == null) return@intercept
+            val caller = currentCoroutineContext()
+            val cooldown = caller[ExtractionAttempt]?.cooldown
+            val retryAfter = caller[RequestRetryAfter]
             val host = context.url.host
-            if (!(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
+            if ((cooldown == null && retryAfter == null) ||
+                !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")
+            ) {
                 return@intercept
             }
-            if (lookup != null) {
-                val response = (proceed() as? HttpClientCall)?.response ?: return@intercept
-                if (response.isAutomatedQueriesPage()) lookup.automatedQueries = true
-                if (response.status == HttpStatusCode.TooManyRequests || lookup.automatedQueries) {
-                    lookup.retryAfterMs =
-                        retryAfterDelayMs(response.headers[HttpHeaders.RetryAfter], Clock.System.now().toEpochMilliseconds())
-                }
-                return@intercept
-            }
-            if (cooldown == null) return@intercept
-            cooldown.beforeRequest()
+            cooldown?.beforeRequest()
             val playerClient =
                 context.headers["X-YouTube-Client-Name"].takeIf { context.url.encodedPath.endsWith("/player") }
             val response = (proceed() as? HttpClientCall)?.response ?: return@intercept
+            val blocked = (retryAfter != null || playerClient != null) && response.isAutomatedQueriesPage()
+            if (retryAfter != null && !response.status.isSuccess()) {
+                retryAfter.automatedQueries = blocked
+                retryAfter.delayMs = retryAfterDelayMs(response.headers[HttpHeaders.RetryAfter], Clock.System.now().toEpochMilliseconds())
+            }
+            if (cooldown == null) return@intercept
             try {
                 cooldown.response(
                     status = response.status,
                     retryAfter = response.headers[HttpHeaders.RetryAfter],
                     client = playerClient,
                     // YouTube can block searches alone, so only a refused player request pauses playback.
-                    blocked = playerClient != null && response.isAutomatedQueriesPage(),
+                    blocked = playerClient != null && blocked,
                 )
             } catch (error: ExtractionDeferred) {
                 response.bodyAsChannel().cancel(null)

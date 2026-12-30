@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Resolution
 import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
@@ -28,15 +29,24 @@ class PlaylistImportBatchException(
     val missingTracks: List<PlaylistImportManager.CsvTrack>,
 ) : Exception(message)
 
-/** Account imports create one destination per source, but ask for all replacement decisions together. */
+/** Account imports use one destination per source, but ask for all replacement decisions together. */
 suspend fun importPlaylistBatch(
     manager: PlaylistImportManager,
     playlists: List<ImportedPlaylistData>,
     title: String,
     destination: Destination,
+    session: PlaybackTrackingSession = manager.importSession(),
     update: (ImportProgressState) -> Unit,
 ): PlaylistImportBatchResult {
     require(destination == Destination.NewLocal || destination == Destination.NewSynced)
+    // Never redirect a confirmed update when sign-in changes between review and import.
+    val updates = playlists.mapNotNull { it.existingDestination }
+    if (updates.any { it.isLocal == destination.isRemote } || updates.distinctBy { it.id }.size != updates.size) {
+        throw ImportException(ImportErrorKey.Generic)
+    }
+
+    fun ImportedPlaylistData.target() = existingDestination?.let { Destination.EXISTING(it) } ?: destination
+
     val failures = mutableListOf<Pair<String, Throwable>>()
     val total = playlists.sumOf { it.tracks.size }
     val sources = mutableListOf<ImportedPlaylistData>()
@@ -47,7 +57,7 @@ suspend fun importPlaylistBatch(
     for (data in playlists) {
         currentCoroutineContext().ensureActive()
         try {
-            val resolution = manager.matchForImport(data.tracks, destination, data.provider, processed, total, true, update)
+            val resolution = manager.matchForImport(data.tracks, data.target(), data.provider, processed, total, true, session, update)
             if (first == null) first = resolution
             if (resolution.outcomes.isNotEmpty()) headings[outcomes.size] = data
             sources.add(data)
@@ -91,7 +101,7 @@ suspend fun importPlaylistBatch(
                         .importResolvedTracks(
                             source.title,
                             part,
-                            destination,
+                            source.target(),
                             source.provider,
                             coverUrl = source.coverUrl,
                         ) { saved, _, _ -> update(ImportProgressState.SavingToLibrary(imported + saved, matchCount)) }

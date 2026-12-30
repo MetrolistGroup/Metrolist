@@ -1,6 +1,8 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_destination_favorites
@@ -42,6 +44,8 @@ data class ImportedPlaylistData(
     val sourcePlaylistCount: Int = 1,
     val sourceYouTubePlaylistId: String? = null,
     val coverUrl: String? = null,
+    /** Only set for a confirmed update in a multi-playlist review. */
+    val existingDestination: PlaylistEntity? = null,
 )
 
 sealed interface ImportProgressState {
@@ -63,6 +67,13 @@ sealed interface ImportProgressState {
         val currentTrackTitle: String,
         val currentTrackArtist: String,
         val searchPaused: Boolean = false,
+    ) : ImportProgressState
+
+    data class Importing(
+        val checked: Int,
+        val total: Int,
+        val saved: Int,
+        val paused: Boolean,
     ) : ImportProgressState
 
     data class SavingToLibrary(
@@ -257,10 +268,18 @@ object UnifiedPlaylistImporter {
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
         reviewUnmatched: Boolean = false,
+        session: PlaybackTrackingSession = manager.importSession(),
         onStateUpdate: (ImportProgressState) -> Unit,
-    ): Result<ImportProgressState.Completed> =
-        try {
-            val initial = manager.matchForImport(tracks, destination, provider, 0, tracks.size, reviewUnmatched, onStateUpdate)
+    ): Result<ImportProgressState.Completed> {
+        return try {
+            if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
+            // Review must finish before the first write, since even a matched track can be deselected.
+            if (provider == ImportSourceType.SPOTIFY && !reviewUnmatched) {
+                val completed = manager.importSpotify(title, tracks, destination, coverUrl, session, onStateUpdate)
+                onStateUpdate(completed)
+                return Result.success(completed)
+            }
+            val initial = manager.matchForImport(tracks, destination, provider, 0, tracks.size, reviewUnmatched, session, onStateUpdate)
 
             val resolution =
                 if (reviewUnmatched && initial.matches.size < tracks.size) {
@@ -321,6 +340,7 @@ object UnifiedPlaylistImporter {
             onStateUpdate(failure)
             Result.failure(e)
         }
+    }
 }
 
 internal suspend fun PlaylistImportManager.matchForImport(
@@ -330,6 +350,7 @@ internal suspend fun PlaylistImportManager.matchForImport(
     offset: Int,
     total: Int,
     reviewUnmatched: Boolean,
+    session: PlaybackTrackingSession,
     update: (ImportProgressState) -> Unit,
 ): PlaylistImportManager.Resolution {
     if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
@@ -340,6 +361,7 @@ internal suspend fun PlaylistImportManager.matchForImport(
         destination,
         provider,
         reviewUnmatched = reviewUnmatched,
+        session = session,
         onSearchPaused = { update(progress.copy(searchPaused = it)) },
     ) { done, _, track ->
         progress = ImportProgressState.ResolvingTracks(offset + done, total, track?.title.orEmpty(), track?.artist.orEmpty())

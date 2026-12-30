@@ -204,6 +204,8 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.Logger
@@ -743,7 +745,11 @@ internal fun TabletPlayerContent(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    AnimatedVisibility(visible = showLyricsOffsetEditor) {
+                    AnimatedVisibility(
+                        visible = showLyricsOffsetEditor,
+                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
+                    ) {
                         LyricsOffsetEditor(
                             offsetMs = uiState.lyricsOffsetMs,
                             onOffsetChange = onLyricsOffsetChange,
@@ -869,7 +875,7 @@ private fun LandscapePlayerCollapseButton(
                     if (isClassic) {
                         classicPlayerControlContentColor()
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        MaterialTheme.colorScheme.onSurfaceVariant.dimmed(0.7f)
                     },
             ),
         modifier =
@@ -1004,7 +1010,7 @@ internal fun LandscapePlayerContent(
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
-    val playerBackground = Settings.shared.playerBackgroundStyle
+    val playerBackground = Settings.shared.displayedPlayerBackgroundStyle
     val artworkBehindControls = playerBackground != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
     val liquidBehindControls =
         artworkBehindControls && playerBackground == PlayerBackgroundStyle.LIQUID &&
@@ -1251,8 +1257,8 @@ internal fun LandscapePlayerContent(
         val bottomControls: @Composable () -> Unit = {
             AnimatedVisibility(
                 visible = controlsVisible,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+                enter = expandVertically(resizeMotion()) + fadeIn(),
+                exit = shrinkVertically(resizeMotion()) + fadeOut(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (isClassic) {
@@ -1574,7 +1580,11 @@ internal fun LandscapePlayerContent(
                             }
                         }
                     }
-                    AnimatedVisibility(visible = uiState.isLyricsVisible && showLyricsOffsetEditor) {
+                    AnimatedVisibility(
+                        visible = uiState.isLyricsVisible && showLyricsOffsetEditor,
+                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
+                    ) {
                         LyricsOffsetEditor(
                             offsetMs = uiState.lyricsOffsetMs,
                             onOffsetChange = onLyricsOffsetChange,
@@ -1664,8 +1674,8 @@ internal fun LandscapePlayerContent(
                             ) {
                                 AnimatedVisibility(
                                     visible = uiState.isLyricsVisible && currentSong?.displayThumbnail != null,
-                                    enter = expandHorizontally(clip = false) + fadeIn(),
-                                    exit = shrinkHorizontally(clip = false) + fadeOut(),
+                                    enter = expandHorizontally(animationSpec = resizeMotion(), clip = false) + fadeIn(),
+                                    exit = shrinkHorizontally(animationSpec = resizeMotion(), clip = false) + fadeOut(),
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         CrossfadeArtwork(
@@ -1819,8 +1829,8 @@ internal fun LandscapePlayerContent(
 
                             AnimatedVisibility(
                                 visible = controlsVisible,
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut(),
+                                enter = expandVertically(resizeMotion()) + fadeIn(),
+                                exit = shrinkVertically(resizeMotion()) + fadeOut(),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 if (!isListenTogetherGuest) {
@@ -2301,8 +2311,8 @@ internal fun ActiveLyricsLine(
     AnimatedVisibility(
         visible = isVisible,
         // A filled block keeps its size; its text fades in once the caller has moved the artwork back.
-        enter = if (fillHeight) fadeIn(tween(300, delayMillis = 300)) else expandVertically() + fadeIn(),
-        exit = if (fillHeight) fadeOut(tween(200)) else shrinkVertically() + fadeOut(),
+        enter = if (fillHeight) fadeIn(tween(300, delayMillis = 300)) else expandVertically(resizeMotion()) + fadeIn(),
+        exit = if (fillHeight) fadeOut(tween(ACTIVE_LYRICS_FADE_OUT_MS)) else shrinkVertically(resizeMotion()) + fadeOut(),
         modifier = modifier,
     ) {
         BoxWithConstraints(

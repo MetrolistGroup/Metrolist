@@ -1287,7 +1287,7 @@ private fun TopResultCard(
         color = MaterialTheme.colorScheme.surfaceBright,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            if (mainItem.thumbnail != null) {
+            if (mainItem.thumbnail != null && !Settings.shared.removesBlur && !Settings.shared.usesHighContrast) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
                         url = mainItem.thumbnail,

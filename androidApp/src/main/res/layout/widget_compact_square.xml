@@ -28,7 +28,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical"
             android:padding="12dp">
 
@@ -42,98 +42,14 @@
                 android:src="@mipmap/ic_launcher" />
 
             <LinearLayout
+                android:id="@+id/widget_controls"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="44dp"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:layoutDirection="ltr"
-                android:orientation="horizontal">
-
-                <FrameLayout
-                    android:id="@+id/widget_prev_container"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:clickable="true"
-                    android:contentDescription="@string/previous"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:id="@+id/widget_prev_background"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/widget_circle_bg"
-                        android:tint="@color/widget_tertiary_container" />
-
-                    <ImageView
-                        android:id="@+id/widget_prev"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_widget_skip_previous"
-                        android:tint="@color/widget_on_tertiary_container" />
-                </FrameLayout>
-
-                <FrameLayout
-                    android:id="@+id/widget_play_pause_container"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginEnd="6dp"
-                    android:clickable="true"
-                    android:contentDescription="@string/play"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:id="@+id/widget_play_background"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/widget_circle_bg"
-                        android:tint="@color/widget_primary_container" />
-
-                    <ImageView
-                        android:id="@+id/widget_play_pause"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_widget_play"
-                        android:tint="@color/widget_on_primary_container" />
-                </FrameLayout>
-
-                <FrameLayout
-                    android:id="@+id/widget_next_container"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:clickable="true"
-                    android:contentDescription="@string/next"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:id="@+id/widget_next_background"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/widget_circle_bg"
-                        android:tint="@color/widget_tertiary_container" />
-
-                    <ImageView
-                        android:id="@+id/widget_next"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_widget_skip_next"
-                        android:tint="@color/widget_on_tertiary_container" />
-                </FrameLayout>
-            </LinearLayout>
+                android:baselineAligned="false"
+                android:orientation="horizontal" />
 
             <LinearLayout
                 android:id="@+id/widget_progress_container"

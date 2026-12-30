@@ -13,6 +13,8 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportLookups
 import com.metrolist.shared.playlistimport.ImportMatchCache
+import com.metrolist.shared.playlistimport.ImportPlaylistSelection
+import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
@@ -27,6 +29,8 @@ import com.metrolist.shared.playlistimport.UnmatchedSongReview
 import com.metrolist.shared.playlistimport.importPlaylistBatch
 import com.metrolist.shared.playlistimport.withoutRepeats
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.spotifyimport.SpotifyImportManager.ImportTrack
+import com.metrolist.shared.spotifyimport.SpotifyImportManager.LoadedPlaylist
 import com.metrolist.shared.youtube.playback.ExtractionCooldownEngine
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.MapSettings
@@ -137,6 +141,8 @@ class PlaylistCopyImportTest {
                     limited.set(false)
                     PlaybackNetworkStateStore.publish(network)
                     recovery.join()
+                    // A stale bulk toggle may arrive just after the last retry finished.
+                    review.selectForRetry((25..102).toList(), false)
                     assertEquals((28..103).toList(), requests.toList())
                     assertEquals(102, review.readyCount)
                     assertNull(database.dao().findPlaylistByName("Resume"))
@@ -409,8 +415,10 @@ class PlaylistCopyImportTest {
                     importPlaylistBatch(manager, batch, "Both", destination) { state ->
                         if (state is UnmatchedSongReview) {
                             state.choose(0, SongItem("first-choice", "First", null, emptyList(), null))
-                            state.checked = state.checked - 1
+                            state.skip(1)
                             state.choose(3, SongItem("second-choice", "Second", null, emptyList(), null))
+                            state.skip(3)
+                            state.restore(3)
                             state.confirm()
                         }
                     }
@@ -633,8 +641,9 @@ class PlaylistCopyImportTest {
                 val review = UnmatchedSongReview("Batch", manager, batch, Destination.NewSynced, null, headings)
                 val confirmed =
                     review.awaitChoices {
-                        assertEquals(listOf(3, 4, 5), review.positions)
-                        assertEquals(setOf(3), review.reviewHeadings.keys)
+                        assertEquals(listOf(5), review.needsReview)
+                        assertEquals(listOf(3, 4), review.skipped)
+                        assertEquals(setOf(3), review.headingsFor(review.skipped).keys)
                         assertEquals(2, review.entryNumber(3))
                         assertEquals(3, review.readyCount)
                         assertTrue(review.retryPositions.isEmpty())
@@ -647,7 +656,8 @@ class PlaylistCopyImportTest {
                         assertEquals(2, review.repeatOf(3))
                         review.choose(4, matches[1].song)
                         assertNull(review.repeatOf(4))
-                        assertEquals(listOf(3, 4, 5), review.positions)
+                        assertEquals(listOf(5), review.needsReview)
+                        assertEquals(listOf(3), review.skipped)
                         // A manual replacement can also create a repeat. It is skipped automatically.
                         review.choose(5, matches[1].song)
                         assertEquals(4, review.repeatOf(5))
@@ -666,6 +676,12 @@ class PlaylistCopyImportTest {
                     assertEquals("PLsource12345", loaded.sourceYouTubePlaylistId)
                     assertEquals(sourceSongs, loaded.tracks.map { it.videoId })
                     assertEquals(sourceTitle, loaded.title)
+                    // A filtered import must never take the server shortcut that copies the entire source.
+                    val selection = ImportSongSelection(loaded.tracks)
+                    selection.setChecked(0, false)
+                    val filtered = selection.applyTo(loaded)
+                    assertNull(filtered.sourceYouTubePlaylistId)
+                    assertEquals(sourceSongs.drop(1), filtered.tracks.map { it.videoId })
                 }
                 val invalid = manager.prepareFromInput("https://MUSIC.YOUTUBE.COM/playlist", titles).exceptionOrNull()
                 assertEquals(ImportErrorKey.InvalidYouTubeUrl, assertIs<ImportException>(invalid).errorKey)
@@ -794,6 +810,120 @@ class PlaylistCopyImportTest {
                 val editions = listOf(tracks.first(), tracks.first().copy(durationSeconds = 182))
                 val resolved = manager().resolveImportTracks(editions, continuation, provider)
                 assertEquals(listOf("video-00000", "video-00000b"), resolved.matches.map { it.second.id })
+
+                // The same recording can be included independently in two playlists. Excluded rows never reach matching.
+                val songs = listOf(1, 2, 1, 3).map { ImportTrack("Song $it", "Mira", durationSeconds = 180) }
+                val playlists = listOf("A", "B", "C").map { LoadedPlaylist(it, it, null, songs, false) }
+                val choices = ImportPlaylistSelection(playlists)
+                choices.selection(0).setVisible(listOf(0, 3), false)
+                choices.selection(1).selectAll(false)
+                choices.selection(2).selectAll(false)
+                choices.selection(2).setChecked(0, true)
+
+                suspend fun saveSelection() =
+                    importPlaylistBatch(manager(), choices.selectedImports("playlist", provider), "Selection", newPlaylist) {
+                        if (it is UnmatchedSongReview) error("Unexpected unmatched song")
+                    }
+                val result = saveSelection()
+                assertTrue(result.failures.isEmpty())
+                assertEquals(3, result.summary.importedTracks)
+                val a = assertNotNull(database.dao().findPlaylistByName("A"))
+                val c = assertNotNull(database.dao().findPlaylistByName("C"))
+                assertNull(database.dao().findPlaylistByName("B"))
+                assertEquals(listOf("video-00002", "video-00001"), database.dao().playlistSongMaps(a.id, 0).map { it.songId })
+                assertEquals(listOf("video-00001"), database.dao().playlistSongMaps(c.id, 0).map { it.songId })
+
+                // A name collision alone must never change an existing playlist.
+                choices.selection(0).selectAll(false)
+                val choice = choices.selection(2)
+                assertNull(choices.suggestedDestination(2, listOf(c, c.copy(id = "other")), synced = false))
+                val target = assertNotNull(choices.suggestedDestination(2, listOf(a, c), synced = false))
+                val missing = manager().missingSongs(target, choice.tracks)
+                choice.selectMissing(target, missing, updateExisting = true)
+                choice.undoComparison()
+                assertNull(choices.selectedImports("playlist", provider).single().existingDestination)
+                assertEquals(listOf("Song 1"), choice.selectedTracks.map { it.title })
+                choice.selectMissing(target, missing, updateExisting = true)
+                choice.setVisible(listOf(0, 1, 2), false)
+                assertEquals(1, saveSelection().summary.importedTracks)
+                assertEquals(listOf("video-00001", "video-00003"), database.dao().playlistSongMaps(c.id, 0).map { it.songId })
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun spotifyQueueKeepsDuplicateOccurrencesAcrossRateLimitsAndLostEditResponses() =
+        runTest {
+            val path = Files.createTempFile("playlist-queue", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val remote = mutableListOf<String>()
+            var refused = false
+            var lost = false
+            var interrupted = false
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        val actions = body["actions"]?.jsonArray
+                        val query = body["query"]?.jsonPrimitive?.content
+                        val response =
+                            when {
+                                query != null -> {
+                                    val number = query.substringAfter("Song ").substringBefore(' ')
+                                    if (number == "10445" && !interrupted) {
+                                        interrupted = true
+                                        throw CancellationException("Import interrupted")
+                                    }
+                                    songSearch(number)
+                                }
+
+                                actions == null -> {
+                                    playlist(remote, title = "Synced")
+                                }
+
+                                remote.size == 100 && !refused -> {
+                                    refused = true
+                                    return@MockEngine respond("", HttpStatusCode.TooManyRequests, headersOf(HttpHeaders.RetryAfter, "90"))
+                                }
+
+                                else -> {
+                                    remote += addedIds(actions)
+                                    if (remote.size == 400 && !lost) {
+                                        lost = true
+                                        return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
+                                    }
+                                    """{"status":"STATUS_SUCCEEDED"}"""
+                                }
+                            }
+                        respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val entity = PlaylistEntity(name = "Synced", browseId = "PLdestination", isEditable = true)
+                database.dao().insert(entity)
+                val target = PlaylistImportManager.Destination.EXISTING(entity)
+                val numbers = (10000..10499).toList() + listOf(10000, 10499)
+                val tracks = numbers.map { CsvTrack("Song $it", "Mira", null, durationSeconds = 180) }
+
+                suspend fun importSongs() =
+                    UnifiedPlaylistImporter.executeImport(manager, entity.name, tracks, target, ImportSourceType.SPOTIFY) {}.getOrThrow()
+
+                val cancelled = assertFailsWith<PlaylistImportManager.CancelledImportException> { importSongs() }
+                assertEquals(400, cancelled.importedSongCount)
+                assertEquals(numbers.take(400).map { "video-$it" }, database.dao().playlistSongMaps(entity.id, 0).map { it.songId })
+                assertEquals(102, importSongs().importedTracks)
+                assertEquals(numbers.map { "video-$it" }, remote)
+                assertEquals(remote, database.dao().playlistSongMaps(entity.id, 0).map { it.songId })
+                assertEquals(502, database.dao().findPlaylistEntity(entity.id)?.remoteSongCount)
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()

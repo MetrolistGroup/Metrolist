@@ -97,6 +97,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.ClientAccessLabel
 import com.metrolist.shared.ui.settings.ClientCapabilityChips
+import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkAssertions
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkCase
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkConfig
@@ -398,7 +399,7 @@ private fun BenchmarkClientRow(
     )
     val content = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
     val muted =
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+        if (selected) MaterialTheme.colorScheme.onSecondaryContainer.dimmed(0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier =
             Modifier

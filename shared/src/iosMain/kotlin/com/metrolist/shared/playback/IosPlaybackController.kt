@@ -149,7 +149,7 @@ private class PromotedSuggestion(
 }
 
 // AVFoundation plays Opus-in-MP4 only from iOS 17; iOS 16 decodes the remuxed asset as silence.
-private val iosOpusRemuxSupported: Boolean =
+internal val iosOpusRemuxSupported: Boolean =
     (
         UIDevice.currentDevice.systemVersion
             .substringBefore('.')

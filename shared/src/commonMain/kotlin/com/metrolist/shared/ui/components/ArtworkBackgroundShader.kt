@@ -32,6 +32,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.player.LocalPlayerTrackArtwork
 import com.metrolist.shared.ui.utils.configurePreparedArtwork
 import com.metrolist.shared.ui.utils.nativeBlurCompat
@@ -261,6 +262,7 @@ fun BlurredArtworkBackground(
     pendingScrimAlpha: Float = scrimAlpha,
     crossfade: Boolean = false,
 ) {
+    if (Settings.shared.removesBlur) return
     val prepared = LocalPlayerTrackArtwork.current?.takeIf { it.url == url }
     val bitmap =
         if (prepared != null) {

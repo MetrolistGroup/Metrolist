@@ -142,6 +142,8 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.slideMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -172,12 +174,12 @@ fun PersistentPlayerDrawer(
         enter =
             expandHorizontally(
                 expandFrom = Alignment.End,
-                animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
+                animationSpec = spatialMotion(tween(durationMillis = 280, easing = EaseOutCubic)),
             ) + fadeIn(animationSpec = tween(200)),
         exit =
             shrinkHorizontally(
                 shrinkTowards = Alignment.End,
-                animationSpec = tween(durationMillis = 250, easing = EaseOutCubic),
+                animationSpec = spatialMotion(tween(durationMillis = 250, easing = EaseOutCubic)),
             ) + fadeOut(animationSpec = tween(150)),
     ) {
         DesktopQueueContent(
@@ -261,7 +263,7 @@ fun MetrolistPlayPauseButton(
                     isHovered -> 1.08f
                     else -> 1f
                 },
-            animationSpec = spring(dampingRatio = 0.75f),
+            animationSpec = spatialMotion(spring(dampingRatio = 0.75f)),
         )
 
     val width by animateDpAsState(if (isWide) 120.dp else 56.dp)
@@ -296,8 +298,8 @@ fun MetrolistPlayPauseButton(
             AnimatedContent(
                 targetState = if (isLoading) null else isPlaying,
                 transitionSpec = {
-                    (scaleIn(animationSpec = tween(250, easing = EaseOutBack)) + fadeIn()).togetherWith(
-                        scaleOut(animationSpec = tween(250, easing = EaseInBack)) + fadeOut(),
+                    (scaleIn(animationSpec = spatialMotion(tween(250, easing = EaseOutBack))) + fadeIn()).togetherWith(
+                        scaleOut(animationSpec = spatialMotion(tween(250, easing = EaseInBack))) + fadeOut(),
                     )
                 },
             ) { playing ->
@@ -327,8 +329,8 @@ fun MetrolistPlayPauseButton(
                             },
                         ),
                     transitionSpec = {
-                        (slideInVertically { it / 2 } + fadeIn()).togetherWith(
-                            slideOutVertically { -it / 2 } + fadeOut(),
+                        (slideInVertically(slideMotion()) { it / 2 } + fadeIn()).togetherWith(
+                            slideOutVertically(slideMotion()) { -it / 2 } + fadeOut(),
                         )
                     },
                 ) { label ->
@@ -641,7 +643,7 @@ fun StandardBottomPlayer(
                         Box {
                             val arrowRotation by animateFloatAsState(
                                 targetValue = if (playerMenu.expanded) 180f else 0f,
-                                animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.6f, stiffness = 500f)),
                             )
                             val containerColor by animateColorAsState(
                                 targetValue = if (playerMenu.expanded) colorScheme.primaryContainer else colorScheme.secondaryContainer,

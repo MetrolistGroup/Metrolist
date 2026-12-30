@@ -114,18 +114,13 @@ class SongDownloadManager(
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
+                if (songId == null) cancellationRevision++
                 writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.PAUSED))
                 activeDownloads.values.filter { songId == null || it.songId == songId }.forEach { it.control.cancel() }
             }
+            persistence.flush()
             showAggregateNotification(force = true)
         }
-
-    internal fun onServiceUnavailable() {
-        synchronized(queueLock) {
-            writeQueue(changeDownloadQueueState(readQueue(), null, DownloadQueueState.PAUSED))
-            activeDownloads.values.forEach { it.control.cancel() }
-        }
-    }
 
     fun resumeAll() = resume(null)
 
@@ -144,10 +139,11 @@ class SongDownloadManager(
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
-                // Automatic batches skip this song's CANCELLED entry. Only Cancel all invalidates the batch.
+                // Automatic batches skip this song's CANCELLED entry without dropping the other songs.
                 writeQueue(cancelDownloadQueue(readQueue(), song))
                 activeDownloads[song.id]?.control?.cancel()
             }
+            persistence.flush()
             showAggregateNotification(force = true)
         }
 
@@ -163,31 +159,27 @@ class SongDownloadManager(
         return audioCacheManager.clearDownloads()
     }
 
-    suspend fun download(song: SongItem): Boolean =
-        withContext(Dispatchers.IO) {
-            if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@withContext false
-            val added = enqueue(listOf(song))
-            persistence.flush()
-            if (added == 0) return@withContext false
-            !hasRunnableDownloads() || DownloadService.start(context)
-        }
+    suspend fun download(song: SongItem): Boolean = downloadAll(listOf(song)) > 0
 
     suspend fun downloadAll(
         songs: List<SongItem>,
         playlistId: String? = null,
-    ): Int =
-        withContext(Dispatchers.IO) {
-            val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
-            val validSongs =
-                songs
-                    .filter { it.id.isNotBlank() }
-                    .distinctBy { it.id }
-                    .filterNot { it.id in downloadedIds }
-            val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId))
-            persistence.flush()
-            if (added > 0 && hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
-            added
-        }
+    ): Int {
+        // Leaving the requesting screen must not cancel the queue write or service start.
+        val revision = synchronized(queueLock) { cancellationRevision }
+        return workerScope
+            .async {
+                queueRestored.await()
+                val observed = readQueue()
+                val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
+                enqueue(
+                    pendingPlaylistDownloads(songs, downloadedIds),
+                    revision,
+                    manualPlaylistId = playlistId?.let(::trackedDownloadPlaylistId),
+                    observed = observed,
+                )
+            }.await()
+    }
 
     suspend fun downloadMissing(
         songs: List<SongItem>,
@@ -239,12 +231,7 @@ class SongDownloadManager(
         withContext(Dispatchers.IO) {
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
             val missing = pendingPlaylistDownloads(songs, downloadedIds)
-            val added = enqueue(missing, subscription = subscription, syncRevision = revision)
-            if (added > 0) {
-                persistence.flush()
-                if (hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
-            }
-            added
+            enqueue(missing, revision, subscription = subscription)
         }
 
     fun isTrackingPlaylist(playlistId: String): Boolean = DownloadedPlaylists.contains(playlistId)
@@ -254,6 +241,7 @@ class SongDownloadManager(
     internal suspend fun resetInterruptedDownloads() {
         queueRestored.await()
         synchronized(queueLock) {
+            if (readQueue().none { it.state == DownloadQueueState.RUNNING }) return
             writeQueue(
                 readQueue().map {
                     if (it.state == DownloadQueueState.RUNNING) {
@@ -280,6 +268,7 @@ class SongDownloadManager(
                 synchronized(queueLock) {
                     val next =
                         readQueue()
+                            .asSequence()
                             .filter { it.state == DownloadQueueState.QUEUED && it.song.id !in waitingForInternet }
                             .minByOrNull { it.enqueuedAt }
                             ?: return@withContext false
@@ -459,25 +448,43 @@ class SongDownloadManager(
 
     private suspend fun enqueue(
         songs: List<SongItem>,
+        revision: Long,
         manualPlaylistId: String? = null,
         subscription: PlaylistSubscription? = null,
-        syncRevision: Long? = null,
+        observed: List<DownloadRequest>? = null,
     ): Int {
         queueRestored.await()
         if (songs.isEmpty()) return 0
         val added =
             synchronized(queueLock) {
                 if (manualPlaylistId != null && manualPlaylistId !in readTrackedPlaylistIds()) return 0
-                if (subscription != null && (syncRevision != cancellationRevision || !subscription.isActive)) return 0
+                if (revision != cancellationRevision || subscription?.isActive == false) return 0
                 val trackedPlaylistId = subscription?.id ?: manualPlaylistId
-                val retained = prepareDownloadBatch(readQueue())
+                val queue = readQueue()
+                val eligible =
+                    if (observed != null && observed !== queue) {
+                        // A pause or cancellation during the storage check wins over this request.
+                        val before = observed.associateBy { it.song.id }
+                        val stopped =
+                            queue
+                                .filter { it.state == DownloadQueueState.PAUSED || it.state == DownloadQueueState.CANCELLED }
+                                .filter { it !== before[it.song.id] }
+                                .mapTo(mutableSetOf()) { it.song.id }
+                        songs.filterNot { it.id in stopped }
+                    } else {
+                        songs
+                    }
+                if (eligible.isEmpty()) return 0
+                val retained = prepareDownloadBatch(queue)
                 val merged =
-                    mergeDownloadQueue(retained, songs, System.currentTimeMillis(), trackedPlaylistId, syncing = syncRevision != null)
+                    mergeDownloadQueue(retained, eligible, System.currentTimeMillis(), trackedPlaylistId, syncing = subscription != null)
                 if (merged == retained) return 0
                 writeQueue(merged)
                 val previous = retained.associateBy { it.song.id }
                 merged.count { it.state != previous[it.song.id]?.state }
             }
+        persistence.flush()
+        if (added > 0 && hasRunnableDownloads()) DownloadService.start(context)
         return added
     }
 

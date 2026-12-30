@@ -116,6 +116,8 @@ import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.slideMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
@@ -171,7 +173,7 @@ fun FullscreenPlayerContent(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
-        if (currentSong?.displayThumbnail != null) {
+        if (currentSong?.displayThumbnail != null && !Settings.shared.removesBlur && !Settings.shared.usesHighContrast) {
             if (!supportsNativeBlur()) {
                 BlurredArtworkBackground(
                     url = currentSong.displayThumbnail,
@@ -285,8 +287,8 @@ fun FullscreenPlayerContent(
 
             AnimatedVisibility(
                 visibleState = drawerVisibility,
-                enter = slideInHorizontally { it } + fadeIn(),
-                exit = slideOutHorizontally { it } + fadeOut(),
+                enter = slideInHorizontally(slideMotion()) { it } + fadeIn(),
+                exit = slideOutHorizontally(slideMotion()) { it } + fadeOut(),
                 modifier = Modifier.fillMaxHeight().fillMaxWidth(0.45f),
             ) {
                 Surface(
@@ -705,7 +707,7 @@ private fun SubtitleOverlay(
                 modifier =
                     Modifier
                         .wrapContentSize(Alignment.Center)
-                        .animateContentSize(animationSpec = tween(200))
+                        .animateContentSize(animationSpec = spatialMotion(tween(200)))
                         .widthIn(min = 120.dp, max = 600.dp),
             )
         }

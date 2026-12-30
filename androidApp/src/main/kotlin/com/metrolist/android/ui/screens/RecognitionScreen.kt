@@ -197,6 +197,9 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.morphSafe
+import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.resizeMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import kotlinx.coroutines.Dispatchers
@@ -425,10 +428,10 @@ fun RecognitionScreen(
                 transitionSpec = {
                     (
                         fadeIn(tween(220, delayMillis = 60)) +
-                            scaleIn(tween(220, delayMillis = 60), initialScale = 0.94f)
+                            scaleIn(spatialMotion(tween(220, delayMillis = 60)), initialScale = 0.94f)
                     ).togetherWith(
-                        fadeOut(tween(100)) + scaleOut(tween(120), targetScale = 0.94f),
-                    ).using(SizeTransform(clip = false))
+                        fadeOut(tween(100)) + scaleOut(spatialMotion(tween(120)), targetScale = 0.94f),
+                    ).using(SizeTransform(clip = false) { _, _ -> resizeMotion() })
                 },
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 label = "recognition_status",
@@ -735,10 +738,11 @@ private fun RecognitionHero(
     if (kind == HeroKind.None) return
     val captureLabel = stringResource(if (isListening) Res.string.cancel else Res.string.recognize)
     val motionActive = recognitionMotionActive()
-    val audioLevel by MusicRecognitionService.audioLevel.collectAsState()
+    val audioLevel =
+        if (kind == HeroKind.Capture && !rememberReducedMotion()) MusicRecognitionService.audioLevel.collectAsState().value else 0f
     val smoothLevel by animateFloatAsState(
-        targetValue = if (kind == HeroKind.Capture) audioLevel else 0f,
-        animationSpec = tween(durationMillis = 120),
+        targetValue = audioLevel,
+        animationSpec = spatialMotion(tween(durationMillis = 120)),
         label = "audio_level",
     )
     var elapsedSeconds by remember { mutableIntStateOf(0) }
@@ -757,7 +761,7 @@ private fun RecognitionHero(
     val phaseB by rememberWavePhase(motionActive, 10_000L)
     val heroHeight by animateDpAsState(
         targetValue = if (kind == HeroKind.None) 0.dp else HeroTotalHeight,
-        animationSpec = if (kind == HeroKind.None) snap() else tween(350),
+        animationSpec = if (kind == HeroKind.None) snap() else spatialMotion(tween(350)),
         label = "hero_height",
     )
     val heroAlpha by animateFloatAsState(
@@ -772,12 +776,12 @@ private fun RecognitionHero(
                 HeroKind.None -> 0.dp
                 else -> 150.dp
             },
-        animationSpec = if (kind == HeroKind.None) snap() else tween(350),
+        animationSpec = if (kind == HeroKind.None) snap() else spatialMotion(tween(350)),
         label = "outer_size",
     )
     val innerSize by animateDpAsState(
         targetValue = if (kind == HeroKind.Capture || kind == HeroKind.Processing) 128.dp else 0.dp,
-        animationSpec = if (kind == HeroKind.None) snap() else tween(350),
+        animationSpec = if (kind == HeroKind.None) snap() else spatialMotion(tween(350)),
         label = "inner_size",
     )
     val outerColor by animateColorAsState(

@@ -18,7 +18,7 @@ import com.metrolist.shared.settings.Settings
 internal fun IosDensityProvider(content: @Composable () -> Unit) {
     val systemDensity = LocalDensity.current
     val userScale = DensityScale.fromValue(Settings.shared.densityScaleFactor).value
-    val density = Density(systemDensity.density * userScale, systemDensity.fontScale)
+    val density = Density(systemDensity.density * userScale, Settings.shared.textScale(systemDensity.fontScale))
     val windowInfo = LocalWindowInfo.current
     // UIKit's dp window size stays in native points when LocalDensity changes.
     val scaledWindowInfo =

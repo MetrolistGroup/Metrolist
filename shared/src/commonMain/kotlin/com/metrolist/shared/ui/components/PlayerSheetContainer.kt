@@ -14,11 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -30,6 +33,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.metrolist.shared.ui.utils.CONTENT_BACKDROP_TINT_ALPHA
+import com.metrolist.shared.ui.utils.ContentBackdrop
+import com.metrolist.shared.ui.utils.LocalContentBackdrop
+import com.metrolist.shared.ui.utils.drawContentBackdrop
 import com.metrolist.shared.ui.utils.settled
 
 internal val LocalPlayerSheetContainer = staticCompositionLocalOf<PlayerSheetContainerState?> { null }
@@ -46,6 +53,7 @@ internal data class PlayerSheetContainerStyle(
     val expressive: Boolean,
     val elevation: Dp,
     val border: BorderStroke?,
+    val backdrop: ContentBackdrop? = null,
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
@@ -75,16 +83,19 @@ fun PlayerSheetSurface(
     content: @Composable () -> Unit,
 ) {
     val container = LocalPlayerSheetContainer.current
+    val backdrop = LocalContentBackdrop.current
+    // A shadow would show through the translucent container.
+    val visibleElevation = if (backdrop == null) elevation else 0.dp
     val style =
-        remember(color, cornerRadius, expressive, elevation, border) {
-            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border)
+        remember(color, cornerRadius, expressive, visibleElevation, border, backdrop) {
+            PlayerSheetContainerStyle(color, cornerRadius, expressive, visibleElevation, border, backdrop)
         }
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }
     val surfaceModifier =
         modifier.then(if (onClick != null) Modifier.focusOutline(shape) else Modifier).then(
             if (container == null) {
-                Modifier
+                if (backdrop == null) Modifier else Modifier.playerSheetBackdrop(backdrop, color, shape)
             } else {
                 Modifier.onGloballyPositioned { child ->
                     container.coordinates?.takeIf { it.isAttached }?.let { parent ->
@@ -97,8 +108,8 @@ fun PlayerSheetSurface(
                 }
             },
         )
-    val surfaceColor = if (container == null) color else Color.Transparent
-    val surfaceElevation = if (container == null) elevation else 0.dp
+    val surfaceColor = if (container == null && backdrop == null) color else Color.Transparent
+    val surfaceElevation = if (container == null) visibleElevation else 0.dp
     val surfaceBorder = if (container == null) border else null
     if (onClick == null) {
         Surface(
@@ -119,6 +130,20 @@ fun PlayerSheetSurface(
             border = surfaceBorder,
             content = content,
         )
+    }
+}
+
+@Composable
+private fun Modifier.playerSheetBackdrop(
+    backdrop: ContentBackdrop,
+    color: Color,
+    shape: Shape,
+): Modifier {
+    var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    return clip(shape).onGloballyPositioned { coordinates = it }.drawBehind {
+        drawRect(color)
+        drawContentBackdrop(backdrop, coordinates, size.toRect())
+        drawRect(color, alpha = CONTENT_BACKDROP_TINT_ALPHA)
     }
 }
 

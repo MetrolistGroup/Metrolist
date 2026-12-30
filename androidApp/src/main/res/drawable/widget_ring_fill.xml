@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The level draws the played part clockwise from the top. -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="-90"
+    android:toDegrees="-90">
+    <shape
+        android:innerRadius="23dp"
+        android:shape="ring"
+        android:thickness="3dp"
+        android:useLevel="true">
+        <size
+            android:width="54dp"
+            android:height="54dp" />
+        <solid android:color="@color/widget_on_primary_container" />
+    </shape>
+</rotate>

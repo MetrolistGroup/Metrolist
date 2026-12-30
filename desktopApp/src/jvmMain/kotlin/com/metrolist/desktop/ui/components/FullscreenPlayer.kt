@@ -126,7 +126,9 @@ import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.PlayerArtworkCrop
 import com.metrolist.shared.ui.player.PlayerFullscreenArtworkBackground
 import com.metrolist.shared.ui.player.PlayerGradientBackground
+import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.utils.OsUtil
 import org.jetbrains.compose.resources.pluralStringResource
@@ -139,7 +141,7 @@ fun FullscreenPlayerView(
     toggleFullscreen: () -> Unit,
     onBackgroundFocusChanged: (Boolean) -> Unit = {},
 ) {
-    val playerBackgroundStyle = Settings.shared.playerBackgroundStyle
+    val playerBackgroundStyle = Settings.shared.displayedPlayerBackgroundStyle
     val currentTrack = PlayerState.currentTrack
     val fullscreenFocusRequester = remember { FocusRequester() }
     LaunchedEffect(PlayerState.isExpanded) {
@@ -154,7 +156,7 @@ fun FullscreenPlayerView(
     val hasFullscreenArtwork = hasFullscreenPlayerArtwork()
     val lyricsFraction by animateFloatAsState(
         targetValue = if (UiState.showLyricsDrawer) 1f else 0f,
-        animationSpec = tween(450, easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)),
+        animationSpec = spatialMotion(tween(450, easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f))),
         label = "lyricsFraction",
     )
     val isSolid = playerBackgroundStyle == PlayerBackgroundStyle.SOLID
@@ -162,7 +164,7 @@ fun FullscreenPlayerView(
     val iconTint =
         when {
             isSolid -> {
-                colorScheme.onSurface.copy(alpha = 0.8f)
+                colorScheme.onSurface.dimmed(0.8f)
             }
 
             playerBackgroundStyle == PlayerBackgroundStyle.LIQUID && colorScheme.surface.luminance() >= 0.5f -> {
@@ -220,7 +222,7 @@ fun FullscreenPlayerView(
                 }
             val animatedQueueWidth by animateDpAsState(
                 targetValue = queueDrawerWidth,
-                animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                animationSpec = spatialMotion(spring(dampingRatio = 0.82f, stiffness = 380f)),
                 label = "queueWidth",
             )
             val dockedQueueWidth = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp
@@ -299,8 +301,12 @@ fun FullscreenPlayerView(
                     }
                 }
                 if (stackedArtwork && lyricsFraction > 0f) {
-                    // The lyrics cover the artwork, so it softens and darkens to keep them readable.
-                    BlurredArtworkBackdrop(Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction })
+                    val backdrop = Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction }
+                    if (Settings.shared.removesBlur || Settings.shared.usesHighContrast) {
+                        Box(backdrop.fillMaxSize().background(controlsBackdrop))
+                    } else {
+                        BlurredArtworkBackdrop(backdrop)
+                    }
                 }
                 AnimatedVisibility(
                     visible = bleedsArtwork,
@@ -436,20 +442,20 @@ fun FullscreenPlayerView(
                     enter =
                         expandHorizontally(
                             expandFrom = Alignment.End,
-                            animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                            animationSpec = spatialMotion(spring(dampingRatio = 0.82f, stiffness = 380f)),
                         ) +
                             slideInHorizontally(
                                 initialOffsetX = { it },
-                                animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.82f, stiffness = 380f)),
                             ) + fadeIn(),
                     exit =
                         shrinkHorizontally(
                             shrinkTowards = Alignment.End,
-                            animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                            animationSpec = spatialMotion(spring(dampingRatio = 0.88f, stiffness = 450f)),
                         ) +
                             slideOutHorizontally(
                                 targetOffsetX = { it },
-                                animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                                animationSpec = spatialMotion(spring(dampingRatio = 0.88f, stiffness = 450f)),
                             ) + fadeOut(),
                 ) {
                     DesktopQueueContent(

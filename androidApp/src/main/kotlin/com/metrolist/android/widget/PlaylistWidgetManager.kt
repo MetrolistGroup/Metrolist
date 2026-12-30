@@ -35,9 +35,13 @@ import com.metrolist.android.R
 import com.metrolist.android.playback.mediaArtworkUri
 import com.metrolist.android.ui.theme.extractThemeColor
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.widget.WidgetContent
+import com.metrolist.shared.widget.WidgetKind
 import com.metrolist.shared.widget.WidgetQuickPickSource
 import com.metrolist.shared.widget.WidgetQuickPickTitles
+import com.metrolist.shared.widget.fitting
 import com.metrolist.shared.widget.quickPicks
 import com.metrolist.shared.widget.widgetQuickPickSource
 import kotlinx.coroutines.CancellationException
@@ -47,6 +51,8 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
@@ -88,6 +94,7 @@ class PlaylistWidgetManager(
     private var lastControls = WidgetControls()
 
     private val updateMutex = Mutex()
+    private val progressViews = mutableMapOf<Int, PlaybackWidgetRemoteViews>()
     private val progressBuckets = mutableMapOf<Int, Long>()
 
     private var observation: Job? = null
@@ -149,7 +156,7 @@ class PlaylistWidgetManager(
     ) {
         synchronized(this) {
             lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
-            lastControls = controls
+            lastControls = controls.copy(isLiked = isLiked)
         }
         refreshWidgetsFromLastState()
     }
@@ -167,13 +174,9 @@ class PlaylistWidgetManager(
         val bucket = position.coerceAtLeast(0L) / 1000L
         ids.forEach { id ->
             if (progressBuckets[id] == null || progressBuckets[id] == bucket) return@forEach
-            val options = manager.getAppWidgetOptions(id)
-            if (options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP) return@forEach
-            val views =
-                RemoteViews(context.packageName, R.layout.widget_playlist).apply {
-                    setWidgetProgress(playlistWidgetProgressIds, duration, position)
-                }
-            manager.partiallyUpdateAppWidget(id, views)
+            val snapshot = progressViews[id] ?: return@forEach
+            if (snapshot.sizes != appWidgetSizes(manager.getAppWidgetOptions(id))) return@forEach
+            manager.updateAppWidget(id, snapshot.create(duration, position))
             progressBuckets[id] = bucket
         }
     }
@@ -195,18 +198,13 @@ class PlaylistWidgetManager(
             val appWidgetManager = getAppWidgetManager() ?: return@withLock
             val widgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
             updateObservation()
+            progressViews.keys.retainAll(widgetIds.toSet())
+            progressBuckets.keys.retainAll(widgetIds.toSet())
             if (widgetIds.isEmpty()) return@withLock
             val (state, controls) = synchronized(this) { lastWidgetState to lastControls }
             val picks = quickPickSnapshot
             val albumArt = getCachedAlbumArt(state.artworkUri)
-            val config = WidgetThemeConfig.fromSettings()
-            val seed =
-                if (config.materialYouEnabled && config.dynamicTheme) {
-                    cachedArtworkSeed ?: albumArt?.extractThemeColor()?.also { cachedArtworkSeed = it }
-                } else {
-                    null
-                }
-            val schemes = resolveWidgetColorSchemes(context, seed, config)
+            val schemes = resolveSchemes(albumArt)
             val quickPicks = buildQuickPicks()
             widgetIds.forEach { widgetId ->
                 val views =
@@ -216,7 +214,6 @@ class PlaylistWidgetManager(
                         artist = state.artist,
                         albumArt = albumArt,
                         controls = controls,
-                        isLiked = state.isLiked,
                         duration = state.duration,
                         currentPosition = state.currentPosition,
                         quickPicks = quickPicks,
@@ -224,10 +221,14 @@ class PlaylistWidgetManager(
                     )
                 synchronized(this) {
                     if (lastWidgetState === state && quickPickSnapshot === picks) {
-                        appWidgetManager.updateAppWidget(widgetId, views)
-                        if (state.duration > 0) {
+                        appWidgetManager.updateAppWidget(widgetId, views.create())
+                        if (state.duration > 0 && views.sizes.minOf { it.first } >= PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP &&
+                            Settings.shared.widgetLayout(WidgetKind.PLAYLISTS).shows(WidgetContent.PROGRESS)
+                        ) {
+                            progressViews[widgetId] = views
                             progressBuckets[widgetId] = state.currentPosition.coerceAtLeast(0L) / 1000L
                         } else {
+                            progressViews.remove(widgetId)
                             progressBuckets.remove(widgetId)
                         }
                     }
@@ -242,85 +243,113 @@ class PlaylistWidgetManager(
         artist: String,
         albumArt: Bitmap?,
         controls: WidgetControls,
-        isLiked: Boolean,
         duration: Long,
         currentPosition: Long,
         quickPicks: List<QuickPick>,
         schemes: WidgetColorSchemes,
-    ): RemoteViews {
-        if (options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP) {
+    ): PlaybackWidgetRemoteViews {
+        val layout = Settings.shared.widgetLayout(WidgetKind.PLAYLISTS)
+        val showArtwork = layout.shows(WidgetContent.ARTWORK)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        if (width < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP) {
             return createCompactRemoteViews(options, title, artist, albumArt, controls, quickPicks, schemes)
         }
 
         val views = RemoteViews(context.packageName, R.layout.widget_playlist)
         views.setTextViewText(R.id.widget_playlist_song_title, title)
         views.setTextViewText(R.id.widget_playlist_artist_name, artist)
+        views.setViewVisibility(R.id.widget_playlist_artist_name, if (layout.shows(WidgetContent.ARTIST)) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_playlist_album_art, if (showArtwork) View.VISIBLE else View.GONE)
         views.setImageViewBitmap(R.id.widget_playlist_album_art, albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon())
-        views.setImageViewBitmap(R.id.widget_playlist_play_bg, cookie12MaskBitmap())
-        if (isLiked) {
-            views.setImageViewBitmap(R.id.widget_playlist_like_bg, cookie9MaskBitmap())
-        } else {
-            views.setImageViewResource(R.id.widget_playlist_like_bg, R.drawable.widget_circle_bg)
-        }
-        views.setImageViewResource(
-            R.id.widget_playlist_play_pause,
-            if (controls.playbackRequested) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
-        )
-        views.setImageViewResource(
-            R.id.widget_playlist_like_button,
-            if (isLiked) R.drawable.ic_widget_heart_nav else R.drawable.ic_widget_heart_outline_nav,
-        )
-        if (duration > 0) {
-            views.setViewVisibility(R.id.widget_playlist_progress_container, View.VISIBLE)
-            views.setWidgetProgress(playlistWidgetProgressIds, duration, currentPosition)
-        } else {
-            views.setViewVisibility(R.id.widget_playlist_progress_container, View.INVISIBLE)
+        when {
+            !layout.shows(WidgetContent.PROGRESS) -> {
+                views.setViewVisibility(R.id.widget_playlist_progress_container, View.GONE)
+            }
+
+            duration > 0 -> {
+                views.setViewVisibility(R.id.widget_playlist_progress_container, View.VISIBLE)
+                views.setWidgetProgress(playlistWidgetProgressIds, duration, currentPosition)
+            }
+
+            else -> {
+                views.setViewVisibility(R.id.widget_playlist_progress_container, View.INVISIBLE)
+            }
         }
 
         views.setWidgetTint(context, R.id.widget_playlist_surface_background, schemes, ::widgetSurfaceRole)
         views.setWidgetTextColor(context, R.id.widget_playlist_song_title, schemes) { it.onSurface }
         views.setWidgetTextColor(context, R.id.widget_playlist_artist_name, schemes) { it.onSurfaceVariant }
-        views.setWidgetTint(context, R.id.widget_playlist_prev_bg, schemes) { it.secondaryContainer }
-        views.setWidgetTint(context, R.id.widget_playlist_next_bg, schemes) { it.secondaryContainer }
-        views.setWidgetTint(context, R.id.widget_playlist_prev_icon, schemes) { it.onSecondaryContainer }
-        views.setWidgetTint(context, R.id.widget_playlist_next_icon, schemes) { it.onSecondaryContainer }
-        views.setWidgetTint(context, R.id.widget_playlist_play_bg, schemes) { it.primary }
-        views.setWidgetTint(context, R.id.widget_playlist_play_pause, schemes) { it.onPrimary }
-        views.setWidgetTint(context, R.id.widget_playlist_like_bg, schemes) {
-            if (isLiked) it.tertiary else it.tertiaryContainer
-        }
-        views.setWidgetTint(context, R.id.widget_playlist_like_button, schemes) {
-            if (isLiked) it.onTertiary else it.onTertiaryContainer
-        }
         views.setWidgetProgressTint(context, playlistWidgetProgressIds, schemes)
 
         views.setOnClickPendingIntent(android.R.id.background, getOpenAppIntent())
         views.setOnClickPendingIntent(R.id.widget_playlist_album_art, getOpenAppIntent())
-        views.setOnClickPendingIntent(R.id.widget_playlist_prev_container, getMusicWidgetIntent(MusicWidgetReceiver.ACTION_PREVIOUS, 501))
-        views.setOnClickPendingIntent(
-            R.id.widget_playlist_play_pause_container,
-            getMusicWidgetIntent(MusicWidgetReceiver.ACTION_PLAY_PAUSE, 502),
-        )
-        views.setOnClickPendingIntent(R.id.widget_playlist_next_container, getMusicWidgetIntent(MusicWidgetReceiver.ACTION_NEXT, 503))
-        views.setOnClickPendingIntent(R.id.widget_playlist_like_container, getMusicWidgetIntent(MusicWidgetReceiver.ACTION_LIKE, 504))
-        views.setContentDescription(
-            R.id.widget_playlist_play_pause_container,
-            context.getString(if (controls.playbackRequested) R.string.pause else R.string.play),
-        )
-        views.setContentDescription(
-            R.id.widget_playlist_like_container,
-            context.getString(if (isLiked) R.string.unlike else R.string.action_like),
-        )
-        views.setBoolean(R.id.widget_playlist_play_pause_container, "setEnabled", controls.canPlayPause)
-        views.setBoolean(R.id.widget_playlist_prev_container, "setEnabled", controls.canPrevious)
-        views.setBoolean(R.id.widget_playlist_next_container, "setEnabled", controls.canNext)
-        views.setBoolean(R.id.widget_playlist_like_container, "setEnabled", controls.canLike)
-        views.setInt(R.id.widget_playlist_play_pause, "setImageAlpha", if (controls.canPlayPause) 255 else 97)
-        views.setInt(R.id.widget_playlist_prev_icon, "setImageAlpha", if (controls.canPrevious) 255 else 97)
-        views.setInt(R.id.widget_playlist_next_icon, "setImageAlpha", if (controls.canNext) 255 else 97)
-        views.setInt(R.id.widget_playlist_like_button, "setImageAlpha", if (controls.canLike) 255 else 97)
         bindQuickPicks(views, options, quickPicks, schemes)
-        return views
+        val sizes = appWidgetSizes(options)
+        val layouts =
+            sizes.map { (availableWidth, _) ->
+                views.copyRemoteViews().apply {
+                    bindWidgetButtons(
+                        context,
+                        R.id.widget_playlist_controls,
+                        layout.groups.fitting(WidgetButtonSize.MEDIUM.slots(availableWidth - if (showArtwork) 104 else 40)),
+                        controls,
+                        schemes,
+                        WidgetButtonSize.MEDIUM,
+                        WidgetButtonColors.Secondary,
+                    )
+                }
+            }
+        return PlaybackWidgetRemoteViews(context, sizes, layouts, hasExactAppWidgetSizes(options))
+    }
+
+    internal suspend fun createPreview(
+        options: Bundle,
+        state: WidgetState,
+        controls: WidgetControls,
+    ): RemoteViews {
+        val capacity = quickPickCapacity(options)
+        val snapshot = quickPickSnapshot
+        val source =
+            when {
+                snapshot == null -> {
+                    database.widgetQuickPickSource(flowOf(capacity), ::needsTopWidgetSong).first()
+                }
+
+                // A smaller installed widget can skip the My top query.
+                snapshot.topSongs.isEmpty() && needsTopWidgetSong(snapshot.quickPicks(null).size, capacity) -> {
+                    snapshot.copy(topSongs = database.dao().topWidgetSong().first())
+                }
+
+                else -> {
+                    snapshot
+                }
+            }
+        // Preview artwork must never hold the installed widgets' lock or mutate their bitmap cache.
+        return with(PlaylistWidgetManager(context, database, applicationScope, imageLoader)) {
+            val albumArt = getCachedAlbumArt(state.artworkUri)
+            createRemoteViews(
+                options = options,
+                title = state.title,
+                artist = state.artist,
+                albumArt = albumArt,
+                controls = controls,
+                duration = state.duration,
+                currentPosition = state.currentPosition,
+                quickPicks = buildQuickPicks(source),
+                schemes = resolveSchemes(albumArt),
+            ).create()
+        }
+    }
+
+    private fun resolveSchemes(albumArt: Bitmap?): WidgetColorSchemes {
+        val config = WidgetThemeConfig.fromSettings()
+        val seed =
+            if (config.materialYouEnabled && config.dynamicTheme) {
+                cachedArtworkSeed ?: albumArt?.extractThemeColor()?.also { cachedArtworkSeed = it }
+            } else {
+                null
+            }
+        return resolveWidgetColorSchemes(context, seed, config)
     }
 
     private fun quickPickCapacity(options: Bundle): Int =
@@ -339,7 +368,7 @@ class PlaylistWidgetManager(
         controls: WidgetControls,
         quickPicks: List<QuickPick>,
         schemes: WidgetColorSchemes,
-    ): RemoteViews {
+    ): PlaybackWidgetRemoteViews {
         val sizes = appWidgetSizes(options)
         val artwork = albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon()
         val currentScheme = schemes.current(context)
@@ -355,13 +384,22 @@ class PlaylistWidgetManager(
                     )
             }
         val views =
-            sizes.map { (_, height) ->
-                createCompactRemoteViews(title, artist, artwork, controls, picks.take(playlistWidgetCompactPickRows(height)), schemes)
+            sizes.map { (width, height) ->
+                createCompactRemoteViews(
+                    width,
+                    title,
+                    artist,
+                    artwork,
+                    controls,
+                    picks.take(playlistWidgetCompactPickRows(height)),
+                    schemes,
+                )
             }
-        return sizedRemoteViews(sizes, views, hasExactAppWidgetSizes(options))
+        return PlaybackWidgetRemoteViews(context, sizes, views, hasExactAppWidgetSizes(options))
     }
 
     private fun createCompactRemoteViews(
+        width: Int,
         title: String,
         artist: String,
         artwork: Bitmap,
@@ -373,32 +411,30 @@ class PlaylistWidgetManager(
         views.setTextViewText(R.id.widget_playlist_compact_song_title, title)
         views.setTextViewText(R.id.widget_playlist_compact_artist_name, artist)
         views.setImageViewBitmap(R.id.widget_playlist_compact_album_art, artwork)
-        views.setImageViewBitmap(R.id.widget_playlist_compact_play_bg, cookie12MaskBitmap())
-        views.setImageViewResource(
-            R.id.widget_playlist_compact_play_pause,
-            if (controls.playbackRequested) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+        val layout = Settings.shared.widgetLayout(WidgetKind.PLAYLISTS)
+        val showArtwork = layout.shows(WidgetContent.ARTWORK)
+        views.setViewVisibility(R.id.widget_playlist_compact_album_art, if (showArtwork) View.VISIBLE else View.GONE)
+        views.setViewVisibility(
+            R.id.widget_playlist_compact_artist_name,
+            if (layout.shows(WidgetContent.ARTIST)) View.VISIBLE else View.GONE,
+        )
+        views.bindWidgetButtons(
+            context,
+            R.id.widget_playlist_controls,
+            // 60dp stay free for the title next to the padding, its margins and the artwork.
+            layout.groups.fitting(WidgetButtonSize.MEDIUM.slots(width - 82 - if (showArtwork) 48 else 0)),
+            controls,
+            schemes,
+            WidgetButtonSize.MEDIUM,
+            WidgetButtonColors.Secondary,
         )
 
         views.setWidgetTint(context, R.id.widget_playlist_surface_background, schemes, ::widgetSurfaceRole)
         views.setWidgetTextColor(context, R.id.widget_playlist_compact_song_title, schemes) { it.onSurface }
         views.setWidgetTextColor(context, R.id.widget_playlist_compact_artist_name, schemes) { it.onSurfaceVariant }
-        views.setWidgetTint(context, R.id.widget_playlist_compact_play_bg, schemes) { it.primary }
-        views.setWidgetTint(context, R.id.widget_playlist_compact_play_pause, schemes) { it.onPrimary }
 
         views.setOnClickPendingIntent(android.R.id.background, getOpenAppIntent())
         views.setOnClickPendingIntent(R.id.widget_playlist_compact_album_art, getOpenAppIntent())
-        views.setOnClickPendingIntent(
-            R.id.widget_playlist_compact_play_container,
-            getMusicWidgetIntent(MusicWidgetReceiver.ACTION_PLAY_PAUSE, 505),
-        )
-
-        views.setContentDescription(
-            R.id.widget_playlist_compact_play_container,
-            context.getString(if (controls.playbackRequested) R.string.pause else R.string.play),
-        )
-        views.setBoolean(R.id.widget_playlist_compact_play_container, "setEnabled", controls.canPlayPause)
-        views.setInt(R.id.widget_playlist_compact_play_pause, "setImageAlpha", if (controls.canPlayPause) 255 else 97)
-
         views.removeAllViews(R.id.widget_playlist_compact_quick_picks)
         picks.forEach { (quickPick, pickArtwork) ->
             val row = RemoteViews(context.packageName, R.layout.widget_playlist_compact_pick)
@@ -628,11 +664,6 @@ class PlaylistWidgetManager(
             .appendPath(targetType)
             .appendPath(targetId)
             .build()
-
-    private fun getMusicWidgetIntent(
-        action: String,
-        requestCode: Int,
-    ): PendingIntent = widgetActionPendingIntent(context, action, requestCode)
 
     private data class QuickPick(
         val key: String,

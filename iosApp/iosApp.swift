@@ -31,6 +31,7 @@ struct MetrolistApp: App {
         IosWidgets.shared.register(reloader: WidgetTimelineReloader())
         if #available(iOS 17.0, *) {
             PlaybackControlIntent.handler = { IosNowPlayingWidget.shared.handle(command: $0) }
+            IosWidgets.shared.previewProvider = WidgetPreviewHost()
             PlayPlaylistIntent.handler = { IosPlaylistWidget.shared.play(type: $0, id: $1, title: $2) }
         }
         if UserDefaults.standard.object(forKey: "iosOnboardingComplete") == nil {

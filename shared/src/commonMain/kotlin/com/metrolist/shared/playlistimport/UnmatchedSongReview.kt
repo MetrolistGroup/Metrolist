@@ -89,9 +89,11 @@ class UnmatchedSongReview internal constructor(
     internal val headings: Map<Int, ImportedPlaylistData> = emptyMap(),
     internal val coverUrl: String? = null,
 ) : ImportProgressState {
-    internal val allPositions = initial.outcomes.indices.toList()
+    private val allPositions = initial.outcomes.indices.toList()
     private val unresolved = allPositions.filter { initial.outcomes[it] !is Matched }
-    private val originalRepeats = initial.repeatedMatches(destination, headings)
+
+    // An unchecked search is still pending. Only an explicit skip should remove it from review.
+    private val omitted = mutableStateMapOf<Int, Boolean>()
     private val starts = headings.keys.sorted()
     private val decision = CompletableDeferred<Resolution>()
     private val lock = SynchronizedObject()
@@ -121,33 +123,58 @@ class UnmatchedSongReview internal constructor(
 
     internal var checked: Set<Int>
         get() = selected
-        set(value) {
-            selected = value
-            if (active?.hasPending() == false) stopRetry()
-        }
+        set(value) = updateChecked { value }
     internal var visible by mutableStateOf(true)
 
-    internal val readyCount by derivedStateOf { checked.count { outcome(it) is Matched && it !in repeats } }
-    internal val skippedCount get() = initial.outcomes.size - readyCount
-    internal val retryPositions by derivedStateOf { unresolved.filter { it in checked && attempts[it] !is Matched } }
+    internal val needsReview by derivedStateOf { unresolved.filter { it !in omitted && outcome(it) !is Matched } }
+    internal val retryPositions by derivedStateOf { needsReview.filter { it in checked } }
 
     private val repeats by derivedStateOf {
         initial.repeatedMatches(destination, headings, { it in checked }, ::outcome)
     }
-    internal val hasRepeats get() = originalRepeats.isNotEmpty() || repeats.isNotEmpty()
-    internal val hasUnmatched get() = unresolved.isNotEmpty()
-    internal val positions by derivedStateOf {
-        // Keep original rows on screen after a replacement so the choice can still be changed.
-        val current = repeats
-        if (!hasRepeats) unresolved else allPositions.filter { initial.outcomes[it] !is Matched || it in originalRepeats || it in current }
+    internal val skipped by derivedStateOf {
+        allPositions.filter { it in omitted || (outcome(it) is Matched && (it !in checked || it in repeats)) }
     }
+    internal val ready by derivedStateOf {
+        allPositions.filter { it in checked && outcome(it) is Matched && it !in repeats }
+    }
+    internal val readyCount get() = ready.size
+
+    private inline fun updateChecked(change: () -> Set<Int>) {
+        synchronized(lock) {
+            if (decision.isCompleted) return
+            selected = change()
+        }
+        if (active?.hasPending() == false) stopRetry()
+    }
+
+    internal fun selectForRetry(
+        indices: List<Int>,
+        enabled: Boolean,
+    ) = updateChecked {
+        // A retry can finish between drawing a checkbox and handling the click.
+        val pending = indices.filterTo(mutableSetOf()) { it !in omitted && outcome(it) !is Matched }
+        if (enabled) checked + pending else checked - pending
+    }
+
+    internal fun skip(index: Int) =
+        updateChecked {
+            if (index !in omitted) omitted[index] = index in checked
+            checked - index
+        }
+
+    internal fun restore(index: Int) =
+        updateChecked {
+            val wasChecked = omitted.remove(index) == true
+            if (wasChecked || outcome(index) is Matched) checked + index else checked
+        }
 
     private fun playlistStart(index: Int): Int {
         val match = starts.binarySearch(index)
         return starts.getOrNull(if (match >= 0) match else -match - 2) ?: 0
     }
 
-    internal val reviewHeadings by derivedStateOf {
+    internal fun headingsFor(positions: List<Int>): Map<Int, ImportedPlaylistData> =
         buildMap {
             if (headings.isEmpty()) return@buildMap
             var previous = -1
@@ -157,7 +184,6 @@ class UnmatchedSongReview internal constructor(
                 previous = start
             }
         }
-    }
 
     internal fun repeatOf(index: Int) = repeats[index]
 
@@ -189,12 +215,10 @@ class UnmatchedSongReview internal constructor(
     internal fun choose(
         index: Int,
         song: SongItem,
-    ) {
-        synchronized(lock) {
-            if (decision.isCompleted) return
-            attempts[index] = manager.matchedTrack(initial.outcomes[index].track, song)
-        }
-        checked = checked + index
+    ) = updateChecked {
+        attempts[index] = manager.matchedTrack(initial.outcomes[index].track, song)
+        omitted.remove(index)
+        checked + index
     }
 
     internal fun startRetry() = startRetry(retryPositions)
@@ -273,6 +297,7 @@ class UnmatchedSongReview internal constructor(
             initial.outcomes.mapIndexed { index, original ->
                 val item = outcome(index)
                 when {
+                    index in omitted -> TrackResolution.Skipped(original.track)
                     index !in checked && (original.isSearchLimited || item.isSearchLimited) -> TrackResolution.Skipped(original.track)
                     index in checked || item !is Matched -> item
                     original is Matched || repeatOf(index) != null -> TrackResolution.Skipped(original.track)

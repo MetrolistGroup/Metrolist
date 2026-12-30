@@ -5,9 +5,11 @@ import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
+import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
@@ -27,6 +29,7 @@ import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.io.encoding.Base64
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -632,6 +635,99 @@ class ForeignLibraryImportTest {
             stageForeignDatabases(zip.toByteArray().inputStream(), directory.resolve("zip").apply { mkdirs() })
         }
     }
+
+    @Test
+    fun recoverOnlyReviewedArtistEditsFromTheSameV13Account() =
+        runBlocking {
+            // Reduced Android 13.7 Room export. Its DataStore contains dataSyncId=channel-a and innerTubeAuthUser=0.
+            val source =
+                sourceDatabase(
+                    "v13.db",
+                    listOf(
+                        "PRAGMA user_version=38",
+                        "CREATE TABLE room_master_table(id INTEGER PRIMARY KEY,identity_hash TEXT)",
+                        "INSERT INTO room_master_table VALUES(42,'bcf76ed36a3cb785f239e5cfbd28440e')",
+                        "CREATE TABLE song(id TEXT PRIMARY KEY, isLocal INTEGER, isUploaded INTEGER, isEpisode INTEGER)",
+                        "CREATE TABLE artist(id TEXT PRIMARY KEY, name TEXT, channelId TEXT, isLocal INTEGER, isPodcastChannel INTEGER)",
+                        "CREATE TABLE song_artist_map(songId TEXT,artistId TEXT,position INTEGER,PRIMARY KEY(songId,artistId))",
+                        "INSERT INTO artist VALUES ('LAabcdefgh','First',NULL,1,0),('LAABCDEFGH','Guest',NULL,1,0)," +
+                            "('UCchannel','Channel',NULL,0,0),('LAabcd1234','Unlinked',NULL,1,0)",
+                        "INSERT INTO song VALUES ('aaaaaaaaaaa',0,0,0),('bbbbbbbbbbb',0,0,0),('ccccccccccc',0,0,0)," +
+                            "('ddddddddddd',0,0,0),('eeeeeeeeeee',0,0,0),('fffffffffff',1,0,0),('ggggggggggg',0,0,0)," +
+                            "('hhhhhhhhhhh',0,0,0),('iiiiiiiiiii',0,0,0),('jjjjjjjjjjj',0,0,0)",
+                        "INSERT INTO song_artist_map VALUES ('aaaaaaaaaaa','LAABCDEFGH',1),('aaaaaaaaaaa','LAabcdefgh',0)," +
+                            "('bbbbbbbbbbb','LAabcdefgh',0),('ccccccccccc','LAabcdefgh',0),('ddddddddddd','LAabcdefgh',0)," +
+                            "('eeeeeeeeeee','LAabcdefgh',0),('eeeeeeeeeee','UCchannel',0),('fffffffffff','LAabcdefgh',0)," +
+                            "('ggggggggggg','LAabcd1234',0),('hhhhhhhhhhh','LAabcdefgh',0),('iiiiiiiiiii','LAabcdefgh',0)," +
+                            "('jjjjjjjjjjj','LAabcdefgh',0)",
+                    ),
+                )
+            val staging = directory.resolve("staging")
+            Settings.shared.dataSyncId = "channel-a"
+            Settings.shared.innerTubeCookie = "SAPISID=fixture"
+            withDestination { database ->
+                suspend fun preview(): LegacyArtistRecovery {
+                    val archive = ByteArrayOutputStream()
+                    ZipOutputStream(archive).use { zip ->
+                        zip.putNextEntry(ZipEntry("settings.preferences_pb"))
+                        zip.write(Base64.decode("ChkKCmRhdGFTeW5jSWQSCyoJY2hhbm5lbC1hChgKEWlubmVyVHViZUF1dGhVc2VyEgMqATA="))
+                        zip.putNextEntry(ZipEntry("song.db"))
+                        source.inputStream().use { it.copyTo(zip) }
+                    }
+                    return database.previewLegacyArtistEdits(archive.toByteArray().inputStream(), staging, JdbcSQLiteDriver())
+                }
+
+                val dao = database.dao()
+                val songs =
+                    ('a'..'i').map {
+                        SongEntity(
+                            id = it.toString().repeat(11),
+                            title = "Song $it",
+                            customArtist = if (it == 'c') "My artist" else null,
+                            customTitle = if (it == 'd') "My title" else null,
+                            isLocal = it == 'i',
+                        )
+                    }
+                dao.upsertSongEntities(songs)
+                dao.upsert(ArtistEntity("UCchannel", "Channel"))
+                dao.upsert(SongArtistMap("aaaaaaaaaaa", "UCchannel", 0))
+                val original = assertNotNull(dao.getSongById("aaaaaaaaaaa"))
+                val review = preview()
+                assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "hhhhhhhhhhh"), review.edits.map { it.songId })
+                assertEquals("Channel", review.edits.first().currentArtists)
+                assertEquals("First, Guest", review.edits.first().savedArtists)
+                assertEquals(original, dao.getSongById("aaaaaaaaaaa"))
+                assertEquals(0, review.applySelected(emptySet()))
+                Settings.shared.dataSyncId = "channel-b"
+                assertFailsWith<ArtistRecoveryAccountMismatch> { preview() }
+                assertFailsWith<ArtistRecoveryAccountMismatch> { review.applySelected(setOf("aaaaaaaaaaa")) }
+                Settings.shared.dataSyncId = "channel-a"
+                Settings.shared.innerTubeAuthUser = "1"
+                assertFailsWith<ArtistRecoveryAccountMismatch> { preview() }
+                Settings.shared.innerTubeAuthUser = "0"
+                Settings.shared.innerTubeCookie = ""
+                assertFailsWith<ArtistRecoveryAccountMismatch> { review.applySelected(setOf("aaaaaaaaaaa")) }
+                Settings.shared.innerTubeCookie = "SAPISID=fixture"
+                val newer = songs[7].copy(customArtist = "New edit")
+                dao.upsertSongEntity(newer)
+                val selected = setOf("aaaaaaaaaaa", "hhhhhhhhhhh", "eeeeeeeeeee")
+                assertEquals(1, review.applySelected(selected))
+                assertEquals(0, review.applySelected(selected))
+                val recovered = original.song.copy(customArtist = "First, Guest")
+                assertEquals(original.copy(song = recovered), dao.getSongById("aaaaaaaaaaa"))
+                assertEquals(
+                    songs.toMutableList().apply {
+                        set(0, recovered)
+                        set(7, newer)
+                    },
+                    dao.getSongsByIds(songs.map { it.id }).sortedBy { it.id }.map { it.song },
+                )
+                assertNull(dao.getSongById("jjjjjjjjjjj"))
+                JdbcSQLiteDriver().open(source.path).use { it.execSQL("UPDATE room_master_table SET identity_hash='foreign'") }
+                assertFailsWith<IllegalArgumentException> { preview() }
+                assertTrue(staging.listFiles().orEmpty().isEmpty())
+            }
+        }
 
     @Test
     fun metrolistBackupAddsOnlyWhatThisDeviceIsMissing() =

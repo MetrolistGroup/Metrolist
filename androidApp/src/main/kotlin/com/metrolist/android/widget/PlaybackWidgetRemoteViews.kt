@@ -11,7 +11,7 @@ import android.os.Parcel
 import android.widget.RemoteViews
 import com.metrolist.android.R
 
-internal class MusicWidgetRemoteViews(
+internal class PlaybackWidgetRemoteViews(
     private val context: Context,
     val sizes: List<Pair<Int, Int>>,
     private val layouts: List<RemoteViews>,
@@ -26,6 +26,10 @@ internal class MusicWidgetRemoteViews(
                 template.copyRemoteViews().apply {
                     if (duration != null && currentPosition != null && duration > 0) {
                         when (layoutId) {
+                            R.layout.widget_playlist -> {
+                                setWidgetProgress(playlistWidgetProgressIds, duration, currentPosition)
+                            }
+
                             R.layout.widget_music_player -> {
                                 setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
                                 setTextViewText(R.id.widget_time_current, formatWidgetDuration(context, currentPosition))
@@ -37,6 +41,10 @@ internal class MusicWidgetRemoteViews(
                                 setTextViewText(R.id.widget_square_time, formatWidgetTimePair(context, currentPosition, duration))
                             }
 
+                            R.layout.widget_mini_player -> {
+                                setMiniPlayerProgress(duration, currentPosition)
+                            }
+
                             R.layout.widget_compact -> {
                                 setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
                             }
@@ -46,16 +54,16 @@ internal class MusicWidgetRemoteViews(
             }
         return sizedRemoteViews(sizes, updated, useSizeMap)
     }
+}
 
-    private fun RemoteViews.copyRemoteViews(): RemoteViews {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return RemoteViews(this)
-        val parcel = Parcel.obtain()
-        return try {
-            writeToParcel(parcel, 0)
-            parcel.setDataPosition(0)
-            RemoteViews.CREATOR.createFromParcel(parcel)
-        } finally {
-            parcel.recycle()
-        }
+internal fun RemoteViews.copyRemoteViews(): RemoteViews {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return RemoteViews(this)
+    val parcel = Parcel.obtain()
+    return try {
+        writeToParcel(parcel, 0)
+        parcel.setDataPosition(0)
+        RemoteViews.CREATOR.createFromParcel(parcel)
+    } finally {
+        parcel.recycle()
     }
 }

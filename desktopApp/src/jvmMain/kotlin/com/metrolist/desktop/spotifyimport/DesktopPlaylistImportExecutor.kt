@@ -31,8 +31,6 @@ import org.jetbrains.compose.resources.getString
 import java.util.Locale
 import java.util.logging.Logger
 
-internal fun SpotifyImportManager.LoadedPlaylist.importTracks() = tracks.map(SpotifyImportManager.ImportTrack::toCsvTrack)
-
 internal class DesktopPlaylistImportExecutor(
     private val playlistManager: PlaylistImportManager,
     private val providerName: String,
@@ -46,7 +44,8 @@ internal class DesktopPlaylistImportExecutor(
     private val importedNone: String,
     private val allAlreadyInDestination: String,
 ) {
-    fun importBatch(sourcePlaylists: List<SpotifyImportManager.LoadedPlaylist>) {
+    fun importBatch(sourcePlaylists: List<ImportedPlaylistData>) {
+        val session = playlistManager.importSession()
         onDismissRequest()
         AppState.scope.launch {
             if (!SpotifyImportOperationGate.tryStart()) return@launch
@@ -56,18 +55,8 @@ internal class DesktopPlaylistImportExecutor(
                 val id = PlaylistImportStatusManager.startImport(title, providerName, currentCoroutineContext()[Job])
                 statusId = id
                 val destination = if (AuthState.isSignedIn) Destination.NewSynced else Destination.NewLocal
-                val inputs =
-                    sourcePlaylists.map { source ->
-                        ImportedPlaylistData(
-                            source.name,
-                            source.importTracks(),
-                            source = providerName,
-                            provider = provider,
-                            coverUrl = source.image,
-                        )
-                    }
                 val result =
-                    importPlaylistBatch(playlistManager, inputs, title, destination) { state ->
+                    importPlaylistBatch(playlistManager, sourcePlaylists, title, destination, session) { state ->
                         PlaylistImportStatusManager.updateProgress(id, state)
                     }
                 val importedPlaylists = result.completedCount
@@ -129,6 +118,7 @@ internal class DesktopPlaylistImportExecutor(
         destination: Destination,
         name: String,
     ) {
+        val session = playlistManager.importSession()
         onDismissRequest()
         AppState.scope.launch {
             if (!SpotifyImportOperationGate.tryStart()) return@launch
@@ -155,6 +145,7 @@ internal class DesktopPlaylistImportExecutor(
                             provider = provider,
                             coverUrl = source.image,
                             reviewUnmatched = true,
+                            session = session,
                         ) { state -> PlaylistImportStatusManager.updateProgress(statusId, state) }
                         .getOrThrow()
                 val importedSongs = completed.importedTracks

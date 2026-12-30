@@ -21,6 +21,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.beta_tag
 import com.metrolist.shared.generated.resources.mixing_enable
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -55,7 +56,7 @@ internal fun MixToggle(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = it,
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
+                    color = LocalContentColor.current.dimmed(0.7f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

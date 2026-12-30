@@ -9,6 +9,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,8 +24,10 @@ import com.metrolist.shared.generated.resources.spotify_import_error_import_fail
 import com.metrolist.shared.generated.resources.spotify_import_imported_all
 import com.metrolist.shared.generated.resources.spotify_import_imported_none
 import com.metrolist.shared.generated.resources.spotify_import_imported_partial
+import com.metrolist.shared.playlistimport.ImportErrorKey
+import com.metrolist.shared.playlistimport.ImportException
+import com.metrolist.shared.playlistimport.ImportPlaylistSelection
 import com.metrolist.shared.playlistimport.ImportProgressState
-import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
@@ -56,7 +59,7 @@ internal class DesktopImportFlowState(
     var selectedIds by mutableStateOf(emptySet<String>())
     var previewPlaylists by mutableStateOf(emptyList<SpotifyImportManager.LoadedPlaylist>())
         private set
-    var previewedUri by mutableStateOf("")
+    var previewedIndex by mutableIntStateOf(0)
     var destinationName by mutableStateOf("")
     var destination by mutableStateOf<Destination>(Destination.NewSynced)
     var errorMessage by mutableStateOf<String?>(null)
@@ -69,8 +72,11 @@ internal class DesktopImportFlowState(
     }
 
     fun showPreview(playlists: List<SpotifyImportManager.LoadedPlaylist>) {
-        previewedUri = playlists.first().uri
+        if (playlists.all { it.tracks.isEmpty() }) throw ImportException(ImportErrorKey.NoTracksToImport)
         previewPlaylists = playlists
+        previewedIndex = 0
+        destinationName = playlists.singleOrNull()?.name.orEmpty()
+        destination = if (AuthState.isSignedIn) Destination.NewSynced else Destination.NewLocal
         stage = DesktopImportStage.PREVIEW
     }
 
@@ -98,17 +104,7 @@ internal class DesktopImportFlowState(
                             ImportProgressState.LoadingTracks(source, current, total),
                         )
                     }
-                    PlaylistImportStatusManager.complete(
-                        statusId,
-                        ImportProgressState.Completed(
-                            playlistTitle = "",
-                            totalSourceTracks = 0,
-                            resolvedTracks = 0,
-                            importedTracks = 0,
-                            destinationName = "",
-                            unresolvedTracks = emptyList(),
-                        ),
-                    )
+                    PlaylistImportStatusManager.clear(statusId)
                 } catch (_: CancellationException) {
                     PlaylistImportStatusManager.cancel(statusId)
                     onStopped()
@@ -176,42 +172,49 @@ internal fun DesktopImportStages(
             pickerContent()
         }
 
-        DesktopImportStage.PREVIEW -> {
-            SpotifyPlaylistPreviewDialog(
-                playlists = state.previewPlaylists,
-                selectedUri = state.previewedUri,
-                onPlaylistSelected = { state.previewedUri = it },
-                onBack = { state.stage = DesktopImportStage.PICKER },
-                onContinue = {
-                    val single = state.previewPlaylists.singleOrNull()
-                    if (single != null) {
-                        state.destinationName = single.name
-                        state.destination = if (AuthState.isSignedIn) Destination.NewSynced else Destination.NewLocal
-                        state.stage = DesktopImportStage.DESTINATION
-                    } else {
-                        importExecutor.importBatch(state.previewPlaylists)
-                    }
-                },
-                onDismissRequest = onDismissRequest,
-            )
-        }
-
-        DesktopImportStage.DESTINATION -> {
-            val source = state.previewPlaylists.single()
-            val selection = remember(source) { ImportSongSelection(source.importTracks()) }
-            SpotifyDestinationDialog(
-                selection = selection,
-                manager = playlistManager,
-                playlistName = state.destinationName,
-                existingPlaylists = playlists.filter { it.isEditable && (it.isLocal || !it.browseId.isNullOrBlank()) },
-                selectedDestination = state.destination,
-                includeFavorites = includeFavorites,
-                onNameChange = { state.destinationName = it },
-                onDestinationSelected = { state.destination = it },
-                onImport = { importExecutor.importSingle(source, selection.selectedTracks, state.destination, state.destinationName) },
-                onBack = { state.stage = DesktopImportStage.PREVIEW },
-                onDismissRequest = onDismissRequest,
-            )
+        DesktopImportStage.PREVIEW, DesktopImportStage.DESTINATION -> {
+            val sources = state.previewPlaylists
+            val choices = remember(sources) { ImportPlaylistSelection(sources) }
+            if (state.stage == DesktopImportStage.PREVIEW) {
+                SpotifyPlaylistPreviewDialog(
+                    providerName = providerName,
+                    playlists = sources,
+                    choices = choices,
+                    manager = playlistManager,
+                    destination = (state.destination as? Destination.EXISTING)?.playlist,
+                    suggestedDestination = choices.suggestedDestination(state.previewedIndex, playlists, AuthState.isSignedIn),
+                    selectedIndex = state.previewedIndex,
+                    onPlaylistSelected = { state.previewedIndex = it },
+                    onBack = { state.stage = DesktopImportStage.PICKER },
+                    onContinue = {
+                        if (!choices.canImport) return@SpotifyPlaylistPreviewDialog
+                        if (sources.size == 1) {
+                            state.stage = DesktopImportStage.DESTINATION
+                        } else {
+                            importExecutor.importBatch(choices.selectedImports(providerName, provider))
+                        }
+                    },
+                    onDismissRequest = onDismissRequest,
+                )
+            } else {
+                val source = sources.single()
+                val selection = choices.selection(0)
+                DesktopImportDestinationDialog(
+                    selection = selection,
+                    manager = playlistManager,
+                    sourceName = source.name,
+                    coverUrl = source.image,
+                    playlistName = state.destinationName,
+                    existingPlaylists = playlists.filter { it.isEditable && (it.isLocal || !it.browseId.isNullOrBlank()) },
+                    selectedDestination = state.destination,
+                    includeFavorites = includeFavorites,
+                    onNameChange = { state.destinationName = it },
+                    onDestinationSelected = { state.destination = it },
+                    onImport = { importExecutor.importSingle(source, selection.selectedTracks, state.destination, state.destinationName) },
+                    onBack = { state.stage = DesktopImportStage.PREVIEW },
+                    onDismissRequest = onDismissRequest,
+                )
+            }
         }
     }
 

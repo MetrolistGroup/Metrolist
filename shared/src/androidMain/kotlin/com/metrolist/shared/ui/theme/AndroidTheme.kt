@@ -59,6 +59,3 @@ actual class ThemeColorExtractor {
         }
     }
 }
-
-@Composable
-internal actual fun rememberReducedMotion(): Boolean = false

@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.metrolist.shared.model.WordTimestamp
+import com.metrolist.shared.settings.AnimationPreference
 import com.metrolist.shared.settings.Settings
 
 enum class LyricsAnimationStyle(
@@ -28,6 +29,17 @@ enum class LyricsAnimationStyle(
     ;
 
     companion object {
+        /** The chosen style, without lifting, scaling or glowing words when motion is reduced. Simple only fills words as they are sung. */
+        fun current(): LyricsAnimationStyle {
+            val settings = Settings.shared
+            val chosen = fromString(settings.lyricsAnimationStyle)
+            return when {
+                chosen == NONE || settings.animationPreference == AnimationPreference.OFF -> NONE
+                settings.reducesMotion -> SIMPLE
+                else -> chosen
+            }
+        }
+
         fun fromString(value: String?): LyricsAnimationStyle {
             if (value == null) return APPLE
             return when (value.uppercase()) {
@@ -57,7 +69,7 @@ fun WordLevelLyrics(
     alignment: TextAlign,
     textMeasurer: TextMeasurer,
     isPlaying: Boolean = true,
-    animationStyle: LyricsAnimationStyle = LyricsAnimationStyle.fromString(Settings.shared.lyricsAnimationStyle),
+    animationStyle: LyricsAnimationStyle = LyricsAnimationStyle.current(),
     romanizedWords: List<WordTimestamp>? = null,
     romanizedText: String? = null,
     showSyllableRomanization: Boolean =
@@ -136,10 +148,13 @@ fun WordLevelLyrics(
         }
 
         LyricsAnimationStyle.SIMPLE -> {
+            val original = LyricsAnimationStyle.fromString(Settings.shared.lyricsAnimationStyle)
+            val keepVocalRange =
+                Settings.shared.reducesMotion && (original == LyricsAnimationStyle.EXPRESSIVE || original == LyricsAnimationStyle.BRACCATO)
             SimpleWordAnimation(
                 mainText = mainText,
                 words = words,
-                isActiveLine = isActiveLine,
+                isActiveLine = if (keepVocalRange) isVocalActive else isActiveLine,
                 positionProvider = positionProvider,
                 lyricStyle = lyricStyle,
                 lineColor = lineColor,

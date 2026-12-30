@@ -11,7 +11,9 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.metrolist.android.R
 import com.metrolist.shared.playlistimport.CsvColumnMapping
+import com.metrolist.shared.playlistimport.ImportPlaylistSelection
 import com.metrolist.shared.playlistimport.ImportProgressState
+import com.metrolist.shared.playlistimport.ImportSongSelection
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
@@ -19,6 +21,7 @@ import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UnmatchedSongReview
 import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.playlistimport.importPlaylistBatch
+import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -53,6 +56,18 @@ internal data class PlaylistImportPreparationResult(
     val previous: PlaylistImportPreparationResult? = null,
     val csvMapping: CsvColumnMapping? = null,
 ) {
+    // The retained preparation outlives its sheet, including when Back restores the preview.
+    private var preview: ImportPlaylistSelection? = null
+
+    fun previewSelection(playlists: List<SpotifyImportManager.LoadedPlaylist>): ImportPlaylistSelection =
+        preview ?: ImportPlaylistSelection(playlists).also { preview = it }
+
+    val songSelection: ImportSongSelection? by lazy {
+        val data = result.getOrNull() as? ImportedPlaylistData ?: return@lazy null
+        // Only single-playlist previews advance to the destination picker.
+        previous?.preview?.selection(0) ?: ImportSongSelection(data.tracks)
+    }
+
     fun close() {
         try {
             (result.getOrNull() as? AutoCloseable)?.close()
@@ -163,8 +178,9 @@ object AndroidPlaylistImportTransfer {
         data: ImportedPlaylistData,
         title: String,
         destination: PlaylistImportManager.Destination,
-    ): Result<ImportProgressState.Completed> =
-        runForeground(
+    ): Result<ImportProgressState.Completed> {
+        val session = manager.importSession()
+        return runForeground(
             context = context,
             playlistTitle = title,
             source = data.source,
@@ -179,16 +195,19 @@ object AndroidPlaylistImportTransfer {
                     onStateUpdate = update,
                     reviewUnmatched = true,
                     provider = data.provider,
+                    session = session,
                     sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                     coverUrl = data.coverUrl,
                 ).getOrThrow()
         }
+    }
 
     internal suspend fun startBatch(
         context: Context,
         manager: PlaylistImportManager,
         playlists: List<ImportedPlaylistData>,
     ): Result<ImportProgressState.Completed> {
+        val session = manager.importSession()
         val title = context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
         return runForeground(context, title, playlists.first().source, completed = { it }) { update ->
             val destination =
@@ -197,7 +216,7 @@ object AndroidPlaylistImportTransfer {
                 } else {
                     PlaylistImportManager.Destination.NewLocal
                 }
-            val result = importPlaylistBatch(manager, playlists, title, destination, update)
+            val result = importPlaylistBatch(manager, playlists, title, destination, session, update)
             if (result.failures.isNotEmpty()) {
                 val summary =
                     context.getString(
@@ -557,7 +576,9 @@ class AndroidPlaylistImportService : Service() {
             statusText = state.notificationText(),
             current = current,
             total = total,
-            searchPaused = (state as? ImportProgressState.ResolvingTracks)?.searchPaused == true,
+            searchPaused =
+                (state as? ImportProgressState.ResolvingTracks)?.searchPaused == true ||
+                    (state as? ImportProgressState.Importing)?.paused == true,
         )
     }
 
@@ -565,6 +586,7 @@ class AndroidPlaylistImportService : Service() {
         when (this) {
             is ImportProgressState.LoadingTracks -> loaded to total
             is ImportProgressState.ResolvingTracks -> resolved to total
+            is ImportProgressState.Importing -> checked to total
             is ImportProgressState.SavingToLibrary -> saved to total
             else -> 0 to null
         }
@@ -593,6 +615,10 @@ class AndroidPlaylistImportService : Service() {
 
             is UnmatchedSongReview -> {
                 getString(R.string.import_review_songs)
+            }
+
+            is ImportProgressState.Importing -> {
+                getString(if (paused) R.string.import_queue_waiting else R.string.import_queue_progress, checked, total, saved)
             }
 
             is ImportProgressState.SavingToLibrary -> {

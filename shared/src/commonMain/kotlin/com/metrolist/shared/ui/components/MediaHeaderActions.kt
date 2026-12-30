@@ -80,6 +80,8 @@ import com.metrolist.shared.generated.resources.search_songs
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -200,8 +202,8 @@ fun ExpandableSearchBar(
     visibility.targetState = visible
     AnimatedVisibility(
         visibleState = visibility,
-        enter = fadeIn(animationSpec = tween(200)) + expandVertically(animationSpec = tween(250)),
-        exit = fadeOut(animationSpec = tween(150)) + shrinkVertically(animationSpec = tween(200)),
+        enter = fadeIn(animationSpec = tween(200)) + expandVertically(animationSpec = spatialMotion(tween(250))),
+        exit = fadeOut(animationSpec = tween(150)) + shrinkVertically(animationSpec = spatialMotion(tween(200))),
         modifier = modifier,
     ) {
         val focusRequester = remember { FocusRequester() }
@@ -299,7 +301,7 @@ fun CompactSearchBar(
                         text = placeholder,
                         modifier = Modifier.clearAndSetSemantics {},
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.dimmed(0.7f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

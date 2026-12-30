@@ -36,11 +36,12 @@ fun DesktopWindowScope.DesktopDensityProvider(
 ) {
     val userScale = DensityScale.fromValue(Settings.shared.densityScaleFactor).value
     val systemDensity = LocalDensity.current
+    val fontScale = Settings.shared.textScale(systemDensity.fontScale)
     val window = awtWindow
     if (window == null || !OsUtil.isLinux || !WaylandScale.isWayland() || Settings.shared.disableWaylandScaleFix ||
         WaylandScale.isNativeWaylandActive()
     ) {
-        CompositionLocalProvider(LocalDensity provides Density(systemDensity.density * userScale, systemDensity.fontScale)) {
+        CompositionLocalProvider(LocalDensity provides Density(systemDensity.density * userScale, fontScale)) {
             content()
         }
         return
@@ -121,7 +122,7 @@ fun DesktopWindowScope.DesktopDensityProvider(
         }
     }
 
-    val density = Density((scale ?: systemDensity.density) * userScale, systemDensity.fontScale)
+    val density = Density((scale ?: systemDensity.density) * userScale, fontScale)
     CompositionLocalProvider(LocalDensity provides density) {
         content()
     }

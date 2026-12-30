@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Picker image before Android 12; newer versions show widget_mini_player_preview.xml from the layouts. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="300dp"
+        android:height="64dp"
+        android:drawable="@drawable/widget_mini_player_background" />
+    <item
+        android:width="44dp"
+        android:height="44dp"
+        android:left="10dp"
+        android:top="10dp"
+        android:drawable="@mipmap/ic_launcher"
+        android:gravity="top|left" />
+    <item
+        android:width="84dp"
+        android:height="10dp"
+        android:left="66dp"
+        android:top="19dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_on_primary_container" />
+            <corners android:radius="5dp" />
+        </shape>
+    </item>
+    <item
+        android:width="60dp"
+        android:height="8dp"
+        android:left="66dp"
+        android:top="37dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_on_primary_container" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+    <item
+        android:width="36dp"
+        android:height="36dp"
+        android:left="168dp"
+        android:top="14dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_on_primary" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item
+        android:width="36dp"
+        android:height="36dp"
+        android:left="210dp"
+        android:top="14dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_primary" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item
+        android:width="36dp"
+        android:height="36dp"
+        android:left="252dp"
+        android:top="14dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_on_primary" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</layer-list>

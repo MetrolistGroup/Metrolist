@@ -106,6 +106,7 @@ import com.metrolist.shared.generated.resources.shortcuts_playback
 import com.metrolist.shared.generated.resources.shortcuts_volume
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.dimmed
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.containsNormalized
@@ -254,7 +255,7 @@ fun ShortcutsOverlay(
                                     Text(
                                         text = stringResource(Res.string.search_shortcuts),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                        color = colorScheme.onSurfaceVariant.dimmed(0.7f),
                                     )
                                 }
                                 innerTextField()

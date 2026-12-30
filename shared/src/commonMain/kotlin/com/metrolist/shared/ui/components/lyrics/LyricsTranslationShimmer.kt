@@ -4,9 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
@@ -19,15 +17,16 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import com.metrolist.shared.ui.components.lyrics.words.rememberLyricsAnimationVisibility
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 
 @Composable
 internal fun rememberTranslationShimmer(enabled: Boolean): State<Float>? {
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionScale = rememberMotionDurationScale()
     val reducedMotion = rememberReducedMotion()
     val visible by rememberLyricsAnimationVisibility().collectAsState(false)
     if (!enabled || !visible || !Settings.shared.lyricsAiTranslationEnabled || motionScale <= 0f || reducedMotion ||
-        LyricsAnimationStyle.fromString(Settings.shared.lyricsAnimationStyle) == LyricsAnimationStyle.NONE
+        LyricsAnimationStyle.current() == LyricsAnimationStyle.NONE
     ) {
         return null
     }

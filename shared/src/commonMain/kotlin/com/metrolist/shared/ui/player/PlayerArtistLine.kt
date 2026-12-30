@@ -63,6 +63,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.animateMarquee
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvLinkContentColor
 import com.metrolist.shared.ui.tv.tvLinkHighlight
 import kotlinx.coroutines.delay
@@ -175,6 +176,7 @@ private fun ArtistMarquee(
     val visible by LocalVisualWorkActive.current.collectAsState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val pixelsPerSecond = with(LocalDensity.current) { 30.dp.toPx() }
+    val reducedMotion = rememberReducedMotion()
     LaunchedEffect(
         contentWidth,
         containerWidth,
@@ -185,6 +187,7 @@ private fun ArtistMarquee(
         focusedBounds,
         visible,
         lifecycle,
+        reducedMotion,
     ) {
         if (!visible) {
             offset.snapTo(0f)
@@ -197,7 +200,7 @@ private fun ArtistMarquee(
             }
             offset.snapTo(0f)
             val cycle = artistMarqueeCycle(contentWidth, containerWidth, pixelsPerSecond)
-            if (iterations <= 0 || cycle == null) return@repeatOnLifecycle
+            if (iterations <= 0 || cycle == null || reducedMotion) return@repeatOnLifecycle
             withContext(ArtistMarqueeDurationScale) {
                 try {
                     repeat(iterations) { index ->

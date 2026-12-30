@@ -108,7 +108,9 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.state.SongUploadQueue
 import com.metrolist.shared.storage.isAvailableDownload
+import com.metrolist.shared.ui.UploadQueuePanel
 import com.metrolist.shared.ui.components.AddSongSheetContent
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
@@ -137,6 +139,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.listState
+import com.metrolist.shared.ui.rememberUploadAction
 import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.PlaylistContent
@@ -414,6 +417,7 @@ internal fun MobileSongCollectionScreen(
     onBack: () -> Unit,
     onMoreOptions: (PlaylistItem) -> Unit,
     onSongMenu: (SongItem, (() -> Unit)?, String?) -> Unit,
+    onUploadSongs: (String) -> Unit,
     onDownload: (List<SongItem>) -> Unit,
     onRemoveDownloads: (List<String>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
@@ -430,6 +434,9 @@ internal fun MobileSongCollectionScreen(
         localPlaylistId?.let { database.dao().playlist(it) } ?: flowOf(null)
     }.collectAsState(null)
     val isStoredCollection = localPlaylistId == null && type in setOf("downloaded", "cached")
+    val uploaded = localPlaylistId == null && type == "uploaded"
+    val uploadAction = if (uploaded) rememberUploadAction({ onSwipeFeedback(it) }) { onUploadSongs(it) } else null
+    val showUploads = uploaded && SongUploadQueue.visible.collectAsState(false).value
     val isCachedCollection = localPlaylistId == null && type == "cached"
     val isLikedCollection = localPlaylistId == null && type == "liked"
     val isTopCollection = localPlaylistId == null && type == "top100"
@@ -717,17 +724,18 @@ internal fun MobileSongCollectionScreen(
     val resolvedTitle = builtin?.let { stringResource(it.title) } ?: title
 
     when {
-        isLoading || songs == null -> {
+        (isLoading && !showUploads) || songs == null -> {
             LoadingScreen(modifier.fillMaxSize())
         }
 
-        loadError && loadedSongs.isEmpty() -> {
+        loadError && loadedSongs.isEmpty() && !showUploads -> {
             Column(
                 modifier = modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(errorText)
+                if (uploaded) UploadQueuePanel(uploadAction)
                 Button(onClick = { retryGeneration++ }, modifier = Modifier.padding(top = 12.dp), shapes = ButtonDefaults.shapes()) {
                     Text(retryText)
                 }
@@ -988,7 +996,9 @@ internal fun MobileSongCollectionScreen(
                 },
                 onReorderFinished = { playlistReorder.commit { onSwipeFeedback(errorText) } },
                 aboveOrderControls =
-                    if (isStoredCollection && downloadFilter != null) {
+                    if (uploaded) {
+                        { UploadQueuePanel(uploadAction) }
+                    } else if (isStoredCollection && downloadFilter != null) {
                         { DownloadPlaylistFilterBar(downloadFilter, database) }
                     } else {
                         null
