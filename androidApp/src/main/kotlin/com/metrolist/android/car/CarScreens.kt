@@ -308,18 +308,38 @@ internal class CarBrowseScreen(
         items: List<MediaItem>,
         more: Boolean,
     ): List<Section<*>> {
+        val next =
+            if (more) {
+                moreRow(carContext) {
+                    screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, parentId, title, page + 1))
+                }
+            } else {
+                null
+            }
+
+        fun row(item: MediaItem) = mediaRow(item) { openMediaItem(media, item) }
+
+        // Search ranks songs and folders together. A grid would move every folder ahead of the songs.
+        if (AutomotiveMediaIds.searchQuery(parentId) != null && items.isNotEmpty()) {
+            return buildList {
+                var section = RowSection.Builder()
+                var heading: String? = null
+                for ((index, item) in items.withIndex()) {
+                    val group = item.mediaMetadata.extras?.getString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE)
+                    if (group != heading) {
+                        if (index > 0) add(section.build())
+                        section = RowSection.Builder()
+                        if (!group.isNullOrBlank()) section.setTitle(group)
+                        heading = group
+                    }
+                    section.addItem(row(item))
+                }
+                if (next != null) section.addItem(next)
+                add(section.build())
+            }
+        }
         val (browsable, playable) = items.partition { it.mediaMetadata.isBrowsable == true }
-        val rows =
-            playable.map { item -> mediaRow(item) { openMediaItem(media, item) } } +
-                listOfNotNull(
-                    if (more) {
-                        moreRow(carContext) {
-                            screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, parentId, title, page + 1))
-                        }
-                    } else {
-                        null
-                    },
-                )
+        val rows = playable.map(::row) + listOfNotNull(next)
         return buildList {
             if (browsable.isNotEmpty()) add(GridSection.Builder().setItems(browsable.map(::gridItem)).build())
             if (rows.isNotEmpty() || browsable.isEmpty()) {
