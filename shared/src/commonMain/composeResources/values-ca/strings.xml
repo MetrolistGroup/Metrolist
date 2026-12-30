@@ -2434,7 +2434,6 @@
     <string name="mini_player_shape_motion">Gira la forma de galeta durant la reproducció</string>
     <string name="mini_player_progress_overlay">Cercle de progrés al voltant de la portada</string>
     <string name="mini_player_artwork_playback">Toca la portada per reproduir o posar en pausa</string>
-    <string name="mini_player_play_pause_button">Botó de reproducció/pausa</string>
     <string name="statistics_continuous_mode">Continu</string>
     <string name="statistics_calendar_mode">Calendari</string>
     <string name="lyrics_provider_user">Usuari</string>
@@ -2488,7 +2487,6 @@
     <string name="settings_app_layout_summary">Tria com el contingut i el reproductor es reparteixen la finestra</string>
     <string name="settings_swipe_sensitivity_summary">Ajusta la facilitat per canviar de cançó amb un lliscament</string>
     <string name="settings_player_control_summary">Mostra aquest control al reproductor ampliat</string>
-    <string name="settings_mini_player_control_summary">Mostra aquest control al minireproductor</string>
     <string name="settings_mini_player_progress_summary">Mostra el progrés de reproducció al voltant de la imatge del minireproductor</string>
     <string name="settings_normalization_summary">Equilibra el volum entre cançons per evitar grans canvis</string>
     <string name="settings_loudness_target_summary">Estableix la sonoritat objectiu quan la normalització d’àudio està activada</string>
