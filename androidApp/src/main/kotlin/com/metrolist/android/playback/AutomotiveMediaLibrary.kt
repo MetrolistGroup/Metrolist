@@ -1094,15 +1094,14 @@ internal class AutomotiveMediaLibrary(
                 }
 
                 is AlbumItem -> {
+                    val album = localized.getString(R.string.album)
+                    val artists = result.artists.displayNames()
                     folder(
                         mediaId = AutomotiveMediaIds.album(result.id),
                         title = result.title,
                         mediaType = MediaMetadata.MEDIA_TYPE_ALBUM,
                         artwork = result.thumbnail,
-                        subtitle =
-                            listOf(localized.getString(R.string.album), result.artists.displayNames())
-                                .filter(String::isNotBlank)
-                                .joinToString(" • "),
+                        subtitle = if (artists.isBlank()) album else localized.getString(R.string.artist_metadata_pair, album, artists),
                     )
                 }
 
