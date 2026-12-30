@@ -434,19 +434,24 @@
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Intégrations</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">Apparence et interface</string>
     <string name="settings_interface">Interface</string>
     <string name="settings_playback">Lecture</string>
     <string name="settings_player_audio_description">Audio, transitions et file d'attente</string>
     <string name="settings_sound">Audio</string>
     <string name="track_transition_fade_desc">Effectuez une transition en fondu enchaîné entre le titre en cours et le suivant</string>
+    <string name="settings_content_discovery">Contenu et découverte</string>
     <string name="settings_content_title">Contenu</string>
     <string name="settings_content_description">Langue, flux, découverte</string>
     <string name="settings_network">Réseau</string>
     <string name="settings_lyrics_description">Récupération et traduction des paroles</string>
+    <string name="settings_data_privacy">Données et confidentialité</string>
     <string name="settings_privacy_security">Confidentialité et sécurité</string>
     <string name="settings_privacy_description">Historique, restrictions relatives aux captures d'écran</string>
     <string name="settings_storage_data">Stockage et données</string>
     <string name="settings_backup_restore_description">Sauvegardez votre bibliothèque ou importez-la depuis d'autres applications</string>
+    <string name="settings_devices_links">Appareils et liens</string>
+    <string name="settings_application">Application</string>
     <string name="settings_application_about">Application &amp; Informations</string>
     <string name="settings_open_supported_links_title">Ouvrir les liens pris en charge</string>
     <string name="settings_updates_title">Mises à jour</string>
@@ -1791,6 +1796,10 @@
     <string name="widget_settings_corners_footer">Les boutons restent dans leurs coins. Si la rangée du haut ou celle du bas manque d'espace, cette rangée masque d'abord « Répéter », puis « Aléatoire », « J'aime », « Précédent » et « Suivant ».</string>
     <string name="widget_settings_content">Contenu</string>
     <string name="widget_settings_link">Regrouper %1$s avec le bouton qui le précède</string>
+    <string name="widget_corner_top_left">Coin supérieur gauche</string>
+    <string name="widget_corner_top_right">Coin supérieur droit</string>
+    <string name="widget_corner_bottom_left">Coin inférieur gauche</string>
+    <string name="widget_corner_bottom_right">Coin inférieur droit</string>
     <string name="widget_content_progress">Barre de progression</string>
     <string name="widget_content_times">Temps écoulé et total</string>
     <string name="widget_settings_reset">Rétablir les valeurs par défaut</string>
@@ -2442,6 +2451,7 @@
     <string name="playback_error_unable_to_play_link">Échec de la lecture du lien demandé.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">Échec du téléchargement du gestionnaire de mises à jour</string>
+    <string name="could_not_update_appimage">Impossible de mettre à jour l’AppImage</string>
     <string name="update_not_published_stable">La mise à jour sélectionnée n'est pas une version stable publiée</string>
     <string name="error_with_message">Erreur : %1$s</string>
     <string name="failed_to_load_logs">Échec du chargement des journaux : %1$s</string>
@@ -3093,6 +3103,7 @@
     <string name="accessibility_title">Accessibilité</string>
     <string name="accessibility_overview">Contraste, taille du texte, animations et flou</string>
     <string name="accessibility_set_by_system">Activé dans les paramètres système</string>
+    <string name="accessibility_follow_system">Suivre le système</string>
     <string name="accessibility_readability">Lisibilité</string>
     <string name="accessibility_high_contrast">Contraste élevé</string>
     <string name="accessibility_high_contrast_description">Utilisez des couleurs plus vives et des arrière-plans unis pour le lecteur</string>
