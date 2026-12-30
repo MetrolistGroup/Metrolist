@@ -121,6 +121,8 @@ Resolved streams retain the account identity from extraction start. Playback fet
 
 Queued listens remain stored until their replacement Start is acknowledged or atomically queued. The pending drain holds replay during that handoff. Pausing reporting discards the same account's held predecessors along with its replacement.
 
+A play can still reach history if YouTube supplies the initial visitor ID after playback starts. A change of account or channel invalidates the old report. If a session change interrupts a queued request, the queue stays active and checks the account again before retrying.
+
 With offline queuing disabled, unresolved discovery suppresses the reporting attempt after its bounded wait. A later playback sample can start another attempt; the timeout never selects the personal account.
 
 Account discovery accepts the initial visitor-data publication while rejecting account and credential changes. Queued pings survive a same-account delegation change that cancels their tracking request.

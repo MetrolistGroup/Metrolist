@@ -49,6 +49,29 @@ class YouTubeAccountParserTest {
         }}"""
 
     @Test
+    fun historyReportAcceptsInitialVisitorButRejectsAnotherChannel() =
+        runTest {
+            val engine = MockEngine { respond("") }
+            val client = HttpClient(engine)
+            val tube = InnerTube(client, retryDelay = {})
+            try {
+                tube.replaceSession("SAPISID=test", null, "account", "0", true)
+                val repository = YouTubeRepository(tube)
+                val session = repository.playbackTrackingSession()
+
+                suspend fun report() = repository.registerPlayback("https://s.youtube.com/api/stats/playback", "cpn", "0", null, session)
+                tube.visitorData = "published-visitor"
+                assertTrue(report())
+                tube.replaceSession("SAPISID=test", "published-visitor", "account", "0", true, "other-page")
+                assertFalse(report())
+                assertEquals("published-visitor", engine.requestHistory.single().headers["X-Goog-Visitor-Id"])
+            } finally {
+                tube.close()
+                client.close()
+            }
+        }
+
+    @Test
     fun searchResultsSurviveBrandDiscoveryButRejectAnAccountSwitch() =
         runTest {
             for (recordHistory in listOf(false, true)) {

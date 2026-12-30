@@ -598,7 +598,7 @@ class YouTubePlaybackReporter internal constructor(
             if (active.accountKey != null) {
                 active.accountKey == repository.playbackReportingAccountKey()
             } else {
-                repository.isPlaybackTrackingSessionCurrent(active.playbackSession)
+                active.playbackSession.canReportTo(repository.sessionSnapshot())
             }
 
     private fun isFresh(tracking: PlaybackTrackingData): Boolean {
@@ -666,7 +666,14 @@ class YouTubePlaybackReporter internal constructor(
                     var attempt = firstAttempt
                     try {
                         while (true) {
-                            val nextDelay = drainPending()
+                            val nextDelay =
+                                try {
+                                    drainPending()
+                                } catch (_: CancellationException) {
+                                    // A session change can cancel a single request while the queue observer is still active.
+                                    currentCoroutineContext().ensureActive()
+                                    BASE_RETRY_MS
+                                }
                             attempt.complete(Unit)
                             if (nextDelay == null) {
                                 changes.receive()
@@ -713,7 +720,7 @@ class YouTubePlaybackReporter internal constructor(
             }
             if (report.nextAttemptAtMs > epochTimeMs()) continue
             val playbackSession = repository.playbackTrackingSession()
-            if (!isReplayCurrent(accountKey, playbackSession)) return null
+            if (!isReplayCurrent(accountKey, playbackSession)) return BASE_RETRY_MS
             if (!canReplayPending(report.id, playbackSession)) continue
             val tracking =
                 try {
@@ -727,7 +734,7 @@ class YouTubePlaybackReporter internal constructor(
                 } catch (_: Exception) {
                     null
                 }
-            if (!isReplayCurrent(accountKey, playbackSession)) return null
+            if (!isReplayCurrent(accountKey, playbackSession)) return BASE_RETRY_MS
             if (!canReplayPending(report.id, playbackSession)) continue
             if (tracking?.playbackUrl == null) {
                 PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
@@ -739,7 +746,7 @@ class YouTubePlaybackReporter internal constructor(
                 val waitMs = (ping.offsetMs - previousOffset).coerceAtLeast(0L)
                 if (waitMs > 0L) replayDelay(waitMs)
                 previousOffset = ping.offsetMs
-                if (!isReplayCurrent(accountKey, playbackSession)) return null
+                if (!isReplayCurrent(accountKey, playbackSession)) return BASE_RETRY_MS
                 if (!canReplayPending(report.id, playbackSession)) break
                 val stillQueued = PendingYouTubePlaybackReportStore.all().any { it.id == report.id && ping in it.pings }
                 if (!stillQueued) break
@@ -751,7 +758,7 @@ class YouTubePlaybackReporter internal constructor(
                     } catch (_: Exception) {
                         false
                     }
-                if (!isReplayCurrent(accountKey, playbackSession)) return null
+                if (!isReplayCurrent(accountKey, playbackSession)) return BASE_RETRY_MS
                 if (!canReplayPending(report.id, playbackSession)) break
                 if (!success) {
                     PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
@@ -791,7 +798,7 @@ class YouTubePlaybackReporter internal constructor(
         Settings.shared.queueYouTubeHistoryWhenOffline &&
             repository.isPlaybackReportingEnabled() &&
             repository.playbackReportingAccountKey() == accountKey &&
-            repository.isPlaybackTrackingSessionCurrent(playbackSession)
+            playbackSession.canReportTo(repository.sessionSnapshot())
 
     private suspend fun submitPendingPing(
         report: PendingYouTubePlaybackReport,
