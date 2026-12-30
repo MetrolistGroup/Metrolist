@@ -256,9 +256,11 @@ object SongUploadQueue {
     }
 
     fun interrupt() {
+        scope.coroutineContext.cancelChildren()
+        // A cancelled refresh may still be unwinding when the next batch needs background time.
+        refresh.value = null
         val current = status.value
         if (!current.active) return
-        scope.coroutineContext.cancelChildren()
         status.value =
             current.copy(
                 failed = current.total - current.completed,
