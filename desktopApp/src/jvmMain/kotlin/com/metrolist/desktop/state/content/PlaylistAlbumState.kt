@@ -351,6 +351,9 @@ object PlaylistAlbumState {
                     }
                     playlistData.playlistSongs().isNotEmpty() || !playlistHasMore
                 } else {
+                    if (playlistHasMore && playlistLoadJob?.isActive != true && PlaybackNetworkStateStore.current.connected) {
+                        fetchPlaylistData(id, forceRefresh = true)
+                    }
                     awaitCompletePlaylist(playlistLoadJob) { playlistHasMore }
                 }
             if (selectedPlaylistId == id && complete) {
