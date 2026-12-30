@@ -2884,7 +2884,6 @@
     <string name="mini_player_shape_motion">Otáčet obal ve tvaru sušenky při přehrávání</string>
     <string name="mini_player_progress_overlay">Kruhový ukazatel průběhu kolem obalu</string>
     <string name="mini_player_artwork_playback">Klepněte na obal pro přehrání nebo pozastavení</string>
-    <string name="mini_player_play_pause_button">Tlačítko Přehrát/Pozastavit</string>
     <string name="statistics_continuous_mode">Průběžné</string>
     <string name="statistics_calendar_mode">Kalendář</string>
     <string name="lyrics_provider_user">Uživatel</string>
@@ -2940,7 +2939,6 @@
     <string name="settings_app_layout_summary">Vyberte rozdělení okna mezi obsah a přehrávač</string>
     <string name="settings_swipe_sensitivity_summary">Nastavte, jak snadno přejetí změní skladbu</string>
     <string name="settings_player_control_summary">Zobrazit tento ovládací prvek v rozbaleném přehrávači</string>
-    <string name="settings_mini_player_control_summary">Zobrazit tento ovládací prvek v mini přehrávači</string>
     <string name="settings_mini_player_progress_summary">Zobrazit průběh přehrávání kolem obalu v mini přehrávači</string>
     <string name="settings_normalization_summary">Vyrovnat hlasitost skladeb a předejít velkým rozdílům</string>
     <string name="settings_loudness_target_summary">Nastavte cílovou hlasitost při zapnuté normalizaci zvuku</string>
