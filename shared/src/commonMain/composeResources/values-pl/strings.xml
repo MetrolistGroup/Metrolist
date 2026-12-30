@@ -444,19 +444,24 @@
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integracje</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">Wygląd i interfejs</string>
     <string name="settings_interface">Interfejs</string>
     <string name="settings_playback">Odtwarzanie</string>
     <string name="settings_player_audio_description">Dźwięk, przejścia, kolejka</string>
     <string name="settings_sound">Dźwięk</string>
     <string name="track_transition_fade_desc">Płynne przejście między bieżącym a następnym utworem</string>
+    <string name="settings_content_discovery">Treści i odkrywanie</string>
     <string name="settings_content_title">Zawartość</string>
     <string name="settings_content_description">Język, strona główna, odkrywanie</string>
     <string name="settings_network">Sieć</string>
     <string name="settings_lyrics_description">Pobieranie i tłumaczenie tekstów</string>
+    <string name="settings_data_privacy">Dane i prywatność</string>
     <string name="settings_privacy_security">Prywatność i bezpieczeństwo</string>
     <string name="settings_privacy_description">Historia odtwarzania, ograniczenie zrzutów ekranu</string>
     <string name="settings_storage_data">Pamięć i dane</string>
     <string name="settings_backup_restore_description">Utwórz kopię zapasową biblioteki lub zaimportuj ją z innych aplikacji</string>
+    <string name="settings_devices_links">Urządzenia i linki</string>
+    <string name="settings_application">Aplikacja</string>
     <string name="settings_application_about">O aplikacji</string>
     <string name="settings_open_supported_links_title">Otwieranie obsługiwanych linków</string>
     <string name="settings_updates_title">Aktualizacje</string>
@@ -2504,6 +2509,7 @@
     <string name="playback_error_unable_to_play_link">Nie można odtworzyć żądanego linku.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">Nie udało się pobrać menedżera aktualizacji</string>
+    <string name="could_not_update_appimage">Nie udało się zaktualizować pliku AppImage</string>
     <string name="update_not_published_stable">Wybrana aktualizacja nie jest oficjalną wersją stabilną</string>
     <string name="error_with_message">Błąd: %1$s</string>
     <string name="failed_to_load_logs">Nie udało się załadować dzienników: %1$s</string>
