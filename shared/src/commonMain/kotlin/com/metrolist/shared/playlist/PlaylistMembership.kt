@@ -11,12 +11,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
+// Whether each playlist contains the songs, null while its YouTube Music lookup has not finished. A failed lookup is a failure.
 internal fun storedPlaylistMembership(
     database: MusicDatabase,
     repository: YouTubeRepository,
     playlists: List<PlaylistEntity>,
     songIds: Set<String>,
-): Flow<Set<String>> =
+): Flow<Map<String, Result<Boolean>?>> =
     channelFlow {
         if (songIds.isEmpty()) return@channelFlow
         val localPlaylistIds = playlists.filter { remotePlaylistId(it, it.id) == null }.map { it.id }
@@ -39,27 +40,35 @@ internal fun storedPlaylistMembership(
                 val containsSongs =
                     try {
                         val remoteId = remotePlaylistId(playlist, playlist.id)
-                        when {
-                            remoteId == null -> {
-                                playlist.id in localMembership
-                            }
+                        val contains =
+                            when {
+                                remoteId == null -> {
+                                    playlist.id in localMembership
+                                }
 
-                            else -> {
-                                permits.withPermit {
-                                    if (songIds.size == 1) {
-                                        repository.playlistContainsSong(remoteId, songIds.single())
-                                    } else {
-                                        repository.playlistSongIds(remoteId).containsAll(songIds)
+                                else -> {
+                                    permits.withPermit {
+                                        if (songIds.size == 1) {
+                                            repository.playlistContainsSong(remoteId, songIds.single())
+                                        } else {
+                                            repository.playlistSongIds(remoteId).containsAll(songIds)
+                                        }
                                     }
                                 }
                             }
-                        }
+                        Result.success(contains)
                     } catch (error: CancellationException) {
                         throw error
-                    } catch (_: Exception) {
-                        false
+                    } catch (error: Exception) {
+                        Result.failure(error)
                     }
-                if (containsSongs) send(playlist.id)
+                send(playlist.id to containsSongs)
             }
         }
-    }.runningFold(emptySet()) { membership, playlistId -> membership + playlistId }
+    }.runningFold<Pair<String, Result<Boolean>>, Map<String, Result<Boolean>?>>(
+        if (songIds.isEmpty()) {
+            emptyMap()
+        } else {
+            playlists.filter { remotePlaylistId(it, it.id) != null }.associate { it.id to null }
+        },
+    ) { membership, (playlistId, containsSongs) -> membership + (playlistId to containsSongs) }

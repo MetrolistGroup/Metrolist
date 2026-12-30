@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.preserveKnownPlaylistEditability
 import com.metrolist.shared.db.readOnlyPlaylistDetails
 import com.metrolist.shared.db.selectablePlaylistDetails
@@ -48,6 +49,7 @@ import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
+import com.metrolist.shared.playlist.remotePlaylistId
 import com.metrolist.shared.playlist.storedPlaylistMembership
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.Settings
@@ -56,6 +58,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlaylistChooser
+import com.metrolist.shared.ui.components.PlaylistSyncState
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.rememberModalSheetState
@@ -82,13 +85,17 @@ internal fun MobilePlaylistActions(
         playtimes = database.dao().playlistLibraryStats(editablePlaylists.map { it.id }).associate { it.playlistId to it.playtime }
     }
     var membership by remember(songIds, editablePlaylists) { mutableStateOf(emptySet<String>()) }
+    var syncStates by remember(songIds, editablePlaylists) { mutableStateOf(emptyMap<String, PlaylistSyncState>()) }
     LaunchedEffect(database, songIds, editablePlaylists) {
         storedPlaylistMembership(
             database,
             GlobalYouTubeRepository.instance,
             editablePlaylists.map { it.playlist },
             songIds,
-        ).collect { membership = it }
+        ).collect { lookups ->
+            membership = lookups.filterValues { it?.getOrNull() == true }.keys
+            syncStates = lookups.syncStates(editablePlaylists.map { it.playlist })
+        }
     }
     LaunchedEffect(userPlaylists != null, editablePlaylists) {
         if (userPlaylists != null) workflow.keepAvailablePlaylists(editablePlaylists.mapTo(mutableSetOf()) { it.id })
@@ -108,13 +115,17 @@ internal fun MobilePlaylistActions(
             database.dao().playlistLibraryStats(readOnlyPlaylists.map { it.id }).associate { it.playlistId to it.playtime }
     }
     var readOnlyMembership by remember(songIds, readOnlyPlaylists) { mutableStateOf(emptySet<String>()) }
+    var readOnlySyncStates by remember(songIds, readOnlyPlaylists) { mutableStateOf(emptyMap<String, PlaylistSyncState>()) }
     LaunchedEffect(database, songIds, readOnlyPlaylists) {
         storedPlaylistMembership(
             database,
             GlobalYouTubeRepository.instance,
             readOnlyPlaylists.map { it.playlist },
             songIds,
-        ).collect { readOnlyMembership = it }
+        ).collect { lookups ->
+            readOnlyMembership = lookups.filterValues { it?.getOrNull() == true }.keys
+            readOnlySyncStates = lookups.syncStates(readOnlyPlaylists.map { it.playlist })
+        }
     }
     LaunchedEffect(workflow.song != null, signedIn) {
         if (workflow.song != null && signedIn && GlobalYouTubeRepository.instance.canManagePlaylists()) {
@@ -150,6 +161,7 @@ internal fun MobilePlaylistActions(
                 playlists = editablePlaylists,
                 playtimes = playtimes + readOnlyPlaytimes,
                 membership = membership + readOnlyMembership,
+                syncStates = syncStates + readOnlySyncStates,
                 onDismiss = { workflow.dismissSong() },
                 onChoosePlaylist = { workflow.togglePlaylist(it.playlist) },
                 selectedIds = workflow.selectedIds,
@@ -237,5 +249,17 @@ internal fun MobilePlaylistActions(
                 }
             },
         )
+    }
+}
+
+// Local playlists answer from the database, so only YouTube Music playlists have a sync state.
+private fun Map<String, Result<Boolean>?>.syncStates(playlists: List<PlaylistEntity>): Map<String, PlaylistSyncState> {
+    val remoteIds = playlists.filter { remotePlaylistId(it, it.id) != null }.mapTo(mutableSetOf()) { it.id }
+    return filterKeys { it in remoteIds }.mapValues { (_, lookup) ->
+        when {
+            lookup == null -> PlaylistSyncState.SYNCING
+            lookup.isFailure -> PlaylistSyncState.FAILED
+            else -> PlaylistSyncState.SYNCED
+        }
     }
 }

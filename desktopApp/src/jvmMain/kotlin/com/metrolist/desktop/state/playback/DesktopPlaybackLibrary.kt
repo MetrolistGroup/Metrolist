@@ -18,6 +18,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.components.PlaylistSyncState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +97,10 @@ internal class DesktopPlaybackLibrary(
         private set
     var userPlaylistMembership by mutableStateOf<Set<String>>(emptySet())
         private set
+
+    // How far each YouTube Music playlist's membership lookup has got. Local playlists have no entry.
+    var userPlaylistSyncStates by mutableStateOf<Map<String, PlaylistSyncState>>(emptyMap())
+        private set
     var isUserPlaylistsLoading by mutableStateOf(false)
         private set
     var showAddToPlaylistSongs by mutableStateOf<List<SongItem>>(emptyList())
@@ -133,6 +138,7 @@ internal class DesktopPlaybackLibrary(
         fetchUserPlaylistsJob?.cancel()
         showAddToPlaylistSong = null
         isUserPlaylistsLoading = false
+        userPlaylistSyncStates = emptyMap()
     }
 
     fun fetchUserPlaylists(
@@ -149,6 +155,7 @@ internal class DesktopPlaybackLibrary(
         isUserPlaylistsLoading = true
         userPlaylists = emptyList()
         userPlaylistMembership = emptySet()
+        userPlaylistSyncStates = emptyMap()
 
         fun isCurrent() = generation == playlistRequestGeneration && showAddToPlaylistSongs == songs
         fetchUserPlaylistsJob =
@@ -166,12 +173,15 @@ internal class DesktopPlaybackLibrary(
                     if (!isCurrent()) return@launch
                     userPlaylists = playlists.distinctPlaylistItems()
                     isUserPlaylistsLoading = false
+                    userPlaylistSyncStates =
+                        userPlaylists.filterNot { it.id.startsWith("LP") }.associate { it.id to PlaylistSyncState.SYNCING }
                     val permits = Semaphore(4)
                     val selectedIds = songs.mapTo(mutableSetOf(), SongItem::id)
                     val membership =
                         userPlaylists
                             .map { playlist ->
                                 async {
+                                    var lookupFailed = false
                                     val contains =
                                         try {
                                             permits.withPermit {
@@ -186,8 +196,13 @@ internal class DesktopPlaybackLibrary(
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (_: Exception) {
+                                            lookupFailed = true
                                             false
                                         }
+                                    if (isCurrent() && playlist.id in userPlaylistSyncStates) {
+                                        val state = if (lookupFailed) PlaylistSyncState.FAILED else PlaylistSyncState.SYNCED
+                                        userPlaylistSyncStates = userPlaylistSyncStates + (playlist.id to state)
+                                    }
                                     val id = playlist.id.removePrefix("VL")
                                     // Publish each match as it arrives so slow lookups never hold back the others.
                                     if (contains && isCurrent()) userPlaylistMembership = userPlaylistMembership + id
@@ -204,7 +219,14 @@ internal class DesktopPlaybackLibrary(
                         userPlaylistMembership = emptySet()
                     }
                 } finally {
-                    if (isCurrent()) isUserPlaylistsLoading = false
+                    if (isCurrent()) {
+                        isUserPlaylistsLoading = false
+                        // A lookup cut short by an error never answered.
+                        userPlaylistSyncStates =
+                            userPlaylistSyncStates.mapValues { (_, state) ->
+                                if (state == PlaylistSyncState.SYNCING) PlaylistSyncState.FAILED else state
+                            }
+                    }
                 }
             }
     }
