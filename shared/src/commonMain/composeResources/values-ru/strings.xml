@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">Главная</string>
     <string name="offline_mode">Офлайн-режим</string>
+    <string name="offline_mode_desc">Запретить Metrolist использовать мобильные данные и интернет.</string>
     <string name="offline_mode_off">Выкл.</string>
     <string name="offline_mode_wifi_only">Только по Wi-Fi</string>
     <string name="offline_mode_wifi_only_desc">Metrolist переходит в офлайн-режим при использовании мобильного интернета.</string>
@@ -372,6 +373,7 @@
     <string name="backup_create_success">Резервная копия создана</string>
     <string name="backup_create_failed">Не удалось создать резервную копию</string>
     <string name="restore_failed">Не удалось восстановить резервную копию</string>
+    <string name="restore_credentials_recovering">Дождитесь, пока Metrolist восстановит сохранённые данные для входа, прежде чем восстанавливать другую резервную копию.</string>
     <string name="dismiss">Скрыть</string>
     <string name="bottom_sheet_pane_title">Нижняя панель</string>
     <string name="preview">Предпросмотр</string>
@@ -446,6 +448,7 @@
     <string name="track_transition_fade_desc">Плавный переход между текущим и следующим треком</string>
     <string name="settings_content_title">Контент</string>
     <string name="settings_content_description">Язык, лента, рекомендации</string>
+    <string name="settings_network">Сеть</string>
     <string name="settings_lyrics_description">Получение и перевод текстов песен</string>
     <string name="settings_privacy_security">Конфиденциальность и безопасность</string>
     <string name="settings_privacy_description">История, ограничения скриншотов</string>
@@ -842,6 +845,8 @@
     <string name="hide_podcasts_desc">Скрывает подкасты и выпуски из обзора, поиска и воспроизведения</string>
     <string name="hide_playlist_recommendations">Скрыть рекомендации в плейлистах</string>
     <string name="hide_playlist_recommendations_desc">Скрыть рекомендованные треки, отображаемые под плейлистами</string>
+    <string name="hide_home_genre_chips">Скрыть чипы жанров на Главной</string>
+    <string name="hide_home_genre_chips_desc">Скрывает ряд чипов жанров и настроений вверху Главной</string>
     <string name="hide_short_songs">Скрыть короткие песни</string>
     <string name="hide_short_songs_desc">Скрывает превью, аудио Shorts, и другие треки длительностью ниже порога</string>
     <string name="minimum_song_duration">Мин. длительность песни</string>
@@ -1316,6 +1321,8 @@
     <string name="skip">Пропустить</string>
     <string name="skipped_duplicate">Пропущен дубликат</string>
     <string name="small_album_art">Маленькая обложка альбома</string>
+    <string name="show_album_art">Показать обложку альбома</string>
+    <string name="show_canvas">Показать Canvas</string>
     <string name="solid_black">Однотонный чёрный</string>
     <string name="song_already_in_playlist">%1$s уже в этом плейлисте.</string>
     <string name="song_already_in_named_playlist">%1$s уже в %2$s.</string>
@@ -1955,6 +1962,7 @@
     <string name="account_logout_confirm">Вы уверены?</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="account_sign_in">Войти</string>
+    <string name="account_windows_restore_pending">Metrolist снова пытается восстановить сохранённые данные для входа. Если при повторном входе Windows по-прежнему не сможет их расшифровать, Metrolist сохранит их резервную копию и создаст новый файл.</string>
     <string name="account_keyring_required">Разблокируйте системную связку ключей, чтобы восстановить аккаунт.</string>
     <string name="account_linux_keyring_required">Чтобы восстановить аккаунт, установите secret-tool (libsecret) и разблокируйте связку ключей.</string>
     <string name="account_keyring_save_required">Разблокируйте или создайте системную связку ключей для безопасного хранения данных аккаунта.</string>
@@ -2223,6 +2231,7 @@
     <string name="more_options_for">Больше настроек для %1$s</string>
     <string name="keyboard_shortcuts_sheet">Список сочетаний клавиш</string>
     <string name="keyboard_shortcuts">Сочетания клавиш</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">Нажмите %1$s ` или Esc чтобы отменить</string>
     <string name="search_shortcuts">Поиск сочетаний клавиш…</string>
     <string name="no_shortcuts_matching">Нет сочетаний клавиш сочетающих %1$s</string>
@@ -2530,6 +2539,7 @@
     <string name="import_duplicate_playlist_title">Плейлист уже существует</string>
     <string name="import_duplicate_playlist_message">Плейлист с названием "%1$s" и %2$d песнями уже существует. Все равно импортировать?</string>
     <string name="import_duplicate_playlist_import_anyway">Импорт в любом случае</string>
+    <string name="import_duplicate_playlist_add_missing">Добавить недостающие треки</string>
     <string name="import_duplicate_playlist_skip">Пропустить</string>
     <string name="import_action_start">Начать импорт</string>
     <string name="import_action_choose_file">Выберите файл</string>
@@ -3037,7 +3047,6 @@
     <string name="mini_player_shape_motion">Вращать «печеньку» во время воспроизведения</string>
     <string name="mini_player_progress_overlay">Кольцо прогресса на обложке</string>
     <string name="mini_player_artwork_playback">Коснитесь обложки, чтобы воспроизвести или поставить на паузу</string>
-    <string name="mini_player_play_pause_button">Кнопка «Воспроизведение/пауза»</string>
     <string name="statistics_continuous_mode">Непрерывный</string>
     <string name="statistics_calendar_mode">Календарь</string>
     <string name="lyrics_provider_user">Пользователь</string>
@@ -3096,7 +3105,6 @@
     <string name="settings_app_layout_summary">Выберите, как содержимое и плеер делят окно</string>
     <string name="settings_swipe_sensitivity_summary">Настройте, насколько легко переключать треки свайпом</string>
     <string name="settings_player_control_summary">Показывать этот элемент управления в развёрнутом плеере</string>
-    <string name="settings_mini_player_control_summary">Показывать этот элемент управления в мини-плеере</string>
     <string name="settings_mini_player_progress_summary">Показывать ход воспроизведения вокруг обложки мини-плеера</string>
     <string name="settings_normalization_summary">Выравнивать громкость песен, чтобы избежать резких перепадов</string>
     <string name="settings_loudness_target_summary">Задайте целевую громкость при включённой нормализации звука</string>
