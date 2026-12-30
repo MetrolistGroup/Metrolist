@@ -703,11 +703,12 @@ class YouTubePlaybackReporter internal constructor(
             requestDelegatedSessionResolution()
             return BASE_RETRY_MS
         }
+        val storeGeneration = PendingYouTubePlaybackReportStore.generation
         for (report in PendingYouTubePlaybackReportStore.all()) {
             if (report.accountKey != accountKey) continue
             if (report.pings.isEmpty()) {
                 if (pendingDrainLock.withLock { report.id !in activePendingIds }) {
-                    PendingYouTubePlaybackReportStore.removeIfEmpty(report.id)
+                    PendingYouTubePlaybackReportStore.removeIfEmpty(report.id, storeGeneration)
                 }
                 continue
             }
@@ -730,7 +731,7 @@ class YouTubePlaybackReporter internal constructor(
             if (!isReplayCurrent(accountKey, playbackSession)) return null
             if (!canReplayPending(report.id, playbackSession)) continue
             if (tracking?.playbackUrl == null) {
-                PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
+                PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs(), storeGeneration)
                 break
             }
             var opened = report.pings.none { it is PendingYouTubePlaybackPing.Start }
@@ -754,7 +755,7 @@ class YouTubePlaybackReporter internal constructor(
                 if (!isReplayCurrent(accountKey, playbackSession)) return null
                 if (!canReplayPending(report.id, playbackSession)) break
                 if (!success) {
-                    PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs())
+                    PendingYouTubePlaybackReportStore.markRetry(report.id, epochTimeMs(), storeGeneration)
                     break
                 }
                 if (ping is PendingYouTubePlaybackPing.Start) opened = true
@@ -762,6 +763,7 @@ class YouTubePlaybackReporter internal constructor(
                     report.id,
                     ping,
                     retainEmpty = pendingDrainLock.withLock { report.id in activePendingIds },
+                    expectedGeneration = storeGeneration,
                 )
                 Logger.i(
                     REPORTING_TAG,
