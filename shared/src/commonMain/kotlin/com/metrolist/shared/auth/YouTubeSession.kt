@@ -9,10 +9,12 @@ import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.playback.PendingYouTubePlaybackReportStore
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.viewmodels.forgetRemoteLibraryAccount
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
+import kotlinx.atomicfu.locks.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,7 +76,12 @@ internal fun InnerTube.SessionSnapshot.saveMusicMembership(membership: MusicMemb
 
 internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     YouTubeSyncState.clear()
-    clearStoredYouTubeSession()
+    // A user can sign out before the first likes refresh has recorded the account.
+    val _ = runCatching { SongLikeState.activateCurrentAccount() }
+    delegatedSessionLock.withLock {
+        clearStoredYouTubeSessionLocked()
+    }
+    val _ = runCatching { SongLikeState.activateCurrentAccount() }
     innerTube.replaceSession(
         cookie = null,
         visitorData = null,
@@ -88,13 +95,36 @@ internal fun invalidateYouTubeSession(innerTube: InnerTube) {
 internal fun invalidateYouTubeSessionIfCurrent(
     innerTube: InnerTube,
     expectedSession: InnerTube.SessionSnapshot,
-): Boolean = innerTube.clearSessionIfMatches(expectedSession)
+): Boolean {
+    if (!innerTube.clearSessionIfMatches(expectedSession)) return false
+    if (innerTube !== GlobalInnerTube.instance) return true
+    val _ = runCatching { SongLikeState.activateCurrentAccount() }
+    val clearedStored =
+        delegatedSessionLock.withLock {
+            if (Settings.shared.credentialsPending) return@withLock false
+            val storedCookie = Settings.shared.innerTubeCookie.ifBlank { null }
+            val storedDataSyncId = Settings.shared.dataSyncId.ifBlank { null }
+            val storedAuthUser = Settings.shared.innerTubeAuthUser
+            if (storedCookie != expectedSession.cookie ||
+                storedDataSyncId != expectedSession.dataSyncId ||
+                storedAuthUser != expectedSession.authUser
+            ) {
+                return@withLock false
+            }
+            clearStoredYouTubeSessionLocked()
+            true
+        }
+    if (clearedStored) {
+        YouTubeSyncState.clear()
+        val _ = runCatching { SongLikeState.activateCurrentAccount() }
+        LibraryDeletionTracker.clear()
+    }
+    return true
+}
 
-private fun clearStoredYouTubeSession() {
+private fun clearStoredYouTubeSessionLocked() {
     YtLogger
         .w("YouTubeSession", "Clearing stored YouTube session data from Settings")
-    // A user can sign out before the first likes refresh has recorded the account.
-    val _ = runCatching { SongLikeState.activateCurrentAccount() }
     val _ = runCatching { Settings.shared.lastHomePageJson = "" }
     Settings.shared.applyStringBatch(
         mapOf(
@@ -117,5 +147,4 @@ private fun clearStoredYouTubeSession() {
     val _ = runCatching { forgetRemoteLibraryAccount() }
     val _ = runCatching { Settings.shared.deletedPlaylistIdsJson = "[]" }
     val _ = runCatching { PendingYouTubePlaybackReportStore.clear() }
-    val _ = runCatching { SongLikeState.activateCurrentAccount() }
 }
