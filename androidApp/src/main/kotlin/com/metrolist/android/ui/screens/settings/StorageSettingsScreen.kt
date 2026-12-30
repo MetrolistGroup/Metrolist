@@ -177,7 +177,7 @@ fun StorageSettingsScreen(
     var cacheWarningType by remember { mutableStateOf("") }
     var cacheWarningUsage by remember { mutableLongStateOf(0L) }
     var onCacheWarningConfirm by remember { mutableStateOf<suspend () -> Unit>({}) }
-    var migrationFailed by remember { mutableStateOf(false) }
+    val migrationFailed by audioCacheManager.downloadMigrationFailed.collectAsState()
     var folderAccessFailed by remember { mutableStateOf(false) }
     val migrationInProgress by audioCacheManager.downloadMigrationInProgress.collectAsState()
     var storageOperationFailed by remember { mutableStateOf(false) }
@@ -217,12 +217,9 @@ fun StorageSettingsScreen(
     val selectDownloadLocation: (String) -> Unit = { location ->
         Settings.shared.downloadLocation = location
         downloadLocation = location
-        migrationFailed = false
         val migration = audioCacheManager.startDownloadLocationMigration()
         coroutineScope.launch {
-            if (migration.await().isFailure) {
-                migrationFailed = true
-            }
+            migration.await()
             downloadSize = audioCacheManager.getDownloadSizeBytes()
         }
     }
