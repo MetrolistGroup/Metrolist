@@ -232,9 +232,15 @@ fun PlaylistChooserContent(
             val term = query.trim().normalizeForSearch()
             if (term.isEmpty()) orderedPlaylists else orderedPlaylists.filter { it.title.containsNormalized(term) }
         }
-    val syncTotal = syncStates.size
-    val syncAnswered = syncStates.values.count { it != PlaylistSyncState.SYNCING }
-    val syncFailed = syncStates.values.count { it == PlaylistSyncState.FAILED }
+    // Only rows the chooser shows count toward the bar, so hidden playlists never hold it open.
+    val shownSyncStates =
+        remember(syncStates, playlists) {
+            val shownIds = playlists.mapTo(mutableSetOf()) { it.id }
+            syncStates.filterKeys { it in shownIds }
+        }
+    val syncTotal = shownSyncStates.size
+    val syncAnswered = shownSyncStates.values.count { it != PlaylistSyncState.SYNCING }
+    val syncFailed = shownSyncStates.values.count { it == PlaylistSyncState.FAILED }
     val syncPhase = rememberSyncingPhase(running = syncAnswered < syncTotal)
     val syncBar = rememberSyncBarVisibility(syncAnswered, syncTotal)
     val isTv = LocalIsTv.current

@@ -175,8 +175,9 @@ internal class DesktopPlaybackLibrary(
                     if (!isCurrent()) return@launch
                     userPlaylists = playlists.distinctPlaylistItems()
                     isUserPlaylistsLoading = false
+                    // A legacy local copy keeps its YouTube Music ID, so isLocal decides.
                     userPlaylistSyncStates =
-                        userPlaylists.filterNot { it.id.startsWith("LP") }.associate { it.id to PlaylistSyncState.SYNCING }
+                        userPlaylists.filterNot { it.isLocal || it.id.startsWith("LP") }.associate { it.id to PlaylistSyncState.SYNCING }
                     val permits = Semaphore(4)
                     val selectedIds = songs.mapTo(mutableSetOf(), SongItem::id)
                     val membership =
