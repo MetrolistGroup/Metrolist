@@ -93,8 +93,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 id = "displayProfiles",
                 title = stringResource(Res.string.display_profiles_title),
                 description = stringResource(Res.string.display_profiles_description),
-            ) {
-                DisplayProfilesSetting()
+            ) { onSettingValueChanged ->
+                DisplayProfilesSetting(onApplied = onSettingValueChanged)
             }
         }
         group("theme", stringResource(Res.string.appearance_theme)) {

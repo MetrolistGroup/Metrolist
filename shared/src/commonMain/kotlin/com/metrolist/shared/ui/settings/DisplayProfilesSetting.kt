@@ -71,7 +71,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
+internal fun DisplayProfilesSetting(
+    modifier: Modifier = Modifier,
+    onApplied: () -> Unit = {},
+) {
     val settings = Settings.shared
     val catalogUnreadable = DisplayProfiles.isCatalogUnreadable(settings)
     val profiles = DisplayProfiles.profiles(settings)
@@ -126,6 +129,7 @@ internal fun DisplayProfilesSetting(modifier: Modifier = Modifier) {
                         onApply = {
                             val result = DisplayProfiles.apply(profile, settings)
                             unavailableFontId = result.unavailableAndroidFontId
+                            onApplied()
                         },
                         onUpdate = { DisplayProfiles.overwrite(profile.id, settings) },
                         onRename = {
