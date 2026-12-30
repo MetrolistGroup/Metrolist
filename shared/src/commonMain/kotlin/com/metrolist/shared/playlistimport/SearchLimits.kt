@@ -5,10 +5,12 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.youtube.playback.RequestRetryAfter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -38,7 +40,10 @@ internal class SearchLimits(
     private var revision = 0
     val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
 
-    fun forImport(onPaused: () -> Unit) = SearchLimiter(this, onPaused)
+    fun forImport(
+        paced: Boolean,
+        onPaused: () -> Unit,
+    ) = SearchLimiter(this, paced, onPaused)
 
     /**
      * Waits out a pause and returns the state that the next request starts from. The pause outlives the import that
@@ -48,6 +53,7 @@ internal class SearchLimits(
         var waitedFor: Int? = null
         while (true) {
             val (current, remaining) = gate.withLock { revision to (opensAt?.let { -it.elapsedNow() } ?: Duration.ZERO) }
+            if (remaining > MAX_IMPORT_RETRY_AFTER) throw ImportException(ImportErrorKey.SearchLimited)
             if (current == waitedFor || remaining <= Duration.ZERO) return current
             onPaused(true)
             delay(remaining)
@@ -65,17 +71,21 @@ internal class SearchLimits(
     }
 
     /** Starts a pause, or returns false when they are used up. Requests that were already on their way share one pause. */
-    suspend fun pause(startedAt: Int): Boolean =
+    suspend fun pause(
+        startedAt: Int,
+        retryAfter: Duration,
+        paced: Boolean,
+    ): Boolean =
         gate.withLock {
             if (startedAt != revision) return@withLock true
             revision++
             if (!recentlyRefused) refusals = 0
             val now = TimeSource.Monotonic.markNow()
-            lastRefusal = now
-            // Without a pause left, the next import may ask once right away.
-            opensAt = pauses.getOrNull(refusals)?.let { now + it }
+            val backoff = pauses.getOrNull(refusals) ?: 10.minutes.takeIf { paced && refusals == pauses.size }
             refusals++
-            opensAt != null
+            opensAt = now + maxOf(backoff ?: pauses.last(), retryAfter)
+            lastRefusal = opensAt
+            backoff != null && retryAfter <= MAX_IMPORT_RETRY_AFTER
         }
 
     private companion object {
@@ -86,10 +96,12 @@ internal class SearchLimits(
 /** Sends the lookups of one import. */
 internal class SearchLimiter(
     private val limits: SearchLimits,
+    private val paced: Boolean,
     private val onPaused: () -> Unit,
 ) {
     @Volatile
     private var refused: ImportException? = null
+    private var lastRequest: TimeMark? = null
 
     /** Whether this import is waiting, which other imports do not affect. */
     @Volatile
@@ -104,7 +116,7 @@ internal class SearchLimiter(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (error === refused) throw error
+                if (error is ImportException && error.errorKey == ImportErrorKey.SearchLimited) throw error
                 attempt = nextAttempt(attempt, error)
             }
         }
@@ -115,6 +127,7 @@ internal class SearchLimiter(
         alone: Boolean,
         request: suspend () -> T,
     ): Answer<T>? {
+        refused?.let { throw it }
         val startedAt =
             limits.awaitOpen {
                 paused = it
@@ -122,11 +135,18 @@ internal class SearchLimiter(
             }
         refused?.let { throw it }
         if (!alone && limits.recentlyRefused) return null
+        val retryAfter = RequestRetryAfter()
+        if (paced) {
+            val interval = if (alone) 1.seconds else 350.milliseconds
+            lastRequest?.let { delay(interval - it.elapsedNow()) }
+            lastRequest = TimeSource.Monotonic.markNow()
+        }
         return try {
-            Answer(request()).also { limits.answered() }
+            Answer(withContext(retryAfter) { request() }).also { limits.answered() }
         } catch (error: InnerTubeHttpException) {
-            if (error.status.value !in REFUSED_STATUSES) throw error
-            if (!limits.pause(startedAt)) {
+            val wait = retryAfter.delayMs?.milliseconds ?: Duration.ZERO
+            if (error.status.value !in REFUSED_STATUSES && wait <= Duration.ZERO) throw error
+            if (!limits.pause(startedAt, wait, paced)) {
                 throw ImportException(ImportErrorKey.SearchLimited, error).also { refused = it }
             }
             null
@@ -141,13 +161,23 @@ internal class SearchLimiter(
         attempt: Int,
         error: Exception,
     ): Int {
-        if (attempt + 1 >= ATTEMPTS) throw ImportException(ImportErrorKey.ResolutionFailed, error)
-        delay(RETRY_DELAY * (attempt + 1))
+        if (attempt + 1 >= ATTEMPTS) {
+            val wait = if (paced) QUEUED_RETRIES.getOrNull(attempt + 1 - ATTEMPTS) else null
+            if (wait == null) throw ImportException(ImportErrorKey.ResolutionFailed, error)
+            paused = true
+            onPaused()
+            delay(wait)
+            paused = false
+            onPaused()
+        } else {
+            delay(RETRY_DELAY * (attempt + 1))
+        }
         return attempt + 1
     }
 
     private companion object {
         const val ATTEMPTS = 3
+        val QUEUED_RETRIES = listOf(15.seconds, 1.minutes)
         val RETRY_DELAY = 500.milliseconds
 
         // YouTube answers a burst with 429 or with Google's 403 "automated queries" page.

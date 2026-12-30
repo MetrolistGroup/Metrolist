@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
@@ -63,6 +64,13 @@ sealed interface ImportProgressState {
         val currentTrackTitle: String,
         val currentTrackArtist: String,
         val searchPaused: Boolean = false,
+    ) : ImportProgressState
+
+    data class Importing(
+        val checked: Int,
+        val total: Int,
+        val saved: Int,
+        val paused: Boolean,
     ) : ImportProgressState
 
     data class SavingToLibrary(
@@ -256,6 +264,7 @@ object UnifiedPlaylistImporter {
         provider: ImportSourceType? = null,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        session: PlaybackTrackingSession = manager.importSession(),
         onStateUpdate: (ImportProgressState) -> Unit,
     ): Result<ImportProgressState.Completed> {
         return try {
@@ -267,6 +276,12 @@ object UnifiedPlaylistImporter {
                     )
                 onStateUpdate(failure)
                 return Result.failure(ImportException(ImportErrorKey.NoTracksToImport))
+            }
+
+            if (provider == ImportSourceType.SPOTIFY) {
+                val completed = manager.importSpotify(title, tracks, destination, coverUrl, session, onStateUpdate)
+                onStateUpdate(completed)
+                return Result.success(completed)
             }
 
             var matching =
@@ -283,6 +298,7 @@ object UnifiedPlaylistImporter {
                     tracks,
                     destination,
                     provider,
+                    session = session,
                     onSearchPaused = { onStateUpdate(matching.copy(searchPaused = it)) },
                 ) { completed, total, currentTrack ->
                     matching =
@@ -341,7 +357,7 @@ object UnifiedPlaylistImporter {
         } catch (e: Exception) {
             val failure =
                 ImportProgressState.Failed(
-                    message = "",
+                    message = if (e is PlaylistImportManager.IncompleteImportException) importErrorMessage(e) else "",
                     cause = e,
                     errorKey = (e as? ImportException)?.errorKey ?: ImportErrorKey.Generic,
                 )

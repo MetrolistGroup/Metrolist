@@ -13,11 +13,12 @@ import kotlinx.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private const val IMPORT_REQUEST_ATTEMPTS = 3
 private val retryBackoff = 1.seconds
-private val maxRetryAfter = 30.seconds
+internal val MAX_IMPORT_RETRY_AFTER = 15.minutes
 internal val TRANSIENT_IMPORT_STATUSES = setOf(408, 429, 500, 502, 503, 504)
 
 internal suspend fun <T> withImportRequestTimeout(block: suspend CoroutineScope.() -> T): T {
@@ -32,7 +33,11 @@ internal suspend fun <T> withImportRequestTimeout(block: suspend CoroutineScope.
  * Sends a read-only request to a playlist source. One failed page discards the whole playlist, so timeouts, dropped
  * connections and overloaded servers get another attempt. Other statuses are left to the caller.
  */
-internal suspend fun importRequest(send: suspend () -> HttpResponse): HttpResponse {
+internal suspend fun importRequest(
+    spotifyPlaylist: Boolean = false,
+    send: suspend () -> HttpResponse,
+): HttpResponse {
+    val maxRetryAfter = if (spotifyPlaylist) MAX_IMPORT_RETRY_AFTER else 30.seconds
     var attempt = 1
     while (true) {
         var retryAfter: Duration? = null
@@ -42,6 +47,7 @@ internal suspend fun importRequest(send: suspend () -> HttpResponse): HttpRespon
                 if (response.status.value !in TRANSIENT_IMPORT_STATUSES) return response
                 retryAfter =
                     retryAfterDelayMs(response.headers[HttpHeaders.RetryAfter], Clock.System.now().toEpochMilliseconds())?.milliseconds
+                        ?: if (spotifyPlaylist && response.status.value == 429) 15.seconds * attempt else null
                 ImportException(ImportErrorKey.IncompleteSource, IllegalStateException("HTTP ${response.status.value}"))
             } catch (error: ImportException) {
                 error
