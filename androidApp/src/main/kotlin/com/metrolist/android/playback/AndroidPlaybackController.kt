@@ -13,6 +13,7 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackUiState
+import com.metrolist.shared.ui.playback.RecordingPreviewTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,12 +48,14 @@ class AndroidPlaybackController(
                 !remote.hasActiveOrPendingSession && !remote.willStartRemotePlayback &&
                 !AndroidListenTogetherManager.playbackRequired.value &&
                 !timer.isActive && !timer.stopAfterCurrentSong && !connection.isReconnecting.value &&
-                !connection.isPlaybackLoading.value && !connection.isVideoModeResolving.value
+                !connection.crossfadeTransitionPending && !connection.isPlaybackLoading.value && !connection.isVideoModeResolving.value
         }
 
     override val recordingPreviewVolume: Float get() = connection.recordingPreviewVolume
     override val recordingPreviewSharesAudioFocus: Boolean
         get() = connection.wantsPlayback && !connection.castState.value.isConnected && !AndroidDeviceConnect.manager.remote.isFollowing
+
+    override fun recordingPreviewTrack() = RecordingPreviewTrack(currentQueueState(), connection.liveCurrentSong, currentPositionMs())
 
     override fun setRecordingPreviewMuted(muted: Boolean) = connection.setRecordingPreviewMuted(muted)
 

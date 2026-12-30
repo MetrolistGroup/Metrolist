@@ -294,7 +294,7 @@ private fun ImportDetailsButton(importInfo: ActivePlaylistImport) {
                     DragScrollableColumn(Modifier.heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         item { Text(summary) }
                         items(tracks) { track ->
-                            val label = if (track.artist.isBlank()) track.title else "${track.title} · ${track.artist}"
+                            val label = importTrackDetails(track.title, track.artist)
                             Text(label, style = MaterialTheme.typography.bodySmall)
                         }
                     }

@@ -1022,11 +1022,13 @@ class PlaylistImportManager internal constructor(
         visit: (SongItem) -> Unit,
     ) {
         repository.checkPlaylistSession(session)
+        if (!PlaybackNetworkStateStore.current.connected) throw ImportException(ImportErrorKey.IncompleteSource)
         val initial =
             repository.getPlaylistPageData(
                 playlistId,
                 applyContentFilters = false,
                 removeUnavailablePlaylistOnNotFound = false,
+                allowOfflineFallback = false,
             )
         // A cached snapshot or an alert-only response cannot establish that an add did not land.
         if (initial.isOffline || !initial.hasPlaylistHeader) throw ImportException(ImportErrorKey.IncompleteSource)
@@ -1056,12 +1058,13 @@ class PlaylistImportManager internal constructor(
                 throw error
             } catch (error: Exception) {
                 val status = error.innerTubeFailure()?.status?.value
-                if (error is ImportException || error is PlaylistNotFoundException ||
-                    (status != null && status !in TRANSIENT_IMPORT_STATUSES) ||
-                    !writes.pause(attempt++, retryAfter.delayMs)
-                ) {
-                    throw error
-                }
+                val transient =
+                    if (status != null) {
+                        status in TRANSIENT_IMPORT_STATUSES
+                    } else {
+                        error is IOException || error is HttpRequestTimeoutException
+                    }
+                if (!transient || !writes.pause(attempt++, retryAfter.delayMs)) throw error
             }
         }
     }

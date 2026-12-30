@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.PlaybackController
+import com.metrolist.shared.ui.playback.RecordingPreviewTrack
 import com.metrolist.shared.ui.wrapped.WrappedAudioLibrary
 import com.metrolist.shared.ui.wrapped.WrappedAudioPlayer
 import com.metrolist.shared.ui.wrapped.createWrappedAudioLibrary
@@ -58,28 +59,10 @@ internal class RecordingPreview(
     private var job: Job? = null
     private var player: WrappedAudioPlayer? = null
     private var library: WrappedAudioLibrary? = null
-    private var interrupted: PausedTrack? = null
+    private var interrupted: RecordingPreviewTrack? = null
     private var pausing = false
     private var command = 0L
     private var generation = 0L
-
-    private data class PausedTrack(
-        val songId: String?,
-        val entryKey: Long?,
-        val index: Int,
-        val position: Long,
-    )
-
-    private fun currentTrack(): PausedTrack {
-        val queue = controller.currentQueueState()
-        return PausedTrack(
-            controller.state.value.currentSong
-                ?.id,
-            queue.entries.getOrNull(queue.currentIndex)?.key,
-            queue.currentIndex,
-            controller.currentPositionMs(),
-        )
-    }
 
     fun checkPlayback() {
         if (job == null || pausing) return
@@ -95,7 +78,7 @@ internal class RecordingPreview(
     private fun unchanged(): Boolean {
         if (command != controller.playbackCommandGeneration || generation != controller.playbackReplacementGeneration) return false
         val saved = interrupted ?: return true
-        val current = currentTrack()
+        val current = controller.recordingPreviewTrack()
         return saved.songId == current.songId && saved.entryKey == current.entryKey && saved.index == current.index &&
             abs(current.position - saved.position) <= 1_000L
     }
@@ -178,7 +161,7 @@ internal class RecordingPreview(
     private suspend fun pauseLocalPlayback(): Boolean {
         if (!unchanged() || !controller.canPauseForRecordingPreview) return false
         if (controller.wantsPlayback && interrupted == null) {
-            val track = currentTrack()
+            val track = controller.recordingPreviewTrack()
             // A command notification may arrive synchronously for our own pause.
             pausing = true
             try {

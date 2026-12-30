@@ -52,7 +52,7 @@ internal class ImportMatchCache(
                     null
                 }
             if (entry == null || !entry.fresh(nowMs())) return@access null
-            bestTrackMatch(track, BlockedContent.filterSongs(listOf(entry.song)))
+            cachedTrackMatch(track, BlockedContent.filterSongs(listOf(entry.song)))
         }
 
     suspend fun put(

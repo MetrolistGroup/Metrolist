@@ -83,6 +83,18 @@ data class PlaybackUiState(
                 (currentQueueIndex > 0 || positionMs > 3000L || repeatMode == RepeatMode.ALL)
 }
 
+/** Read from the local player, since the UI can still be showing the previous track. */
+class RecordingPreviewTrack(
+    queue: MusicQueueState,
+    standaloneSong: SongItem?,
+    val position: Long,
+) {
+    val index = queue.currentIndex
+    private val entry = queue.entries.getOrNull(index)
+    val songId = (entry?.song ?: standaloneSong)?.id
+    val entryKey = entry?.key
+}
+
 interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
     val presentationState: Flow<PlaybackUiState> get() = state
@@ -94,6 +106,8 @@ interface PlaybackController {
     val canPauseForRecordingPreview: Boolean
     val recordingPreviewVolume: Float
     val recordingPreviewSharesAudioFocus: Boolean get() = false
+
+    fun recordingPreviewTrack(): RecordingPreviewTrack
 
     fun setRecordingPreviewMuted(muted: Boolean)
 

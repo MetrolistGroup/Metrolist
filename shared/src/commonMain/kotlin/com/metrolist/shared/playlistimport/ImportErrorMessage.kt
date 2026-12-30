@@ -17,6 +17,7 @@ import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_link
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
 import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
+import com.metrolist.shared.generated.resources.import_notification_failed
 import com.metrolist.shared.generated.resources.import_save_incomplete
 import com.metrolist.shared.generated.resources.import_save_remaining
 import com.metrolist.shared.generated.resources.import_save_repeats
@@ -31,6 +32,32 @@ fun Throwable?.missingImportTracks(): List<PlaylistImportManager.CsvTrack> =
         is PlaylistImportManager.IncompleteImportException -> missingTracks
         is PlaylistImportBatchException -> missingTracks
         else -> emptyList()
+    }
+
+/** Keep the counts and the reasons together in both the notification and the retained import details. */
+suspend fun PlaylistImportBatchResult.statusMessage(counts: String): String =
+    buildString {
+        append(counts)
+        val unresolved = summary.unresolvedTracks.size
+        if (unresolved > 0) {
+            append('\n')
+            append(getPluralString(Res.plurals.import_unresolved_songs, unresolved, unresolved))
+        }
+        if (summary.searchLimited) {
+            append('\n')
+            append(getString(Res.string.import_error_search_limited))
+        }
+        for ((name, error) in failures) {
+            // A provider's raw exception can include request URLs and account details.
+            val reason =
+                when (error) {
+                    is PlaylistImportManager.IncompleteImportException, is ImportException -> importErrorMessage(error)
+                    is InnerTubeHttpException -> getString(Res.string.youtube_request_failed_http, error.status.value)
+                    else -> if (error.cause is ImportException) importErrorMessage(error) else getString(Res.string.import_error_generic)
+                }
+            append('\n')
+            append(getString(Res.string.import_notification_failed, name, reason))
+        }
     }
 
 /** Message for a failed import in the Android and desktop backup settings. */

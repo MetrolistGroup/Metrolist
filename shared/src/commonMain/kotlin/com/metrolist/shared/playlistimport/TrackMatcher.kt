@@ -121,6 +121,30 @@ private class RecordingName(
     }
 }
 
+private fun String.uncreditedTitle(featured: MutableSet<String>? = null): String =
+    replace(spaces, " ").replace(decoration, " ").replace(credit) { match ->
+        val bracketed = match.groupValues[1].isNotEmpty()
+        val names = match.groupValues[1].ifEmpty { match.groupValues[2] }
+        // A guest list can precede another label inside the same annotation.
+        val separators = versionSeparator.findAll(names)
+        val boundary =
+            separators.firstOrNull { delimiter ->
+                val start = delimiter.range.last + 1
+                val end = versionSeparator.find(names, start)?.range?.first ?: names.length
+                val label = key(names.substring(start, end))
+                versionMarker.matches(label) || versionSuffix.matches(label)
+            }
+        if (featured != null) {
+            names
+                .substring(0, boundary?.range?.first ?: names.length)
+                .split(separator)
+                .map(::artistKey)
+                .filterTo(featured, String::isNotBlank)
+        }
+        val remaining = boundary?.let { names.substring(it.range.last + 1) }.orEmpty()
+        if (bracketed && remaining.isNotEmpty()) " ($remaining) " else " $remaining "
+    }
+
 private class Recording(
     title: String,
     artists: List<String>,
@@ -131,27 +155,7 @@ private class Recording(
     fun matchesRating(song: SongItem): Boolean = isExplicit == null || song.isExplicit == isExplicit
 
     private val featured = mutableSetOf<String>()
-    private val uncredited =
-        title.replace(spaces, " ").replace(decoration, " ").replace(credit) { match ->
-            val bracketed = match.groupValues[1].isNotEmpty()
-            val names = match.groupValues[1].ifEmpty { match.groupValues[2] }
-            // A guest list can precede another label inside the same annotation.
-            val separators = versionSeparator.findAll(names)
-            val boundary =
-                separators.firstOrNull { delimiter ->
-                    val start = delimiter.range.last + 1
-                    val end = versionSeparator.find(names, start)?.range?.first ?: names.length
-                    val label = key(names.substring(start, end))
-                    versionMarker.matches(label) || versionSuffix.matches(label)
-                }
-            names
-                .substring(0, boundary?.range?.first ?: names.length)
-                .split(separator)
-                .map(::artistKey)
-                .filterTo(featured, String::isNotBlank)
-            val remaining = boundary?.let { names.substring(it.range.last + 1) }.orEmpty()
-            if (bracketed && remaining.isNotEmpty()) " ($remaining) " else " $remaining "
-        }
+    private val uncredited = title.uncreditedTitle(featured)
     val cleanTitle = uncredited.replace(punctuation, " ").trim()
     val titleName = RecordingName(uncredited)
     val name = titleName.name
@@ -240,6 +244,8 @@ private fun SongItem.recording() =
         album?.name.orEmpty(),
         duration,
     )
+
+private fun CsvTrack.recording() = Recording(title, listOf(artist), album, durationSeconds, isExplicit)
 
 private fun Recording.durationGap(other: Recording): Long? =
     if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
@@ -332,7 +338,7 @@ internal fun suggestedRecordings(
     songs: List<SongItem>,
 ): List<SongItem> {
     if (songs.isEmpty() || !source.canSearchByMetadata) return emptyList()
-    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
+    val recording = source.recording()
     if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return emptyList()
     return songs
         .mapNotNull { recording.suggestion(it) }
@@ -400,6 +406,18 @@ private fun Recording.preferredCopy(
     return majority?.takeIf { albumName.isEmpty() && duration == null && fresh.size >= 3 }
 }
 
+// Look up both spellings accepted by hasBareLabelOf. Only the matcher can decide whether a word like "Live" is a label.
+private inline fun forEachTitleKey(
+    title: String,
+    use: (String) -> Unit,
+) {
+    val parsed = RecordingName(title.uncreditedTitle())
+    use(parsed.name)
+    for (label in parsed.versions) {
+        if (label.detail.isEmpty()) use(parsed.name + " " + label.kind)
+    }
+}
+
 // Compare the source with the destination once, without searching YouTube for every source row.
 internal fun missingImportSongs(
     tracks: List<CsvTrack>,
@@ -407,16 +425,35 @@ internal fun missingImportSongs(
 ): BooleanArray {
     val ids = songs.mapTo(mutableSetOf()) { it.id }
 
-    // Group equivalent version spellings together, then compare their years and other details in bestTrackMatch.
-    fun titleKey(title: String) = RecordingName(title.replace(decoration, " ").replace(credit, " ")).name
-    val byTitle by lazy { songs.groupBy { titleKey(it.canonicalTitle ?: it.title) } }
+    val byTitle by lazy {
+        val index = mutableMapOf<String, MutableList<SongItem>>()
+        for (song in songs) {
+            forEachTitleKey(song.canonicalTitle ?: song.title) { key -> index.getOrPut(key) { mutableListOf() }.add(song) }
+        }
+        index
+    }
     return BooleanArray(tracks.size) { index ->
         val track = tracks[index]
         when {
-            track.isResolvedLocalReference -> track.directReference !in ids
-            track.videoId != null -> track.videoId !in ids
-            !track.canSearchByMetadata || track.artist.isBlank() -> true
-            else -> byTitle[titleKey(track.title)]?.let { bestTrackMatch(track, it) } == null
+            track.isResolvedLocalReference -> {
+                track.directReference !in ids
+            }
+
+            track.videoId != null -> {
+                track.videoId !in ids
+            }
+
+            !track.canSearchByMetadata || track.artist.isBlank() -> {
+                true
+            }
+
+            else -> {
+                val candidates =
+                    buildList<SongItem> {
+                        forEachTitleKey(track.title) { key -> byTitle[key]?.let { addAll(it) } }
+                    }
+                candidates.isEmpty() || bestTrackMatch(track, candidates) == null
+            }
         }
     }
 }
@@ -428,7 +465,7 @@ internal fun bestTrackMatch(
     allowMissingRemaster: Boolean = false,
     localizedArtist: Boolean = false,
 ): SongItem? {
-    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
+    val recording = source.recording()
     if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return null
     val ranked = songs.mapNotNull { recording.candidate(it, allowMissingRemaster) }.distinctBy { it.song.id }.sortedWith(evidence)
     if (ranked.isEmpty()) return null
@@ -449,7 +486,7 @@ internal fun isStoredTrackMatch(
     stored: SongItem,
 ): Boolean {
     if (!source.canSearchByMetadata || source.artist.isBlank()) return false
-    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
+    val recording = source.recording()
     val candidate = recording.candidate(stored, allowMissingRemaster = true) ?: return false
     return candidate.matchingVersions != null && candidate.sameRating && candidate.durationGap != null &&
         candidate.durationGap <= DUPLICATE_DURATION_SPREAD_SECONDS
@@ -475,7 +512,7 @@ internal suspend fun matchPlaylistTrack(
     }
     if (!source.canSearchByMetadata) return null
     val titleOnly = source.artist.isBlank()
-    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
+    val recording = source.recording()
     if (recording.name.isBlank() || (!titleOnly && recording.artist.isBlank())) return null
 
     // The persistent cache key can omit duration. A cached result may expose ambiguity,
@@ -504,9 +541,23 @@ internal suspend fun matchPlaylistTrack(
         val selected = recording.preferredCopy(ranked, cachedOnly, cached?.id)?.song ?: continue
         if (selected.id != cachedOnly) return selected
     }
-    // YouTube Music often leaves out a remaster label that the source has. The length must then identify the recording.
-    if (titleOnly || source.durationSeconds == null || candidates.isNotEmpty() || !recording.isRemaster) return null
+    if (candidates.isNotEmpty()) return null
+    return recording.matchMissingRemaster(source, found)
+}
+
+internal fun cachedTrackMatch(
+    source: CsvTrack,
+    songs: List<SongItem>,
+): SongItem? = bestTrackMatch(source, songs) ?: source.recording().matchMissingRemaster(source, songs)
+
+// YouTube Music often leaves out a remaster label that the source has. The length must then identify the recording.
+private fun Recording.matchMissingRemaster(
+    source: CsvTrack,
+    found: List<SongItem>,
+): SongItem? {
+    val length = duration?.takeIf { it > 0 } ?: return null
+    if (source.artist.isBlank() || !isRemaster) return null
     val sameLength =
-        found.filter { song -> song.duration?.let { abs(source.durationSeconds - it) <= DUPLICATE_DURATION_SPREAD_SECONDS } == true }
+        found.filter { song -> song.duration?.let { it > 0 && abs(length - it) <= DUPLICATE_DURATION_SPREAD_SECONDS } == true }
     return bestTrackMatch(source, sameLength, allowMissingRemaster = true)
 }

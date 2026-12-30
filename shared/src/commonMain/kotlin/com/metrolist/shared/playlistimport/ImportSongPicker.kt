@@ -45,6 +45,7 @@ import com.metrolist.shared.generated.resources.import_compare_failed
 import com.metrolist.shared.generated.resources.import_select_missing
 import com.metrolist.shared.generated.resources.import_select_results
 import com.metrolist.shared.generated.resources.import_selection_count
+import com.metrolist.shared.generated.resources.import_track_metadata_pair
 import com.metrolist.shared.generated.resources.import_update_local
 import com.metrolist.shared.generated.resources.import_update_playlist
 import com.metrolist.shared.generated.resources.import_update_synced
@@ -68,6 +69,16 @@ fun importSelectionCount(
     selected: Int,
     total: Int,
 ): String = stringResource(Res.string.import_selection_count, selected, total)
+
+@Composable
+internal fun importTrackDetails(vararg parts: String?): String {
+    var details = ""
+    for (part in parts) {
+        if (part.isNullOrBlank()) continue
+        details = if (details.isEmpty()) part else stringResource(Res.string.import_track_metadata_pair, details, part)
+    }
+    return details
+}
 
 @Composable
 internal fun ImportPlaylistCover(url: String?) {
@@ -328,7 +339,7 @@ private fun ImportSongRow(
         )
         Column(Modifier.weight(1f)) {
             Text(track.customTitle ?: track.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val details = listOf(track.artist, track.album).filter(String::isNotBlank).joinToString(" · ")
+            val details = importTrackDetails(track.artist, track.album)
             if (details.isNotBlank()) {
                 Text(
                     details,

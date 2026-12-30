@@ -473,9 +473,10 @@ private fun ReviewSongRow(
     }
 }
 
+@Composable
 private fun PlaylistImportManager.CsvTrack.details(): String {
     val duration = durationSeconds?.takeIf { it > 0 }?.let { formatDuration(it * 1000) }
-    return listOfNotNull(artist, album, duration).filter(String::isNotBlank).joinToString(" · ")
+    return importTrackDetails(artist, album, duration)
 }
 
 @Composable
@@ -645,12 +646,12 @@ private fun PreviewButton(
 
 @Composable
 private fun SongItem.details() =
-    listOfNotNull(
-        artists.joinToString { it.name }.takeIf(String::isNotBlank),
-        album?.name?.takeIf(String::isNotBlank),
+    importTrackDetails(
+        artists.joinToString { it.name },
+        album?.name,
         duration?.takeIf { it > 0 }?.let { formatDuration(it * 1000) },
         if (isExplicit) stringResource(Res.string.explicit) else null,
-    ).joinToString(" · ")
+    )
 
 @Composable
-private fun SongItem.label() = listOf(canonicalTitle ?: title, details()).filter(String::isNotBlank).joinToString(" · ")
+private fun SongItem.label() = importTrackDetails(canonicalTitle ?: title, details())

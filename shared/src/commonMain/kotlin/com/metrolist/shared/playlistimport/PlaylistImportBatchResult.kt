@@ -1,7 +1,9 @@
 package com.metrolist.shared.playlistimport
 
 import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
+import com.metrolist.shared.playlistimport.PlaylistImportManager.IncompleteImportException
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Resolution
 import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import kotlinx.coroutines.CancellationException
@@ -12,21 +14,22 @@ data class PlaylistImportBatchResult(
     val completedCount: Int,
     val failures: List<Pair<String, Throwable>>,
     val summary: ImportProgressState.Completed,
+    private val unsavedTracks: List<CsvTrack> = emptyList(),
 ) {
     fun exception(message: String): PlaylistImportBatchException {
         val missing =
             failures.flatMap { (_, error) ->
-                val partial = error as? PlaylistImportManager.IncompleteImportException
+                val partial = error as? IncompleteImportException
                 // The combined review already includes every unresolved source entry.
                 partial?.missingTracks?.dropLast(partial.unresolvedCount).orEmpty()
             }
-        return PlaylistImportBatchException(message, missing + summary.unresolvedTracks)
+        return PlaylistImportBatchException(message, unsavedTracks + missing + summary.unresolvedTracks)
     }
 }
 
 class PlaylistImportBatchException(
     message: String,
-    val missingTracks: List<PlaylistImportManager.CsvTrack>,
+    val missingTracks: List<CsvTrack>,
 ) : Exception(message)
 
 /** Account imports use one destination per source, but ask for all replacement decisions together. */
@@ -48,6 +51,7 @@ suspend fun importPlaylistBatch(
     fun ImportedPlaylistData.target() = existingDestination?.let { Destination.EXISTING(it) } ?: destination
 
     val failures = mutableListOf<Pair<String, Throwable>>()
+    val unsavedTracks = mutableListOf<CsvTrack>()
     val total = playlists.sumOf { it.tracks.size }
     val sources = mutableListOf<ImportedPlaylistData>()
     val outcomes = mutableListOf<TrackResolution>()
@@ -66,6 +70,8 @@ suspend fun importPlaylistBatch(
             throw error
         } catch (error: Exception) {
             failures.add(data.title to error)
+            // This source never reached the combined review.
+            unsavedTracks.addAll(data.tracks)
         }
         processed += data.tracks.size
     }
@@ -89,11 +95,11 @@ suspend fun importPlaylistBatch(
         val matchCount = reviewed.matches.size
         update(ImportProgressState.SavingToLibrary(0, matchCount))
         for (source in sources) {
+            val end = offset + source.tracks.size
+            val part = Resolution(reviewed.outcomes.subList(offset, end), reviewed.session)
+            offset = end
             try {
                 currentCoroutineContext().ensureActive()
-                val end = offset + source.tracks.size
-                val part = Resolution(reviewed.outcomes.subList(offset, end), reviewed.session)
-                offset = end
                 // A user can skip every row of one playlist in a combined review.
                 if (part.matches.isEmpty()) continue
                 val result =
@@ -113,7 +119,12 @@ suspend fun importPlaylistBatch(
                 if (saved > 0) update(ImportProgressState.Cancelled(saved, title))
                 throw error
             } catch (error: Exception) {
-                imported += (error as? PlaylistImportManager.IncompleteImportException)?.importedSongCount ?: 0
+                if (error is IncompleteImportException) {
+                    imported += error.importedSongCount
+                } else {
+                    // Creation or validation failed before any writes. Skipped rows stay excluded.
+                    part.matches.mapTo(unsavedTracks) { it.first }
+                }
                 failures.add(source.title to error)
             }
         }
@@ -130,5 +141,6 @@ suspend fun importPlaylistBatch(
             unresolvedTracks = reviewed?.unresolved.orEmpty(),
             searchLimited = reviewed?.searchLimited == true,
         ),
+        unsavedTracks,
     )
 }

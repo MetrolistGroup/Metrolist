@@ -263,6 +263,10 @@ class UniversalPlaylistParserTest {
                 assertEquals(marked, match(source.copy(title = bare.title), listOf(marked)))
                 assertEquals(marked, match(source.copy(title = marked.title), listOf(bare, marked)))
                 assertNull(match(source, listOf(bare)))
+                val markedSource = source.copy(title = marked.title)
+                val bareSource = source.copy(title = bare.title)
+                assertEquals(listOf(false, true), missingImportSongs(listOf(markedSource, source), listOf(bare)).toList())
+                assertEquals(listOf(false, true), missingImportSongs(listOf(bareSource, source), listOf(marked)).toList())
             }
             assertNull(match(source.copy(title = "Signal (Rio Remix)"), listOf(song("generic", "Signal Remix"))))
             val ordinary = song("studio", "Long Live")

@@ -21,6 +21,7 @@ import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UnmatchedSongReview
 import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.playlistimport.importPlaylistBatch
+import com.metrolist.shared.playlistimport.statusMessage
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
@@ -226,11 +227,7 @@ object AndroidPlaylistImportTransfer {
                         result.summary.importedTracks,
                         result.failures.size,
                     )
-                val limited = result.summary.searchLimited
-                val reasons =
-                    listOfNotNull(context.getString(R.string.import_error_search_limited).takeIf { limited }) +
-                        result.failures.map { (name, error) -> "$name: ${importErrorMessage(error)}" }
-                throw result.exception(summary + "\n\n" + reasons.joinToString("\n"))
+                throw result.exception(result.statusMessage(summary))
             }
             result.summary
         }

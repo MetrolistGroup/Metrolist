@@ -202,6 +202,7 @@ class PlayerConnection(
     private var musicService: MusicService? = null
     private var recordingPreviewMuted = false
     internal val recordingPreviewVolume: Float get() = musicService?.player?.localVolume?.value ?: Settings.shared.volume
+    internal val crossfadeTransitionPending: Boolean get() = musicService?.crossfadeTransitionPending ?: true
 
     internal fun setRecordingPreviewMuted(muted: Boolean) {
         recordingPreviewMuted = muted
@@ -319,6 +320,8 @@ class PlayerConnection(
                 ?.player
                 ?.queueState
                 ?.value ?: queueState.value
+
+    internal val liveCurrentSong: SongItem? get() = musicService?.player?.currentSong?.value
 
     private val _currentMediaItemIndex = MutableStateFlow(-1)
     override val currentMediaItemIndex: StateFlow<Int> = _currentMediaItemIndex.asStateFlow()

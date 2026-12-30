@@ -18,6 +18,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
+import com.metrolist.shared.ui.playback.RecordingPreviewTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -59,10 +60,14 @@ class DesktopPlaybackController(
                 !remote.hasActiveOrPendingSession && !remote.willStartRemotePlayback &&
                 !ListenTogetherState.listenTogetherManager.hasActiveOrPendingRoom &&
                 !PlayerState.sleepTimerEnabled && !PlayerState.sleepTimerStopAfterCurrentSong &&
+                !PlayerState.isCrossfading && PlayerState.player.fadingOutSongId.value == null &&
                 !PlayerState.isReconnecting && !PlayerState.isPlaybackLoading && !foregroundVideoLoading
         }
 
     override val recordingPreviewVolume: Float get() = Settings.shared.volume
+
+    override fun recordingPreviewTrack() =
+        RecordingPreviewTrack(currentQueueState(), PlayerState.player.currentSong.value, currentPositionMs())
 
     override fun setRecordingPreviewMuted(muted: Boolean) = PlayerState.setRecordingPreviewMuted(muted)
 

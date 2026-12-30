@@ -5466,6 +5466,7 @@
     <!-- Translators: Label for tracks found in the playlist import. %1$d is the track count. -->
     <string name="import_tracks_found">%1$d tracks found</string>
     <string name="import_selection_count">%1$d of %2$d selected</string>
+    <string name="import_track_metadata_pair">%1$s · %2$s</string>
     <string name="import_select_results">Select all results</string>
     <string name="import_select_missing">Select missing</string>
     <string name="import_update_playlist">Update “%1$s”?</string>
