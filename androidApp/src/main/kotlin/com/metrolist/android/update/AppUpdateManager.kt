@@ -32,10 +32,13 @@ import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -437,40 +440,49 @@ object AppUpdateManager {
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
-                val cancelRegistration = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
-                try {
-                    call.execute().use { response ->
-                        check(response.isSuccessful) { "Download returned ${response.code}" }
-                        val body = checkNotNull(response.body)
-                        val responseLength = body.contentLength()
-                        if (responseLength >= 0 && responseLength != asset.size) {
-                            packageMismatch = true
-                            error("Update response size mismatch")
+                coroutineScope {
+                    val cancelJob =
+                        launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                            try {
+                                awaitCancellation()
+                            } finally {
+                                call.cancel()
+                            }
                         }
-                        check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                        val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
-                        body.byteStream().use { input ->
-                            partial.outputStream().buffered().use { target ->
-                                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                                while (true) {
-                                    currentCoroutineContext().ensureActive()
-                                    val count = input.read(buffer)
-                                    if (count < 0) break
-                                    if (downloaded + count > asset.size) packageMismatch = true
-                                    check(downloaded + count <= asset.size && downloaded + count <= MAX_APK_BYTES) {
-                                        "Update exceeded the expected size"
+                    try {
+                        call.execute().use { response ->
+                            check(response.isSuccessful) { "Download returned ${response.code}" }
+                            val body = checkNotNull(response.body)
+                            val responseLength = body.contentLength()
+                            if (responseLength >= 0 && responseLength != asset.size) {
+                                packageMismatch = true
+                                error("Update response size mismatch")
+                            }
+                            check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
+                            val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
+                            body.byteStream().use { input ->
+                                partial.outputStream().buffered().use { target ->
+                                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                    while (true) {
+                                        currentCoroutineContext().ensureActive()
+                                        val count = input.read(buffer)
+                                        if (count < 0) break
+                                        if (downloaded + count > asset.size) packageMismatch = true
+                                        check(downloaded + count <= asset.size && downloaded + count <= MAX_APK_BYTES) {
+                                            "Update exceeded the expected size"
+                                        }
+                                        check(updateDir.usableSpace > count + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
+                                        target.write(buffer, 0, count)
+                                        downloaded += count
+                                        val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
+                                        mutableState.value = AppUpdateState.Downloading(release, progress)
                                     }
-                                    check(updateDir.usableSpace > count + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                                    target.write(buffer, 0, count)
-                                    downloaded += count
-                                    val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
-                                    mutableState.value = AppUpdateState.Downloading(release, progress)
                                 }
                             }
                         }
+                    } finally {
+                        cancelJob.cancel()
                     }
-                } finally {
-                    cancelRegistration?.dispose()
                 }
                 if (downloaded != asset.size || (!skipVerification && !verifyDigest(partial, asset.digest))) {
                     packageMismatch = true
