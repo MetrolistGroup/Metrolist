@@ -527,7 +527,6 @@
     <string name="settings_app_layout_summary">Velg hvordan innhold og spiller deler vinduet</string>
     <string name="settings_swipe_sensitivity_summary">Juster hvor lett et sveip bytter sang</string>
     <string name="settings_player_control_summary">Vis denne kontrollen i den utvidede spilleren</string>
-    <string name="settings_mini_player_control_summary">Vis denne kontrollen i minispilleren</string>
     <string name="settings_mini_player_progress_summary">Vis avspillingsfremdriften rundt omslaget i minispilleren</string>
     <string name="settings_normalization_summary">Jevn ut volumet mellom sanger for å unngå store forskjeller</string>
     <string name="settings_loudness_target_summary">Angi målvolumet når lydnormalisering er på</string>
