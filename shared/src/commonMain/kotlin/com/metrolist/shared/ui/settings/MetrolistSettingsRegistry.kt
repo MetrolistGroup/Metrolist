@@ -250,11 +250,12 @@ fun rememberMetrolistSettingsRegistry(
         MetrolistIcons.Outlined.Settings,
         SettingsTone.NEUTRAL,
     )
+    // Not in a root group: the settings app bar opens it, and search still finds it.
     customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
-        MetrolistIcons.Outlined.AddLink,
+        MetrolistIcons.Outlined.Link,
         SettingsTone.BLUE,
     )
 
@@ -265,6 +266,7 @@ fun rememberMetrolistSettingsRegistry(
             SettingsPageId.ACCESSIBILITY,
             SettingsPageId.WIDGETS.takeIf { host.widgetPreviews != null },
             SettingsPageId.CONTENT,
+            SettingsPageId.ANDROID_AUTO.takeIf { it in host.availablePages },
         ).toTypedArray(),
     )
     builder.rootGroup(
@@ -284,10 +286,8 @@ fun rememberMetrolistSettingsRegistry(
         stringResource(Res.string.settings_application_about),
         *listOf(
             SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
-            SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
             SettingsPageId.DEVTOOLS,
+            SettingsPageId.ABOUT,
         ).filter { it in host.availablePages }
             .toTypedArray(),
     )
