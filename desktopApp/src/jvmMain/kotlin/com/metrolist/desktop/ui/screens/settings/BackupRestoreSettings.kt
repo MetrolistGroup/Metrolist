@@ -691,6 +691,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                         TextButton(
                                             onClick = {
                                                 appSettings.autoBackupDirectory = ""
+                                                status = null
                                                 DesktopAutomaticBackupScheduler.schedule()
                                             },
                                             shapes = ButtonDefaults.shapes(),
@@ -907,6 +908,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                                 }
                                             if (supported) {
                                                 appSettings.autoBackupDirectory = directory.path
+                                                status = null
                                                 DesktopAutomaticBackupScheduler.schedule()
                                             } else {
                                                 status = getString(Res.string.automatic_backup_directory_invalid)
