@@ -2343,7 +2343,6 @@
     <string name="settings_app_layout_summary">ウィンドウ内のコンテンツとプレーヤーの配置を選択</string>
     <string name="settings_swipe_sensitivity_summary">スワイプで曲が切り替わる感度を調整</string>
     <string name="settings_player_control_summary">展開したプレーヤーにこの操作部品を表示</string>
-    <string name="settings_mini_player_control_summary">ミニプレーヤーにこの操作部品を表示</string>
     <string name="settings_mini_player_progress_summary">ミニプレーヤーのカバーの周囲に再生の進行状況を表示</string>
     <string name="settings_normalization_summary">曲ごとの音量をそろえて大きな音量差を抑制</string>
     <string name="settings_loudness_target_summary">音量の正規化が有効なときの目標音量を設定</string>
