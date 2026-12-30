@@ -48,6 +48,7 @@ class PlaylistMembershipRepairTest {
     private lateinit var repository: YouTubeRepository
     private lateinit var previousNetwork: PlaybackNetworkState
     private val requests = mutableListOf<String>()
+    private var missingPages = 0
     private var failContinuation = false
     private var missingHeaders = emptySet<String>()
     private var notFound = emptySet<String>()
@@ -72,8 +73,11 @@ class PlaylistMembershipRepairTest {
                     requests += key
                     beforeResponse(key)
                     val body =
-                        if (key in missingHeaders) {
-                            "{}"
+                        if (continuation != null && missingPages > 0) {
+                            missingPages--
+                            """{"responseContext":{},"trackingParams":"fixture","microformat":{}}"""
+                        } else if (key in missingHeaders) {
+                            """{"microformat":{"microformatDataRenderer":{"title":"Playlist"}}}"""
                         } else if (continuation == null) {
                             """{"header":{"musicDetailHeaderRenderer":{"title":{"simpleText":"Playlist"}}},"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[${row(
                                 "first",
@@ -266,6 +270,29 @@ class PlaylistMembershipRepairTest {
                     .first()
                     .map { it.map },
             )
+        }
+
+    @Test
+    fun metadataOnlyPagesCannotReplaceCompleteMembership() =
+        runBlocking {
+            val item = PlaylistItem("PLpaged", "Paged", null, songCount = "2")
+            database.syncRemotePlaylists(listOf(item))
+            val id = database.dao().findPlaylistEntity(item.id)!!.id
+            missingPages = 2
+            database.repairRemotePlaylistMembership(repository, listOf(item)) { true }
+            assertEquals(2, database.dao().localPlaylistSongCount(id))
+
+            missingHeaders = setOf("VLPLpaged")
+            assertFailsWith<IllegalStateException> { database.refreshStoredPlaylist(repository, id) }
+            assertEquals(2, database.dao().localPlaylistSongCount(id))
+
+            missingHeaders = emptySet()
+            missingPages = 10
+            val changed = item.copy(songCount = "3")
+            database.syncRemotePlaylists(listOf(changed))
+            database.repairRemotePlaylistMembership(repository, listOf(changed)) { true }
+            assertEquals(2, database.dao().localPlaylistSongCount(id))
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
         }
 
     @Test

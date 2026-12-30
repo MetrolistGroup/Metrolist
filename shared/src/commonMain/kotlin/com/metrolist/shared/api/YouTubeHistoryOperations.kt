@@ -45,7 +45,8 @@ internal class YouTubeHistoryOperations(
             val first = parseHistoryResponse(loadPage(browseId = "FEmusic_history"))
             val result =
                 collectPageBranches(first, maxRequests = Int.MAX_VALUE) { branch ->
-                    parseHistoryResponse(loadPage(continuation = branch.token), branch.sectionTitle)
+                    val page = readBrowseContinuation { loadPage(continuation = branch.token) }
+                    parseHistoryResponse(page, branch.sectionTitle)
                 }
             requireHistorySync()
             if (result.complete) YouTubeSyncState.succeeded("history") else notifyFailure(requestSession)

@@ -1,9 +1,13 @@
 package com.metrolist.shared.api
 
+import com.metrolist.innertubex.models.response.BrowseResponse
+import com.metrolist.shared.api.YouTubeResponseParser.asObject
+import com.metrolist.shared.api.YouTubeResponseParser.continuationActionItems
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -33,6 +37,26 @@ internal data class ContinuationBranch(
 )
 
 internal fun String?.normalizedContinuation(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
+
+// YouTube sometimes returns only metadata for a valid cursor. An explicit empty shelf is a real last page.
+internal suspend fun readBrowseContinuation(load: suspend () -> BrowseResponse): BrowseResponse {
+    repeat(3) { attempt ->
+        if (attempt > 0) delay(250L * attempt)
+        val page = load()
+        val continuation = page.continuationContents
+        if (page.contents != null ||
+            continuation?.musicShelfContinuation != null ||
+            continuation?.musicPlaylistShelfContinuation != null ||
+            continuation?.gridContinuation != null ||
+            continuation?.sectionListContinuation != null ||
+            listOfNotNull(page.onResponseReceivedActions, page.onResponseReceivedCommands, page.onResponseReceivedEndpoints)
+                .any { actions -> actions.any { it.asObject()?.continuationActionItems() != null } }
+        ) {
+            return page
+        }
+    }
+    error("Missing YouTube browse continuation")
+}
 
 internal suspend fun <T> collectPages(
     initial: ParsedPage<T>,

@@ -977,11 +977,12 @@ internal object YouTubeResponseParser {
 
         // A null default drops untitled shelves, such as artist-page promo cards.
         // A reloading playlist track shelf is still the track list, not suggestions.
+        val isPlaylistShelf = shelfObj.containsKey("musicPlaylistShelfRenderer")
         val title =
             shelf
                 .shelfTitle(
                     defaultTitle.orEmpty(),
-                    classifyPlaylistSuggestions && !shelfObj.containsKey("musicPlaylistShelfRenderer"),
+                    classifyPlaylistSuggestions && !isPlaylistShelf,
                 ).ifEmpty { return }
 
         if (browseIds != null) {
@@ -1003,7 +1004,9 @@ internal object YouTubeResponseParser {
                 )
             } ?: emptyList()
 
-        if (items.isNotEmpty()) {
+        // An empty import destination can have a track shelf without a playlist header.
+        val emptyPlaylist = classifyPlaylistSuggestions && isPlaylistShelf && itemsArray?.isEmpty() == true
+        if (items.isNotEmpty() || emptyPlaylist) {
             val existing = sections[title] ?: emptyList()
             sections[title] = existing + items
         }
