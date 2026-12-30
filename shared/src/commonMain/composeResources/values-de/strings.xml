@@ -731,6 +731,8 @@
     <string name="recover_artists_title">Künstlerbearbeitungen wiederherstellen</string>
     <string name="recover_artists_desc">Ein originales Metrolist-13.7-Backup dieses Kontos auswählen, um Künstlerbearbeitungen zu überprüfen. Songs mit benutzerdefinierten Titeln oder Künstler bleiben unverändert.</string>
     <string name="recover_artists_review">Wähle die anzuwendenden Bearbeitungen aus. Überspringe die, die du bewusst zurückgesetzt hast.</string>
+    <string name="recover_artists_comparison">Aktuell: %1$sBackup: %2$s</string>
+    <string name="recover_artists_apply">Anwenden (%1$d)</string>
     <string name="recover_artists_result">%1$d von %2$d Künstlerbearbeitungen angewendet. Songs, die während der Überprüfung geändert wurden, wurden übersprungen.</string>
     <string name="recover_artists_empty">Keine passenden Künstlerbearbeitungen zum Wiederherstellen</string>
     <string name="recover_artists_failed">Konnte die Künstlerbearbeitungen nicht wiederherstellen. Wähle ein originales Metrolist-13.7-Backup.</string>
@@ -906,7 +908,7 @@
     <string name="monochrome_player_controls">Monochrome Bedienelemente im Player</string>
     <string name="monochrome_player_controls_description">Verwende im Dunkelmodus weiße Schaltflächen und im Hellmodus schwarze Schaltflächen anstelle der Designfarben</string>
     <string name="player_actions_at_bottom">Untere Player-Aktionen</string>
-    <string name="player_actions_at_bottom_description">Verschieben Sie die Optionen „Zusammenklappen“, „Wiedergabe“ und „Video“ in die unteren Steuerelemente, sodass sie mit dem Daumen erreichbar sind</string>
+    <string name="player_actions_at_bottom_description">Die Optionen „Zusammenklappen“, „Wiedergabe“ und „Video“ in die unteren Steuerelemente verschieben, sodass sie mit dem Daumen erreichbar sind</string>
     <string name="artwork">Grafiken</string>
     <!-- Settings: Updates -->
     <string name="updates_title">App-Update</string>
@@ -1078,7 +1080,7 @@
     <string name="automatic">Automatisch</string>
     <string name="block">Blockieren</string>
     <string name="block_artist">Künstler blockieren</string>
-    <string name="blurred_artwork">Verschwommene Grafiken</string>
+    <string name="blurred_artwork">Unscharfe Grafiken</string>
     <string name="liquid">Flüssig</string>
     <string name="browse">Durchsuchen</string>
     <string name="cached_audio">Gecachtes Audio</string>
@@ -1757,8 +1759,18 @@
     <string name="widget_settings_buttons">Schaltflächen</string>
     <string name="widget_settings_buttons_description">Zum Neuanordnen ziehen. Eine Schaltfläche mit der davorliegenden verknüpfen, um einen gemeinsamen Hintergrund zu nutzen.</string>
     <string name="widget_settings_corners_description">Zum Neuanordnen ziehen. Jede Gruppe befindet sich in einer Ecke. Bis zu zwei miteinander verknüpfte Schaltflächen können sich einen Platz teilen.</string>
+    <string name="widget_settings_expressive_description">Die Grafik dient zum Starten und Pausieren. Bis zu vier Schaltflächen darunter ziehen, um sie neu anzuordnen.</string>
+    <string name="widget_settings_buttons_footer">Ein</string>
     <string name="widget_settings_content">Inhalt</string>
+    <string name="widget_corner_top_left">Ecke links oben</string>
+    <string name="widget_corner_top_right">Ecke rechts oben</string>
+    <string name="widget_corner_bottom_left">Ecke links unten</string>
+    <string name="widget_corner_bottom_right">Ecke rechts unten</string>
     <string name="widget_content_progress">Fortschrittsbalken</string>
+    <string name="widget_content_times">Verstrichene Zeit und Gesamtzeit</string>
+    <string name="widget_settings_reset">Auf Standard zurücksetzen</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">Auf deiner Startseite</string>
     <string name="widget_size_small">Klein</string>
     <string name="widget_size_medium">Medium</string>
     <string name="widget_size_large">Groß</string>
@@ -1860,6 +1872,7 @@
     <string name="upload_failed">Hochladen fehlgeschlagen</string>
     <string name="upload_progress">%1$d von %2$d hochgeladen</string>
     <string name="upload_failures">%1$d Fehlgeschlagen. %2$s</string>
+    <string name="upload_channel_unavailable">Konnte den ausgewählten YouTube-Kanal nicht verifizieren. Versuche es erneut.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Stelle Privatsphäre und Systemberechtigungen vor deinem ersten Hören ein.</string>
     <string name="onboarding_welcome_privacy_description">Lege vor dem ersten Hören deine Datenschutzeinstellungen fest.</string>
@@ -2450,6 +2463,9 @@
     <string name="import_status_fetching_tracks">Lade Songs: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Gleiche ab: %1$d von %2$d…</string>
     <string name="import_status_search_paused">YouTube Music schränkt Suchanfragen ein. %1$d Von %2$d überprüft, warte darauf fortzufahren…</string>
+    <string name="import_keep_running">Du kannst diesen Bildschirm verlassen. Bitte lasse Metrolist offen bis der Import abgeschlossen ist. Schließen der App stoppt den Import.</string>
+    <string name="import_keep_running_ios">Bitte lasse Metrolist offen bis der Import abgeschlossen wurde. iOS könnte den Import im Hintergrund möglicherweise pausieren. Schließen der App stoppt ihn.</string>
+    <string name="import_queue_progress">%1$d von %2$d Songs geprüft. %3$d gespeichert.</string>
     <string name="import_queue_waiting">Warte auf erneuten Versuch. %1$d von %2$d Songs geprüft. %3$d gespeichert.</string>
     <string name="import_queue_count">%1$d / %2$d</string>
     <string name="import_queue_paused">Warte auf erneuten Versuch</string>
@@ -2977,7 +2993,11 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="mini_player_progress_overlay">Cover Fortschrittskreis</string>
     <string name="mini_player_artwork_playback">Cover zum Spielen und Pausieren antippen</string>
     <string name="mini_player_buttons">Schaltflächen</string>
+    <string name="mini_player_buttons_modern_description"></string>
+    <string name="mini_player_buttons_reset">Schaltflächen auf Standard zurücksetzen</string>
     <string name="mini_player_content_blur">Inhalt hinter dem Player unscharf machen</string>
+    <string name="mini_player_content_blur_description">Die Seite durch den Player sehen, während sie scrollt. Der unscharfe-Grafiken-Hintergrund macht stattdessen das Song-Cover unscharf.</string>
+    <string name="mini_player_content_blur_unsupported">Benötigt Android 12L oder höher</string>
     <string name="mini_player_preview">Mini-Player-Vorschau</string>
     <string name="statistics_continuous_mode">Fortlaufend</string>
     <string name="statistics_calendar_mode">Kalender</string>
@@ -3037,6 +3057,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="accessibility_follow_system">System folgen</string>
     <string name="accessibility_readability">Lesbarkeit</string>
     <string name="accessibility_high_contrast">Hoher Kontrast</string>
+    <string name="accessibility_high_contrast_description">Kräftigere Farben und schlichte Player-Hintergründe verwenden</string>
     <string name="accessibility_text_size">Minimale Textgröße</string>
     <string name="accessibility_text_size_description">Text vergrößern ohne Symbole und Steuerungen zu ändern. Eine größere Systemtextgröße bleibt wirksam.</string>
     <string name="accessibility_text_size_percent">%1$d%2$s</string>
@@ -3052,7 +3073,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="accessibility_animations_system_reduced">Deine Systemeinstellungen reduzieren Bewegung</string>
     <string name="accessibility_animations_system_off">Deine Systemeinstellungen schalten Animation aus</string>
     <string name="accessibility_disable_blur">Unschärfe ausschalten</string>
-    <string name="accessibility_disable_blur_description">Unscharfe Hintergründe mit einfarbigen Flächen und Farbverläufe ersetzen</string>
+    <string name="accessibility_disable_blur_description">Unscharfe Hintergründe mit schlichten Farben und Farbverläufen ersetzen</string>
     <string name="settings_interface_density_summary">Größe von Text, Symbolen und Bedienelementen in der gesamten App</string>
     <string name="settings_initial_tab_summary">Wähle den Tab, der beim App-Start geöffnet wird</string>
     <string name="settings_bottom_navigation_summary">Lass die Navigation auf breiten Bildschirmen unten</string>
