@@ -2052,24 +2052,22 @@ fun PlayerScreen(
                                                 )
                                             }
                                         } else if (
-                                            !Settings.shared.removesBlur && !Settings.shared.usesHighContrast &&
                                             playerBackground != PlayerBackgroundStyle.BLURRED_ARTWORK &&
                                             usesFullscreenThumbnail && showVideoSurface && currentSong?.displayThumbnail != null
                                         ) {
-                                            PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
-                                                BlurredArtworkBackground(
-                                                    url = backgroundUrl,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                    blurRadiusPx = playerBackgroundBlurRadiusPx,
-                                                    pendingScrimAlpha = 0.5f,
-                                                )
+                                            val blurArtwork = !Settings.shared.removesBlur && !Settings.shared.usesHighContrast
+                                            if (blurArtwork) {
+                                                PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
+                                                    BlurredArtworkBackground(
+                                                        url = backgroundUrl,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                        blurRadiusPx = playerBackgroundBlurRadiusPx,
+                                                        pendingScrimAlpha = 0.5f,
+                                                    )
+                                                }
                                             }
-                                            Box(
-                                                modifier =
-                                                    Modifier
-                                                        .fillMaxSize()
-                                                        .background(Color.Black.copy(alpha = 0.3f)),
-                                            )
+                                            val scrim = if (blurArtwork) Color.Black.copy(alpha = 0.3f) else Color.Black
+                                            Box(Modifier.fillMaxSize().background(scrim))
                                         }
 
                                         if (
