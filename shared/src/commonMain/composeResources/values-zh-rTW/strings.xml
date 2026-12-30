@@ -1099,6 +1099,8 @@
     <string name="big">大</string>
     <string name="artist_play_all">全部播放</string>
     <!-- Music Recognition screen -->
+    <string name="try_again">再試一次</string>
+    <string name="play_on_app">在 Metrolist 上播放</string>
     <!-- About screen -->
     <string name="mini_player_subscribe_artist">訂閱藝人</string>
     <string name="mini_player_unsubscribe_artist">取消訂閱藝人</string>
@@ -1107,6 +1109,16 @@
     <string name="max_animated_artwork_cache_size">動態圖片快取上限</string>
     <string name="clear_animated_artwork_cache">清除動態圖片快取</string>
     <string name="clear_animated_artwork_cache_dialog">清除所有快取的動態封面和 Canvas 影片？連線後需要重新載入。</string>
+    <string name="file_size_unit_byte">B</string>
+    <string name="file_size_unit_kilobyte">kB</string>
+    <string name="file_size_unit_megabyte">MB</string>
+    <string name="file_size_unit_gigabyte">GB</string>
+    <string name="file_size_unit_terabyte">TB</string>
+    <string name="partial_song_count">≥ %1$s</string>
+    <string name="http_status_code">HTTP %1$d</string>
+    <string name="recognition_resolving_youtube">正在 YouTube Music 尋找……</string>
+    <string name="recognition_not_on_youtube">在 YouTube Music 找不到相符結果</string>
+    <string name="search_in_app">在 Metrolist 搜尋</string>
     <string name="lyrics_offset_decrease">−%1$d 毫秒</string>
     <string name="lyrics_offset_increase">+%1$d 毫秒</string>
     <string name="milliseconds_unit">毫秒</string>
@@ -1247,6 +1259,13 @@
     <string name="mini_player_shape_motion">播放時旋轉餅乾形狀封面</string>
     <string name="mini_player_progress_overlay">封面進度條</string>
     <string name="mini_player_artwork_playback">點擊封面播放或暫停</string>
+    <string name="mini_player_buttons">按鈕</string>
+    <string name="mini_player_buttons_description">最多可開啟 %1$d 個按鈕。拖曳即可重新排序。</string>
+    <string name="mini_player_buttons_reset">重設按鈕為預設狀態</string>
+    <string name="mini_player_content_blur">模糊播放器後面的內容</string>
+    <string name="mini_player_content_blur_description">滑動內容時，播放器會模糊播放器下的內容。</string>
+    <string name="mini_player_content_blur_unsupported">需要 Android 12L 或以上版本</string>
+    <string name="mini_player_preview">迷你播放器預覽</string>
     <string name="statistics_continuous_mode">連續</string>
     <string name="statistics_calendar_mode">日曆</string>
     <string name="lyrics_provider_user">使用者</string>
@@ -1326,6 +1345,7 @@
     <string name="settings_resume_prompt_summary">應用程式啟動時，在繼續播放已儲存的佇列前詢問</string>
     <string name="settings_player_layout_summary">變更封面與播放控制項的配置</string>
     <string name="settings_filter_q_summary">Q 控制所選濾波器的頻寬或共振</string>
+    <string name="playlist_picker_library_order">媒體庫順序</string>
     <string name="ai_translation_failed">AI 翻譯失敗</string>
     <string name="ai_setup_language">翻譯成</string>
     <string name="ai_setup_turn_on">開啟翻譯</string>
@@ -1358,6 +1378,7 @@
     <string name="car_lights_status_waiting">等待 %1$s</string>
     <string name="car_lights_status_connecting">正在連接 %1$s</string>
     <string name="car_lights_status_connected">已連接 %1$s</string>
+    <string name="car_lights_device_details">%1$s, %2$d dBm</string>
     <string name="car_lights_searching">搜尋中……</string>
     <string name="car_lights_disconnect">斷開連接</string>
     <string name="car_lights_forget_description">停止與 %1$s 自動連接</string>
