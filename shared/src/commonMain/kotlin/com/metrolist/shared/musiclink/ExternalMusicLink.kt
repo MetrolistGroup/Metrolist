@@ -42,12 +42,20 @@ private val appleId = Regex("(?:id)?(\\d+)")
 /** Finds the first supported link in [text], which may be a whole share message. */
 fun parseExternalMusicLink(text: String): ExternalMusicLink? {
     if (linkMarkers.none { text.contains(it, ignoreCase = true) }) return null
-    return text.split(whitespace).firstNotNullOfOrNull { word ->
-        parseLink(
-            word.substringAfter("](")
-                .trim('"', '\'', '<', '>', '(', ')', ',', '.', ';', ':', '!', '?', '[', ']', '{', '}', '“', '”', '‘', '’'),
-        )
+    return text.split(whitespace).firstNotNullOfOrNull { word -> parseLink(cleanLinkWord(word)) }
+}
+
+// Sentence punctuation around a link is not part of it, but punctuation inside an explicit
+// Markdown or angle-bracket delimiter is, as in <https://spotify.link/AbC123.>.
+private fun cleanLinkWord(word: String): String {
+    if ("](" in word) {
+        val target = word.substringAfter("](")
+        return if (')' in target) target.substringBeforeLast(')') else target
     }
+    if ('<' in word && '>' in word && word.indexOf('<') < word.lastIndexOf('>')) {
+        return word.substring(word.indexOf('<') + 1, word.lastIndexOf('>')).trim('<', '>')
+    }
+    return word.trim('"', '\'', '<', '>', '(', ')', ',', '.', ';', ':', '!', '?', '[', ']', '{', '}', '“', '”', '‘', '’')
 }
 
 private fun parseLink(word: String): ExternalMusicLink? {

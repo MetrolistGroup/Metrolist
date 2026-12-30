@@ -32,6 +32,7 @@ class ExternalMusicLinkTest {
         )
         assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123"), parseExternalMusicLink("https://spotify.link/AbC123"))
         assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123"), parseExternalMusicLink("(https://spotify.link/AbC123)."))
+        assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123."), parseExternalMusicLink("<https://spotify.link/AbC123.>"))
     }
 
     @Test
