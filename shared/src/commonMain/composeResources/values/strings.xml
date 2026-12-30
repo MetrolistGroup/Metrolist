@@ -912,6 +912,8 @@
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
 
     <!-- Settings Screen -->
+    <!-- Translators: Settings-home section containing appearance, accessibility, and widget settings. -->
+    <string name="settings_appearance_interface">Appearance &amp; interface</string>
     <!-- Translators: Option or section label for interface in the settings. -->
     <string name="settings_interface">Interface</string>
     <!-- Translators: Settings-home section containing playback-related destinations. -->
@@ -922,6 +924,8 @@
     <string name="settings_sound">Sound</string>
     <!-- Translators: Supporting text beneath the track transition fade option in the settings. -->
     <string name="track_transition_fade_desc">Fade smoothly between the current and next track</string>
+    <!-- Translators: Settings-home section containing content and discovery settings. -->
+    <string name="settings_content_discovery">Content &amp; discovery</string>
     <!-- Translators: Heading for content in the settings. -->
     <string name="settings_content_title">Content</string>
     <!-- Translators: Supporting text beneath the content option in the settings. -->
@@ -930,6 +934,8 @@
     <string name="settings_network">Network</string>
     <!-- Translators: Supporting text beneath the lyrics option in the settings. -->
     <string name="settings_lyrics_description">Lyric fetching and translation</string>
+    <!-- Translators: Settings-home section containing storage, backup, and privacy settings. -->
+    <string name="settings_data_privacy">Data &amp; privacy</string>
     <!-- Translators: Option or section label for security in the settings. -->
     <string name="settings_privacy_security">Privacy &amp; security</string>
     <!-- Translators: Supporting text beneath the privacy option in the settings. -->
@@ -938,6 +944,10 @@
     <string name="settings_storage_data">Storage &amp; data</string>
     <!-- Translators: Supporting text beneath the restore option in the settings. -->
     <string name="settings_backup_restore_description">Back up your library or import it from other apps</string>
+    <!-- Translators: Settings-home section containing connected device and link settings. -->
+    <string name="settings_devices_links">Devices &amp; links</string>
+    <!-- Translators: Settings-home section containing app updates and about information. -->
+    <string name="settings_application">Application</string>
     <!-- Translators: Option or section label for application about in the settings. -->
     <string name="settings_application_about">Application &amp; about</string>
     <!-- Translators: Heading for open supported links in the settings. -->

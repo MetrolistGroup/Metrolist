@@ -73,6 +73,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -379,7 +380,10 @@ fun RecognitionScreen(
             LocalWindowInfo.current.containerSize.height
                 .toDp()
         }
-    val chromeAboveContent = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + 16.dp
+    val chromeAboveContent =
+        WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
+            TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight +
+            16.dp
     // Centring the hero on a short TV screen would push its message under the mini player, where a remote can't scroll it out.
     val topEmptySpace = if (isTv) 0.dp else (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
 
@@ -395,7 +399,6 @@ fun RecognitionScreen(
             }
         },
         contentScrollable = false,
-        compactTopBar = true,
     ) {
         Column(
             modifier =
