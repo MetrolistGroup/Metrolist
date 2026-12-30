@@ -69,32 +69,26 @@
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/widget_playlist_compact_play_container"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:clickable="true"
-                android:contentDescription="@string/play_pause"
-                android:focusable="true">
+            <LinearLayout
+                android:id="@+id/widget_playlist_controls"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:layoutDirection="ltr"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
+                <!-- Samples for the widget picker; the manager replaces them. -->
                 <ImageView
-                    android:id="@+id/widget_playlist_compact_play_bg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/widget_play_pill_bg"
                     android:importantForAccessibility="no"
+                    android:padding="12dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/widget_circle_bg"
-                    android:tint="@color/widget_primary" />
-
-                <ImageView
-                    android:id="@+id/widget_playlist_compact_play_pause"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_play"
                     android:tint="@color/widget_on_primary" />
-            </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout

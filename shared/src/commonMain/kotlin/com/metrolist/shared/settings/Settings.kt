@@ -285,6 +285,7 @@ import com.metrolist.shared.constants.VideoViewerVisibleKey
 import com.metrolist.shared.constants.VintageMiniPlayerButtonsKey
 import com.metrolist.shared.constants.VoiceSearchEnabledKey
 import com.metrolist.shared.constants.WideMiniPlayerButtonsKey
+import com.metrolist.shared.constants.WidgetLayoutsJsonKey
 import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
@@ -296,6 +297,11 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.update.ReleaseVersion
+import com.metrolist.shared.widget.WidgetKind
+import com.metrolist.shared.widget.WidgetLayout
+import com.metrolist.shared.widget.decodeWidgetLayouts
+import com.metrolist.shared.widget.encodeWidgetLayouts
+import com.metrolist.shared.widget.normalized
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.get
@@ -512,6 +518,27 @@ class Settings(
 
     fun deleteTempoPitchPreset(id: String) {
         tempoPitchPresetsJson = Json.encodeToString(tempoPitchPresets.filterNot { it.id == id })
+    }
+
+    private var widgetLayoutsJson by preference(WidgetLayoutsJsonKey, "{}")
+    private val savedWidgetLayouts: Map<WidgetKind, WidgetLayout> by derivedStateOf { decodeWidgetLayouts(widgetLayoutsJson) }
+
+    /** The layout of every customizable widget, with defaults for the unchanged ones. */
+    val widgetLayouts: Map<WidgetKind, WidgetLayout>
+        get() = WidgetKind.entries.associateWith(::widgetLayout)
+
+    fun widgetLayout(kind: WidgetKind): WidgetLayout = savedWidgetLayouts[kind] ?: kind.defaultLayout
+
+    fun setWidgetLayout(
+        kind: WidgetKind,
+        layout: WidgetLayout,
+    ) {
+        val normalized = layout.normalized(kind)
+        // Unchanged widgets stay out of storage so they follow later default layouts.
+        widgetLayoutsJson =
+            encodeWidgetLayouts(
+                if (normalized == kind.defaultLayout) savedWidgetLayouts - kind else savedWidgetLayouts + (kind to normalized),
+            )
     }
 
     var varispeed by preference(VarispeedKey, false)

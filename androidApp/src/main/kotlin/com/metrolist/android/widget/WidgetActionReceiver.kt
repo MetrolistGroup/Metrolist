@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.metrolist.android.App
+import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.utils.launchAsync
@@ -35,6 +36,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 MusicWidgetReceiver.ACTION_LIKE,
                 MusicWidgetReceiver.ACTION_NEXT,
                 MusicWidgetReceiver.ACTION_PREVIOUS,
+                MusicWidgetReceiver.ACTION_SHUFFLE,
+                MusicWidgetReceiver.ACTION_REPEAT,
                 MusicWidgetReceiver.ACTION_UPDATE_WIDGET,
                 PlaylistWidgetReceiver.ACTION_PLAY_TARGET,
                 -> intent.action
@@ -97,6 +100,17 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     MusicWidgetReceiver.ACTION_LIKE -> {
                         connection.awaitConnected()
                         connection.currentSong.value?.let(SongLikeState::toggleLike)
+                    }
+
+                    MusicWidgetReceiver.ACTION_SHUFFLE -> {
+                        connection.awaitConnected()
+                        // A locked Listen Together guest cannot change the queue order or repeat mode.
+                        if (!AndroidListenTogetherManager.isGuestPlaybackLocked) connection.toggleShuffle()
+                    }
+
+                    MusicWidgetReceiver.ACTION_REPEAT -> {
+                        connection.awaitConnected()
+                        if (!AndroidListenTogetherManager.isGuestPlaybackLocked) connection.cycleRepeatMode()
                     }
 
                     PlaylistWidgetReceiver.ACTION_PLAY_TARGET -> {

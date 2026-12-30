@@ -80,6 +80,7 @@ import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.WidgetControls
+import com.metrolist.android.widget.WidgetRepeat
 import com.metrolist.android.widget.sampleWidgetProgress
 import com.metrolist.android.widget.shouldSampleWidgetProgress
 import com.metrolist.android.widget.widgetScreenInteractive
@@ -3423,7 +3424,7 @@ class MusicService :
                         widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
                         widgetPlaybackRequested(player.wantsPlaybackState, castManager.state),
                     ) { (song, liked), requested -> Triple(song, liked, requested) },
-                    player.queueSnapshots,
+                    combine(player.queueSnapshots, _shuffleModeEnabled) { _, _ -> },
                     _repeatMode,
                     AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
                     combine(
@@ -3500,7 +3501,11 @@ class MusicService :
                                 ),
                         ),
                     canLike = currentSong != null,
+                    canShuffle = currentSong != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    canRepeat = currentSong != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
                     playbackRequested = playbackRequested,
+                    isShuffled = player.isShuffleEnabled,
+                    repeat = WidgetRepeat.entries.getOrElse(_repeatMode.value) { WidgetRepeat.OFF },
                 ),
         )
     }
@@ -3528,8 +3533,12 @@ class MusicService :
                 val session = media3Player
                 Triple(session?.isPlaying == true, session?.playbackState == Player.STATE_READY, player.currentSong.value != null)
             }
+        val demand =
+            combine(widgetManager.hasProgressWidgets, widgetManager.previewCount) { installed, previews ->
+                installed || previews > 0
+            }.distinctUntilChanged().onEach { if (it) updateWidgetProgressNow() }
         val active =
-            combine(playback, interactive, widgetManager.hasProgressWidgets) { (playing, ready, hasSong), screenOn, hasWidget ->
+            combine(playback, interactive, demand) { (playing, ready, hasSong), screenOn, hasWidget ->
                 shouldSampleWidgetProgress(playing, ready, hasSong, widgetDuration(), screenOn, hasWidget)
             }
         serviceScope.launch {
@@ -3559,7 +3568,7 @@ class MusicService :
     }
 
     private suspend fun updateWidgetProgress() {
-        if (!widgetManager.hasProgressWidgets.value) return
+        if (!widgetManager.hasProgressWidgets.value && widgetManager.previewCount.value == 0) return
         val song = player.currentSong.value ?: return
         val duration = widgetDuration()
         if (duration <= 0) return
