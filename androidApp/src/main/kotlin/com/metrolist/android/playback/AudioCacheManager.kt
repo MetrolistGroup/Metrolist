@@ -1046,6 +1046,10 @@ class AudioCacheManager(
         }
     }
 
+    fun clearDownloadMigrationError() {
+        _downloadMigrationFailed.value = false
+    }
+
     fun startDownloadLocationMigration(): Deferred<Result<Unit>> {
         _downloadMigrationFailed.value = false
         activeMigrations.update { it + 1 }

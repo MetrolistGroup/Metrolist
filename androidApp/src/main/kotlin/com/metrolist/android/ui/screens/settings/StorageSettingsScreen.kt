@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -217,11 +218,7 @@ fun StorageSettingsScreen(
     val selectDownloadLocation: (String) -> Unit = { location ->
         Settings.shared.downloadLocation = location
         downloadLocation = location
-        val migration = audioCacheManager.startDownloadLocationMigration()
-        coroutineScope.launch {
-            migration.await()
-            downloadSize = audioCacheManager.getDownloadSizeBytes()
-        }
+        audioCacheManager.startDownloadLocationMigration()
     }
     val importPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files ->
@@ -391,6 +388,16 @@ fun StorageSettingsScreen(
             } finally {
                 if (requestId == cacheLimitRequestId) isCalculatingSizes = false
             }
+        }
+    }
+
+    var wasMigrationInProgress by remember { mutableStateOf(false) }
+    LaunchedEffect(migrationInProgress) {
+        if (migrationInProgress) {
+            wasMigrationInProgress = true
+        } else if (wasMigrationInProgress) {
+            wasMigrationInProgress = false
+            refreshStorageSizes()
         }
     }
 
@@ -586,7 +593,7 @@ fun StorageSettingsScreen(
                     if (folderAccessFailed) Res.string.download_folder_access_failed else Res.string.download_migration_failed,
                 ),
             onDismiss = {
-                migrationFailed = false
+                audioCacheManager.clearDownloadMigrationError()
                 folderAccessFailed = false
             },
             onConfirm = {
