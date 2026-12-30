@@ -135,11 +135,11 @@ fun extractListenTogetherRoomCode(value: String?): String? {
         val query = afterScheme.substringAfter('?', "")
         val rParam =
             query.split('&').firstOrNull { it.startsWith("r=") || it.startsWith("code=") }?.substringAfter('=')
-        if (path.startsWith("party")) {
+        if (path == "party" || path.startsWith("party/")) {
             val candidate = rParam ?: if (path == "party") "" else path.removePrefix("party/").substringBefore('/')
             if (candidate.matches(partyCodePattern)) return candidate.uppercase()
         }
-        if (path.startsWith("listen-together") || path.startsWith("listen")) {
+        if (path == "listen-together" || path.startsWith("listen-together/") || path == "listen" || path.startsWith("listen/")) {
             val candidate = rParam ?: path.removePrefix("listen-together/").removePrefix("listen/").substringBefore('/')
             if (candidate.matches(listenTogetherRoomCode)) return candidate.uppercase()
         }
