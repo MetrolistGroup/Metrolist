@@ -70,7 +70,7 @@ internal class DesktopPlaybackLibrary(
     private val readRecentHistory: suspend () -> List<HistoryEntry> = { HistoryRepository.getRecentHistory(50) },
     private val readTopSongs: suspend () -> List<HistoryStat> = { HistoryRepository.getMostPlayed(100) },
     private val syncHistory: suspend () -> Boolean = { HistoryRepository.syncFromYouTubeHistory() },
-    private val playlistSongIds: suspend (String) -> Set<String> = { playlistId ->
+    private val playlistSongIds: suspend (String, Boolean) -> Set<String> = { playlistId, allowOffline ->
         if (playlistId.startsWith("LP")) {
             database()
                 .dao()
@@ -78,14 +78,14 @@ internal class DesktopPlaybackLibrary(
                 .first()
                 .mapTo(mutableSetOf()) { it.song.id }
         } else {
-            repository().playlistSongIds(playlistId)
+            repository().playlistSongIds(playlistId, allowOffline)
         }
     },
-    private val playlistContainsSong: suspend (String, String) -> Boolean = { playlistId, songId ->
+    private val playlistContainsSong: suspend (String, String, Boolean) -> Boolean = { playlistId, songId, allowOffline ->
         if (playlistId.startsWith("LP")) {
             database().dao().checkInPlaylist(playlistId, songId) > 0
         } else {
-            repository().playlistContainsSong(playlistId, songId)
+            repository().playlistContainsSong(playlistId, songId, allowOffline)
         }
     },
     private val removeSong: suspend (String, SongItem) -> Result<Unit> = { playlistId, song ->
@@ -188,15 +188,17 @@ internal class DesktopPlaybackLibrary(
                         userPlaylists
                             .map { playlist ->
                                 async {
+                                    // Only YouTube Music itself may take back a source playlist; an offline copy could be stale.
+                                    val allowOffline = playlist.id.removePrefix("VL") !in knownIds
                                     val contains: Boolean? =
                                         try {
                                             permits.withPermit {
                                                 // A single song needs no full membership list; remote lookups stop at the first match.
                                                 val single = selectedIds.singleOrNull()
                                                 if (single != null) {
-                                                    playlistContainsSong(playlist.id, single)
+                                                    playlistContainsSong(playlist.id, single, allowOffline)
                                                 } else {
-                                                    playlistSongIds(playlist.id).containsAll(selectedIds)
+                                                    playlistSongIds(playlist.id, allowOffline).containsAll(selectedIds)
                                                 }
                                             }
                                         } catch (e: CancellationException) {
