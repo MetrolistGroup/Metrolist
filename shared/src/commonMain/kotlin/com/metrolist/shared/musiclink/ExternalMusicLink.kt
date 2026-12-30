@@ -42,7 +42,12 @@ private val appleId = Regex("(?:id)?(\\d+)")
 /** Finds the first supported link in [text], which may be a whole share message. */
 fun parseExternalMusicLink(text: String): ExternalMusicLink? {
     if (linkMarkers.none { text.contains(it, ignoreCase = true) }) return null
-    return text.split(whitespace).firstNotNullOfOrNull { word -> parseLink(word.trim('"', '\'', '<', '>', '(', ')', ',')) }
+    return text.split(whitespace).firstNotNullOfOrNull { word ->
+        parseLink(
+            word.substringAfter("](")
+                .trim('"', '\'', '<', '>', '(', ')', ',', '.', ';', ':', '!', '?', '[', ']', '{', '}', '“', '”', '‘', '’'),
+        )
+    }
 }
 
 private fun parseLink(word: String): ExternalMusicLink? {
