@@ -258,6 +258,7 @@ class IosAudioDownloadManager(
         val song = readOpusDownload(Buffer().write(bytes)) { mp4 = OpusMp4Remuxer.remux(it) }
         currentCoroutineContext().ensureActive()
         return storageMutex.withLock {
+            ensureDirectories()
             val previous = database.dao().cachedAudio(song.id)?.let { rebaseEntryIfNeeded(it) }
             if (previous?.kind == KIND_DOWNLOAD && isValidAudio(previous.filePath, KIND_DOWNLOAD)) return@withLock false
             val artist = song.artists.joinToString(", ") { it.name }
