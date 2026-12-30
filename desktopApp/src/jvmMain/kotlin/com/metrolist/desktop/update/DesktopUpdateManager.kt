@@ -32,7 +32,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Request
 import org.jetbrains.compose.resources.getString
-import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.channels.FileChannel
@@ -172,7 +171,7 @@ object DesktopUpdateManager {
                     val expectedDigest = parseGitHubSHA256(asset.digest)
                     when (installation) {
                         is DesktopInstallation.Windows -> installWindowsUpdate(installation.root, asset, expectedDigest, onLaunched)
-                        is DesktopInstallation.AppImage -> installAppImageUpdate(installation, release, asset, expectedDigest, onLaunched)
+                        is DesktopInstallation.AppImage -> installAppImageUpdate(installation, asset, expectedDigest, onLaunched)
                     }
                 }.onFailure { if (it is CancellationException) throw it }
             } finally {
@@ -218,7 +217,6 @@ object DesktopUpdateManager {
 
     private suspend fun installAppImageUpdate(
         installation: DesktopInstallation.AppImage,
-        release: GitHubDesktopRelease,
         asset: GitHubDesktopAsset,
         expectedDigest: ByteArray,
         onLaunched: suspend () -> Unit,
@@ -230,9 +228,7 @@ object DesktopUpdateManager {
         try {
             // Closing the crash window exits the process without unwinding this coroutine.
             partial.toFile().deleteOnExit()
-            if (!tryAssembleZsync(release, asset, target, partial, expectedDigest)) {
-                downloadVerified(asset, partial, expectedDigest)
-            }
+            downloadVerified(asset, partial, expectedDigest)
             currentCoroutineContext().ensureActive()
             Files.setPosixFilePermissions(partial, Files.getPosixFilePermissions(target, LinkOption.NOFOLLOW_LINKS))
             check(Files.isExecutable(partial)) { "The updated AppImage cannot be executed" }
@@ -259,45 +255,6 @@ object DesktopUpdateManager {
             }
         } finally {
             val _ = runCatching { Files.deleteIfExists(partial) }
-        }
-    }
-
-    private suspend fun tryAssembleZsync(
-        release: GitHubDesktopRelease,
-        asset: GitHubDesktopAsset,
-        source: Path,
-        destination: Path,
-        expectedDigest: ByteArray,
-    ): Boolean {
-        val zsyncAsset =
-            release.assets.singleOrNull { it.name == "${asset.name}.zsync" && it.state == "uploaded" }
-                ?: return false
-        if (zsyncAsset.size !in 1..MAX_ZSYNC_CONTROL_BYTES) return false
-        return try {
-            val output = ByteArrayOutputStream(zsyncAsset.size.toInt())
-            downloadTo(zsyncAsset, output, parseGitHubSHA256(zsyncAsset.digest)) {}
-            val control = parseZsyncControlFile(output.toByteArray())
-            check(control.length == asset.size) { "The zsync control file is for another AppImage" }
-            assembleZsync(
-                control = control,
-                source = source,
-                destination = destination,
-                dataUrl = asset.downloadUrl,
-                onCall = { activeDownload = it },
-            ) { knownBytes, totalBytes ->
-                if (totalBytes > 0) {
-                    mutableDownloadProgress.value = ((knownBytes * 100) / totalBytes).toInt().coerceIn(0, 100)
-                }
-            }
-            Files.newInputStream(destination).use { input ->
-                copyVerifiedUpdate(input, OutputStream.nullOutputStream(), asset.size, expectedDigest) {}
-            }
-            true
-        } catch (error: Exception) {
-            if (error is CancellationException) throw error
-            currentCoroutineContext().ensureActive()
-            mutableDownloadProgress.value = null
-            false
         }
     }
 
@@ -334,20 +291,6 @@ object DesktopUpdateManager {
         destination: Path,
         expectedDigest: ByteArray,
     ) {
-        Files
-            .newOutputStream(destination, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS)
-            .buffered()
-            .use { output ->
-                downloadTo(asset, output, expectedDigest) { mutableDownloadProgress.value = it }
-            }
-    }
-
-    private suspend fun downloadTo(
-        asset: GitHubDesktopAsset,
-        output: OutputStream,
-        expectedDigest: ByteArray,
-        onProgress: (Int) -> Unit,
-    ) {
         val request =
             Request
                 .Builder()
@@ -363,7 +306,16 @@ object DesktopUpdateManager {
                 val body = checkNotNull(response.body)
                 check(body.contentLength() < 0 || body.contentLength() == asset.size) { "Update download size mismatch" }
                 body.byteStream().buffered().use { input ->
-                    copyVerifiedUpdate(input, output, asset.size, expectedDigest, onProgress)
+                    Files
+                        .newOutputStream(
+                            destination,
+                            StandardOpenOption.CREATE,
+                            StandardOpenOption.TRUNCATE_EXISTING,
+                            LinkOption.NOFOLLOW_LINKS,
+                        ).buffered()
+                        .use { output ->
+                            copyVerifiedUpdate(input, output, asset.size, expectedDigest) { mutableDownloadProgress.value = it }
+                        }
                 }
             }
         } finally {

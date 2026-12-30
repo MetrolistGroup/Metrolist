@@ -97,28 +97,6 @@ The backend wiring tests serve them through Ktor MockEngine and install them in 
 
 The Mandarin table combines Unicode Unihan 17.0.0 and houbb/pinyin 0.4.0 data. Core contains romanization lookup tables, Unicode data and the model derived from Tatoeba and FLORES-200. Their attribution and retained license texts are in [glyphmind's bundled notice](../shared/src/commonMain/composeResources/files/licenses/glyphmind/NOTICE.md) and the adjacent `licenses/` directory. Replacing a fixture requires verifying the published pack against glyphmind's pinned manifest. Regenerate core in the Glyphmind repository with its pack builder, then copy `build/dict-packs/core.gmd` only after verifying its size and SHA-256 against `Dictionaries.core`.
 
-## Zsync update control
-
-`desktopApp/src/jvmTest/resources/update/` contains a synthetic target and zsync control files for the in-app AppImage updater. `target.bin` has 145 lines, each containing its line number and that string's SHA-256 digest. Regenerate it and both controls from the repository root with zsyncmake 0.6.6:
-
-```sh
-python3 - <<'EOF'
-import hashlib
-from pathlib import Path
-lines = []
-for index in range(145):
-    key = f"line-{index:05d}"
-    lines.append(f"{key} {hashlib.sha256(key.encode()).hexdigest()}\n")
-Path("desktopApp/src/jvmTest/resources/update/target.bin").write_bytes("".join(lines).encode())
-EOF
-cd desktopApp/src/jvmTest/resources/update
-touch -d '2026-01-01 00:00:00 UTC' target.bin
-zsyncmake -u target.bin -o target.bin.zsync target.bin
-sed -e 's/^zsync: 0\.6\.6$/zsync: 0.6.2/' -e 's/^Hash-Lengths: 1,2,5$/Hash-Lengths: 2,2,5/' target.bin.zsync > target-seq2.zsync
-```
-
-`target-seq2.zsync` keeps the same block records and changes only the header to `Hash-Lengths: 2,2,5` and `zsync: 0.6.2`, matching the sequential-block control files published by the release workflow's zsync 0.6.2. `ZsyncUpdateTest` checks parsing and MD4 vectors, assembly from matching blocks with a local range server, two-block sequential matching, and rejection of a server that ignores range requests.
-
 ## Sendspin vectors
 
 `SendspinCryptoTest` embeds these vectors as hexadecimal text:
