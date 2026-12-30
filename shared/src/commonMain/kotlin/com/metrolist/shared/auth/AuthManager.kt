@@ -18,6 +18,7 @@ import com.metrolist.shared.ui.sanitizeAuthUser
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.utils.clearWebCookies
 import com.metrolist.shared.youtube.logging.YtLogger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.atomicfu.locks.ReentrantLock
 import kotlinx.atomicfu.locks.withLock
 import kotlinx.coroutines.CancellationException
@@ -107,6 +108,7 @@ private fun needsPersonalIdentityRecovery(
  * [delegatedSessionRetryInterval] between attempts for the same account.
  */
 internal fun requestDelegatedSessionResolution() {
+    if (!PlaybackNetworkStateStore.current.connected) return
     val cookie = Settings.shared.innerTubeCookie
     if (!hasSupportedYouTubeAuthCookie(cookie)) return
     val dataSyncId = Settings.shared.dataSyncId

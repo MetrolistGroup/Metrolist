@@ -3,7 +3,6 @@ package com.metrolist.shared.viewmodels
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
-import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.ArtistFilter
@@ -750,7 +749,7 @@ class LibraryViewModel(
             } catch (e: CancellationException) {
                 if (generation == refreshGeneration) _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
                 currentCoroutineContext().ensureActive()
-                if (repository.sessionSnapshot().isVisitorPublicationOf(bookmarkSnapshot.session)) pendingRefresh = true
+                if (repository.sessionSnapshot() != bookmarkSnapshot.session) pendingRefresh = true
                 throw e
             } catch (e: Exception) {
                 if (isCurrentRefresh()) {
