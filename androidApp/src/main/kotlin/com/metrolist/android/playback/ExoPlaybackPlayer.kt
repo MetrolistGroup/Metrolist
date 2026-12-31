@@ -1117,7 +1117,8 @@ class ExoPlaybackPlayer(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                if (source !== exo) return
+                // A queue request clears the old resource before Media3 can deliver its last error.
+                if (source !== exo || currentResource == null || speculativeQueueReplacementPreparation) return
                 Timber.tag(MUSIC_VIDEO_TAG).e(
                     "player error player=%s instance=%d videoId=%s code=%d type=%s positionMs=%d hasVideo=%s",
                     playerId(),
@@ -1128,8 +1129,6 @@ class ExoPlaybackPlayer(
                     exo.currentPosition.coerceAtLeast(0L),
                     currentResource?.hasVideo,
                 )
-                val isUncommittedQueueReplacement = speculativeQueueReplacementPreparation
-                if (!shouldReportActivePlaybackError(isUncommittedQueueReplacement)) return
                 if (shouldCompleteStuckPlayback(error, currentInstance, eofInstance)) {
                     completePlaybackAtEof()
                     return
@@ -1147,7 +1146,7 @@ class ExoPlaybackPlayer(
                 eventTime: AnalyticsListener.EventTime,
                 audioSinkError: Exception,
             ) {
-                if (source !== exo) return
+                if (source !== exo || currentResource == null || speculativeQueueReplacementPreparation) return
                 if (!offloadRequested()) return
                 val errorCode =
                     when (audioSinkError) {
@@ -4628,8 +4627,6 @@ internal fun playbackIntentForPreparation(
     if (!preserveCurrentIntent) player.playWhenReady = playWhenReadyProvider?.invoke() ?: resumePlayback
     return playWhenReadyProvider ?: { player.playWhenReady }
 }
-
-internal fun shouldReportActivePlaybackError(isSpeculativeQueueReplacement: Boolean): Boolean = !isSpeculativeQueueReplacement
 
 internal suspend fun prepareStreamReplacement(
     player: Player,
