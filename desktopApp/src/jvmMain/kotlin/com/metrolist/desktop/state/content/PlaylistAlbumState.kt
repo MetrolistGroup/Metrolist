@@ -98,6 +98,8 @@ object PlaylistAlbumState {
         private set
     var playlistHasMore by mutableStateOf(false)
         private set
+    var isPlaylistOfflineDeferred by mutableStateOf(false)
+        private set
     var isPlaylistLoading by mutableStateOf(false)
     var playlistLoadError by mutableStateOf<Exception?>(null)
         private set
@@ -136,11 +138,12 @@ object PlaylistAlbumState {
         thumbnailHint: String? = null,
         addToHistory: Boolean = true,
         forceRefresh: Boolean = false,
+        exitExpandedPlayer: Boolean = true,
     ) {
         pendingPlaylistReorder = null
         PodcastState.clear()
         if (addToHistory) DesktopNavigation.navigate(Screen.Playlist(id, thumbnailHint = thumbnailHint))
-        PlayerState.exitExpanded()
+        if (exitExpandedPlayer) PlayerState.exitExpanded()
         if (selectedPlaylistId != id) {
             playlistData = emptyMap()
             unfilteredPlaylistData = emptyMap()
@@ -148,6 +151,7 @@ object PlaylistAlbumState {
         selectedPlaylistId = id
         playlistLoadError = null
         playlistHasMore = unfilteredPlaylistData.isEmpty() || playlistHasMore
+        isPlaylistOfflineDeferred = false
         selectedLocalPlaylist = null
         ArtistState.selectedArtistId = null
         selectedAlbumId = null
@@ -171,6 +175,7 @@ object PlaylistAlbumState {
     ) {
         val previousPlaylistSongs = unfilteredPlaylistData.playlistSongs().takeIf { selectedPlaylistId == id }.orEmpty()
         var invocationPlaylistSongs = previousPlaylistSongs
+        var deferredOffline = false
         try {
             val localPlaylist =
                 withContext(Dispatchers.IO) {
@@ -233,6 +238,7 @@ object PlaylistAlbumState {
                     return
                 }
                 if (isOfflineRemote) {
+                    deferredOffline = selectedPlaylistId == id && playlistHasMore
                     return
                 }
             }
@@ -349,7 +355,10 @@ object PlaylistAlbumState {
                 playlistLoadError = e
             }
         } finally {
-            if (selectedPlaylistId == id && currentCoroutineContext().isActive) isPlaylistLoading = false
+            if (selectedPlaylistId == id && currentCoroutineContext().isActive) {
+                isPlaylistLoading = false
+                isPlaylistOfflineDeferred = deferredOffline
+            }
         }
     }
 

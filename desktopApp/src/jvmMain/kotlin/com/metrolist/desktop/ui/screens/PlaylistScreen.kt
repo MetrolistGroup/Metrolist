@@ -206,18 +206,27 @@ fun PlaylistScreen(
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
     val networkState by PlaybackNetworkStateStore.state.collectAsState()
-    LaunchedEffect(route.id, networkState.connected) {
+    var wasConnected by remember(route.id) { mutableStateOf(networkState.connected) }
+    val offlineDeferred = PlaylistAlbumState.isPlaylistOfflineDeferred
+    LaunchedEffect(route.id, networkState.connected, offlineDeferred) {
+        val reconnected = networkState.connected && !wasConnected
+        wasConnected = networkState.connected
         if (
             networkState.connected &&
             PlaylistAlbumState.selectedPlaylistId == route.id &&
             PlaylistAlbumState.playlistHasMore &&
-            !PlaylistAlbumState.isPlaylistLoading
+            !PlaylistAlbumState.isPlaylistLoading &&
+            (
+                reconnected ||
+                    (offlineDeferred && PlaylistAlbumState.playlistLoadError == null)
+            )
         ) {
             PlaylistAlbumState.fetchPlaylistData(
                 id = route.id,
                 thumbnailHint = PlaylistAlbumState.pendingPlaylistThumbnail,
                 addToHistory = false,
                 forceRefresh = true,
+                exitExpandedPlayer = false,
             )
         }
     }
