@@ -1225,11 +1225,12 @@ private fun runDesktopApp(args: Array<String>) {
                 )
                 val diagnosticOptions =
                     runtime.inputArguments.filter { option ->
-                        option.startsWith("-XX:TieredStopAtLevel=") || option.startsWith("-XX:CICompilerCount=") ||
+                        (option.startsWith("-XX:+Use") && option.endsWith("GC")) || option.startsWith("-XX:MaxGCPauseMillis=") ||
+                            option.startsWith("-XX:TieredStopAtLevel=") || option.startsWith("-XX:CICompilerCount=") ||
                             option.startsWith("-XX:ReservedCodeCacheSize=") || option.startsWith("-Xshare:") ||
                             option.startsWith("-XX:SharedArchiveFile=") || option == "-XX:+AutoCreateSharedArchive"
                     }
-                AppLogger.info("Runtime", "JIT/CDS options: ${diagnosticOptions.joinToString(" ")}")
+                AppLogger.info("Runtime", "GC/JIT/CDS options: ${diagnosticOptions.joinToString(" ")}")
                 AppLogger.info(
                     "Runtime",
                     "Skiko request: env=${System.getenv("SKIKO_RENDER_API")} property=${System.getProperty("skiko.renderApi")} " +

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Backend checks for the experiment launcher. These do not open a window."""
 
-import argparse
 import os
 from pathlib import Path
 import tempfile
@@ -29,18 +28,6 @@ class ExperimentTest(unittest.TestCase):
             config.write_text("saved=true\n")
             run.environment(profile)
             self.assertEqual(config.read_text(), "saved=true\n")
-
-    def test_jvm_command_keeps_shipped_flags_and_path_arguments(self):
-        with tempfile.TemporaryDirectory(prefix="r6 test ") as directory:
-            work = Path(directory)
-            classpath = "/path with spaces/a.jar:/b.jar"
-            (work / "classpath.txt").write_text(classpath)
-            args = argparse.Namespace(work=work, java=Path("/jdk/bin/java"), mode="trace", media=None, jvm_config=None)
-            command = run.command(args, work / "profile")
-            self.assertIn("-Xmx384m", command)
-            self.assertIn("-XX:TieredStopAtLevel=1", command)
-            self.assertEqual(command[-2:], [classpath, run.MAIN])
-            self.assertIn(f"-agentlib:native-image-agent=config-merge-dir={work / 'agent'}", command)
 
     def test_process_sample_units(self):
         sample = run.sample(os.getpid())

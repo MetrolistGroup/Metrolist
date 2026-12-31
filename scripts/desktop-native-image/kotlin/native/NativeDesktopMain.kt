@@ -5,7 +5,7 @@ import java.nio.file.Path
 import com.metrolist.desktop.main as desktopMain
 
 fun main(args: Array<String>) {
-    System.getProperties().putIfAbsent("skiko.gpu.resourceCacheLimit", "32m")
+    System.getProperties().putIfAbsent("skiko.gpu.resourceCacheLimit", "128m")
     System.getProperties().putIfAbsent("jdk.nio.maxCachedBufferSize", "65536")
     System.getProperties().putIfAbsent("kotlinx.coroutines.scheduler.core.pool.size", "4")
     System.getProperties().putIfAbsent("kotlinx.coroutines.io.parallelism", "8")
