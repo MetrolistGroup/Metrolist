@@ -459,7 +459,6 @@ class ExoPlaybackPlayer(
     private val playerInstanceIds = WeakHashMap<Player, Long>()
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
     private val systemAudioEffects = SystemAudioEffects(this.context)
-    private var sharedAudioSessionId = Util.generateAudioSessionId(this.context)
     private var exo = createPlayer()
     private val _playbackState = MutableStateFlow(exo.playbackState)
     private val tempoPitchLock = Any()
@@ -485,7 +484,7 @@ class ExoPlaybackPlayer(
         bufferForPlaybackMs: Int = 750,
         bufferForPlaybackAfterRebufferMs: Int = 2_000,
         role: AndroidPlaybackPlayerRole = AndroidPlaybackPlayerRole.PRIMARY,
-        audioSessionId: Int = sharedAudioSessionId,
+        sharedAudioSessionId: Int? = null,
     ): ExoPlayer {
         // In a Mix the sink can already be playing the next song while the main thread still owns the old one.
         lateinit var splice: AutomixSpliceAudioProcessor
@@ -536,7 +535,8 @@ class ExoPlaybackPlayer(
             .build()
             .apply {
                 createdPlayer = this
-                setAudioSessionId(audioSessionId)
+                // Media3 allocates new sessions on its playback thread.
+                if (sharedAudioSessionId != null && sharedAudioSessionId > 0) setAudioSessionId(sharedAudioSessionId)
                 setHandleAudioBecomingNoisy(true)
                 repeatMode =
                     if (role == AndroidPlaybackPlayerRole.PRIMARY && repeatOneEnabled) {
@@ -2231,12 +2231,7 @@ class ExoPlaybackPlayer(
                     bufferForPlaybackMs = SWITCH_READY_BUFFER_MS.toInt(),
                     role = AndroidPlaybackPlayerRole.SECONDARY,
                     // Xiaomi can stall a shared session after a muted preload idles in the background.
-                    audioSessionId =
-                        if (separateAudioSession) {
-                            Util.generateAudioSessionId(context)
-                        } else {
-                            sharedAudioSessionId
-                        },
+                    sharedAudioSessionId = if (separateAudioSession) null else exo.audioSessionId,
                 )
             normalizationProcessors[candidate]?.resource = resource
             if (startPaused && Settings.shared.crossfadeEnabled) {
@@ -2940,7 +2935,6 @@ class ExoPlaybackPlayer(
             normalizationProcessors[candidate]?.refreshGain()
         }
         candidate.repeatMode = if (repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-        sharedAudioSessionId = candidate.audioSessionId
         if (!usesPlaylist) offloadSleepStallTracker.reset()
         val outgoingAudioSource = activeAudioSource
         // Snapshot the outgoing cache entry before the incoming track takes ownership; the tail keeps its source open.
@@ -3390,7 +3384,7 @@ class ExoPlaybackPlayer(
                         bufferForPlaybackMs = SWITCH_READY_BUFFER_MS.toInt(),
                         bufferForPlaybackAfterRebufferMs = SWITCH_READY_BUFFER_MS.toInt(),
                         role = AndroidPlaybackPlayerRole.SECONDARY,
-                        audioSessionId = if (freshAudioSession) Util.generateAudioSessionId(context) else sharedAudioSessionId,
+                        sharedAudioSessionId = if (freshAudioSession) null else previousPlayer.audioSessionId,
                     )
                 } else {
                     previousPlayer
@@ -3688,7 +3682,6 @@ class ExoPlaybackPlayer(
                             offloadSleepStallTracker.reset()
                             exo = candidate
                             candidate.repeatMode = if (repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-                            if (freshAudioSession) sharedAudioSessionId = candidate.audioSessionId
                             currentResource = preparedResource
                             activeAudioSource = nextAudioSource
                             activeVideoSource = nextVideoSource
