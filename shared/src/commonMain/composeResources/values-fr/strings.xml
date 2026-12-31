@@ -1217,9 +1217,9 @@
     <string name="lyrics_romanization_larger_text">Texte principal</string>
     <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en grand entre les paroles originales et la transcription quand les deux sont affichées</string>
     <string name="lyrics_romanization_show_original">Afficher les paroles originales</string>
-    <string name="lyrics_romanization_show_original_description">Affiche les paroles originales sous la transcription</string>
+    <string name="lyrics_romanization_show_original_description">Affichez les paroles originales sous la transcription</string>
     <string name="lyrics_romanization_show_romanization">Afficher la transcription</string>
-    <string name="lyrics_romanization_show_romanization_description">Affiche la transcription sous les paroles originales</string>
+    <string name="lyrics_romanization_show_romanization_description">Affichez la transcription sous les paroles originales</string>
     <string name="manual">Manuel</string>
     <string name="metadata_refreshed">Métadonnées actualisées</string>
     <string name="microphone_unavailable">Impossible d'accéder au micro</string>
@@ -1278,11 +1278,11 @@
     <string name="remove_from_favorites">Retirer des favoris</string>
     <string name="remove_from_recent_question">Supprimer des éléments récents ?</string>
     <string name="remove_from_saved_episodes">Retirer des épisodes sauvegardés</string>
-    <string name="remove_recent_search_description">Ceci effacera %1$s des recherches récentes</string>
-    <string name="remove_recent_search_item_description">Ceci effacera %1$s des recherches récentes</string>
-    <string name="remove_recent_search_question">Effacer la recherche ?</string>
-    <string name="remove_recent_search_action">Effacer la recherche</string>
-    <string name="remove_recent_search_item_action">Effacer des recherches récentes</string>
+    <string name="remove_recent_search_description">Supprimer &quot;%1$s&quot; des recherches récentes ?</string>
+    <string name="remove_recent_search_item_description">Supprimer &quot;%1$s&quot; des recherches récentes ?</string>
+    <string name="remove_recent_search_question">Supprimer les recherches récentes ?</string>
+    <string name="remove_recent_search_action">Supprimer la recherche récente</string>
+    <string name="remove_recent_search_item_action">Supprimer des recherches récentes</string>
     <string name="remove_selected_count">Supprimer (%1$d)</string>
     <string name="rename">Renommer</string>
     <string name="replace">Remplacer</string>
@@ -1524,17 +1524,17 @@
     <string name="gradient">Dégradé</string>
     <string name="add_to_queue_before_upcoming">Écouter d'abord les morceaux ajoutés</string>
     <string name="add_to_queue_before_upcoming_desc">La fonction « Ajouter à la file d'attente » place les morceaux avant le reste de l'album, de la playlist ou de la radio</string>
-    <string name="prevent_duplicate_tracks_in_queue">Empêcher les doublons</string>
-    <string name="prevent_duplicate_tracks_in_queue_desc">Lorsqu'un titre est ajouté à la file d'attente, le supprime de sa position précédente s'il était déjà dans la file</string>
-    <string name="skip_silence_desc">Accélère les parties silencieuses des titres</string>
+    <string name="prevent_duplicate_tracks_in_queue">Éviter les doublons dans la file d'attente</string>
+    <string name="prevent_duplicate_tracks_in_queue_desc">Lorsque vous ajoutez un titre qui figure déjà dans la file d'attente, supprimez son ancienne entrée</string>
+    <string name="skip_silence_desc">Passez rapidement les passages silencieux des titres</string>
     <string name="skip_silence_instant">Sauter instantanément les silences</string>
-    <string name="skip_silence_instant_desc">Après 2 secondes de silence, saute jusqu'à 15 secondes. Peut parfois passer des sections dont le volume est faible.</string>
+    <string name="skip_silence_instant_desc">Après 2 secondes de silence, saute jusqu'à 15 secondes. Il se peut que les passages silencieux soient ignorés.</string>
     <string name="token_login_title">Jeton de connexion</string>
     <string name="token_login_show_token">Afficher le jeton</string>
     <string name="token_login_sensitive_warning_title">Ce jeton contient des données sensibles.</string>
     <string name="token_login_sensitive_warning_generic">NE PARTAGEZ JAMAIS ce jeton.</string>
     <string name="token_login_guide">1. Sur un appareil sur lequel vous êtes connecté, ouvrez le menu du compte Metrolist et sélectionnez « %1$s ». Activez « %2$s » et copiez l'intégralité du jeton.\n2. Sur cet appareil, activez « %2$s », remplacez tout le texte par votre jeton et sélectionnez « %3$s ».\n\nSi la vérification échoue, vérifiez votre connexion et assurez-vous d'avoir copié l'intégralité du jeton. Si vous êtes toujours déconnecté, choisissez « %4$s » dans le menu du compte.\n\nToute personne disposant de votre jeton peut accéder à votre compte.</string>
-    <string name="token_login_error_missing_auth_cookie">Le jeton ne contient pas les cookies SAPISID/APISID. Vérifiez que vous l'avez bien copié en entier.</string>
+    <string name="token_login_error_missing_auth_cookie">Inclure un cookie SAPISID, __Secure-1PAPISID ou __Secure-3PAPISID non vide.</string>
     <string name="account_picker_title">Sélectionnez une chaîne YouTube</string>
     <string name="account_picker_subtitle">Ce compte Google est lié à plusieurs chaînes. Choisissez celle que vous souhaitez utiliser.</string>
     <string name="statistics">Statistiques</string>
@@ -1593,7 +1593,7 @@
     <!-- Sleep timer -->
     <!-- Player Settings -->
     <string name="pause_music_when_media_is_muted">Mettre en pause quand le volume est coupé</string>
-    <string name="pause_music_when_media_is_muted_desc">Met la lecture en pause quand le volume est coupé, et la reprend automatiquement quand il est rétabli.</string>
+    <string name="pause_music_when_media_is_muted_desc">Mettez la lecture en pause lorsque le volume multimédia de l'appareil est coupé. L'application reprend la lecture lorsque le volume est rétabli.</string>
     <string name="resume_on_bluetooth_connect">Reprise de la connexion Bluetooth</string>
     <string name="resume_on_bluetooth_connect_desc">Reprenez la lecture mise en pause lorsqu'un périphérique audio Bluetooth se connecte alors que le lecteur est en cours de lecture.</string>
     <string name="replace_system_previous_with_like">Remplacer Précédent par J'aime</string>
