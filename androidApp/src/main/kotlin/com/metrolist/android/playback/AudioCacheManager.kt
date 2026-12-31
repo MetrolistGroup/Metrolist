@@ -1501,6 +1501,7 @@ class AudioCacheManager(
                     publish(existing).also { if (kind == KIND_DOWNLOAD) downloadedArtwork.retain(song.thumbnail) }
                 } else {
                     storageLock.song(song.id) {
+                        check(control?.isCancelled != true) { "Download cancelled" }
                         val currentExisting = database.dao().cachedAudio(song.id)
                         if (kind == KIND_DOWNLOAD &&
                             currentExisting?.kind == KIND_DOWNLOAD &&
