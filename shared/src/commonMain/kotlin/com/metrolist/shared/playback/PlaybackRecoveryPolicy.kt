@@ -22,6 +22,7 @@ data class PlaybackRecoveryBudget(
     val sameUrlRetried: Boolean = false,
     val urlRefreshesRemaining: Int = URL_REFRESHES,
     val playerConfigReloaded: Boolean = false,
+    val audioFormatRetried: Boolean = false,
 ) {
     fun canStart(nowMs: Long): Boolean = requestsRemaining > 0 && attemptsRemaining > 0 && nowMs < deadlineAtMs
 

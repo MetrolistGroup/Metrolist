@@ -72,7 +72,7 @@ public final class OpusPcmDecoder implements AutoCloseable {
     }
     int frames = opusPcmDecode(decoder, input, size, output);
     if (frames < 0) {
-      throw new OpusDecoderException("Decode error: " + frames);
+      throw new OpusDecoderException("Decode error: " + frames, frames);
     }
     int dropped = Math.min(skipFrames, frames);
     skipFrames -= dropped;
