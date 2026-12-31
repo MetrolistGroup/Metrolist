@@ -958,12 +958,13 @@ class YouTubeRepository(
         applyContentFilters: Boolean = true,
         useLocalCache: Boolean = false,
         removeUnavailablePlaylistOnNotFound: Boolean = true,
+        allowOfflineFallback: Boolean = true,
     ): PlaylistPage {
         val id = playlistId.toPlaylistBrowseId()
         val voteRevision = SongLikeState.voteObservationRevision()
         val requestSession = innerTube.sessionSnapshot()
         val membershipSnapshot = if (applyContentFilters) null else playlistMembership.snapshot(requestSession, playlistId)
-        if (!PlaybackNetworkStateStore.current.connected) {
+        if (allowOfflineFallback && !PlaybackNetworkStateStore.current.connected) {
             databaseProvider()
                 ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds(), fallBackToAllSongs = true)
                 ?.let { sections ->
@@ -1031,7 +1032,13 @@ class YouTubeRepository(
             )
         } catch (e: CancellationException) {
             if (canRetrySessionRead(requestSession)) {
-                return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache, removeUnavailablePlaylistOnNotFound)
+                return getPlaylistPageData(
+                    playlistId,
+                    applyContentFilters,
+                    useLocalCache,
+                    removeUnavailablePlaylistOnNotFound,
+                    allowOfflineFallback,
+                )
             }
             throw e
         } catch (e: Exception) {
@@ -1051,8 +1058,11 @@ class YouTubeRepository(
             }
             Logger.w(TAG, "Playlist browse failed browseId=$id type=${e::class.simpleName}")
             val sections =
-                databaseProvider()?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds())
-                    ?: throw e
+                if (allowOfflineFallback) {
+                    databaseProvider()?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds())
+                } else {
+                    null
+                } ?: throw e
             PlaylistPage(
                 if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
                 emptyList(),

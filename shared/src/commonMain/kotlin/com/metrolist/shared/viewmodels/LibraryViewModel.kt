@@ -741,17 +741,22 @@ class LibraryViewModel(
                                 } else {
                                     emptySet()
                                 }
-                            db.repairRemotePlaylistMembership(
-                                repository,
-                                savedPlaylists,
-                                currentRemotePlaylistIds,
-                                remotePlaylistIdsComplete = canReconcile && musicResult.complete,
-                                retryCurrentSession = {
-                                    if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
-                                        refresh(force = true)
-                                    }
-                                },
-                            ) { isCurrentRefresh() }
+                            while (isCurrentRefresh()) {
+                                val deferredWhileBackgrounded =
+                                    db.repairRemotePlaylistMembership(
+                                        repository,
+                                        savedPlaylists,
+                                        currentRemotePlaylistIds,
+                                        remotePlaylistIdsComplete = canReconcile && musicResult.complete,
+                                        retryCurrentSession = {
+                                            if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
+                                                refresh(force = true)
+                                            }
+                                        },
+                                    ) { isCurrentRefresh() }
+                                if (!deferredWhileBackgrounded || !isCurrentRefresh()) break
+                                YouTubeSyncState.isAppForeground.first { it }
+                            }
                         }
                     }
             } catch (e: CancellationException) {
