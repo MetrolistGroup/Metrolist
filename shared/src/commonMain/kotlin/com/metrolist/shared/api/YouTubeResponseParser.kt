@@ -794,6 +794,17 @@ internal object YouTubeResponseParser {
             }
         }
 
+        fun recordSectionContinuation(
+            sectionList: JsonObject,
+            section: JsonObject,
+        ) {
+            // A cursor beside the playlist shelf belongs to the section list. A cursor inside it loads tracks.
+            val besidePlaylist =
+                "continuationItemRenderer" in section &&
+                    sectionList["contents"].asArray().orEmpty().any { it.asObject()?.containsKey("musicPlaylistShelfRenderer") == true }
+            recordContinuation(section, section.continuationSectionTitle(classifyPlaylistSuggestions), fromSectionList = besidePlaylist)
+        }
+
         fun processContinuationItems(continuationItems: JsonArray) {
             val items =
                 continuationItems.filter(::includeShelf).mapNotNull { element ->
@@ -875,7 +886,7 @@ internal object YouTubeResponseParser {
                         }
                     } else {
                         processShelf(sectionObj, sections, browseIds, untitledShelfTitle, classifyPlaylistSuggestions)
-                        recordContinuation(sectionObj, sectionObj.continuationSectionTitle(classifyPlaylistSuggestions))
+                        recordSectionContinuation(sectionList, sectionObj)
                     }
                 }
 
@@ -919,7 +930,7 @@ internal object YouTubeResponseParser {
                             defaultTitle = "Continuation",
                             classifyPlaylistSuggestions = classifyPlaylistSuggestions,
                         )
-                        recordContinuation(section, section.continuationSectionTitle(classifyPlaylistSuggestions))
+                        recordSectionContinuation(sectionList, section)
                         if (sections.values.sumOf { it.size } == before) {
                             parseItem(section)?.let { item ->
                                 sections["Continuation"] = sections["Continuation"].orEmpty() + item

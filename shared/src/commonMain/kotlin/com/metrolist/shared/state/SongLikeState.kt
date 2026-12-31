@@ -1235,7 +1235,12 @@ internal suspend fun loadLikedSongPages(
                     else -> false
                 }
             if (!transient || !PlaybackNetworkStateStore.current.connected) throw error
-            YtLogger.w("SongLikeState", "Retrying Liked songs after ${songs.size} songs type=${error::class.simpleName}")
+            YtLogger.w(
+                "SongLikeState",
+                "Retrying Liked songs after ${songs.size} songs type=${error::class.simpleName} " +
+                    "pagesRead=${cursor.seen.size + 1} pendingTracks=${cursor.pending.count { !it.fromSectionList }} " +
+                    "pendingSections=${cursor.pending.count { it.fromSectionList }}",
+            )
             delay(1_000)
             // playlistPages emits its starting page. Resume once without replaying those likes.
             emitAll(repository.playlistPages(cursor, applyContentFilters = false).drop(1))
