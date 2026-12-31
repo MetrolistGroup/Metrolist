@@ -5,8 +5,12 @@ import com.metrolist.innertubex.extraction.StreamResolveException
 import io.ktor.client.HttpClient
 import io.ktor.client.call.HttpClientCall
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.HttpClientEngineBase
+import io.ktor.client.engine.HttpClientEngineCapability
 import io.ktor.client.engine.HttpClientEngineConfig
 import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
 import io.ktor.client.request.HttpSendPipeline
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
@@ -20,6 +24,7 @@ import io.ktor.http.isSuccess
 import io.ktor.utils.io.InternalAPI
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -206,7 +211,18 @@ internal fun <T : HttpClientEngineConfig> HttpClientEngineFactory<T>.withExtract
 @OptIn(InternalAPI::class)
 internal class ExtractionCooldownEngine(
     private val delegate: HttpClientEngine,
-) : HttpClientEngine by delegate {
+) : HttpClientEngineBase("extraction-cooldown") {
+    // Ktor counts the clients that share an engine only on HttpClientEngineBase. On any other engine, closing one of them,
+    // such as an isolated InnerTube session, closes the engine for all.
+    override val config: HttpClientEngineConfig get() = delegate.config
+    override val dispatcher: CoroutineDispatcher get() = delegate.dispatcher
+    override val coroutineContext: CoroutineContext get() = delegate.coroutineContext
+    override val supportedCapabilities: Set<HttpClientEngineCapability<*>> get() = delegate.supportedCapabilities
+
+    override suspend fun execute(data: HttpRequestData): HttpResponseData = delegate.execute(data)
+
+    override fun close() = delegate.close()
+
     override fun install(client: HttpClient) {
         // The engine itself runs outside the caller's coroutine context, which carries the attempt.
         client.sendPipeline.intercept(HttpSendPipeline.Before) {
