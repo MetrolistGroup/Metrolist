@@ -129,6 +129,7 @@ open class SleepTimerController(
                 isFadeOutAvailable = _state.value.isFadeOutAvailable,
                 lockMediaButtons = lockMediaButtons,
                 isMediaButtonLockAvailable = isMediaButtonLockAvailable,
+                isMediaButtonsLocked = _state.value.isMediaButtonsLocked,
             )
         timerJob =
             scope.launch {
@@ -209,6 +210,7 @@ open class SleepTimerController(
                 stopAtEndOfPlaylist = true,
                 lockMediaButtons = lockMediaButtons,
                 isMediaButtonLockAvailable = isMediaButtonLockAvailable,
+                isMediaButtonsLocked = _state.value.isMediaButtonsLocked,
             )
     }
 
@@ -233,7 +235,7 @@ open class SleepTimerController(
         // Without a cancel, isStopAfterCurrentSong still blocks preparing the song after this one.
         if (cancelTransition) player.cancelCrossfadeTransition()
         if (!player.isAvailable) {
-            clearTimerState(isMediaButtonsLocked = false)
+            clearTimerState(isMediaButtonsLocked = _state.value.isMediaButtonsLocked)
             return
         }
         val remainingMs = currentTrackRemainingMs()
@@ -250,6 +252,7 @@ open class SleepTimerController(
                 stopAtEndOfPlaylist = stopAtEndOfPlaylist,
                 lockMediaButtons = lockMediaButtons,
                 isMediaButtonLockAvailable = isMediaButtonLockAvailable,
+                isMediaButtonsLocked = _state.value.isMediaButtonsLocked,
             )
         timerJob =
             scope.launch {
@@ -267,11 +270,11 @@ open class SleepTimerController(
     }
 
     fun cancel() {
-        clearTimerState(isMediaButtonsLocked = false)
+        clearTimerState(isMediaButtonsLocked = _state.value.isMediaButtonsLocked)
     }
 
     private fun expireTimer() {
-        val lock = _state.value.lockMediaButtons
+        val lock = _state.value.lockMediaButtons || _state.value.isMediaButtonsLocked
         if (lock && !_state.value.isMediaButtonsLocked) {
             _state.value = _state.value.copy(isMediaButtonsLocked = true)
             onMediaButtonsLockedChanged(true)
