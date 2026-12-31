@@ -7,18 +7,14 @@
 
 package com.metrolist.desktop.ui.layouts
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,32 +25,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.account_downloading_nightly_update
-import com.metrolist.shared.generated.resources.account_downloading_update
 import com.metrolist.shared.generated.resources.account_keyring_required
 import com.metrolist.shared.generated.resources.account_keyring_save_required
 import com.metrolist.shared.generated.resources.account_linux_keyring_required
 import com.metrolist.shared.generated.resources.account_logout_webview_failed
-import com.metrolist.shared.generated.resources.account_nightly_update_available
 import com.metrolist.shared.generated.resources.account_retry_cleanup
 import com.metrolist.shared.generated.resources.account_unlock_keyring
-import com.metrolist.shared.generated.resources.account_update_available
 import com.metrolist.shared.generated.resources.account_webview_remove_failed
 import com.metrolist.shared.generated.resources.account_windows_restore_pending
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.desktopKeyringPromptClosed
 import com.metrolist.shared.settings.requestDesktopKeyringPrompt
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.components.AccountMenuUpdateBanner
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -176,47 +166,21 @@ fun AccountMenu(onDismiss: () -> Unit) {
                 }
             }
             UiState.availableUpdate?.let { pendingUpdate ->
-                Surface(shape = RoundedCornerShape(12.dp), color = colorScheme.surfaceContainer) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    dismiss { AppState.installUpdate() }
-                                }.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            MetrolistIcons.Outlined.Upgrade,
-                            contentDescription = null,
-                            tint = colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Text(
-                            when {
-                                UiState.isDownloadingUpdate && pendingUpdate.isNightly -> {
-                                    stringResource(Res.string.account_downloading_nightly_update)
-                                }
-
-                                UiState.isDownloadingUpdate -> {
-                                    stringResource(Res.string.account_downloading_update, pendingUpdate.version)
-                                }
-
-                                pendingUpdate.isNightly -> {
-                                    stringResource(Res.string.account_nightly_update_available)
-                                }
-
-                                else -> {
-                                    stringResource(Res.string.account_update_available, pendingUpdate.version)
-                                }
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+                AccountMenuUpdateBanner(
+                    version = pendingUpdate.version,
+                    isNightly = pendingUpdate.isNightly,
+                    isDownloading = UiState.isDownloadingUpdate,
+                    onClick = {
+                        dismiss {
+                            UiState.selectedSettingsPage = SettingsPageId.UPDATES
+                            UiState.showSettings = true
+                            UiState.showIntegrationsSettings = false
+                            UiState.showSignIn = false
+                            UiState.showSwitchChannel = false
+                            PlayerState.exitExpanded()
+                        }
+                    },
+                )
             }
         },
     )

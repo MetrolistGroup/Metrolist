@@ -1100,6 +1100,7 @@ fun MetrolistApp(
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
+                            onNavigateToUpdates = { navigator.navigate(Screen.UpdateDetails) },
                             onLogout = {
                                 coroutineScope.launch {
                                     authManager.clearAllCredentials()
