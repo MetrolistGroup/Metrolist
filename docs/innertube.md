@@ -42,6 +42,7 @@ App callers use `shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeRe
 - Interactive browse/Home shelf loaders request first pages with `loadAllPages = false`. Resume shelf cursors before outer cursors, preserve response order and retain failures for retry.
 - `PlaylistPage.isOffline` marks an incomplete local snapshot. It cannot replace full stored membership, remote counts or account likes. Liked-song sync disables offline fallback.
 - Signing out keeps likes on saved library songs and local files. Only the same account can sync pending votes and edits made while signed out. A first login still imports guest likes. When the connection returns, Metrolist retries account discovery if needed and sends pending votes. It retries a failed Liked songs refresh once per connection, even if the request fails after the connection returns.
+- Each failed sync operation shows one warning until it succeeds or the session clears. Try again runs the latest retry for that failure. It does not mark the operation successful or restart the automatic retry.
 - Playlist queues finish continuations before recommendations. Full-queue consumers, including synchronized playback, need complete snapshots. Respect cancellation and Auto load more when accepting in-flight results.
 
 Artist failures retain available offline data. Without it, propagate the original error and log the response stage/status without bodies or credentials.
