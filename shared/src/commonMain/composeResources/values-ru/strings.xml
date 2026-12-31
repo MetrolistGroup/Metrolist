@@ -2190,6 +2190,7 @@
     <string name="start_login_process">Начать процесс авторизации</string>
     <string name="complete_sign_in">Завершить вход</string>
     <string name="login_webview_unavailable">Не удалось открыть страницу входа. Включите или обновите Android System WebView либо Chrome и повторите попытку.</string>
+    <string name="login_webview_unsupported">Это устройство не поддерживает Android WebView, поэтому открыть страницу входа невозможно.</string>
     <string name="youtube_login_webview_unwritable">Вход в YouTube не может начаться, так как его папка данных WebView недоступна для записи.</string>
     <string name="discord_login_webview_unwritable">Вход в Discord не может начаться, так как его папка данных WebView недоступна для записи.</string>
     <string name="confirm_delete_stored_audio">Выбранные сохраненные аудиофайлы будут удалены.</string>
