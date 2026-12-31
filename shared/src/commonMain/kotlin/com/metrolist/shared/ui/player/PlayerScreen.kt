@@ -179,6 +179,7 @@ import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.atLyricsSpeed
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
@@ -2244,6 +2245,7 @@ fun PlayerScreen(
                                     onToggleFullscreen = onToggleFullscreen,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
+                                    onLyricsSpeedChange = { speed -> currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } },
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                     currentSong = currentSong,
                                     replacementArtworkReady = replacementArtworkReady,
@@ -2295,6 +2297,7 @@ fun PlayerScreen(
                                     canExpandLyrics = canExpandLandscapeLyrics,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
+                                    onLyricsSpeedChange = { speed -> currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } },
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                     currentSong = currentSong,
                                     replacementArtworkReady = replacementArtworkReady,
@@ -2830,10 +2833,14 @@ fun PlayerScreen(
                                                         },
                                                     label = "activeLyricsSpace",
                                                 )
+                                                val timedLyrics =
+                                                    remember(uiState.lyrics, uiState.lyricsSpeed) {
+                                                        uiState.lyrics.atLyricsSpeed(uiState.lyricsSpeed)
+                                                    }
                                                 val activeLyricsLine = @Composable { lineModifier: Modifier ->
                                                     ActiveLyricsLine(
                                                         viewModel = viewModel,
-                                                        lyrics = uiState.lyrics,
+                                                        lyrics = timedLyrics,
                                                         songId = currentSong?.id,
                                                         timingOffsetMs = uiState.lyricsOffsetMs,
                                                         isPlaying = isPlaying,
@@ -3036,6 +3043,8 @@ fun PlayerScreen(
                                     LyricsOffsetEditor(
                                         offsetMs = uiState.lyricsOffsetMs,
                                         onOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
+                                        speed = uiState.lyricsSpeed,
+                                        onSpeedChange = { speed -> currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } },
                                         onDone = { showLyricsOffsetEditor = false },
                                         contentColor = textBackgroundColor,
                                     )

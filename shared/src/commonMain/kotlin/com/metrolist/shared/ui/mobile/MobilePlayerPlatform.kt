@@ -377,6 +377,7 @@ internal class MobilePlayerPlatform(
                     queryTitle = uiState.lyricsQueryTitle,
                     queryArtist = uiState.lyricsQueryArtist,
                     timingOffsetMs = uiState.lyricsOffsetMs,
+                    lyricsSpeed = uiState.lyricsSpeed,
                     isLoading = uiState.isLyricsLoading,
                     providerSearch = uiState.lyricsProviderSearch,
                     translationProgress = uiState.lyricsTranslationProgress,

@@ -432,7 +432,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             LyricsSettingsPreview(
                                 modifier = modifier,
                                 songId = song?.id?.takeIf { it == LyricsState.currentLyricsSongId },
-                                currentLyrics = LyricsState.currentLyricsEntries,
+                                currentLyrics = LyricsState.timedLyricsEntries,
                                 currentAgents = LyricsState.currentLyricsAgents,
                                 currentSongwriters = LyricsState.currentLyricsSongwriters,
                                 currentProvider = LyricsState.currentLyricsProvider,

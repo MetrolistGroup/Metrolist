@@ -54,6 +54,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.SkiaCacheCleaner
 import com.metrolist.desktop.utils.saveImage
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.atLyricsSpeed
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close_fullscreen_player
 import com.metrolist.shared.generated.resources.copy
@@ -290,6 +291,8 @@ private fun LyricsSection(textSizeMultiplier: Float = 1.2f) {
                 onOffsetChange = { offset ->
                     LyricsState.updateLyricsOffset(offset)
                 },
+                speed = LyricsState.currentLyricsSpeed,
+                onSpeedChange = LyricsState::updateLyricsSpeed,
                 onDone = { LyricsState.showLyricsOffsetEditor = false },
                 contentColor = lyricsTextColor,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -318,14 +321,15 @@ internal fun DesktopLyricsContent(
     val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
     val lyricsDoc = remember(lyricsRaw) { LyricsUtils.parseMlxDocument(lyricsRaw) }
     val enrichedLyrics = if (isMatchingTrack) LyricsState.currentLyricsEntries else emptyList()
+    val lyricsSpeed = LyricsState.currentLyricsSpeed
     val lyrics =
-        remember(lyricsDoc, enrichedLyrics, isMatchingTrack) {
+        remember(lyricsDoc, enrichedLyrics, isMatchingTrack, lyricsSpeed) {
             if (!isMatchingTrack) {
                 emptyList()
             } else {
-                enrichedLyrics.ifEmpty {
-                    lyricsDoc?.lines ?: LyricsUtils.parseLyrics(lyricsRaw)
-                }
+                enrichedLyrics
+                    .ifEmpty { lyricsDoc?.lines ?: LyricsUtils.parseLyrics(lyricsRaw) }
+                    .atLyricsSpeed(lyricsSpeed)
             }
         }
     val selection = remember(currentSongId, lyrics) { LyricsSelectionState() }

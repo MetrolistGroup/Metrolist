@@ -16,6 +16,7 @@ import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.api.artwork.youtubeCanvasPlaybackClips
+import com.metrolist.shared.api.lyrics.DEFAULT_LYRICS_SPEED
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsTranslationSettingsChange
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -231,6 +232,7 @@ class PlayerViewModel(
     private var albumFetchJob: Job? = null
     private var retimeLyricsJob: Job? = null
     private var lyricsOffsetSaveJob: Job? = null
+    private var lyricsSpeedSaveJob: Job? = null
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: String? = null
     private var lyricsRequestCacheOnly = false
@@ -339,6 +341,7 @@ class PlayerViewModel(
                     lyricsQueryTitle = if (isNewSong) null else _uiState.value.lyricsQueryTitle,
                     lyricsQueryArtist = if (isNewSong) null else _uiState.value.lyricsQueryArtist,
                     lyricsOffsetMs = if (isNewSong) 0 else _uiState.value.lyricsOffsetMs,
+                    lyricsSpeed = if (isNewSong) DEFAULT_LYRICS_SPEED else _uiState.value.lyricsSpeed,
                     lyricsProviderSearch = if (isNewSong) null else _uiState.value.lyricsProviderSearch,
                     manualAiTranslationEnabled = if (isNewSong) false else _uiState.value.manualAiTranslationEnabled,
                     lyricsTranslationProgress = if (isNewSong) LyricsTranslationProgress() else _uiState.value.lyricsTranslationProgress,
@@ -600,7 +603,7 @@ class PlayerViewModel(
                 _uiState.value = _uiState.value.copy(isVideoModeActive = isActive)
                 val currentSong = _uiState.value.currentSong
                 if (currentSong != null) {
-                    syncLyricsOffsetForVideoMode(currentSong.id, isActive)
+                    syncLyricsTimingForVideoMode(currentSong.id, isActive)
                     retimeLyricsIfVideoModeActive(currentSong.id)
                 }
             }.launchIn(viewModelScope)
@@ -710,7 +713,7 @@ class PlayerViewModel(
                         invalidateAnimatedCoverRequest(song.id)
                         fetchAnimatedCover(artworkSong)
                         if (!_uiState.value.isVideoModeActive) {
-                            syncLyricsOffsetForVideoMode(song.id, false)
+                            syncLyricsTimingForVideoMode(song.id, false)
                         }
                     }
                     retimeLyricsIfVideoModeActive(song.id)
@@ -1552,6 +1555,7 @@ class PlayerViewModel(
                     val publicationContext = currentCoroutineContext()
                     val activeOffsetVideoId = resolveActiveLyricsOffsetVideoId(songId)
                     val lyricsOffsetMs = lyricsRepository.getLyricsOffset(activeOffsetVideoId)
+                    val lyricsSpeed = lyricsRepository.getLyricsSpeed(activeOffsetVideoId)
 
                     var publishedResult: LyricsWithProvider? = null
                     var publishedDocument: MlxDocument? = null
@@ -1590,6 +1594,7 @@ class PlayerViewModel(
                                     lyricsUserSelected = result?.isUserSelected == true,
                                     lyricsProvider = lyricsProviderLabel(result?.provider, lyricsDoc),
                                     lyricsOffsetMs = if (loaded) _uiState.value.lyricsOffsetMs else lyricsOffsetMs,
+                                    lyricsSpeed = if (loaded) _uiState.value.lyricsSpeed else lyricsSpeed,
                                     isLyricsLoading = skipCache || entries.isEmpty(),
                                     manualAiTranslationEnabled = forceAiTranslation,
                                     mvLyricsRetimed = false,
@@ -1800,7 +1805,7 @@ class PlayerViewModel(
                                     mvPositionMap = resolved.positionMap,
                                 )
                             if (_uiState.value.isVideoModeActive) {
-                                syncLyricsOffsetForVideoMode(songId, true)
+                                syncLyricsTimingForVideoMode(songId, true)
                             }
                         }
                     }
@@ -2092,15 +2097,16 @@ class PlayerViewModel(
         }
     }
 
-    private fun syncLyricsOffsetForVideoMode(
+    private fun syncLyricsTimingForVideoMode(
         songId: String,
         isVideoActive: Boolean,
     ) {
         viewModelScope.launch {
             val targetId = resolveActiveLyricsOffsetVideoId(songId)
             val offset = lyricsRepository.getLyricsOffset(targetId)
+            val speed = lyricsRepository.getLyricsSpeed(targetId)
             if (_uiState.value.currentSong?.id == songId && _uiState.value.isVideoModeActive == isVideoActive) {
-                _uiState.value = _uiState.value.copy(lyricsOffsetMs = offset)
+                _uiState.value = _uiState.value.copy(lyricsOffsetMs = offset, lyricsSpeed = speed)
             }
         }
     }
@@ -2118,6 +2124,22 @@ class PlayerViewModel(
             viewModelScope.launch {
                 delay(150.milliseconds)
                 lyricsRepository.setLyricsOffset(targetId, offsetMs)
+            }
+    }
+
+    fun setLyricsSpeed(
+        songId: String,
+        speed: Float,
+    ) {
+        val targetId = resolveActiveLyricsOffsetVideoId(songId)
+        if (_uiState.value.currentSong?.id == songId) {
+            _uiState.value = _uiState.value.copy(lyricsSpeed = speed)
+        }
+        lyricsSpeedSaveJob?.cancel()
+        lyricsSpeedSaveJob =
+            viewModelScope.launch {
+                delay(150.milliseconds)
+                lyricsRepository.setLyricsSpeed(targetId, speed)
             }
     }
 
@@ -2215,6 +2237,7 @@ class PlayerViewModel(
         val lyricsQueryTitle: String? = null,
         val lyricsQueryArtist: String? = null,
         val lyricsOffsetMs: Int = 0,
+        val lyricsSpeed: Float = DEFAULT_LYRICS_SPEED,
         val lyricsProviderSearch: LyricsProviderSearch? = null,
         val manualAiTranslationEnabled: Boolean = false,
         val lyricsTranslationProgress: LyricsTranslationProgress = LyricsTranslationProgress(),

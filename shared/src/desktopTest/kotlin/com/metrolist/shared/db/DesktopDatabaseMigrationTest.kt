@@ -64,6 +64,7 @@ class DesktopDatabaseMigrationTest {
                         assertEquals("[00:01]Saved source", cached.lyrics)
                         assertEquals("SimpMusic", cached.provider)
                         assertEquals(425, cached.offsetMs)
+                        assertEquals(1f, cached.speed)
                         assertEquals("Saved translation", cached.translatedLyrics)
                         assertFalse(cached.isUserSelected)
                         assertEquals(version < 66, cached.isLegacyProtected)

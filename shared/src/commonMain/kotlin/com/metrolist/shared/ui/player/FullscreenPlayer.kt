@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.atLyricsSpeed
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.close
@@ -637,7 +638,7 @@ private fun SubtitleOverlay(
     val latestOffset by rememberUpdatedState(boundedOffset)
     val resetLabel = stringResource(Res.string.reset)
     val latestOnOffsetChange by rememberUpdatedState(onOffsetChange)
-    val lyrics = uiState.lyrics
+    val lyrics = remember(uiState.lyrics, uiState.lyricsSpeed) { uiState.lyrics.atLyricsSpeed(uiState.lyricsSpeed) }
     if (!LyricsUtils.hasPlaybackTiming(lyrics)) return
     val lyricsOffsetMs = uiState.lyricsOffsetMs
     val playerSession = LocalPlayerSession.current

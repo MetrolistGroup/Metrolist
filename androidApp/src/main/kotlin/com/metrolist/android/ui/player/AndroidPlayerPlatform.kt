@@ -402,6 +402,7 @@ class AndroidPlayerPlatform(
                     queryTitle = uiState.lyricsQueryTitle,
                     queryArtist = uiState.lyricsQueryArtist,
                     timingOffsetMs = uiState.lyricsOffsetMs,
+                    lyricsSpeed = uiState.lyricsSpeed,
                     providerSearch = uiState.lyricsProviderSearch,
                     translationProgress = uiState.lyricsTranslationProgress,
                 ),

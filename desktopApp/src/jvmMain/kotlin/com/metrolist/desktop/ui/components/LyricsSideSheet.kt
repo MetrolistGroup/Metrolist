@@ -285,6 +285,8 @@ internal fun DesktopLyricsContent(
                         onOffsetChange = { offset ->
                             LyricsState.updateLyricsOffset(offset)
                         },
+                        speed = LyricsState.currentLyricsSpeed,
+                        onSpeedChange = LyricsState::updateLyricsSpeed,
                         onDone = { LyricsState.showLyricsOffsetEditor = false },
                         contentColor = textBackgroundColor,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

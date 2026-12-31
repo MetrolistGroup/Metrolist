@@ -55,6 +55,7 @@ import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.api.lyrics.DEFAULT_LYRICS_SPEED
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -72,7 +73,7 @@ import com.metrolist.shared.generated.resources.follow_agent_positioning_hints
 import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.hide_lyrics
 import com.metrolist.shared.generated.resources.hide_queue
-import com.metrolist.shared.generated.resources.lyrics_offset
+import com.metrolist.shared.generated.resources.lyrics_offset_and_speed
 import com.metrolist.shared.generated.resources.lyrics_respect_agent_positioning
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original_description
@@ -81,6 +82,7 @@ import com.metrolist.shared.generated.resources.lyrics_translation_again
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.playback_speed
+import com.metrolist.shared.generated.resources.playback_speed_value
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.romanize_track
 import com.metrolist.shared.generated.resources.save
@@ -132,6 +134,7 @@ import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.utils.ShareUrls
+import com.metrolist.shared.utils.formatLyricsSpeed
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 
@@ -270,10 +273,16 @@ fun LyricsActionsMenuCard(
             )
 
             if (LyricsState.currentLyricsEntries.any { it.time > 0L }) {
+                val offset = "${LyricsState.currentLyricsOffsetMs}ms"
                 LyricsActionRow(
                     icon = MetrolistIcons.Outlined.FastForward,
-                    title = stringResource(Res.string.lyrics_offset),
-                    subtitle = "${LyricsState.currentLyricsOffsetMs}ms",
+                    title = stringResource(Res.string.lyrics_offset_and_speed),
+                    subtitle =
+                        if (LyricsState.currentLyricsSpeed == DEFAULT_LYRICS_SPEED) {
+                            offset
+                        } else {
+                            "$offset, " + stringResource(Res.string.playback_speed_value, formatLyricsSpeed(LyricsState.currentLyricsSpeed))
+                        },
                     colorScheme = colorScheme,
                 ) {
                     onDismiss()

@@ -9,6 +9,13 @@ import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
+val MIGRATION_73_74 =
+    object : Migration(73, 74) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            MIGRATION_73_74_SQL.forEach { connection.execSQL(it) }
+        }
+    }
+
 val MIGRATION_72_73 =
     object : Migration(72, 73) {
         override suspend fun migrate(connection: SQLiteConnection) {
@@ -310,6 +317,7 @@ internal val DATABASE_MIGRATIONS =
         MIGRATION_70_71,
         MIGRATION_71_72,
         MIGRATION_72_73,
+        MIGRATION_73_74,
     )
 
 private fun tableColumns(

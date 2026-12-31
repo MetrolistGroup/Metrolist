@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.atLyricsSpeed
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.local
@@ -90,7 +91,7 @@ fun PlayerLyricsSettingsPreview(
     LyricsSettingsPreview(
         modifier = modifier,
         songId = state.currentSong?.id,
-        currentLyrics = state.lyrics,
+        currentLyrics = remember(state.lyrics, state.lyricsSpeed) { state.lyrics.atLyricsSpeed(state.lyricsSpeed) },
         currentAgents = state.lyricsAgents,
         currentSongwriters = state.lyricsSongwriters,
         currentProvider = state.lyricsProvider,

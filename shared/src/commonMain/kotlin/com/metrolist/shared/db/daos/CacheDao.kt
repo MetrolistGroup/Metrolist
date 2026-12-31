@@ -73,6 +73,7 @@ interface CacheDao {
         val updated =
             lyrics.copy(
                 offsetMs = current?.offsetMs ?: lyrics.offsetMs,
+                speed = current?.speed ?: lyrics.speed,
                 isLegacyProtected = current?.isLegacyProtected == true && !allowLegacyOverwrite,
                 userLyrics = current?.userLyrics,
                 userLyricsDraft = current?.userLyricsDraft,
@@ -86,25 +87,28 @@ interface CacheDao {
     @Query("SELECT offsetMs FROM lyrics WHERE id = :id")
     suspend fun lyricsOffset(id: String): Int?
 
+    @Query("SELECT speed FROM lyrics WHERE id = :id")
+    suspend fun lyricsSpeed(id: String): Float?
+
     @Query(
-        """DELETE FROM lyrics WHERE offsetMs = 0 AND isUserSelected = 0 AND isLegacyProtected = 0
+        """DELETE FROM lyrics WHERE offsetMs = 0 AND speed = 1 AND isUserSelected = 0 AND isLegacyProtected = 0
         AND userLyrics IS NULL AND userLyricsDraft IS NULL AND stashedUserLyrics IS NULL AND stashedUserLyricsDraft IS NULL""",
     )
     suspend fun deleteFetchedLyricsRows(): Int
 
-    // Rows with a per-song offset keep it as an offset-only row, which the next fetch fills again.
+    // Rows with a per-song offset or speed keep it as a timing-only row, which the next fetch fills again.
     @Query(
         """UPDATE lyrics SET lyrics = '', provider = 'Unknown', translatedLyrics = '', translationLanguage = '',
         translationMode = '', translationSourceHash = '', translationConfigKey = '', translationNotNeeded = 0,
         missLookupKey = NULL, missExpiresAt = NULL
-        WHERE offsetMs != 0 AND isUserSelected = 0 AND isLegacyProtected = 0
+        WHERE (offsetMs != 0 OR speed != 1) AND isUserSelected = 0 AND isLegacyProtected = 0
         AND userLyrics IS NULL AND userLyricsDraft IS NULL AND stashedUserLyrics IS NULL AND stashedUserLyricsDraft IS NULL""",
     )
-    suspend fun resetFetchedLyricsWithOffset(): Int
+    suspend fun resetFetchedLyricsWithTiming(): Int
 
-    /** Drops lyrics fetched from providers so they are fetched again, keeping user lyrics, picks and offsets. */
+    /** Drops lyrics fetched from providers so they are fetched again, keeping user lyrics, picks, offsets and speeds. */
     @Transaction
-    suspend fun clearFetchedLyrics(): Int = deleteFetchedLyricsRows() + resetFetchedLyricsWithOffset()
+    suspend fun clearFetchedLyrics(): Int = deleteFetchedLyricsRows() + resetFetchedLyricsWithTiming()
 
     @Query("SELECT lyricsOffset FROM song WHERE id = :id")
     suspend fun legacyLyricsOffset(id: String): Int?
@@ -115,6 +119,12 @@ interface CacheDao {
         offsetMs: Int,
     ): Int
 
+    @Query("UPDATE lyrics SET speed = :speed WHERE id = :id")
+    suspend fun updateLyricsSpeed(
+        id: String,
+        speed: Float,
+    ): Int
+
     @Transaction
     suspend fun saveLyrics(lyrics: LyricsEntity) {
         val offsetMs = lyricsOffset(lyrics.id) ?: legacyLyricsOffset(lyrics.id) ?: lyrics.offsetMs
@@ -122,6 +132,7 @@ interface CacheDao {
         upsert(
             lyrics.copy(
                 offsetMs = offsetMs,
+                speed = current?.speed ?: lyrics.speed,
                 userLyrics = current?.userLyrics,
                 userLyricsDraft = current?.userLyricsDraft,
                 stashedUserLyrics = current?.stashedUserLyrics,
@@ -166,6 +177,16 @@ interface CacheDao {
     ) {
         if (updateLyricsOffset(id, offsetMs) == 0) {
             upsert(LyricsEntity(id = id, lyrics = "", offsetMs = offsetMs))
+        }
+    }
+
+    @Transaction
+    suspend fun setLyricsSpeed(
+        id: String,
+        speed: Float,
+    ) {
+        if (updateLyricsSpeed(id, speed) == 0) {
+            upsert(LyricsEntity(id = id, lyrics = "", offsetMs = legacyLyricsOffset(id) ?: 0, speed = speed))
         }
     }
 

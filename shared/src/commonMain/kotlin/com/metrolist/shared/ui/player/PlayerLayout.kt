@@ -116,6 +116,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.atLyricsSpeed
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
@@ -227,6 +228,7 @@ internal fun TabletPlayerContent(
     onToggleFullscreen: (() -> Unit)?,
     showLyricsOffsetEditor: Boolean,
     onLyricsOffsetChange: (Int) -> Unit,
+    onLyricsSpeedChange: (Float) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
     replacementArtworkReady: Boolean,
@@ -472,6 +474,8 @@ internal fun TabletPlayerContent(
                                     LyricsOffsetEditor(
                                         offsetMs = uiState.lyricsOffsetMs,
                                         onOffsetChange = onLyricsOffsetChange,
+                                        speed = uiState.lyricsSpeed,
+                                        onSpeedChange = onLyricsSpeedChange,
                                         onDone = onDoneLyricsOffset,
                                         contentColor = textBackgroundColor,
                                     )
@@ -753,6 +757,8 @@ internal fun TabletPlayerContent(
                         LyricsOffsetEditor(
                             offsetMs = uiState.lyricsOffsetMs,
                             onOffsetChange = onLyricsOffsetChange,
+                            speed = uiState.lyricsSpeed,
+                            onSpeedChange = onLyricsSpeedChange,
                             onDone = onDoneLyricsOffset,
                             contentColor = textBackgroundColor,
                         )
@@ -960,6 +966,7 @@ internal fun LandscapePlayerContent(
     canExpandLyrics: Boolean,
     showLyricsOffsetEditor: Boolean,
     onLyricsOffsetChange: (Int) -> Unit,
+    onLyricsSpeedChange: (Float) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
     replacementArtworkReady: Boolean,
@@ -1588,6 +1595,8 @@ internal fun LandscapePlayerContent(
                         LyricsOffsetEditor(
                             offsetMs = uiState.lyricsOffsetMs,
                             onOffsetChange = onLyricsOffsetChange,
+                            speed = uiState.lyricsSpeed,
+                            onSpeedChange = onLyricsSpeedChange,
                             onDone = onDoneLyricsOffset,
                             contentColor = textBackgroundColor,
                         )
@@ -2201,6 +2210,8 @@ internal fun LyricsViewWithPosition(
     val displayedProvider = if (isLocalLyricsProvider(provider)) stringResource(Res.string.local) else provider
     val providedByText = displayedProvider?.let { stringResource(Res.string.lyrics_provided_by, it) }
 
+    val timedLyrics = remember(lyrics, uiState.lyricsSpeed) { lyrics.atLyricsSpeed(uiState.lyricsSpeed) }
+
     LyricsView(
         noLyricsText = stringResource(Res.string.lyrics_not_found),
         textSizeMultiplier = if (LocalCompactPlayerLyrics.current) 0.9f else 1f,
@@ -2208,7 +2219,7 @@ internal fun LyricsViewWithPosition(
         autoScrollText = stringResource(Res.string.lyrics_auto_scroll_btn),
         onShareSelection = shareLyrics,
         lyricsProvidedBy = { providerName -> providedByText?.takeIf { providerName == displayedProvider } ?: providerName },
-        lyrics = lyrics,
+        lyrics = timedLyrics,
         songwriters = songwriters,
         agents = agents,
         provider = displayedProvider,

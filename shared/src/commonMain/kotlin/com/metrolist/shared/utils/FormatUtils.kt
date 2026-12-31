@@ -10,6 +10,8 @@ fun formatPlaybackSpeed(speed: Float): String = formatPlaybackSpeed(speed.toDoub
 
 fun formatPlaybackSpeed(speed: Double): String = speed.formatFixed(2)
 
+fun formatLyricsSpeed(speed: Float): String = speed.toDouble().formatFixed(3)
+
 fun formatPlaybackPitch(semitones: Float): String {
     val rounded = (semitones * 100).roundToInt() / 100f
     val value = rounded.toDouble().formatFixed(2)

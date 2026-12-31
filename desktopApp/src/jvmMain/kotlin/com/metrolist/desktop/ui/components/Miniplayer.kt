@@ -592,7 +592,7 @@ private fun MiniplayerLyrics(
     modifier: Modifier = Modifier,
 ) {
     val trackId = PlayerState.currentTrack?.id
-    val lyrics = LyricsState.currentLyricsEntries.takeIf { trackId != null && trackId == LyricsState.currentLyricsSongId }.orEmpty()
+    val lyrics = LyricsState.timedLyricsEntries.takeIf { trackId != null && trackId == LyricsState.currentLyricsSongId }.orEmpty()
     if (lyrics.isEmpty()) return
     val hasTiming = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
     val currentOnBoundsChanged by rememberUpdatedState(onBoundsChanged)

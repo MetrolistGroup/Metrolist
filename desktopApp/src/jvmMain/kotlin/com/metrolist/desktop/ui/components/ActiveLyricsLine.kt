@@ -72,7 +72,7 @@ fun ActiveLyricsLine(
         }
     }
 
-    val lyrics = LyricsState.currentLyricsEntries
+    val lyrics = LyricsState.timedLyricsEntries
     if (!showLyricsOnPlayer || !LyricsUtils.hasPlaybackTiming(lyrics)) return
 
     val castFlags =

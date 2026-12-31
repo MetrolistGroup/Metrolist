@@ -386,7 +386,7 @@ private fun VideoPlayerArea(
                 val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
                 val smoothPosition =
                     rememberCaptionLyricsPositionState(
-                        lyrics = LyricsState.currentLyricsEntries,
+                        lyrics = LyricsState.timedLyricsEntries,
                         currentPositionFlow = PlayerState.playbackPosition,
                         positionReader = PlayerState::currentMediaPositionMs,
                         playbackSpeed =

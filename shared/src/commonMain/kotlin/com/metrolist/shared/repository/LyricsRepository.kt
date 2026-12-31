@@ -2,6 +2,7 @@ package com.metrolist.shared.repository
 
 import com.metrolist.shared.api.lyrics.AiModelCatalog
 import com.metrolist.shared.api.lyrics.AiProviderPresets
+import com.metrolist.shared.api.lyrics.DEFAULT_LYRICS_SPEED
 import com.metrolist.shared.api.lyrics.LyprioLyricsProvider
 import com.metrolist.shared.api.lyrics.LyricsAiResult
 import com.metrolist.shared.api.lyrics.LyricsFetcher
@@ -819,6 +820,17 @@ class LyricsRepository(
     ): Boolean {
         val dao = databaseDao ?: return false
         dao.setLyricsOffset(videoId, offsetMs)
+        return true
+    }
+
+    suspend fun getLyricsSpeed(videoId: String): Float = databaseDao?.lyricsSpeed(videoId) ?: DEFAULT_LYRICS_SPEED
+
+    suspend fun setLyricsSpeed(
+        videoId: String,
+        speed: Float,
+    ): Boolean {
+        val dao = databaseDao ?: return false
+        dao.setLyricsSpeed(videoId, speed)
         return true
     }
 

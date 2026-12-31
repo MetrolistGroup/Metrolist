@@ -21,6 +21,8 @@ data class LyricsEntity(
     @ColumnInfo(defaultValue = "") val translationConfigKey: String = "",
     @ColumnInfo(defaultValue = "0") val translationNotNeeded: Boolean = false,
     @ColumnInfo(defaultValue = "0") val offsetMs: Int = 0,
+    // How fast the song runs compared with the recording the lyrics were timed to.
+    @ColumnInfo(defaultValue = "1.0") val speed: Float = 1f,
     @ColumnInfo(defaultValue = "0") val isUserSelected: Boolean = false,
     @ColumnInfo(defaultValue = "0") val isLegacyProtected: Boolean = false,
     val userLyrics: String? = null,

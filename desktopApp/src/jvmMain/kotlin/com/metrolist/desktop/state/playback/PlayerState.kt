@@ -1645,7 +1645,7 @@ object PlayerState {
                 Triple(song?.id, isVideoContext, mvVideoId)
             }.distinctUntilChanged()
                 .collectLatest {
-                    LyricsState.syncLyricsOffsetForVideoMode()
+                    LyricsState.syncLyricsTimingForVideoMode()
                 }
         }
 

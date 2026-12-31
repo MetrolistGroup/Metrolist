@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.api.lyrics.DEFAULT_LYRICS_SPEED
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
@@ -48,7 +49,7 @@ import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_lyrics
-import com.metrolist.shared.generated.resources.lyrics_offset
+import com.metrolist.shared.generated.resources.lyrics_offset_and_speed
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanize_title
 import com.metrolist.shared.generated.resources.lyrics_show_translations
@@ -56,6 +57,7 @@ import com.metrolist.shared.generated.resources.lyrics_translation_again
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.offset_ms
 import com.metrolist.shared.generated.resources.open_lyrics_settings
+import com.metrolist.shared.generated.resources.playback_speed_value
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.sources
@@ -79,6 +81,7 @@ import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.utils.formatLyricsSpeed
 import com.metrolist.shared.viewmodels.LyricsUiState
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -315,10 +318,18 @@ fun LyricsMenu(
                         ),
                         if (lyricsUiState.lyrics.any { it.time > 0L }) {
                             Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.lyrics_offset)) },
+                                title = { Text(stringResource(Res.string.lyrics_offset_and_speed)) },
                                 description = {
                                     val sign = if (lyricsUiState.timingOffsetMs > 0) "+" else ""
-                                    Text(sign + stringResource(Res.string.offset_ms, lyricsUiState.timingOffsetMs))
+                                    val offset = sign + stringResource(Res.string.offset_ms, lyricsUiState.timingOffsetMs)
+                                    val speed = lyricsUiState.lyricsSpeed
+                                    Text(
+                                        if (speed == DEFAULT_LYRICS_SPEED) {
+                                            offset
+                                        } else {
+                                            "$offset, " + stringResource(Res.string.playback_speed_value, formatLyricsSpeed(speed))
+                                        },
+                                    )
                                 },
                                 icon = {
                                     Icon(

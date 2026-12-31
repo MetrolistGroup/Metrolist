@@ -3530,6 +3530,8 @@
     <!-- Lyrics Offset Settings -->
     <!-- Translators: Label for offset in the lyrics. -->
     <string name="lyrics_offset">Lyrics offset</string>
+    <!-- Translators: Menu action that opens the controls for the lyrics offset and the lyrics speed of the current song. -->
+    <string name="lyrics_offset_and_speed">Lyrics offset and speed</string>
 
     <!-- Settings home items -->
     <!-- Translators: Option or section label for lyrics translation in the settings. -->
@@ -5750,6 +5752,20 @@
     <string name="lyrics_offset_later">%1$d ms later</string>
     <!-- Translators: Status under the lyrics offset value when no offset is applied. -->
     <string name="lyrics_offset_in_sync">In sync</string>
+    <!-- Translators: Accessibility label for the control that makes lyrics run faster or slower, for remixes such as nightcore. -->
+    <string name="lyrics_speed">Lyrics speed</string>
+    <!-- Translators: Short button label that shows the lyrics speed control. It sits beside the Offset button, so keep it to one word. -->
+    <string name="lyrics_timing_speed">Speed</string>
+    <!-- Translators: Accessibility label for the button that makes lyrics run slightly slower. -->
+    <string name="lyrics_speed_decrease">Slow lyrics down</string>
+    <!-- Translators: Accessibility label for the button that makes lyrics run slightly faster. -->
+    <string name="lyrics_speed_increase">Speed lyrics up</string>
+    <!-- Translators: Status under the lyrics speed value when lyrics run faster than they were timed. -->
+    <string name="lyrics_speed_faster">Faster than the original</string>
+    <!-- Translators: Status under the lyrics speed value when lyrics run slower than they were timed. -->
+    <string name="lyrics_speed_slower">Slower than the original</string>
+    <!-- Translators: Status under the lyrics speed value when lyrics keep their original timing. -->
+    <string name="lyrics_speed_original">Original speed</string>
     <string name="milliseconds_unit">ms</string>
     <string name="skip_all">Skip all</string>
     <string name="copy_error">Copy error</string>
