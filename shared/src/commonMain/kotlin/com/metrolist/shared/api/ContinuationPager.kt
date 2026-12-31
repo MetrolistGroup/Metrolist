@@ -38,6 +38,8 @@ internal data class ContinuationBranch(
 
 internal fun String?.normalizedContinuation(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
+internal class MissingBrowseContinuationException : IllegalStateException("Missing YouTube browse continuation")
+
 // YouTube sometimes returns only metadata for a valid cursor. An explicit empty shelf is a real last page.
 internal suspend fun readBrowseContinuation(load: suspend () -> BrowseResponse): BrowseResponse {
     repeat(3) { attempt ->
@@ -55,7 +57,7 @@ internal suspend fun readBrowseContinuation(load: suspend () -> BrowseResponse):
             return page
         }
     }
-    error("Missing YouTube browse continuation")
+    throw MissingBrowseContinuationException()
 }
 
 internal suspend fun <T> collectPages(
