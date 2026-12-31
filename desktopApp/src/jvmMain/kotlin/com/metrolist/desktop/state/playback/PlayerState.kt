@@ -16,7 +16,7 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.storage.DownloadManager
-import com.metrolist.desktop.storage.DownloadState
+import com.metrolist.desktop.storage.DownloadedFile
 import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.window.playbackWindowVisibility
@@ -4615,15 +4615,15 @@ object PlayerState {
 
     private fun hasValidatedStoredAudio(
         songId: String,
-        downloadStates: Map<String, DownloadState>,
+        downloadsById: Map<String, DownloadedFile>,
         cachedIds: Set<String>,
     ): Boolean =
-        (downloadStates[songId] == DownloadState.DOWNLOADED && DownloadManager.getLocalAudioPath(songId) != null) ||
+        downloadsById[songId]?.let(DownloadManager::availableDownloadAudio) != null ||
             (songId in cachedIds && SongCacheManager.getCachedFilePath(songId) != null)
 
     private fun offlinePlayableSongIds(songs: List<SongItem>): Set<String> {
         if (songs.isEmpty()) return emptySet()
-        val downloadStates = DownloadManager.downloadStates.value
+        val downloadsById = DownloadManager.downloadedFiles.value.associateBy { it.songId }
         val cachedIds = SongCacheManager.cachedSongIds.value
         val available = mutableSetOf<String>()
         val remaining = mutableSetOf<String>()
@@ -4631,7 +4631,7 @@ object PlayerState {
         for (song in songs) {
             if (!seen.add(song.id)) continue
             if (song.isLocal || song.id.startsWith("local_") ||
-                hasValidatedStoredAudio(song.id, downloadStates, cachedIds)
+                hasValidatedStoredAudio(song.id, downloadsById, cachedIds)
             ) {
                 available += song.id
             } else {
@@ -4644,7 +4644,7 @@ object PlayerState {
     }
 
     private fun offlinePlayablePredicate(songs: List<SongItem>): (SongItem) -> Boolean {
-        val downloadStates = DownloadManager.downloadStates.value
+        val downloadsById = DownloadManager.downloadedFiles.value.associateBy { it.songId }
         val cachedIds = SongCacheManager.cachedSongIds.value
         val validated = mutableMapOf<String, Boolean>()
         var capturedIds: Set<String>? = null
@@ -4653,7 +4653,7 @@ object PlayerState {
                 true
             } else {
                 validated.getOrPut(song.id) {
-                    if (hasValidatedStoredAudio(song.id, downloadStates, cachedIds)) {
+                    if (hasValidatedStoredAudio(song.id, downloadsById, cachedIds)) {
                         true
                     } else {
                         val captured =

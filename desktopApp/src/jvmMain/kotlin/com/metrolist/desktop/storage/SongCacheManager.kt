@@ -335,8 +335,7 @@ object SongCacheManager {
     fun getCachedFilePath(songId: String): String? = cachedEntry(songId)?.filePath
 
     private fun cachedEntry(songId: String): CachedSongEntry? =
-        _cachedSongs.value
-            .find { it.songId == songId }
+        synchronized(indexLock) { entriesById[songId] }
             ?.takeIf { entry -> safeFile(entry.filePath)?.let { it.isFile && it.length() >= 1024L } == true }
 
     suspend fun getCachedPlaybackResource(
