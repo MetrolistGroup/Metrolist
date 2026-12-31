@@ -162,7 +162,7 @@ internal fun MobileStatisticsScreen(
                     topArtists.mapIndexed { index, artist ->
                         val count = artist.playCount
                         StatisticsItem(
-                            id = "artist:$index:${artist.name}",
+                            id = "artist:$index:${artist.rankingKey}",
                             isClickable = artist.id != null,
                             title = artist.name,
                             rankedTitle = "${index + 1}. ${artist.name}",

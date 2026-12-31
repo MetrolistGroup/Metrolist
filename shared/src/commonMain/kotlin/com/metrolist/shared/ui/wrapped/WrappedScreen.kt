@@ -467,6 +467,7 @@ fun WrappedScreen(
                     result,
                     database,
                     range,
+                    refreshKey,
                     playbackController,
                     onExport,
                     exportLabel,
@@ -523,6 +524,7 @@ private fun WrappedReport(
     snapshot: HistoryStatisticsSnapshot,
     database: MusicDatabase,
     range: StatisticsDateRange,
+    refreshKey: Int,
     playbackController: PlaybackController,
     onExport: suspend (ImageBitmap) -> Boolean,
     exportLabel: String,
@@ -535,7 +537,7 @@ private fun WrappedReport(
 ) {
     val formatter = rememberStatisticsFormatter()
     val artistPhotos = remember { StatisticsArtistPhotos() }
-    LaunchedEffect(snapshot.artists) {
+    LaunchedEffect(snapshot.artists, refreshKey) {
         snapshot.artists.take(WRAPPED_MIX_ARTISTS).forEach { artistPhotos.load(it) }
     }
     val state =
