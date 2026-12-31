@@ -5286,5 +5286,5 @@ internal fun Throwable.media3PlaybackFailureCategory(): PlaybackFailureCategory 
             PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
             -> PlaybackFailureCategory.RENDERER
 
-            else -> PlaybackFailureClassifier.fromThrowable(this)
+            else -> if (isUnexpectedVideoCodecFailure()) PlaybackFailureCategory.RENDERER else PlaybackFailureClassifier.fromThrowable(this)
         }
