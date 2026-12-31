@@ -56,7 +56,6 @@ import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.isRecommendedQueueSource
-import com.metrolist.shared.playback.origin
 import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.repository.USER_LYRICS_PROVIDER
@@ -582,9 +581,7 @@ class PlayerViewModel(
                 _uiState.value = _uiState.value.copy(queueTitle = queueTitle)
             }.launchIn(viewModelScope)
 
-        combine(playerConnection.queueState, playerConnection.queueTitle, playerConnection.isRadioQueue) { queue, title, isRadio ->
-            if (isRadio) null else queue.origin(title)
-        }.distinctUntilChanged()
+        playerConnection.queueOrigin
             .onEach { origin ->
                 _uiState.value = _uiState.value.copy(queueOrigin = origin)
             }.launchIn(viewModelScope)
