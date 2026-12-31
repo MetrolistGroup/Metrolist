@@ -10,6 +10,7 @@ import com.metrolist.innertubex.extraction.StreamExtractor
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.extraction.diagnosticSummary
+import com.metrolist.innertubex.extraction.strategy.CapabilitySupport
 import com.metrolist.innertubex.extraction.strategy.ClientFailureKind
 import com.metrolist.innertubex.extraction.strategy.ClientHealthScope
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
@@ -909,7 +910,21 @@ class DefaultStreamResolver(
                     sabr?.cancel()
                 }
             }
-        var preferredTimedOut = deferredProfiles.isNotEmpty()
+
+        // Do not cancel a pending player request to make room for a client that cannot try this song.
+        val hasDeferredClient =
+            deferredProfiles.any { profile ->
+                val manifest = PlaybackClientCatalog.findManifest(profile.substringBefore("__")) ?: return@any false
+                profile !in excludedClients && manifest.id !in excludedClients && manifest.client.clientName !in excludedClients &&
+                    manifest.content.supportFor(extractHints) != CapabilitySupport.UNSUPPORTED &&
+                    (extractHints.allowSabr || PlaybackTransport.SABR !in manifest.transports) &&
+                    (!extractHints.wantVideo || profile != WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE)
+            }
+
+        suspend fun beforeFallback(block: suspend () -> ExtractedStream?): ExtractedStream? =
+            if (hasDeferredClient) withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) { block() } else block()
+
+        var preferredTimedOut = hasDeferredClient
         // Prefer tokenless audio after rejected web tokens without bypassing video-capable clients.
         val tokenlessClients =
             if (WebPoTokenHealth.tokensRejected() && !extractHints.wantVideo && !isLive && !extractHints.sabrFirst &&
@@ -947,7 +962,7 @@ class DefaultStreamResolver(
             tokenlessStream ?: if (deferredProfiles.isEmpty()) {
                 extractPreferred()
             } else {
-                withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) {
+                beforeFallback {
                     val result =
                         try {
                             if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
@@ -969,7 +984,7 @@ class DefaultStreamResolver(
         val preferredFailure = lastSelectionFailure
         val stream =
             (
-                preferredStream ?: if (deferredProfiles.isNotEmpty()) {
+                preferredStream ?: if (hasDeferredClient) {
                     extract(
                         excludedClients +
                             PlaybackClientCatalog.manifests
