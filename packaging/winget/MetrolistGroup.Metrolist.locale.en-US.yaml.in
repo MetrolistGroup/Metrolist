@@ -5,6 +5,7 @@ PackageLocale: en-US
 Publisher: MetrolistGroup
 PublisherUrl: https://github.com/MetrolistGroup
 PublisherSupportUrl: https://github.com/MetrolistGroup/Metrolist/issues
+PrivacyUrl: https://metrolist.cc/privacy
 PackageName: Metrolist Desktop
 PackageUrl: https://github.com/MetrolistGroup/Metrolist
 License: GPL-3.0
