@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.shared.api.lyrics.DEFAULT_LYRICS_SPEED
+import com.metrolist.shared.api.lyrics.LyricsTimingWrites
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.MusicVideoLyricsRetimer
@@ -97,14 +98,16 @@ open class DesktopLyricsState internal constructor(
 
     private var lyricsFetchJob: Job? = null
     private var lyricsRetimingJob: Job? = null
-    private val lyricsOffsetWrites =
-        DesktopLyricsTimingWrites<Int>(scope) { videoId, offset ->
-            withContext(Dispatchers.IO) { lyricsRepository.setLyricsOffset(videoId, offset) }
-        }
-    private val lyricsSpeedWrites =
-        DesktopLyricsTimingWrites<Float>(scope) { videoId, speed ->
-            withContext(Dispatchers.IO) { lyricsRepository.setLyricsSpeed(videoId, speed) }
-        }
+    private val lyricsTimingWrites =
+        LyricsTimingWrites(
+            scope = scope,
+            persistOffset = { videoId, offset ->
+                withContext(Dispatchers.IO) { lyricsRepository.setLyricsOffset(videoId, offset) }
+            },
+            persistSpeed = { videoId, speed ->
+                withContext(Dispatchers.IO) { lyricsRepository.setLyricsSpeed(videoId, speed) }
+            },
+        )
     private var lyricsTimingGeneration = 0L
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: List<Any?>? = null
@@ -134,11 +137,10 @@ open class DesktopLyricsState internal constructor(
         val targetId = activeLyricsVideoId(song)
         val repository = GlobalContext.getOrNull()?.getOrNull<LyricsRepository>() ?: return
         scope.launch {
-            val offset = lyricsOffsetWrites.resolve(targetId, repository::getLyricsOffset)
-            val speed = lyricsSpeedWrites.resolve(targetId, repository::getLyricsSpeed)
+            val timing = lyricsTimingWrites.resolve(targetId, repository::getLyricsOffset, repository::getLyricsSpeed)
             if (isCurrentLyricsOffsetTarget(song.id, targetId)) {
-                currentLyricsOffsetMs = offset
-                currentLyricsSpeed = speed
+                currentLyricsOffsetMs = timing.offsetMs
+                currentLyricsSpeed = timing.speed
             }
         }
     }
@@ -280,19 +282,17 @@ open class DesktopLyricsState internal constructor(
                         }
                     val cachedMiss = if (skipCache) null else cachedMissExpiry()
                     val offsetVideoId = activeLyricsVideoId(song)
-                    val offsetMs =
-                        lyricsOffsetWrites.resolve(offsetVideoId) { videoId ->
-                            withContext(Dispatchers.IO) { lyricsRepository.getLyricsOffset(videoId) }
-                        }
-                    val speed =
-                        lyricsSpeedWrites.resolve(offsetVideoId) { videoId ->
-                            withContext(Dispatchers.IO) { lyricsRepository.getLyricsSpeed(videoId) }
-                        }
+                    val timing =
+                        lyricsTimingWrites.resolve(
+                            videoId = offsetVideoId,
+                            readOffset = { withContext(Dispatchers.IO) { lyricsRepository.getLyricsOffset(it) } },
+                            readSpeed = { withContext(Dispatchers.IO) { lyricsRepository.getLyricsSpeed(it) } },
+                        )
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
                     lyricsMissExpiresAt = cachedMiss
                     if (!keepCurrentLyrics && isCurrentLyricsOffsetTarget(song.id, offsetVideoId)) {
-                        currentLyricsOffsetMs = offsetMs
-                        currentLyricsSpeed = speed
+                        currentLyricsOffsetMs = timing.offsetMs
+                        currentLyricsSpeed = timing.speed
                     }
                     if (cachedMiss != null) return@launch
                     isLyricsLoading = true
@@ -556,13 +556,13 @@ open class DesktopLyricsState internal constructor(
         val song = currentTrack() ?: return
         val targetId = activeLyricsVideoId(song)
         currentLyricsOffsetMs = offsetMs
-        lyricsOffsetWrites.save(targetId, offsetMs)
+        lyricsTimingWrites.saveOffset(targetId, offsetMs)
     }
 
     fun updateLyricsSpeed(speed: Float) {
         val song = currentTrack() ?: return
         currentLyricsSpeed = speed
-        lyricsSpeedWrites.save(activeLyricsVideoId(song), speed)
+        lyricsTimingWrites.saveSpeed(activeLyricsVideoId(song), speed)
     }
 
     fun refreshEditedLyrics(song: SongItem) {

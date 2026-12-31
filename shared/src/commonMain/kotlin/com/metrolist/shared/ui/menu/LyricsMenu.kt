@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_lyrics
 import com.metrolist.shared.generated.resources.lyrics_offset_and_speed
+import com.metrolist.shared.generated.resources.lyrics_offset_and_speed_value
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanize_title
 import com.metrolist.shared.generated.resources.lyrics_show_translations
@@ -327,7 +328,11 @@ fun LyricsMenu(
                                         if (speed == DEFAULT_LYRICS_SPEED) {
                                             offset
                                         } else {
-                                            "$offset, " + stringResource(Res.string.playback_speed_value, formatLyricsSpeed(speed))
+                                            stringResource(
+                                                Res.string.lyrics_offset_and_speed_value,
+                                                offset,
+                                                stringResource(Res.string.playback_speed_value, formatLyricsSpeed(speed)),
+                                            )
                                         },
                                     )
                                 },

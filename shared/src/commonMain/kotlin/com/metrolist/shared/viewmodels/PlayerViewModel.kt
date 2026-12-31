@@ -17,6 +17,7 @@ import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.api.artwork.youtubeCanvasPlaybackClips
 import com.metrolist.shared.api.lyrics.DEFAULT_LYRICS_SPEED
+import com.metrolist.shared.api.lyrics.LyricsTimingWrites
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsTranslationSettingsChange
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -114,7 +115,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 
 data class PlayerArtworkColors(
     val dominant: Color,
@@ -231,8 +231,12 @@ class PlayerViewModel(
     private var counterpartFetchJob: Job? = null
     private var albumFetchJob: Job? = null
     private var retimeLyricsJob: Job? = null
-    private var lyricsOffsetSaveJob: Job? = null
-    private var lyricsSpeedSaveJob: Job? = null
+    private val lyricsTimingWrites =
+        LyricsTimingWrites(
+            scope = viewModelScope,
+            persistOffset = { videoId, offsetMs -> lyricsRepository.setLyricsOffset(videoId, offsetMs) },
+            persistSpeed = { videoId, speed -> lyricsRepository.setLyricsSpeed(videoId, speed) },
+        )
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: String? = null
     private var lyricsRequestCacheOnly = false
@@ -1553,9 +1557,7 @@ class PlayerViewModel(
                         }
                     val resolvedAlbum = album.takeUnless { isCustomQuery }
                     val publicationContext = currentCoroutineContext()
-                    val activeOffsetVideoId = resolveActiveLyricsOffsetVideoId(songId)
-                    val lyricsOffsetMs = lyricsRepository.getLyricsOffset(activeOffsetVideoId)
-                    val lyricsSpeed = lyricsRepository.getLyricsSpeed(activeOffsetVideoId)
+                    publishLyricsTiming(songId)
 
                     var publishedResult: LyricsWithProvider? = null
                     var publishedDocument: MlxDocument? = null
@@ -1593,8 +1595,6 @@ class PlayerViewModel(
                                     rawLyricsProvider = result?.provider,
                                     lyricsUserSelected = result?.isUserSelected == true,
                                     lyricsProvider = lyricsProviderLabel(result?.provider, lyricsDoc),
-                                    lyricsOffsetMs = if (loaded) _uiState.value.lyricsOffsetMs else lyricsOffsetMs,
-                                    lyricsSpeed = if (loaded) _uiState.value.lyricsSpeed else lyricsSpeed,
                                     isLyricsLoading = skipCache || entries.isEmpty(),
                                     manualAiTranslationEnabled = forceAiTranslation,
                                     mvLyricsRetimed = false,
@@ -2102,12 +2102,17 @@ class PlayerViewModel(
         isVideoActive: Boolean,
     ) {
         viewModelScope.launch {
-            val targetId = resolveActiveLyricsOffsetVideoId(songId)
-            val offset = lyricsRepository.getLyricsOffset(targetId)
-            val speed = lyricsRepository.getLyricsSpeed(targetId)
-            if (_uiState.value.currentSong?.id == songId && _uiState.value.isVideoModeActive == isVideoActive) {
-                _uiState.value = _uiState.value.copy(lyricsOffsetMs = offset, lyricsSpeed = speed)
-            }
+            if (_uiState.value.isVideoModeActive == isVideoActive) publishLyricsTiming(songId)
+        }
+    }
+
+    // The song, or the video its lyrics follow, may change while storage is read. Whatever changed it syncs again.
+    private suspend fun publishLyricsTiming(songId: String) {
+        val targetId = resolveActiveLyricsOffsetVideoId(songId)
+        val timing =
+            lyricsTimingWrites.resolve(targetId, lyricsRepository::getLyricsOffset, lyricsRepository::getLyricsSpeed)
+        if (_uiState.value.currentSong?.id == songId && resolveActiveLyricsOffsetVideoId(songId) == targetId) {
+            _uiState.value = _uiState.value.copy(lyricsOffsetMs = timing.offsetMs, lyricsSpeed = timing.speed)
         }
     }
 
@@ -2119,12 +2124,7 @@ class PlayerViewModel(
         if (_uiState.value.currentSong?.id == songId) {
             _uiState.value = _uiState.value.copy(lyricsOffsetMs = offsetMs)
         }
-        lyricsOffsetSaveJob?.cancel()
-        lyricsOffsetSaveJob =
-            viewModelScope.launch {
-                delay(150.milliseconds)
-                lyricsRepository.setLyricsOffset(targetId, offsetMs)
-            }
+        lyricsTimingWrites.saveOffset(targetId, offsetMs)
     }
 
     fun setLyricsSpeed(
@@ -2135,12 +2135,7 @@ class PlayerViewModel(
         if (_uiState.value.currentSong?.id == songId) {
             _uiState.value = _uiState.value.copy(lyricsSpeed = speed)
         }
-        lyricsSpeedSaveJob?.cancel()
-        lyricsSpeedSaveJob =
-            viewModelScope.launch {
-                delay(150.milliseconds)
-                lyricsRepository.setLyricsSpeed(targetId, speed)
-            }
+        lyricsTimingWrites.saveSpeed(targetId, speed)
     }
 
     fun refreshEditedLyrics(songId: String) {

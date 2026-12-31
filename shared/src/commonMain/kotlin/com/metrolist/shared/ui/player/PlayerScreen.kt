@@ -1309,6 +1309,9 @@ fun PlayerScreen(
     var showSleepTimerDialog by remember { mutableStateOf(false) }
     var showLyricsMenu by remember { mutableStateOf(false) }
     var showLyricsOffsetEditor by rememberSaveable(currentSong?.id) { mutableStateOf(false) }
+    // The lyrics timing on screen belongs to the playing song, which changes before the displayed one.
+    val setLyricsOffset = { offset: Int -> uiState.currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } ?: Unit }
+    val setLyricsSpeed = { speed: Float -> uiState.currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } ?: Unit }
     val hapticManager = rememberMetrolistHaptics()
     val transport = rememberPlayerTransport(viewModel, hapticManager)
     var seekFeedback by remember { mutableStateOf<SeekFeedback?>(null) }
@@ -2244,8 +2247,8 @@ fun PlayerScreen(
                                     artworkOverlay = artworkOverlay,
                                     onToggleFullscreen = onToggleFullscreen,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
-                                    onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
-                                    onLyricsSpeedChange = { speed -> currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } },
+                                    onLyricsOffsetChange = setLyricsOffset,
+                                    onLyricsSpeedChange = setLyricsSpeed,
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                     currentSong = currentSong,
                                     replacementArtworkReady = replacementArtworkReady,
@@ -2296,8 +2299,8 @@ fun PlayerScreen(
                                     adaptControlsToWidth = useTwoPanesOnLargePortrait,
                                     canExpandLyrics = canExpandLandscapeLyrics,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
-                                    onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
-                                    onLyricsSpeedChange = { speed -> currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } },
+                                    onLyricsOffsetChange = setLyricsOffset,
+                                    onLyricsSpeedChange = setLyricsSpeed,
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                     currentSong = currentSong,
                                     replacementArtworkReady = replacementArtworkReady,
@@ -3042,9 +3045,9 @@ fun PlayerScreen(
                                 ) {
                                     LyricsOffsetEditor(
                                         offsetMs = uiState.lyricsOffsetMs,
-                                        onOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
+                                        onOffsetChange = setLyricsOffset,
                                         speed = uiState.lyricsSpeed,
-                                        onSpeedChange = { speed -> currentSong?.let { viewModel.setLyricsSpeed(it.id, speed) } },
+                                        onSpeedChange = setLyricsSpeed,
                                         onDone = { showLyricsOffsetEditor = false },
                                         contentColor = textBackgroundColor,
                                     )

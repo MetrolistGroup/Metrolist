@@ -74,6 +74,7 @@ import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.hide_lyrics
 import com.metrolist.shared.generated.resources.hide_queue
 import com.metrolist.shared.generated.resources.lyrics_offset_and_speed
+import com.metrolist.shared.generated.resources.lyrics_offset_and_speed_value
 import com.metrolist.shared.generated.resources.lyrics_respect_agent_positioning
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original_description
@@ -281,7 +282,11 @@ fun LyricsActionsMenuCard(
                         if (LyricsState.currentLyricsSpeed == DEFAULT_LYRICS_SPEED) {
                             offset
                         } else {
-                            "$offset, " + stringResource(Res.string.playback_speed_value, formatLyricsSpeed(LyricsState.currentLyricsSpeed))
+                            stringResource(
+                                Res.string.lyrics_offset_and_speed_value,
+                                offset,
+                                stringResource(Res.string.playback_speed_value, formatLyricsSpeed(LyricsState.currentLyricsSpeed)),
+                            )
                         },
                     colorScheme = colorScheme,
                 ) {

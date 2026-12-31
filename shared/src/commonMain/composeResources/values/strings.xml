@@ -3532,6 +3532,8 @@
     <string name="lyrics_offset">Lyrics offset</string>
     <!-- Translators: Menu action that opens the controls for the lyrics offset and the lyrics speed of the current song. -->
     <string name="lyrics_offset_and_speed">Lyrics offset and speed</string>
+    <!-- Translators: Current lyrics timing of a song, shown under "Lyrics offset and speed". %1$s is the offset, such as +300 ms; %2$s is the speed, such as 1.25×. -->
+    <string name="lyrics_offset_and_speed_value">%1$s, %2$s</string>
 
     <!-- Settings home items -->
     <!-- Translators: Option or section label for lyrics translation in the settings. -->
