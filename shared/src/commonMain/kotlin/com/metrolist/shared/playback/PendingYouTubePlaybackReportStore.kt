@@ -53,10 +53,17 @@ internal object PendingYouTubePlaybackReportStore {
     private val lock = SynchronizedObject()
     private var currentGeneration = 0L
 
+    data class Snapshot(
+        val generation: Long,
+        val reports: List<PendingYouTubePlaybackReport>,
+    )
+
     val generation: Long
         get() = synchronized(lock) { currentGeneration }
 
     fun all(): List<PendingYouTubePlaybackReport> = synchronized(lock) { read() }
+
+    fun snapshot(): Snapshot = synchronized(lock) { Snapshot(currentGeneration, read()) }
 
     fun append(
         report: PendingYouTubePlaybackReport,
