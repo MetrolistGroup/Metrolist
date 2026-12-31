@@ -18,6 +18,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import androidx.media3.common.ParserException
+import androidx.media3.decoder.opus.OpusDecoderException
 import androidx.media3.exoplayer.offline.Download
 import coil3.annotation.ExperimentalCoilApi
 import coil3.decode.BlackholeDecoder
@@ -2176,4 +2177,6 @@ internal fun isCorruptCachedAudioFailure(
 ): Boolean = resource?.profileId == CACHED_AUDIO_PROFILE_ID && isMalformedAudioFailure(error)
 
 internal fun isMalformedAudioFailure(error: Throwable?): Boolean =
-    generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any { it is ParserException }
+    generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any {
+        it is ParserException || (it is OpusDecoderException && it.isInvalidPacket)
+    }

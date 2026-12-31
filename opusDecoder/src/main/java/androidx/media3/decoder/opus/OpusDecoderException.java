@@ -22,11 +22,21 @@ import androidx.media3.decoder.DecoderException;
 @UnstableApi
 public final class OpusDecoderException extends DecoderException {
 
+  private static final int OPUS_INVALID_PACKET = -4;
+
+  public final boolean isInvalidPacket;
+
   /* package */ OpusDecoderException(String message) {
+    this(message, 0);
+  }
+
+  /* package */ OpusDecoderException(String message, int errorCode) {
     super(message);
+    isInvalidPacket = errorCode == OPUS_INVALID_PACKET;
   }
 
   /* package */ OpusDecoderException(String message, Throwable cause) {
     super(message, cause);
+    isInvalidPacket = false;
   }
 }

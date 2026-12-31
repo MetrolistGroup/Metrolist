@@ -213,7 +213,8 @@ public final class OpusDecoder
             new CryptoException(opusGetErrorCode(nativeDecoderContext), message);
         return new OpusDecoderException(message, cause);
       } else {
-        return new OpusDecoderException("Decode error: " + opusGetErrorMessage(nativeDecoderContext));
+        return new OpusDecoderException(
+            "Decode error: " + opusGetErrorMessage(nativeDecoderContext), result);
       }
     }
 

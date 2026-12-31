@@ -2,8 +2,10 @@ package com.metrolist.android.playback
 
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.ExoPlaybackException
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
 import com.metrolist.shared.playback.PlaybackRecoveryAction
@@ -44,7 +46,17 @@ internal suspend fun recoverPlaybackResource(
         !localSong && currentResource?.url?.let {
             it.startsWith("content://") || it.startsWith("file:") || it.startsWith("${LegacyAudioFile.SCHEME}:")
         } == true
-    if (action == PlaybackRecoveryAction.REBUILD_RENDERER || (!failedLocalResource && action == PlaybackRecoveryAction.RETRY_SAME_URL)) {
+    val alternateQuality =
+        if (!budget.audioFormatRetried && !localSong && !sourceSong.isPodcast && currentResource?.isLive == false &&
+            PlaybackNetworkStateStore.current.connected
+        ) {
+            failure?.alternateAudioQuality()
+        } else {
+            null
+        }
+    if ((action == PlaybackRecoveryAction.REBUILD_RENDERER && alternateQuality == null) ||
+        (!failedLocalResource && action == PlaybackRecoveryAction.RETRY_SAME_URL)
+    ) {
         val resource =
             if (action == PlaybackRecoveryAction.REBUILD_RENDERER && currentResource?.hasVideo == true &&
                 failure?.isVideoRendererFailure() == true
@@ -81,14 +93,13 @@ internal suspend fun recoverPlaybackResource(
         return RecoveryResourceResult(currentResource, budget)
     }
 
-    val nextBudget = budget.consumeRequest()
+    val nextBudget = budget.consumeRequest().copy(audioFormatRetried = budget.audioFormatRetried || alternateQuality != null)
     val excluded =
         excludedProfiles + PlaybackRecoveryPolicy.recoveryExclusions(category, currentResource, positionMs, action)
     val retryHints =
-        if (action == PlaybackRecoveryAction.RETRY_CLIENT ||
-            excluded.isNotEmpty()
-        ) {
-            hints.copy(playbackClientOverrideId = null)
+        if (alternateQuality != null || action == PlaybackRecoveryAction.RETRY_CLIENT || excluded.isNotEmpty()) {
+            // AUTO prefers WebM, but a direct AAC-only client can win the normal race against SABR.
+            hints.copy(playbackClientOverrideId = null, sabrFirst = hints.sabrFirst || alternateQuality == AudioQuality.AUTO)
         } else {
             hints
         }
@@ -101,7 +112,7 @@ internal suspend fun recoverPlaybackResource(
                     streamResolver.resolveRemote(
                         videoId,
                         retryHints,
-                        playbackAudioQuality(),
+                        alternateQuality ?: playbackAudioQuality(),
                         sourceSong = sourceSong,
                         refresh = true,
                         excludedProfiles = excluded,
@@ -117,6 +128,20 @@ internal suspend fun recoverPlaybackResource(
             nextBudget,
             e,
         )
+    }
+}
+
+private fun Throwable.alternateAudioQuality(): AudioQuality? {
+    // A renderer can also fail on the output side, after decoding succeeded.
+    if (this !is ExoPlaybackException || type != ExoPlaybackException.TYPE_RENDERER ||
+        media3PlaybackFailureCategory() != PlaybackFailureCategory.DECODER
+    ) {
+        return null
+    }
+    return when (rendererFormat?.sampleMimeType) {
+        MimeTypes.AUDIO_AAC -> AudioQuality.AUTO
+        MimeTypes.AUDIO_OPUS -> AudioQuality.MP4
+        else -> null
     }
 }
 
