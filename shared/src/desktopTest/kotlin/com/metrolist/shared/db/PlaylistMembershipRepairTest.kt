@@ -53,6 +53,7 @@ class PlaylistMembershipRepairTest {
     private var missingPages = 0
     private var secondSongId = "song"
     private var relatedCursor = ""
+    private var inlineCursors = false
     private var failContinuation = false
     private var missingHeaders = emptySet<String>()
     private var notFound = emptySet<String>()
@@ -84,6 +85,17 @@ class PlaylistMembershipRepairTest {
                             """{"responseContext":{},"trackingParams":"fixture","microformat":{}}"""
                         } else if (key in missingHeaders) {
                             """{"microformat":{"microformatDataRenderer":{"title":"Playlist"}}}"""
+                        } else if (inlineCursors && key == "VLLM") {
+                            """{"contents":{"sectionListRenderer":{"contents":[
+                                {"musicPlaylistShelfRenderer":{"contents":[${row("first")},${cursor("next")}]}},
+                                ${cursor("related")}
+                            ]}}}"""
+                        } else if (inlineCursors && continuation == "next") {
+                            """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[
+                                ${row("second", "other")},${cursor("last")}
+                            ]}}}"""
+                        } else if (continuation == "last") {
+                            """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[${row("third", "last")}]}}}"""
                         } else if (continuation == null) {
                             """{"header":{"musicDetailHeaderRenderer":{"title":{"simpleText":"Playlist"}}},"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[${row(
                                 "first",
@@ -328,6 +340,16 @@ class PlaylistMembershipRepairTest {
             assertFailsWith<IllegalStateException> {
                 repository.playlistSongIds("PLrelated", allowOfflineFallback = false, refresh = true)
             }
+        }
+
+    @Test
+    fun likedSongsContinuePastAnEmptyInlineRelatedSection() =
+        runBlocking<Unit> {
+            inlineCursors = true
+            assertEquals(listOf("song", "other", "last"), loadLikedSongPages(repository) {}?.map(SongItem::id))
+
+            beforeResponse = { if (it == "last") missingPages = 1 }
+            assertFailsWith<MissingBrowseContinuationException> { loadLikedSongPages(repository) {} }
         }
 
     @Test
@@ -629,6 +651,9 @@ class PlaylistMembershipRepairTest {
     }
 
     private fun song() = SongItem("song", "Song", null, emptyList(), null, playlistSetVideoId = "first")
+
+    private fun cursor(token: String) =
+        """{"continuationItemRenderer":{"continuationEndpoint":{"continuationCommand":{"token":"$token"}}}}"""
 
     private fun row(
         occurrence: String,
