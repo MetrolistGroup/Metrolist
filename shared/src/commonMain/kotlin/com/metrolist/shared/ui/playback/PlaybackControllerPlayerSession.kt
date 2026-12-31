@@ -11,8 +11,10 @@ import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playback.origin
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.ui.sound.MetroEasterEggState
 import kotlinx.coroutines.CoroutineScope
@@ -143,6 +145,10 @@ class PlaybackControllerPlayerSession(
     override val currentMediaItemIndex = derive { it.currentQueueIndex }
     override val isQueueLoading = derive { it.isQueueLoading }
     override val queueTitle = derive { it.queueTitle }
+    override val queueOrigin: StateFlow<QueueOrigin?> =
+        combine(queueState, queueTitle, derive { it.isRadioQueue }) { queue, title, isRadio ->
+            if (isRadio) null else queue.origin(title)
+        }.stateIn(scope, SharingStarted.Eagerly, null)
     override val queueChips: StateFlow<List<RadioQueueChip>> = derive { it.queueChips }
     override val isVideoModeActive = derive { it.isVideoModeActive }
     override val retimeLyricsOnVideoMode: Boolean get() = controller.state.value.retimeLyricsOnVideoMode

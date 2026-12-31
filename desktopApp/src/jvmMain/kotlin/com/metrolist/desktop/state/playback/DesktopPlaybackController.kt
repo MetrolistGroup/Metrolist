@@ -183,6 +183,15 @@ class DesktopPlaybackController(
         )
     }
 
+    override fun playQueue(
+        songs: List<SongItem>,
+        startIndex: Int,
+        queueTitle: String?,
+    ) {
+        val song = songs.getOrNull(startIndex) ?: return
+        PlayerState.playTrack(song, songs, title = queueTitle)
+    }
+
     override fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,
@@ -198,6 +207,7 @@ class DesktopPlaybackController(
             advanceGeneration = false,
             expectedReplacementGeneration = playbackReplacementGeneration,
             mixingOrigin = mixingOrigin,
+            title = queueTitle,
         )
     }
 
@@ -205,7 +215,7 @@ class DesktopPlaybackController(
         songs: List<SongItem>,
         queueTitle: String?,
         songsOnly: Boolean,
-    ) = PlayerState.shuffleQueue(songs, songsOnly)
+    ) = PlayerState.shuffleQueue(songs, songsOnly, title = queueTitle)
 
     override fun shuffleQueueAtGeneration(
         expectedGeneration: Long,
@@ -220,6 +230,7 @@ class DesktopPlaybackController(
             songsOnly,
             advanceGeneration = false,
             expectedReplacementGeneration = replacementGeneration,
+            title = queueTitle,
         )
     }
 

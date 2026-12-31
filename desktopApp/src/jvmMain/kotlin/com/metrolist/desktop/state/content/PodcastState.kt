@@ -131,7 +131,13 @@ object PodcastState {
             val songs = complete?.episodes?.map { it.toSongItem(current.podcast.title) }.orEmpty()
             val replacementGeneration = PlayerState.playbackReplacementGeneration
             songs.firstOrNull()?.let {
-                PlayerState.playTrack(it, songs, advanceGeneration = false, expectedReplacementGeneration = replacementGeneration)
+                PlayerState.playTrack(
+                    it,
+                    songs,
+                    advanceGeneration = false,
+                    expectedReplacementGeneration = replacementGeneration,
+                    title = current.podcast.title,
+                )
             }
         }
     }

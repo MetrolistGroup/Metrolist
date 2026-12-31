@@ -34,6 +34,9 @@ interface PlayerSession {
     val currentMediaItemIndex: StateFlow<Int>
     val isQueueLoading: StateFlow<Boolean>
     val queueTitle: StateFlow<String?>
+
+    /** The page the queue came from. A radio has none, though its first song can carry the playlist it was picked from. */
+    val queueOrigin: StateFlow<QueueOrigin?>
     val queueChips: StateFlow<List<RadioQueueChip>>
     val isVideoModeActive: StateFlow<Boolean>
     val retimeLyricsOnVideoMode: Boolean get() = true

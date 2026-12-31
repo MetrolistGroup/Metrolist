@@ -97,6 +97,7 @@ import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -139,6 +140,7 @@ fun FullscreenPlayerContent(
     uiState: PlayerViewModel.PlayerUiState,
     showVideoSurface: Boolean,
     onNavigateToArtist: (String) -> Unit,
+    onNavigateToQueueOrigin: (QueueOrigin) -> Unit,
     onToggleLike: () -> Unit,
     onShareSong: () -> Unit,
     onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
@@ -321,6 +323,10 @@ fun FullscreenPlayerContent(
                                 onClose = { viewModel.setQueueVisible(false) },
                                 onShowSleepTimer = onShowSleepTimer,
                                 onNavigateToArtist = onNavigateToArtist,
+                                onOpenOrigin = { origin ->
+                                    viewModel.setQueueVisible(false)
+                                    onNavigateToQueueOrigin(origin)
+                                },
                                 modifier = Modifier.fillMaxSize().blockInput(!uiState.isQueueVisible),
                                 viewModel = viewModel,
                                 backHandlerEnabled = backHandlerEnabled && uiState.isQueueVisible,

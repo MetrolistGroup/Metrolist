@@ -214,6 +214,7 @@ import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
@@ -1170,6 +1171,7 @@ fun PlayerScreen(
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToListenTogether: () -> Unit = {},
     onNavigateToIntegrations: () -> Unit = {},
+    onNavigateToQueueOrigin: (QueueOrigin) -> Unit = {},
     onOpenLyricsSettings: (SettingsPageId) -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,
@@ -2226,6 +2228,7 @@ fun PlayerScreen(
                                 uiState = uiState,
                                 showVideoSurface = shouldPresentMusicVideo,
                                 onNavigateToArtist = onNavigateToArtist,
+                                onNavigateToQueueOrigin = onNavigateToQueueOrigin,
                                 onToggleLike = toggleDisplayedLike,
                                 onShareSong = shareDisplayedSong,
                                 onAltShareSong = copyDisplayedSongLink,
@@ -2669,18 +2672,35 @@ fun PlayerScreen(
                                                                 color = textBackgroundColor,
                                                                 maxLines = 1,
                                                             )
-                                                            uiState.queueTitle?.takeIf { it.isNotBlank() }?.let { playingFrom ->
+                                                            val origin = uiState.queueOrigin
+                                                            val playingFrom =
+                                                                uiState.queueTitle?.takeIf { it.isNotBlank() } ?: origin?.title
+                                                            if (playingFrom != null) {
                                                                 Text(
                                                                     text = playingFrom,
                                                                     style = MaterialTheme.typography.titleMedium,
                                                                     color = textBackgroundColor.copy(alpha = 0.8f),
                                                                     maxLines = 1,
                                                                     modifier =
-                                                                        Modifier.playbackMarquee(
-                                                                            iterations = if (LocalPlayerContentActive.current) 1 else 0,
-                                                                            initialDelayMillis = 3000,
-                                                                            velocity = 30.dp,
-                                                                        ),
+                                                                        Modifier
+                                                                            .then(
+                                                                                if (origin != null) {
+                                                                                    Modifier.clickable(
+                                                                                        role = Role.Button,
+                                                                                        onClickLabel = queueOriginActionLabel(origin),
+                                                                                    ) {
+                                                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                                                        onNavigateToQueueOrigin(origin)
+                                                                                    }
+                                                                                } else {
+                                                                                    Modifier
+                                                                                },
+                                                                            ).playbackMarquee(
+                                                                                iterations =
+                                                                                    if (LocalPlayerContentActive.current) 1 else 0,
+                                                                                initialDelayMillis = 3000,
+                                                                                velocity = 30.dp,
+                                                                            ),
                                                                 )
                                                             }
                                                         }
@@ -3646,6 +3666,10 @@ fun PlayerScreen(
                                                                 queueSheetState.collapseSoft()
                                                                 onNavigateToListenTogether()
                                                             },
+                                                            onOpenOrigin = { origin ->
+                                                                queueSheetState.collapseSoft()
+                                                                onNavigateToQueueOrigin(origin)
+                                                            },
                                                             modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
                                                             nestedScrollConnection =
                                                                 queueSheetState.preUpPostDownNestedScrollConnection,
@@ -3747,6 +3771,10 @@ fun PlayerScreen(
                                                     onNavigateToListenTogether = {
                                                         queueSheetState.collapseSoft()
                                                         onNavigateToListenTogether()
+                                                    },
+                                                    onOpenOrigin = { origin ->
+                                                        queueSheetState.collapseSoft()
+                                                        onNavigateToQueueOrigin(origin)
                                                     },
                                                     modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
                                                     nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,

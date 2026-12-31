@@ -849,10 +849,8 @@ object PlaylistAlbumState {
         val generation = PlayerState.reserveExplicitPlaybackGeneration()
         val replacementGeneration = PlayerState.playbackReplacementGeneration
         AppState.scope.launch(Dispatchers.IO) {
-            val songs =
-                runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(albumId)?.songs }
-                    .getOrNull()
-                    .orEmpty()
+            val page = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(albumId) }.getOrNull()
+            val songs = page?.songs.orEmpty()
             withContext(Dispatchers.Main) {
                 if (generation != PlayerState.explicitPlaybackGeneration) return@withContext
                 if (songs.isEmpty()) {
@@ -863,6 +861,7 @@ object PlaylistAlbumState {
                         songs,
                         advanceGeneration = false,
                         expectedReplacementGeneration = replacementGeneration,
+                        title = page?.album?.title,
                     )
                 }
             }

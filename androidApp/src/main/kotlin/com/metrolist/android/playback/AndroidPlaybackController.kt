@@ -93,6 +93,12 @@ class AndroidPlaybackController(
         connection.playQueue(songs, index.coerceAtLeast(0), songsOnly = songsOnly)
     }
 
+    override fun playQueue(
+        songs: List<SongItem>,
+        startIndex: Int,
+        queueTitle: String?,
+    ) = connection.playQueue(songs, startIndex, queueTitle)
+
     override fun shuffleQueue(
         songs: List<SongItem>,
         queueTitle: String?,

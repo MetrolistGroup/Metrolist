@@ -38,6 +38,7 @@ import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.QueueUndo
 import com.metrolist.shared.playback.SleepTimerState
@@ -46,6 +47,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.origin
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
@@ -326,6 +328,14 @@ class PlayerConnection(
     private val _queueTitle = MutableStateFlow<String?>(null)
     override val queueTitle: StateFlow<String?> = _queueTitle.asStateFlow()
 
+    private val isRadioQueue = MutableStateFlow(false)
+
+    // The snapshot is also there for the saved queue, before the service has started.
+    override val queueOrigin: StateFlow<QueueOrigin?> =
+        combine(_queueSnapshot, _queueTitle, isRadioQueue) { queue, title, isRadio ->
+            if (isRadio) null else queue.origin(title)
+        }.stateIn(scope, SharingStarted.Eagerly, null)
+
     private val _discordPlaylistName = MutableStateFlow<String?>(null)
     val discordPlaylistName: StateFlow<String?> = _discordPlaylistName.asStateFlow()
 
@@ -582,6 +592,7 @@ class PlayerConnection(
                 _currentMediaItemIndex.value = snapshot.currentIndex
                 val song = snapshot.displayedItems.getOrNull(snapshot.currentIndex)
                 _queueTitle.value = state.queueTitle
+                isRadioQueue.value = state.explicitRadioQueue ?: false
                 _currentPosition.value = state.currentPosition
                 _duration.value = (song?.duration ?: 0) * 1000L
                 _shuffleModeEnabled.value = snapshot.isShuffled
@@ -750,6 +761,9 @@ class PlayerConnection(
         }
         scope.launch {
             service.queueTitle.collect { _queueTitle.value = it }
+        }
+        scope.launch {
+            service.isRadioQueue.collect { isRadioQueue.value = it }
         }
         scope.launch {
             service.discordPlaylistName.collect { _discordPlaylistName.value = it }

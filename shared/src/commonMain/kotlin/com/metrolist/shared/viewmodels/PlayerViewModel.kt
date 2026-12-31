@@ -53,6 +53,7 @@ import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.PlayerSession
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.repository.LyricsProviderSearch
@@ -578,6 +579,11 @@ class PlayerViewModel(
         playerConnection.queueTitle
             .onEach { queueTitle ->
                 _uiState.value = _uiState.value.copy(queueTitle = queueTitle)
+            }.launchIn(viewModelScope)
+
+        playerConnection.queueOrigin
+            .onEach { origin ->
+                _uiState.value = _uiState.value.copy(queueOrigin = origin)
             }.launchIn(viewModelScope)
 
         playerConnection.queueChips
@@ -2242,6 +2248,7 @@ class PlayerViewModel(
         val canSkipNext: Boolean = false,
         val isQueueLoading: Boolean = false,
         val queueTitle: String? = null,
+        val queueOrigin: QueueOrigin? = null,
         val queueChips: List<RadioQueueChip> = emptyList(),
         val isVideoModeActive: Boolean = false,
         val isVideoModeResolving: Boolean = false,

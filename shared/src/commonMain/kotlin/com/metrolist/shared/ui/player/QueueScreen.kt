@@ -20,6 +20,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -107,6 +108,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -154,9 +156,13 @@ import com.metrolist.shared.generated.resources.suggested_tracks
 import com.metrolist.shared.generated.resources.undo
 import com.metrolist.shared.generated.resources.unlock_queue
 import com.metrolist.shared.generated.resources.up_next
+import com.metrolist.shared.generated.resources.view_album
+import com.metrolist.shared.generated.resources.view_playlist
+import com.metrolist.shared.generated.resources.view_podcast
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.Settings
@@ -376,6 +382,7 @@ data class PlaylistInfo(
     val name: String,
     val trackCount: Int,
     val totalDuration: String,
+    val origin: QueueOrigin? = null,
 )
 
 data class QueueScreenState(
@@ -416,6 +423,7 @@ fun QueueScreen(
     session: QueueSession? = null,
     isDesktopPanel: Boolean = false,
     hideBarsOnScroll: Boolean = false,
+    onOpenOrigin: ((QueueOrigin) -> Unit)? = null,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
     // Suggested tracks are a feed, so labeled songs leave them. Queued songs stay and show a badge.
@@ -621,6 +629,7 @@ fun QueueScreen(
 
                         PlaylistHeader(
                             playlist = state.playlist,
+                            onOpenOrigin = onOpenOrigin,
                             shape =
                                 if (isDesktopPanel) {
                                     RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
@@ -1201,8 +1210,19 @@ private fun QueueBottomToolbar(
 }
 
 @Composable
+internal fun queueOriginActionLabel(origin: QueueOrigin): String =
+    stringResource(
+        when (origin) {
+            is QueueOrigin.Playlist -> Res.string.view_playlist
+            is QueueOrigin.Album -> Res.string.view_album
+            is QueueOrigin.Podcast -> Res.string.view_podcast
+        },
+    )
+
+@Composable
 private fun PlaylistHeader(
     playlist: PlaylistInfo?,
+    onOpenOrigin: ((QueueOrigin) -> Unit)?,
     shape: Shape,
     isQueueLoading: Boolean,
     selectedCount: Int,
@@ -1232,25 +1252,48 @@ private fun PlaylistHeader(
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(
-                        text =
-                            if (selectedCount > 0) {
-                                pluralStringResource(Res.plurals.n_selected, selectedCount, selectedCount)
+                    val origin = playlist?.origin?.takeIf { selectedCount == 0 && onOpenOrigin != null }
+                    Row(
+                        modifier =
+                            if (origin != null) {
+                                Modifier
+                                    .clip(MaterialTheme.shapes.small)
+                                    .clickable(role = Role.Button, onClickLabel = queueOriginActionLabel(origin)) {
+                                        onOpenOrigin?.invoke(origin)
+                                    }
                             } else {
-                                playlist?.name ?: stringResource(Res.string.up_next)
+                                Modifier
                             },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style =
-                            MaterialTheme.typography.headlineSmall.copy(
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Medium,
-                                lineHeight = 28.sp,
-                                letterSpacing = 0.sp,
-                            ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text =
+                                if (selectedCount > 0) {
+                                    pluralStringResource(Res.plurals.n_selected, selectedCount, selectedCount)
+                                } else {
+                                    playlist?.name ?: stringResource(Res.string.up_next)
+                                },
+                            modifier = Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite },
+                            style =
+                                MaterialTheme.typography.headlineSmall.copy(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    lineHeight = 28.sp,
+                                    letterSpacing = 0.sp,
+                                ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (origin != null) {
+                            Icon(
+                                imageVector = MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
                     if (selectedCount == 0 && isQueueLoading) {
                         ContainedLoadingIndicator(Modifier.size(24.dp), label = stringResource(Res.string.queue_loading))
                     } else if (selectedCount == 0) {
@@ -1741,6 +1784,7 @@ fun QueueScreen(
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToListenTogether: () -> Unit = {},
+    onOpenOrigin: ((QueueOrigin) -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel,
     session: QueueSession = rememberQueueSession(viewModel),
@@ -1846,6 +1890,7 @@ fun QueueScreen(
             uiState.isPlaying,
             uiState.duration,
             uiState.queueTitle,
+            uiState.queueOrigin,
             uiState.queueChips,
             uiState.queueItems.size,
             uiState.isShuffleOn,
@@ -1863,10 +1908,12 @@ fun QueueScreen(
                     PlaylistInfo(
                         name =
                             uiState.queueTitle?.takeIf { it.isNotBlank() }
+                                ?: uiState.queueOrigin?.title
                                 ?: uiState.currentSong?.title?.takeIf { it.isNotBlank() }
                                 ?: queueTitleFallback,
                         trackCount = uiState.queueEntryKeys.count { it >= 0 },
                         totalDuration = formatQueueDuration(totalDuration),
+                        origin = uiState.queueOrigin,
                     ),
                 chips = uiState.queueChips,
                 tracks = queuedTracks,
@@ -1886,6 +1933,7 @@ fun QueueScreen(
     QueueScreen(
         queueState = state,
         session = session,
+        onOpenOrigin = onOpenOrigin,
         isListenTogetherGuest = isListenTogetherGuest,
         onEvent = { event ->
             if (!canControlPlayback &&

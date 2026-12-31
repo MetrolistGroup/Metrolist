@@ -43,5 +43,5 @@ fun isMixingTransition(
     origin != null && !shuffled && outgoing != null && isMixed(origin) &&
         outgoing.isFromQueueOrigin() && incoming.isFromQueueOrigin()
 
-private fun SongItem.isFromQueueOrigin(): Boolean =
+internal fun SongItem.isFromQueueOrigin(): Boolean =
     queueSourceTitle != QUEUE_SOURCE_ADDED_MANUALLY && !queueSourceTitle.isRecommendationGeneratedQueueSource()
