@@ -170,7 +170,7 @@ Each account refresh reads the membership from YouTube Music's account menu. An 
 
 After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first on every platform. If a tokenized or SABR profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
 
-If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. Rate limits still stop extraction.
+If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. The resolver reserves time for this fallback only when a deferred client supports the request and remains eligible after earlier failures. Rate limits still stop extraction.
 
 `ExtractionCooldown` pauses extraction after HTTP 429, and after repeated 408 or 5xx answers. It watches responses on the shared engine, because InnerTubeX sends anonymous requests through clients that inherit the engine but not our plugins. Requests that never got an answer do not count, because they point at the connection and not at YouTube.
 
