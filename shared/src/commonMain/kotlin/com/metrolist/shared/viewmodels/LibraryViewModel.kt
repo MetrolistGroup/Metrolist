@@ -8,6 +8,7 @@ import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.auth.storedDelegatedSessionId
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.ArtistFilter
+import com.metrolist.shared.db.MembershipRepairDeferral
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.SongSearchRow
@@ -741,8 +742,9 @@ class LibraryViewModel(
                                 } else {
                                     emptySet()
                                 }
+                            var transportRetryAttempt = 0
                             while (isCurrentRefresh()) {
-                                val deferredWhileBackgrounded =
+                                val deferral =
                                     db.repairRemotePlaylistMembership(
                                         repository,
                                         savedPlaylists,
@@ -754,8 +756,27 @@ class LibraryViewModel(
                                             }
                                         },
                                     ) { isCurrentRefresh() }
-                                if (!deferredWhileBackgrounded || !isCurrentRefresh()) break
-                                YouTubeSyncState.isAppForeground.first { it }
+                                if (!isCurrentRefresh()) break
+                                when (deferral) {
+                                    MembershipRepairDeferral.NONE -> break
+                                    MembershipRepairDeferral.BACKGROUNDED,
+                                    MembershipRepairDeferral.OFFLINE,
+                                    -> Unit
+                                    MembershipRepairDeferral.TRANSPORT -> {
+                                        val retryDelay = syncRetryDelays.getOrNull(transportRetryAttempt++) ?: break
+                                        delay(retryDelay)
+                                    }
+                                }
+                                while (
+                                    isCurrentRefresh() &&
+                                    (!YouTubeSyncState.isAppForeground.value || !PlaybackNetworkStateStore.current.connected)
+                                ) {
+                                    if (!YouTubeSyncState.isAppForeground.value) {
+                                        YouTubeSyncState.isAppForeground.first { it }
+                                    } else {
+                                        PlaybackNetworkStateStore.state.first { it.connected }
+                                    }
+                                }
                             }
                         }
                     }
