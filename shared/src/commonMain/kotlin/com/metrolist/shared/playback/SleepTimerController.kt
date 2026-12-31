@@ -223,7 +223,10 @@ open class SleepTimerController(
         resetTimer()
         // Without a cancel, isStopAfterCurrentSong still blocks preparing the song after this one.
         if (cancelTransition) player.cancelCrossfadeTransition()
-        if (!player.isAvailable) return
+        if (!player.isAvailable) {
+            clearTimerState(isMediaButtonsLocked = false)
+            return
+        }
         val remainingMs = currentTrackRemainingMs()
         fadeDurationMs = remainingMs?.coerceIn(1L, FADE_DURATION_MS)
         player.pauseAtEndOfMediaItems = true

@@ -1265,6 +1265,7 @@ class PlayerConnection(
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = _queueSnapshot.value)) return
         val service = musicService ?: return
+        service.sleepTimerController.unlockMediaButtons()
         if (_castState.value.isConnected) {
             if (!_castState.value.isPlaying) service.toggleCastPlayback()
         } else if (!service.player.wantsPlayback && !service.player.retryPendingQueuePlayback()) {
@@ -1358,6 +1359,7 @@ class PlayerConnection(
         val playing = requested ?: !current
         val action = if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
+        if (playing) service.sleepTimerController.unlockMediaButtons()
         if (casting.isConnected) {
             service.setCastPlayback(playing)
         } else if (!playing) {
