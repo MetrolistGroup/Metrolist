@@ -674,7 +674,7 @@
     <string name="my_top_100">Mon top 100</string>
     <string name="uploaded_playlist_name">Importés</string>
     <string name="prompt_continue_playback">Demander avant de reprendre la lecture</string>
-    <string name="resume_on_open_title">Si de la musique était en cours de lecture lorsque l'appareil était fermé</string>
+    <string name="resume_on_open_title">Si de la musique était en cours de lecture à la fermeture</string>
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="resume_on_open_continue">Continuer une fois l'application ouverte</string>
     <string name="continue_playback_title">Reprendre la lecture ?</string>
@@ -706,7 +706,7 @@
         <item quantity="many">%1$d titres</item>
         <item quantity="other">%1$d titres</item>
     </plurals>
-    <string name="spotify_login_page_failed">Échec du chargement de la page de connexion à Spotify : %1$s</string>
+    <string name="spotify_login_page_failed">Impossible de charger la page de connexion à Spotify : %1$s</string>
     <string name="import_playlist">Importer une playlist</string>
     <string name="playlist_url">URL ou ID de la playlist</string>
     <string name="playlist_name">Nom de la playlist</string>
@@ -2139,6 +2139,7 @@
     <string name="start_login_process">Démarrer le processus de connexion</string>
     <string name="complete_sign_in">Terminer</string>
     <string name="login_webview_unavailable">La page de connexion n'a pas pu s'ouvrir. Activez ou mettez à jour Android System WebView ou Chrome, puis réessayez.</string>
+    <string name="login_webview_unsupported">Cet appareil ne supporte pas Android WebView et ne peut donc pas ouvrir la page de connexion.</string>
     <string name="youtube_login_webview_unwritable">La connexion à YouTube n'est pas disponible parce que le profil d'authentification WebView ne peut être édité.</string>
     <string name="discord_login_webview_unwritable">La connexion à Discord est indisponible parce que son dossier de données WebView ne peut être édité.</string>
     <string name="confirm_delete_stored_audio">Les fichiers audios sélectionnés vont être supprimés.</string>
