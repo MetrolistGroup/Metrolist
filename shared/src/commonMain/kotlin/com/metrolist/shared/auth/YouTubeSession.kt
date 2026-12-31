@@ -80,6 +80,7 @@ internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     val _ = runCatching { SongLikeState.activateCurrentAccount() }
     delegatedSessionLock.withLock {
         clearStoredYouTubeSessionLocked()
+        val _ = runCatching { PendingYouTubePlaybackReportStore.clear() }
     }
     val _ = runCatching { SongLikeState.activateCurrentAccount() }
     innerTube.replaceSession(
@@ -152,5 +153,4 @@ private fun clearStoredYouTubeSessionLocked() {
     val _ = runCatching { Settings.shared.lastLibraryRefreshAccount = "" }
     val _ = runCatching { forgetRemoteLibraryAccount() }
     val _ = runCatching { Settings.shared.deletedPlaylistIdsJson = "[]" }
-    val _ = runCatching { PendingYouTubePlaybackReportStore.clear() }
 }
