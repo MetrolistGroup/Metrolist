@@ -35,6 +35,7 @@ import com.metrolist.shared.ui.screens.StatisticsPeriod
 import com.metrolist.shared.ui.screens.StatisticsScreen
 import com.metrolist.shared.ui.screens.StatisticsUiState
 import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
+import com.metrolist.shared.ui.statistics.StatisticsArtistPhotos
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.epochRange
@@ -110,7 +111,8 @@ internal fun MobileStatisticsScreen(
         }
     }
     val topSongs = snapshot?.songs.orEmpty()
-    val topArtists = snapshot?.artists.orEmpty()
+    val artistPhotos = remember { StatisticsArtistPhotos() }
+    val topArtists = artistPhotos.applyTo(snapshot?.artists.orEmpty())
     val topAlbums = snapshot?.albums.orEmpty()
 
     StatisticsScreen(
@@ -160,7 +162,7 @@ internal fun MobileStatisticsScreen(
                     topArtists.mapIndexed { index, artist ->
                         val count = artist.playCount
                         StatisticsItem(
-                            id = "artist:$index",
+                            id = "artist:$index:${artist.name}",
                             isClickable = artist.id != null,
                             title = artist.name,
                             rankedTitle = "${index + 1}. ${artist.name}",
@@ -233,7 +235,7 @@ internal fun MobileStatisticsScreen(
                 }
 
                 item.id.startsWith("artist:") -> {
-                    topArtists.getOrNull(item.id.removePrefix("artist:").toInt())?.let { artist ->
+                    topArtists.getOrNull(item.artistIndex())?.let { artist ->
                         artist.id?.let { onArtistClick(it, artist.name) }
                     }
                 }
@@ -260,7 +262,7 @@ internal fun MobileStatisticsScreen(
                                 }
 
                                 else -> {
-                                    topArtists.getOrNull(item.id.removePrefix("artist:").toInt())?.statisticsMediaItem()
+                                    topArtists.getOrNull(item.artistIndex())?.statisticsMediaItem()
                                 }
                             }
                         if (mediaItem != null) onItemMenu(mediaItem) else onError(loadFailedMessage)
@@ -279,7 +281,11 @@ internal fun MobileStatisticsScreen(
                 ?.let(playbackController::play)
         },
         onNavigateBack = onBack,
+        onArtistVisible = { item -> topArtists.getOrNull(item.artistIndex())?.let { artistPhotos.load(it) } },
+        artistLookupGeneration = refreshKey,
         bottomContentPadding = bottomContentPadding,
         modifier = modifier,
     )
 }
+
+private fun StatisticsItem.artistIndex(): Int = id.removePrefix("artist:").substringBefore(':').toInt()

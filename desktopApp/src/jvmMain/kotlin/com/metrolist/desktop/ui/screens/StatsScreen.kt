@@ -55,6 +55,7 @@ import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.epochRange
+import com.metrolist.shared.ui.statistics.findArtist
 import com.metrolist.shared.ui.statistics.matchingStatisticsAlbum
 import com.metrolist.shared.ui.statistics.statisticsMediaItem
 import com.metrolist.shared.ui.wrapped.WrappedScreen
@@ -269,24 +270,13 @@ fun StatsScreen() {
         onArtistVisible = { item ->
             if (isLoading) return@StatisticsScreen
             val lookupGeneration = artistLookupGeneration
-            val artistName = item.title
             val statistic = statisticsArtistStatistic(item.id, topArtists)
             val statisticId = statistic?.id
             if (!artistThumbnails.containsKey(item.id)) {
                 val match =
                     withContext(Dispatchers.IO) {
                         try {
-                            GlobalYouTubeRepository.instance
-                                .searchFiltered(artistName, SearchFilter.ARTIST)
-                                .items
-                                .filterIsInstance<ArtistItem>()
-                                .firstOrNull { artist ->
-                                    if (statisticId != null) {
-                                        artist.id == statisticId
-                                    } else {
-                                        artist.title.equals(artistName, ignoreCase = true)
-                                    }
-                                }
+                            statistic?.findArtist()
                         } catch (error: CancellationException) {
                             throw error
                         } catch (_: Exception) {

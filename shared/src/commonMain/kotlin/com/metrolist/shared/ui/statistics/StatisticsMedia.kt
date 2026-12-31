@@ -55,11 +55,11 @@ private suspend fun HistoryAlbumStatistic.playableSongs(): List<SongItem> {
     }
 }
 
-suspend fun HistoryArtistStatistic.statisticsMediaItem(): ArtistItem? {
-    id?.let { return ArtistItem(it, name, thumbnailUrl) }
-    return GlobalYouTubeRepository.instance
-        .searchFiltered(name, SearchFilter.ARTIST)
+suspend fun HistoryArtistStatistic.statisticsMediaItem(): ArtistItem? = id?.let { ArtistItem(it, name, thumbnailUrl) } ?: findArtist()
+
+suspend fun HistoryArtistStatistic.findArtist(allowOfflineFallback: Boolean = true): ArtistItem? =
+    GlobalYouTubeRepository.instance
+        .searchFiltered(name, SearchFilter.ARTIST, allowOfflineFallback = allowOfflineFallback)
         .items
         .filterIsInstance<ArtistItem>()
-        .firstOrNull { it.title.equals(name, ignoreCase = true) }
-}
+        .firstOrNull { if (id != null) it.id == id else it.title.equals(name, ignoreCase = true) }

@@ -52,6 +52,7 @@ import com.metrolist.shared.ui.screens.StatisticsItem
 import com.metrolist.shared.ui.screens.StatisticsScreen
 import com.metrolist.shared.ui.screens.StatisticsUiState
 import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
+import com.metrolist.shared.ui.statistics.StatisticsArtistPhotos
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.statisticsMediaItem
@@ -99,7 +100,9 @@ fun StatsScreen(
         AndroidWrappedScreen(onBack = { showWrapped = false })
         return
     }
-    val uiState by viewModel.uiState.collectAsState()
+    val loadedState by viewModel.uiState.collectAsState()
+    val artistPhotos = remember { StatisticsArtistPhotos() }
+    val uiState = loadedState.copy(topArtists = artistPhotos.applyTo(loadedState.topArtists))
     val playItem = rememberStatisticsPlaybackAction()
     val itemJob = remember { mutableStateOf<Job?>(null) }
     val openItemMenu = rememberStatisticsItemMenu(uiState, viewModel, itemJob)
@@ -138,6 +141,7 @@ fun StatsScreen(
         onNavigateBack = onNavigateBack,
         bottomContentPadding = LocalMiniPlayerBottomInset.current,
         onOpenWrapped = { showWrapped = true },
+        onArtistVisible = { item -> item.statisticsIndex()?.let(uiState.topArtists::getOrNull)?.let { artistPhotos.load(it) } },
     )
 }
 
@@ -152,7 +156,9 @@ fun StatsDetailScreen(
     onOpenArtist: (String) -> Unit,
     viewModel: StatsViewModel = koinViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val loadedState by viewModel.uiState.collectAsState()
+    val artistPhotos = remember { StatisticsArtistPhotos() }
+    val uiState = loadedState.copy(topArtists = artistPhotos.applyTo(loadedState.topArtists))
     val selectedPeriod = remember(period) { StatsPeriod.entries.firstOrNull { it.name == period } ?: StatsPeriod.WEEK }
     val selectedDetail = remember(detail) { StatisticsDetail.entries.firstOrNull { it.name == detail } ?: StatisticsDetail.TRACKS }
     val playItem = rememberStatisticsPlaybackAction()
@@ -184,6 +190,7 @@ fun StatsDetailScreen(
         onItemClick = rememberStatisticsItemClick(uiState, playItem, onOpenAlbum, onOpenArtist, itemJob),
         isLoading = uiState.isLoading,
         errorMessage = if (uiState.loadFailed) stringResource(Res.string.statistics_load_failed) else null,
+        onArtistVisible = { item -> item.statisticsIndex()?.let(uiState.topArtists::getOrNull)?.let { artistPhotos.load(it) } },
     )
 }
 

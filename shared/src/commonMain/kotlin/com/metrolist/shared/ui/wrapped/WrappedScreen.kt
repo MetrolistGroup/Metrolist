@@ -185,6 +185,7 @@ import com.metrolist.shared.ui.screens.StatisticsUiState
 import com.metrolist.shared.ui.screens.statisticsArtworkShape
 import com.metrolist.shared.ui.screens.statisticsDuration
 import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
+import com.metrolist.shared.ui.statistics.StatisticsArtistPhotos
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.StatisticsShareDialog
@@ -505,6 +506,7 @@ fun WrappedScreen(
 }
 
 private const val WRAPPED_CHAPTER_MILLIS = 10_000
+private const val WRAPPED_MIX_ARTISTS = 12
 
 /** Height available to each chapter's artwork stage, sized so the headline and stats stay on screen. */
 private val LocalWrappedStage = staticCompositionLocalOf { 340.dp }
@@ -532,6 +534,10 @@ private fun WrappedReport(
     onHomeCardRetired: (message: String) -> Unit,
 ) {
     val formatter = rememberStatisticsFormatter()
+    val artistPhotos = remember { StatisticsArtistPhotos() }
+    LaunchedEffect(snapshot.artists) {
+        snapshot.artists.take(WRAPPED_MIX_ARTISTS).forEach { artistPhotos.load(it) }
+    }
     val state =
         StatisticsUiState(
             period = StatisticsPeriod.YEAR,
@@ -546,7 +552,7 @@ private fun WrappedReport(
                     StatisticsItem(it.songId, it.title, statisticsPlayCountDuration(it.playCount, it.playTimeMs), it.thumbnailUrl)
                 },
             artists =
-                snapshot.artists.map {
+                artistPhotos.applyTo(snapshot.artists).map {
                     StatisticsItem(
                         it.id ?: it.name,
                         it.name,
@@ -1747,7 +1753,7 @@ private fun WrappedMix(
     motionEnabled: Boolean,
     spin: () -> Float,
 ) {
-    val artists = state.artists.take(12)
+    val artists = state.artists.take(WRAPPED_MIX_ARTISTS)
     val columns = 4
     val rows = (artists.size + columns - 1) / columns
     WrappedStage(WrappedPattern.CHEVRONS, palette, motionEnabled, spin) { side ->
