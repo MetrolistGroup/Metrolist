@@ -64,6 +64,9 @@
     <string name="other_versions">إصدارات اخرى</string>
     <!-- Playlist -->
     <string name="liked_songs">أغاني مفضلة</string>
+    <string name="import_opus_downloads">استيراد تنزيلات Opus</string>
+    <string name="import_opus_downloads_desc">نسخ ملفات Metrolist ‎.opus المحدّدة إلى تنزيلاتك. تبقى الملفات الأصلية في مكانها.</string>
+    <string name="import_opus_downloads_result">استُورد %1$d من %2$d ملفًا. تبقى التنزيلات الموجودة في مكانها.</string>
     <string name="downloaded_songs">أغاني تم تنزيلها</string>
     <!-- Button -->
     <string name="retry">أعد المحاولة</string>
@@ -145,7 +148,7 @@
     <string name="bitrate">معدل البتات</string>
     <string name="sample_rate">معدل أخذ العينات</string>
     <string name="loudness">شدة الصوت</string>
-    <string name="loudness_value">%1$s dB</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">مستوى الصوت</string>
     <string name="file_size">حجم الملف</string>
     <string name="unknown">غير معروف</string>
@@ -248,6 +251,14 @@
     <string name="up_next">القادم</string>
     <string name="queue_loading">جارٍ تحميل قائمة الانتظار…</string>
     <string name="calculating">جاري الحساب…</string>
+    <plurals name="queue_track_count_duration">
+        <item quantity="zero">%1$d مقطع · %2$s</item>
+        <item quantity="one">%1$d مقطع · %2$s</item>
+        <item quantity="two">%1$d مقطع · %2$s</item>
+        <item quantity="few">%1$d مقاطع · %2$s</item>
+        <item quantity="many">%1$d مقطعًا · %2$s</item>
+        <item quantity="other">%1$d مقطع · %2$s</item>
+    </plurals>
     <string name="suggested_tracks">ترشيحات</string>
     <!-- Notification name -->
     <string name="playback_notification_channel_name">التشغيل</string>
@@ -449,24 +460,28 @@
     <string name="integration_on_account">مفعّل · %1$s</string>
     <string name="integration_on_signed_out">مفعّل · لم تسجّل الدخول</string>
     <string name="discord_integration_description">اعرض الموسيقى التي تشغّلها في ملفك على Discord</string>
-    <string name="device_connect_peer_details">%1$s
-%2$s</string>
+    <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">التكاملات</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">المظهر والواجهة</string>
     <string name="settings_interface">الواجهة</string>
     <string name="settings_playback">التشغيل</string>
     <string name="settings_player_audio_description">الصوت والانتقالات وقائمة التشغيل</string>
     <string name="settings_sound">الصوت</string>
     <string name="track_transition_fade_desc">انتقال سلس بين المقطع الحالي والتالي</string>
+    <string name="settings_content_discovery">المحتوى والاستكشاف</string>
     <string name="settings_content_title">محتوى</string>
     <string name="settings_content_description">اللغة والتغذية والاستكشاف</string>
     <string name="settings_network">الشبكة</string>
     <string name="settings_lyrics_description">جلب الكلمات وترجمتها</string>
+    <string name="settings_data_privacy">البيانات والخصوصية</string>
     <string name="settings_privacy_security">الخصوصية والأمان</string>
     <string name="settings_privacy_description">السجل وقيود لقطات الشاشة</string>
     <string name="settings_storage_data">التخزين والبيانات</string>
     <string name="settings_backup_restore_description">انسخ مكتبتك احتياطيًا أو استوردها من تطبيقات أخرى</string>
+    <string name="settings_devices_links">الأجهزة والروابط</string>
+    <string name="settings_application">التطبيق</string>
     <string name="settings_application_about">التطبيق وحول</string>
     <string name="settings_open_supported_links_title">فتح الروابط المدعومة</string>
     <string name="settings_updates_title">التحديثات</string>
@@ -552,14 +567,14 @@
     <string name="app_font_picker_desc">اختر ملف TTF أو OTF. ينسخه Metrolist إلى تخزين التطبيق الخاص.</string>
     <string name="app_font_system">الإعدادات الافتراضية للنظام</string>
     <string name="app_font_applied">يُستخدم %1$s</string>
-    <string name="app_font_invalid">تعذّر استخدام ذلك الخط. اختر ملف TTF أو OTF صالحًا أصغر من 20 ميغابايت.</string>
+    <string name="app_font_invalid">تعذّر استخدام ذلك الخط. اختر ملف TTF أو OTF صالحًا أصغر من 20 ميغابايت.</string>
     <string name="app_font_downloads">تنزيلات سريعة للخطوط</string>
     <string name="app_font_checking">جارٍ التحقّق من الخط المثبّت…</string>
     <string name="app_font_reset">إعادة تعيين الخط</string>
     <string name="app_font_reset_description">استخدم خط النظام وأزل الخط المستورد</string>
     <string name="app_font_downloading">جارٍ تنزيل %1$s…</string>
     <string name="app_font_active">مفعّل</string>
-    <string name="app_font_installed">مثبّت · اضغط للاستخدام</string>
+    <string name="app_font_installed">مثبّت · اضغط للاستخدام</string>
     <string name="app_font_download_and_use">اضغط للتنزيل والاستخدام</string>
     <string name="app_font_download_error">تعذّر تنزيل %1$s. تحقّق من اتصالك وحاول مرة أخرى.</string>
     <string name="app_font_import_custom">استيراد ملف TTF أو OTF</string>
@@ -778,6 +793,15 @@
     <string name="metrolist_merge_desc">أضف الإعجابات وقوائم التشغيل والفنانون المتابعون والألبومات المحفوظة وسجل الاستماع من جهاز آخر. تبقى مكتبتك وإعداداتك الحالية.</string>
     <string name="foreign_import_title">الاستيراد من تطبيق آخر</string>
     <string name="foreign_import_desc">دمج الإعجابات وقوائم التشغيل والسجل من ArchiveTune وVIVI Music وInnerTune وOuterTune وViMusic وRiMusic وKreate وSimpMusic وPrism والتطبيقات المتوافقة. استورد سجل الاستماع من BitChord ونسخ Replay JSON المتوافقة.</string>
+    <string name="recover_artists_title">استعادة تعديلات الفنانين</string>
+    <string name="recover_artists_desc">اختر نسخة احتياطية أصلية من Metrolist 13.7 لهذا الحساب لمراجعة تعديلات الفنانين. تبقى الأغاني ذات العناوين أو الفنانين المخصّصين دون تغيير.</string>
+    <string name="recover_artists_review">حدّد التعديلات التي تريد تطبيقها. تخطَّ أي تعديل أعدته أنت عن قصد.</string>
+    <string name="recover_artists_comparison">الحالي: %1$s\nالنسخة الاحتياطية: %2$s</string>
+    <string name="recover_artists_apply">تطبيق (%1$d)</string>
+    <string name="recover_artists_result">طُبّق %1$d من %2$d تعديل فنان. تُخطّيت الأغاني التي تغيّرت أثناء المراجعة.</string>
+    <string name="recover_artists_empty">لا تعديلات فنانين مطابقة للاستعادة</string>
+    <string name="recover_artists_account">سجّل الدخول إلى حساب YouTube والقناة نفسيهما اللذين استخدمتهما لهذه النسخة الاحتياطية.</string>
+    <string name="recover_artists_failed">تعذّر استعادة تعديلات الفنانين. اختر نسخة احتياطية أصلية من Metrolist 13.7.</string>
     <string name="legacy_recovery_export_title">تصدير المكتبة القديمة</string>
     <string name="legacy_recovery_export_desc">احفظ المكتبة التي تعذّر نقلها من الإصدار 13 كملف نسخة احتياطية. استعد ذلك الملف لمحاولة النقل مرة أخرى.</string>
     <string name="legacy_recovery_export_success">صُدّرت المكتبة القديمة</string>
@@ -787,8 +811,7 @@
     <string name="foreign_import_error_generic">تعذّر استيراد النسخة الاحتياطية</string>
     <string name="backup_sensitive_title">نسخة احتياطية حساسة</string>
     <string name="backup_sensitive_message">تحتوي النسخ الاحتياطية على مفاتيح API وبيانات اعتماد الحساب وملفات تعريف الارتباط ورموز الجلسة ومعلومات حساسة أخرى. أي شخص يملك هذا الملف يمكنه الوصول إلى حساباتك. احفظه بأمان ولا تشاركه أبدًا.</string>
-    <string name="restore_in_progress">جارٍ استعادة نسختك الاحتياطية…
-سيعيد Metrolist التشغيل تلقائيًا.</string>
+    <string name="restore_in_progress">جارٍ استعادة نسختك الاحتياطية…\nسيعيد Metrolist التشغيل تلقائيًا.</string>
     <string name="scrobble_tap_to_disconnect">اضغط للفصل</string>
     <string name="scrobble_enable">التسجيل في الخدمات</string>
     <string name="scrobble_now_playing">تحديثات «قيد التشغيل»</string>
@@ -846,9 +869,7 @@
     <string name="teal_public_notice">يحفظ teal.fm تشغيلاتك في حسابك حيث يستطيع أي شخص رؤيتها.</string>
     <string name="teal_invalid_credentials">تحقّق من معرّفك وكلمة مرور التطبيق</string>
     <string name="restore_database_incompatible">تستخدم هذه النسخة إصدار قاعدة البيانات %1$d، لكن التطبيق يدعم حتى الإصدار %2$d. حدّث Metrolist وحاول مرة أخرى.</string>
-    <string name="restore_failed_detail">تعذّرت استعادة النسخة الاحتياطية أثناء %1$s.
-
-السبب: %2$s</string>
+    <string name="restore_failed_detail">تعذّرت استعادة النسخة الاحتياطية أثناء %1$s.\n\nالسبب: %2$s</string>
     <string name="restore_error_unknown">لا تفاصيل إضافية متاحة.</string>
     <string name="restore_stage_reading_backup">قراءة ملف النسخة الاحتياطية</string>
     <string name="restore_stage_reading_settings">قراءة الإعدادات القديمة</string>
@@ -876,7 +897,7 @@
     <string name="hide_short_songs">إخفاء الأغاني القصيرة</string>
     <string name="hide_short_songs_desc">إخفاء المعاينات وصوت Shorts والمقاطع الأقصر من المدّة المحدّدة</string>
     <string name="minimum_song_duration">أقل مدّة للأغنية</string>
-    <string name="minimum_song_duration_desc">إخفاء الأغاني الأقصر من %1$d ثانية</string>
+    <string name="minimum_song_duration_desc">إخفاء الأغاني الأقصر من %1$d ثانية</string>
     <string name="skip_soundproof_artists">تجاوز موسيقى AI باستخدام SoundProof</string>
     <string name="skip_soundproof_artists_desc">نزّل قائمة SoundProof من GitHub يوميًا. يتحقّق Metrolist من أسماء الفنانين على هذا الجهاز وقد يتجاوز فنانين يتشاركون الاسم. البيانات من NuclearBlox (ODbL 1.0) وSoul0verAI من xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">إخفاء الموسيقى المولّدة بالذكاء الاصطناعي</string>
@@ -1049,7 +1070,7 @@
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">جهاز غير معروف</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">الاتصال بجهاز</string>
     <string name="device_connect_available">متاح</string>
     <string name="device_connect_server_port_label">منفذ خادم ثابت</string>
@@ -1081,9 +1102,9 @@
     <string name="ai_model_others">نماذج أخرى، لم تُختبر للكلمات</string>
     <string name="ai_model_show_all">عرض كل النماذج</string>
     <string name="ai_model_custom_id">استخدام معرّف نموذج مخصّص</string>
-    <string name="ai_model_price">%1$s إدخال / %2$s إخراج لكل مليون رمز</string>
+    <string name="ai_model_price">%1$s إدخال / %2$s إخراج لكل مليون رمز</string>
     <string name="ai_model_free">مجاني</string>
-    <string name="ai_model_speed">~%1$s رمز/ثانية</string>
+    <string name="ai_model_speed">~%1$s رمز/ثانية</string>
     <string name="ai_model_load_failed">تعذّر تحميل النماذج</string>
     <string name="ai_model_api_key_needed">أضف مفتاح API لتحميل قائمة النماذج</string>
     <string name="ai_model_none_found">لا نماذج تطابق بحثك</string>
@@ -1372,7 +1393,7 @@
     <string name="statistics_overview">نظرة عامة</string>
     <string name="statistics_period_summary">‏%1$s: %2$s، %3$s من الاستماع.</string>
     <string name="statistics_period_summary_no_time">‏%1$s: %2$s.</string>
-    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">الوقت</string>
     <string name="statistics_top_albums">أفضل الألبومات</string>
     <string name="statistics_top_artists">أفضل الفنانين</string>
@@ -1611,7 +1632,7 @@
     <string name="seek_duration_description">ثواني التخطي بمفاتيح الأسهم</string>
     <string name="seek_duration_description_android">ثواني التخطي بالنقر المزدوج على صورة الغلاف أو بأزرار التخطي</string>
     <string name="seek_duration_description_skip_controls">ثواني التخطي بأزرار التخطي</string>
-    <string name="seek_feedback_seconds">%1$d ث</string>
+    <string name="seek_feedback_seconds">%1$d ث</string>
     <string name="seek_seconds_addup">تقديم تدريجي</string>
     <string name="seek_seconds_addup_desc">زيادة مقدار التخطي مع كل تقديم سريع</string>
     <string name="podcast_seek_on_skip">تقديم البودكاست عند التخطي</string>
@@ -1626,7 +1647,7 @@
     <string name="prevent_duplicate_tracks_in_queue_desc">عند إضافة مقطع موجود في قائمة التشغيل، احذف مدخله القديم</string>
     <string name="skip_silence_desc">التقديم السريع عبر أجزاء الصمت في الأغاني</string>
     <string name="skip_silence_instant">تخطّي الصمت الفوري</string>
-    <string name="skip_silence_instant_desc">بعد ثانيتين من الصمت، قدّم حتى 15 ثانية. قد يتخطى صوتًا هادئًا.</string>
+    <string name="skip_silence_instant_desc">بعد ثانيتين من الصمت، قدّم حتى 15 ثانية. قد يتخطى صوتًا هادئًا.</string>
     <string name="token_login_title">رمز الدخول</string>
     <string name="token_login_show_token">إظهار الرمز</string>
     <string name="token_login_sensitive_warning_title">هذا الرمز يحتوي بيانات حساسة.</string>
@@ -1889,7 +1910,34 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s، %2$s</string>
     <string name="widget_play_item">تشغيل %1$s</string>
+    <string name="widget_mini_player_description">المشغّل المصغّر للتطبيق مع أزرار التشغيل</string>
     <string name="widget_turntable">أسطوانة</string>
+    <string name="settings_widgets">الودجات</string>
+    <string name="settings_widgets_description">اختر الأزرار والتفاصيل في ودجات شاشتك الرئيسية</string>
+    <string name="widget_settings_buttons">الأزرار</string>
+    <string name="widget_settings_buttons_description">اسحب لإعادة الترتيب. اربط زرًا بالذي قبله ليتشاركا الخلفية.</string>
+    <string name="widget_settings_corners_description">اسحب لإعادة الترتيب. كل مجموعة تحتل زاوية واحدة، وتتشاركها حتى زرّين مرتبطين.</string>
+    <string name="widget_settings_expressive_description">الغلاف يشغّل ويوقف. اسحب لإعادة ترتيب حتى أربعة أزرار تحته.</string>
+    <string name="widget_settings_buttons_footer">الودجة الأصغر من أن تتسع لكل الأزرار تُخفي «التكرار» أولًا، ثم «الخلط» و«الإعجاب» و«السابق» و«التالي».</string>
+    <string name="widget_settings_corners_footer">تبقى الأزرار في زواياها. إذا ضاق الصف الأعلى أو الأسفل، يُخفي ذلك الصف «التكرار» أولًا، ثم «الخلط» و«الإعجاب» و«السابق» و«التالي».</string>
+    <string name="widget_settings_content">المحتوى</string>
+    <string name="widget_settings_link">تجميع %1$s مع الزر الذي قبله</string>
+    <string name="widget_settings_linked">مجمّع مع الزر الذي قبله</string>
+    <string name="widget_corner_top_left">الزاوية العلوية اليسرى</string>
+    <string name="widget_corner_top_right">الزاوية العلوية اليمنى</string>
+    <string name="widget_corner_bottom_left">الزاوية السفلية اليسرى</string>
+    <string name="widget_corner_bottom_right">الزاوية السفلية اليمنى</string>
+    <string name="widget_content_progress">شريط التقدّم</string>
+    <string name="widget_content_times">الوقت المنقضي والإجمالي</string>
+    <string name="widget_settings_reset">إعادة إلى الافتراضي</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">في شاشتك الرئيسية</string>
+    <string name="widget_size_small">صغيرة</string>
+    <string name="widget_size_medium">متوسطة</string>
+    <string name="widget_size_large">كبيرة</string>
+    <string name="widget_preview_description">معاينة ودجة %1$s</string>
+    <string name="widget_shuffle_enable">تشغيل الخلط</string>
+    <string name="widget_shuffle_disable">إيقاف الخلط</string>
     <string name="widget_recognizer_name">التعرف على الموسيقى</string>
     <string name="widget_recognizer_description">حدد الأغاني التي يتم تشغيلها من حولك مباشرة من شاشتك الرئيسية</string>
     <string name="widget_recognizer_tap_to_search">انقر لتحديد الأغنية</string>
@@ -1987,6 +2035,9 @@
     <!-- Upload songs -->
     <string name="uploading">جارٍ الرفع…</string>
     <string name="upload_failed">فشل الرفع</string>
+    <string name="upload_progress">تم رفع %1$d من %2$d</string>
+    <string name="upload_failures">فشل %1$d. %2$s</string>
+    <string name="upload_channel_unavailable">تعذّر التحقق من قناة YouTube المحدّدة. حاول مجددًا.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">اضبط الخصوصية وأذونات النظام قبل الاستماع للمرة الأولى.</string>
     <string name="onboarding_welcome_privacy_description">اضبط تفضيلات الخصوصية قبل الاستماع لأول مرة.</string>
@@ -2118,7 +2169,7 @@
     <string name="settings_artist_icon_source">مصدر أيقونة الفنان</string>
     <string name="settings_artist_banner_source">مصدر لافتة الفنان</string>
     <string name="settings_artist_source_custom">مخصّص</string>
-    <string name="settings_seconds_value">%1$d ثانية</string>
+    <string name="settings_seconds_value">%1$d ثانية</string>
     <string name="settings_playback_speed_locked_listen_together">سرعة التشغيل ثابتة أثناء استخدام «الاستماع معًا»</string>
     <string name="settings_diagnostic_logging">تسجيل التشخيص</string>
     <string name="settings_diagnostic_logging_description">حفظ تشخيصات التطبيق في ملف السجل المحلي</string>
@@ -2213,12 +2264,13 @@
     <string name="stats_for_nerds">إحصاءات للمهتمين بالتفاصيل</string>
     <string name="copy_debug_info">نسخ معلومات التصحيح</string>
     <string name="copy_url_at_current_time">نسخ الرابط عند الوقت الحالي</string>
-    <string name="offset_ms">%1$d مللي ثانية</string>
+    <string name="offset_ms">%1$d مللي ثانية</string>
     <string name="retry_cleanup">إعادة محاولة التنظيف</string>
     <string name="windows_login_helper">مساعد تسجيل الدخول في Windows</string>
     <string name="start_login_process">بدء عملية الدخول</string>
     <string name="complete_sign_in">إكمال تسجيل الدخول</string>
     <string name="login_webview_unavailable">تعذّر فتح صفحة تسجيل الدخول. فعّل أو حدّث Android System WebView أو Chrome، ثم حاول مجددًا.</string>
+    <string name="login_webview_unsupported">هذا الجهاز لا يدعم Android WebView، لذا لا يمكنه فتح صفحة تسجيل الدخول.</string>
     <string name="youtube_login_webview_unwritable">تعذّر بدء الدخول إلى YouTube لأن مجلد بيانات WebView غير قابل للكتابة.</string>
     <string name="discord_login_webview_unwritable">تعذّر بدء الدخول إلى Discord لأن مجلد بيانات WebView غير قابل للكتابة.</string>
     <string name="confirm_delete_stored_audio">ستُحذف ملفات الصوت المخزّنة المحدّدة.</string>
@@ -2320,22 +2372,22 @@
     <string name="shortcuts_volume">الصوت</string>
     <string name="shortcuts_music_video">فيديو موسيقي</string>
     <string name="shortcuts_navigation_interface">التنقل والواجهة</string>
-    <string name="shortcut_play_pause">تشغيل / إيقاف مؤقت</string>
-    <string name="shortcut_seek_backward_forward">تقديم / إرجاع 5 ثوانٍ</string>
+    <string name="shortcut_play_pause">تشغيل / إيقاف مؤقت</string>
+    <string name="shortcut_seek_backward_forward">تقديم / إرجاع 5 ثوانٍ</string>
     <string name="shortcut_jump_percent" formatted="false">الانتقال إلى 0\u0025 – 90\u0025</string>
     <string name="shortcut_next_track">المقطع التالي</string>
     <string name="shortcut_previous_track">المقطع السابق</string>
     <string name="shortcut_toggle_shuffle">تبديل الخلط</string>
     <string name="shortcut_cycle_repeat">تبديل وضع التكرار</string>
-    <string name="shortcut_volume_up_down">رفع / خفض الصوت 10\u0025</string>
-    <string name="shortcut_volume_step">زيادة / خفض الصوت خطوة</string>
-    <string name="shortcut_mute_unmute">كتم / إلغاء الكتم</string>
-    <string name="shortcut_toggle_video">تبديل وضع الفيديو / العارض</string>
+    <string name="shortcut_volume_up_down">رفع / خفض الصوت 10\u0025</string>
+    <string name="shortcut_volume_step">زيادة / خفض الصوت خطوة</string>
+    <string name="shortcut_mute_unmute">كتم / إلغاء الكتم</string>
+    <string name="shortcut_toggle_video">تبديل وضع الفيديو / العارض</string>
     <string name="shortcut_toggle_fullscreen_video">تبديل ملء شاشة الفيديو</string>
-    <string name="shortcut_toggle_captions">تبديل التسميات التوضيحية / الترجمة</string>
+    <string name="shortcut_toggle_captions">تبديل التسميات التوضيحية / الترجمة</string>
     <string name="shortcut_open_search">فتح البحث</string>
-    <string name="shortcut_toggle_lyrics">تبديل لوحة الكلمات / الدُرج</string>
-    <string name="shortcut_toggle_queue">تبديل لوحة قائمة التشغيل / الدُرج</string>
+    <string name="shortcut_toggle_lyrics">تبديل لوحة الكلمات / الدُرج</string>
+    <string name="shortcut_toggle_queue">تبديل لوحة قائمة التشغيل / الدُرج</string>
     <string name="shortcut_toggle_device_connect">تبديل لوحة اتصال الأجهزة</string>
     <string name="shortcut_open_settings">فتح الإعدادات</string>
     <string name="shortcut_toggle_shortcuts">تبديل جدول الاختصارات</string>
@@ -2442,7 +2494,7 @@
     <string name="downloaded_songs_empty">لا أغانٍ منزّلة</string>
     <string name="downloaded_songs_empty_hint">اضغط زر التنزيل في أي أغنية لحفظها للتشغيل دون اتصال.</string>
     <string name="cached_songs_title">الأغاني المخزّنة مؤقتًا</string>
-    <string name="cached_songs_subtitle">%1$s ميغابايت مخزّنة أثناء البث</string>
+    <string name="cached_songs_subtitle">%1$s ميغابايت مخزّنة أثناء البث</string>
     <string name="cached_songs_empty">لا أغانٍ مخزّنة مؤقتًا</string>
     <string name="cached_songs_empty_hint">ستظهر هنا الأغاني المخزّنة أثناء التشغيل.</string>
     <string name="uploaded_songs_title">الأغاني المرفوعة</string>
@@ -2548,6 +2600,7 @@
     <string name="playback_error_unable_to_play_link">تعذّر تشغيل الرابط المطلوب.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">تعذّر تنزيل مدير التحديثات</string>
+    <string name="could_not_update_appimage">تعذّر تحديث AppImage</string>
     <string name="update_not_published_stable">التحديث المحدد ليس إصدارًا مستقرًا منشورًا</string>
     <string name="error_with_message">خطأ: %1$s</string>
     <string name="failed_to_load_logs">فشل تحميل السجلات: %1$s</string>
@@ -2598,10 +2651,16 @@
     <string name="amazon_music_login_failed">فشل تسجيل الدخول إلى Amazon Music</string>
     <string name="import_notifier_title">جارٍ استيراد قائمة التشغيل</string>
     <string name="import_status_fetching_metadata">جارٍ جلب البيانات الوصفية لقائمة التشغيل…</string>
-    <string name="import_status_fetching_tracks">جارٍ تحميل المقاطع: %1$d / %2$s…</string>
+    <string name="import_status_fetching_tracks">جارٍ تحميل المقاطع: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">جارٍ مطابقة %1$d من %2$d…</string>
     <string name="import_status_search_paused">‏YouTube Music يقيّد عمليات البحث. فُحص %1$d من %2$d، بانتظار المتابعة…</string>
-    <string name="import_status_saving_tracks">جارٍ الحفظ في المكتبة: %1$d / %2$d…</string>
+    <string name="import_keep_running">يمكنك مغادرة هذه الشاشة. أبقِ Metrolist قيد التشغيل حتى ينتهي الاستيراد؛ فإغلاق التطبيق يوقفه.</string>
+    <string name="import_keep_running_ios">أبقِ Metrolist مفتوحًا حتى ينتهي الاستيراد. قد يوقف iOS الاستيراد في الخلفية، وإغلاق التطبيق يوقفه.</string>
+    <string name="import_queue_progress">تم فحص %1$d من %2$d أغنية. حُفظ %3$d.</string>
+    <string name="import_queue_waiting">في انتظار إعادة المحاولة. تم فحص %1$d من %2$d أغنية. حُفظ %3$d.</string>
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">في انتظار إعادة المحاولة</string>
+    <string name="import_status_saving_tracks">جارٍ الحفظ في المكتبة: %1$d / %2$d…</string>
     <string name="import_status_completed">اكتمل الاستيراد</string>
     <plurals name="import_unresolved_songs">
         <item quantity="zero">تعذّر تحميل %1$d أغنية أو مطابقتها.</item>
@@ -2639,7 +2698,7 @@
     <string name="import_error_invalid_youtube_url">رابط قائمة تشغيل YouTube غير صالح</string>
     <string name="import_error_no_tracks_recognized">تعذّر التعرف على أي مقطع من النص أو الرابط المقدَّم</string>
     <string name="import_default_imported_playlist_title">قائمة تشغيل مستوردة</string>
-    <string name="import_source_text_file">نص / ملف</string>
+    <string name="import_source_text_file">نص / ملف</string>
     <string name="import_error_no_tracks_to_import">لا مقاطع للاستيراد</string>
     <string name="import_error_no_library_matches">تعذّرت مطابقة أي مقطع مع مكتبة الموسيقى</string>
     <string name="import_error_generic">فشل الاستيراد</string>
@@ -2650,7 +2709,7 @@
     <string name="open_miniplayer">فتح المشغّل الصغير</string>
     <string name="active">نشط</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">معرّف الفيديو / CPN</string>
+    <string name="video_stats_video_id_cpn">معرّف الفيديو / CPN</string>
     <string name="video_stats_na">غير متاح</string>
     <string name="video_stats_close">[x]</string>
     <string name="video_stats_mv_source">مصدر الفيديو الموسيقي</string>
@@ -2664,7 +2723,7 @@
     <string name="video_stats_color_space">حيز الألوان</string>
     <string name="video_stats_stream_source">مصدر البث</string>
     <string name="video_stats_media_stream">بث الوسائط</string>
-    <string name="video_stats_position_vol">الموضع / الصوت</string>
+    <string name="video_stats_position_vol">الموضع / الصوت</string>
     <string name="video_stats_date">التاريخ</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">الألبوم</string>
@@ -2705,7 +2764,7 @@
     <string name="lyrics_share_story_style">تخصيص الصورة</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">حفظ PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">تعديل الفنان</string>
     <string name="artist_name">اسم الفنان</string>
     <string name="clear_artist_alias">مسح الاسم البديل للفنان</string>
@@ -2742,12 +2801,12 @@
     <string name="density_very_compact">مضغوط جدًا (65%)</string>
     <string name="density_ultra_compact">مضغوط للغاية (55%)</string>
     <string name="loudness_level">مستوى الجهارة</string>
-    <string name="loudness_level_aggressive">قوي (-7 ديسيبل)</string>
-    <string name="loudness_level_loud">عالٍ (-11 ديسيبل)</string>
-    <string name="loudness_level_balanced">متوازن (-14 ديسيبل)</string>
-    <string name="loudness_level_quiet">هادئ (-19 ديسيبل)</string>
+    <string name="loudness_level_aggressive">قوي (-7 ديسيبل)</string>
+    <string name="loudness_level_loud">عالٍ (-11 ديسيبل)</string>
+    <string name="loudness_level_balanced">متوازن (-14 ديسيبل)</string>
+    <string name="loudness_level_quiet">هادئ (-19 ديسيبل)</string>
     <string name="lyrics_share_limit">يمكنك اختيار %1$d سطرًا كحد أقصى.</string>
-    <string name="lyrics_share_selected_count">تم تحديد %1$d / %2$d</string>
+    <string name="lyrics_share_selected_count">تم تحديد %1$d / %2$d</string>
     <string name="lyrics_share_text_size">حجم النص: %1$d%</string>
     <string name="lyrics_share_content_scale">مقياس المحتوى: %1$d%</string>
     <string name="lyrics_share_auto_fit">إعادة الضبط إلى الملاءمة التلقائية</string>
@@ -2879,7 +2938,7 @@
     <string name="navigation">التنقل</string>
     <string name="together">معًا</string>
     <string name="equalizer_create_custom">إنشاء معادل صوتي مخصّص</string>
-    <string name="equalizer_band_gain">%1$s هرتز · %2$s ديسيبل</string>
+    <string name="equalizer_band_gain">%1$s هرتز · %2$s ديسيبل</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s هرتز</string>
     <string name="api_key">مفتاح API</string>
@@ -2920,7 +2979,7 @@
     <string name="metroeq_preset_v_shape">على شكل V</string>
     <string name="metroeq_profile_name">اسم الملف الشخصي</string>
     <string name="metroeq_custom_profile">ملف شخصي مخصّص</string>
-    <string name="metroeq_peak_reduction">حماية الذروة: %1$s ديسيبل</string>
+    <string name="metroeq_peak_reduction">حماية الذروة: %1$s ديسيبل</string>
     <string name="metroeq_preset_vocal">الغناء</string>
     <string name="metroeq">MetroEQ</string>
     <string name="metroeq_preset_rock">روك</string>
@@ -3143,6 +3202,18 @@
     <string name="mini_player_shape_motion">تدوير شكل الكعكة أثناء التشغيل</string>
     <string name="mini_player_progress_overlay">دائرة تقدّم صورة الغلاف</string>
     <string name="mini_player_artwork_playback">اضغط صورة الغلاف للتشغيل أو الإيقاف المؤقت</string>
+    <string name="mini_player_buttons">الأزرار</string>
+    <string name="mini_player_buttons_description">فعّل حتى %1$d أزرار. اسحب لإعادة الترتيب.</string>
+    <string name="mini_player_buttons_modern_description">الغلاف يشغّل ويوقف. فعّل حتى %1$d أزرار بجانب العنوان، واسحب لإعادة الترتيب.</string>
+    <string name="mini_player_buttons_wide_description">المشغّل العريض يُظهر أدوات التشغيل دائمًا. فعّل حتى %1$d أزرار بجانب العنوان، واسحب لإعادة الترتيب.</string>
+    <string name="mini_player_buttons_reset">إعادة الأزرار إلى الافتراضي</string>
+    <string name="mini_player_content_blur">تمويه المحتوى خلف المشغّل</string>
+    <string name="mini_player_content_blur_description">شاهد الصفحة عبر المشغّل أثناء التمرير. خلفية الغلاف المموّهة تموّه غلاف الأغنية بدلًا من ذلك.</string>
+    <string name="mini_player_content_blur_accessibility">متوقف بسبب إعدادات إمكانية الوصول</string>
+    <string name="mini_player_content_blur_battery_saver">متوقف أثناء تفعيل موفّر البطارية</string>
+    <string name="mini_player_content_blur_reduce_transparency">متوقف أثناء تفعيل تقليل الشفافية</string>
+    <string name="mini_player_content_blur_unsupported">يتطلب Android 12L أو أحدث</string>
+    <string name="mini_player_preview">معاينة المشغّل المصغّر</string>
     <string name="statistics_continuous_mode">مستمر</string>
     <string name="statistics_calendar_mode">تقويم</string>
     <string name="lyrics_provider_user">المستخدم</string>
@@ -3195,6 +3266,29 @@
     <string name="settings_palette_style_summary">غيّر طريقة دمج التطبيق لألوان المظهر المُنشأة</string>
     <string name="settings_library_density_summary">عدد الأعمدة في شبكة المكتبة</string>
     <string name="settings_library_grid_columns">أعمدة شبكة المكتبة</string>
+    <string name="accessibility_title">إمكانية الوصول</string>
+    <string name="accessibility_overview">التباين وحجم النص والحركات والتمويه</string>
+    <string name="accessibility_set_by_system">مفعّل في إعدادات نظامك</string>
+    <string name="accessibility_follow_system">اتّباع النظام</string>
+    <string name="accessibility_readability">سهولة القراءة</string>
+    <string name="accessibility_high_contrast">تباين عالٍ</string>
+    <string name="accessibility_high_contrast_description">استخدام ألوان أقوى وخلفيات مشغّل بسيطة</string>
+    <string name="accessibility_text_size">أصغر حجم للنص</string>
+    <string name="accessibility_text_size_description">يكبّر النص دون تغيير الأيقونات وعناصر التحكم. يبقى حجم نص النظام الأكبر ساريًا.</string>
+    <string name="accessibility_text_size_percent">%1$d%2$s</string>
+    <string name="accessibility_motion">الحركة والمؤثرات</string>
+    <string name="accessibility_animations">الحركات</string>
+    <string name="accessibility_animations_description">تغيير مقدار حركة التطبيق</string>
+    <string name="accessibility_animations_faster">أسرع</string>
+    <string name="accessibility_animations_reduced">مخفّضة</string>
+    <string name="accessibility_animations_off">متوقفة</string>
+    <string name="accessibility_animations_faster_description">تستغرق الحركات نصف الوقت</string>
+    <string name="accessibility_animations_reduced_description">يُبقي التلاشي، ويوقف الحركة وتمرير العناوين والأغلفة المتحركة</string>
+    <string name="accessibility_animations_off_description">تظهر التغييرات دفعة واحدة، وتُبرز الكلمات سطرًا بسطر</string>
+    <string name="accessibility_animations_system_reduced">إعدادات نظامك تقلّل الحركة</string>
+    <string name="accessibility_animations_system_off">إعدادات نظامك توقف الحركات</string>
+    <string name="accessibility_disable_blur">إيقاف التمويه</string>
+    <string name="accessibility_disable_blur_description">استبدال الخلفيات المموّهة بألوان وتدرّجات بسيطة</string>
     <string name="settings_interface_density_summary">حجم النص والرموز وعناصر التحكم في التطبيق كله</string>
     <string name="settings_initial_tab_summary">اختر علامة التبويب التي تُفتح عند بدء التطبيق</string>
     <string name="settings_bottom_navigation_summary">أبقِ التنقل في الأسفل على الشاشات العريضة</string>
@@ -3283,7 +3377,7 @@
     <string name="discord_presence_competing_in">يتنافس في</string>
     <string name="discord_preview_edit_hint">اضغط على سطر في المعاينة لتعديله</string>
     <string name="discord_time_left">متبقي %1$s</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
+    <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="discord_example_playlist_name">رحلة برية</string>
     <string name="wrapped">Metrolist Wrapped</string>
