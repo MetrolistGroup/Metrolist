@@ -137,7 +137,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -156,7 +158,7 @@ import kotlin.time.Duration.Companion.seconds
 internal const val SMALL_RESPONSE_LIMIT = 2 * 1024 * 1024
 internal const val PLAYER_NEXT_RESPONSE_LIMIT = 4 * 1024 * 1024
 internal const val FEED_RESPONSE_LIMIT = 16 * 1024 * 1024
-private const val PLAYLIST_EDITABILITY_CONCURRENCY = 6
+private const val FEED_CONCURRENCY = 2
 private const val COUNTERPART_CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
 
 internal class YouTubeSessionExpiredException : Exception()
@@ -175,7 +177,17 @@ internal val repositoryJson =
 
 internal var responseDecodeDispatcher: CoroutineDispatcher = Dispatchers.Default
 
-internal suspend inline fun <reified T> HttpResponse.bodyLimited(maxBytes: Int): T {
+// InnerTube already holds the response bytes. Limit how many also hold the text and JSON tree at once.
+private val feedDecodes = Semaphore(FEED_CONCURRENCY)
+
+internal suspend inline fun <reified T> HttpResponse.bodyLimited(maxBytes: Int): T =
+    if (maxBytes == FEED_RESPONSE_LIMIT) {
+        feedDecodes.withPermit { decodeBody<T>(maxBytes) }
+    } else {
+        decodeBody<T>(maxBytes)
+    }
+
+private suspend inline fun <reified T> HttpResponse.decodeBody(maxBytes: Int): T {
     val text = bodyAsTextLimited(maxBytes)
     return withContext(responseDecodeDispatcher) {
         if (T::class == JsonObject::class) decodeYouTubeJson(text) as T else repositoryJson.decodeFromString(text)
@@ -2440,7 +2452,7 @@ class YouTubeRepository(
             synchronized(playlistLibraryLock) {
                 playlistCounts.entries.removeAll { it.key.first != requestSession || now - it.value.resolvedAt >= 5 * 60_000L }
             }
-            items.chunked(PLAYLIST_EDITABILITY_CONCURRENCY).flatMap { batch ->
+            items.chunked(FEED_CONCURRENCY).flatMap { batch ->
                 batch
                     .map { item ->
                         async {
@@ -2529,7 +2541,7 @@ class YouTubeRepository(
                 val items =
                     coroutineScope {
                         result.items
-                            .chunked(PLAYLIST_EDITABILITY_CONCURRENCY)
+                            .chunked(FEED_CONCURRENCY)
                             .flatMap { batch ->
                                 batch
                                     .map { item ->
