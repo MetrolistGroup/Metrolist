@@ -403,6 +403,7 @@ class DiscordGateway(
         token: String,
         generation: Long,
     ) {
+        // Discord closes the OAuth connection if IDENTIFY includes presence. Send it after READY.
         val d =
             buildJsonObject {
                 put("token", token)
@@ -416,7 +417,6 @@ class DiscordGateway(
                     },
                 )
                 put("compress", false)
-                put("presence", DiscordPresence.presenceJson(PresenceStatus.Online, activities = emptyList()))
             }
         send(wrapOp(OP_IDENTIFY, d), generation)
     }
