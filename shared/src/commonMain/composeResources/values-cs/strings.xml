@@ -1788,6 +1788,8 @@
     <string name="sendspin_rejected">Údaje nesouhlasí. Zkontrolujte je a zkuste to znovu.</string>
     <string name="sendspin_show_token">V %1$s otevřete nastavení tohoto zařízení a spárujte ho pomocí tohoto tokenu. Token nikomu nesdělujte, protože kdokoli, kdo ho zná, se může s tímto zařízením spárovat.</string>
     <string name="sendspin_show_code">Zadejte tento kód v %1$s.</string>
+    <string name="sendspin_choose_input_title">Připojeno k %1$s</string>
+    <string name="sendspin_choose_input">Pro poslech hudby vyberte Metrolist v sekci živých vstupů v %1$s.</string>
     <string name="lyrics_romanization_syllable_title">Přepis slabik v latince pod slovy</string>
     <string name="lyrics_romanization_syllable_description">Zobrazit přepis v latince pod každým slovem u textů synchronizovaných po slovech (ve stylu Apple Music)</string>
     <string name="username">Uživatelské jméno</string>
@@ -1826,7 +1828,34 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">Přehrát %1$s</string>
+    <string name="widget_mini_player_description">Mini přehrávač aplikace s tlačítky pro ovládání přehrávání</string>
     <string name="widget_turntable">Gramofon</string>
+    <string name="settings_widgets">Widgety</string>
+    <string name="settings_widgets_description">Vyberte tlačítka a podrobnosti na widgetech na domovské obrazovce</string>
+    <string name="widget_settings_buttons">Tlačítka</string>
+    <string name="widget_settings_buttons_description">Přetažením změníte pořadí. Propojením tlačítka s předchozím jim nastavíte společné pozadí.</string>
+    <string name="widget_settings_corners_description">Přetažením změníte pořadí. Každá skupina se nachází v jednom rohu a mohou ji sdílet až dvě propojená tlačítka.</string>
+    <string name="widget_settings_expressive_description">Klepnutím na obal spustíte nebo pozastavíte přehrávání. Přetažením změníte pořadí až čtyř tlačítek pod ním.</string>
+    <string name="widget_settings_buttons_footer">Pokud je widget příliš malý na to, aby se do něj vešla všechna tlačítka, skryje nejprve „Opakování“, poté „Náhodné přehrávání“, „To se mi líbí“, „Předchozí“ a „Další“.</string>
+    <string name="widget_settings_corners_footer">Tlačítka zůstávají ve svých rozích. Pokud v horním nebo dolním řádku dojde místo, skryje daný řádek nejprve „Opakování“, poté „Náhodné přehrávání“, „To se mi líbí“, „Předchozí“ a „Další“.</string>
+    <string name="widget_settings_content">Obsah</string>
+    <string name="widget_settings_link">Seskupit %1$s s předchozím tlačítkem</string>
+    <string name="widget_settings_linked">Seskupeno s předchozím tlačítkem</string>
+    <string name="widget_corner_top_left">Levý horní roh</string>
+    <string name="widget_corner_top_right">Pravý horní roh</string>
+    <string name="widget_corner_bottom_left">Levý dolní roh</string>
+    <string name="widget_corner_bottom_right">Pravý dolní roh</string>
+    <string name="widget_content_progress">Ukazatel průběhu</string>
+    <string name="widget_content_times">Uplynutý a celkový čas</string>
+    <string name="widget_settings_reset">Obnovit výchozí nastavení</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">Na vaší domovské obrazovce</string>
+    <string name="widget_size_small">Malý</string>
+    <string name="widget_size_medium">Střední</string>
+    <string name="widget_size_large">Velký</string>
+    <string name="widget_preview_description">Náhled widgetu %1$s</string>
+    <string name="widget_shuffle_enable">Zapnout náhodné přehrávání</string>
+    <string name="widget_shuffle_disable">Vypnout náhodné přehrávání</string>
     <string name="widget_recognizer_name">Rozpoznávání hudby</string>
     <string name="widget_recognizer_description">Identifikuje skladby hrající kolem vás z vaší domovské obrazovky</string>
     <string name="widget_recognizer_tap_to_search">Klepněte pro identifikaci skladby</string>
@@ -1922,6 +1951,9 @@
     <!-- Upload songs -->
     <string name="uploading">Nahrávání…</string>
     <string name="upload_failed">Nahrávání selhalo</string>
+    <string name="upload_progress">Nahráno %1$d z %2$d</string>
+    <string name="upload_failures">%1$d selhalo. %2$s</string>
+    <string name="upload_channel_unavailable">Nepodařilo se ověřit vybraný kanál YouTube. Zkuste to znovu.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Nastavit soukromí a oprávnění systému před prvním poslechem.</string>
     <string name="onboarding_welcome_privacy_description">Nastavte si předvolby soukromí před prvním poslechem.</string>
@@ -1971,6 +2003,7 @@
     <string name="account_logout_confirm">Opravdu se chcete odhlásit?</string>
     <string name="account_logout_message">Budete odhlášeni ze svého účtu YouTube Music v tomto zařízení. Stažený a místní obsah zůstane dostupný.</string>
     <string name="account_sign_in">Přihlásit se</string>
+    <string name="account_windows_restore_pending">Metrolist se znovu pokouší načíst vaše uložená přihlášení. Pokud je systém Windows ani při dalším přihlášení nebude moci dešifrovat, Metrolist je zálohuje a vytvoří nový soubor.</string>
     <string name="account_keyring_required">Pro obnovení účtu odemkněte systémovou klíčenku.</string>
     <string name="account_linux_keyring_required">Pro obnovení účtu nainstalujte nástroj secret-tool (libsecret) a odemkněte klíčenku.</string>
     <string name="account_keyring_save_required">Pro bezpečné uložení údajů k účtu odemkněte nebo vytvořte systémovou klíčenku.</string>
@@ -2151,6 +2184,7 @@
     <string name="start_login_process">Spustit proces přihlášení</string>
     <string name="complete_sign_in">Dokončit přihlášení</string>
     <string name="login_webview_unavailable">Přihlašovací stránku se nepodařilo otevřít. Povolte nebo aktualizujte Android System WebView nebo Chrome a zkuste to znovu.</string>
+    <string name="login_webview_unsupported">Toto zařízení nepodporuje Android WebView, takže nelze otevřít přihlašovací stránku.</string>
     <string name="youtube_login_webview_unwritable">Přihlášení k YouTube nelze spustit, protože do adresáře dat prohlížeče WebView nelze zapisovat.</string>
     <string name="discord_login_webview_unwritable">Přihlášení k Discordu nelze spustit, protože do adresáře dat prohlížeče WebView nelze zapisovat.</string>
     <string name="confirm_delete_stored_audio">Označené uložené audio soubory budou smazány.</string>
@@ -2239,6 +2273,7 @@
     <string name="more_options_for">Více možností pro %1$s</string>
     <string name="keyboard_shortcuts_sheet">Přehled klávesových zkratek</string>
     <string name="keyboard_shortcuts">Klávesové zkratky</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">Stiskněte %1$s ` nebo Esc pro zrušení</string>
     <string name="search_shortcuts">Vyhledat zkratky…</string>
     <string name="no_shortcuts_matching">Žádné zkratky neodpovídají %1$s</string>
@@ -2461,12 +2496,15 @@
     <string name="playback_error_age_restricted">Tato skladba je věkově omezená.</string>
     <string name="playback_error_no_music_video">Nebyl nalezen odpovídající videoklip.</string>
     <string name="playback_error_network">Nepodařilo se připojit s YouTube pro získání dat o streamu.</string>
+    <string name="playback_error_youtube_blocked">YouTube dočasně odmítá požadavky z vaší sítě. Počkejte několik minut a zkuste to znovu.</string>
+    <string name="playback_error_youtube_server">YouTube vrátil namísto skladby chybu. Zkuste to znovu později.</string>
     <string name="playback_error_unknown_resolution">Neznámá chyba při zjišťování streamu.</string>
     <string name="playback_error_unknown">Neznámá chyba přehrávání.</string>
     <string name="playback_error_track_not_found">Žádaná skladba nebyla nalezena.</string>
     <string name="playback_error_unable_to_play_link">Nelze přehrát požadovaný odkaz.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">Nepodařilo se stáhnout správce aktualizací</string>
+    <string name="could_not_update_appimage">Nepodařilo se aktualizovat AppImage</string>
     <string name="update_not_published_stable">Vybraná aktualizace není vydaná stabilní verze</string>
     <string name="error_with_message">Chyba: %1$s</string>
     <string name="failed_to_load_logs">Nepodařilo se načíst záznamy: %1$s</string>
@@ -2520,6 +2558,12 @@
     <string name="import_status_fetching_tracks">Načítání skladeb: %1$d/%2$s…</string>
     <string name="import_status_matching_tracks_short">Párování %1$d z %2$d…</string>
     <string name="import_status_search_paused">YouTube Music omezuje vyhledávání. Zkontrolováno %1$d z %2$d, čekání na pokračování…</string>
+    <string name="import_keep_running">Tuto obrazovku můžete opustit. Ponechte Metrolist spuštěný až do dokončení importu. Zavřením aplikace import zastavíte.</string>
+    <string name="import_keep_running_ios">Nechte Metrolist otevřený až do dokončení importu. iOS může import na pozadí pozastavit. Zavřením aplikace se import zastaví.</string>
+    <string name="import_queue_progress">Zkontrolováno %1$d z %2$d skladeb. Uloženo: %3$d.</string>
+    <string name="import_queue_waiting">Čekání před dalším pokusem. Zkontrolováno %1$d z %2$d skladeb. Uloženo: %3$d.</string>
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">Čekání před dalším pokusem</string>
     <string name="import_status_saving_tracks">Ukládání do knihovny: %1$d/%2$d…</string>
     <string name="import_status_completed">Import úspěšně dokončen</string>
     <plurals name="import_unresolved_songs">
@@ -2544,6 +2588,7 @@
     <string name="import_duplicate_playlist_title">Playlist již existuje</string>
     <string name="import_duplicate_playlist_message">Playlist s názvem %1$s již existuje s %2$d skladbami. Přesto importovat?</string>
     <string name="import_duplicate_playlist_import_anyway">Přesto importovat</string>
+    <string name="import_duplicate_playlist_add_missing">Přidat chybějící skladby</string>
     <string name="import_duplicate_playlist_skip">Přeskočit</string>
     <string name="import_action_start">Spustit import</string>
     <string name="import_action_choose_file">Vybrat soubor</string>
@@ -2673,6 +2718,7 @@
     <string name="no_device_connected">Žádné připojené zařízení</string>
     <string name="no_other_devices_nearby">Žádná jiná zařízení v okolí</string>
     <string name="no_device_found">Nebylo nalezeno žádné zařízení</string>
+    <string name="no_compatible_devices">Nebylo nalezeno žádné kompatibilní zařízení Google Cast, FCast, DLNA, Sendspin nebo Metrolist.</string>
     <string name="playlist_order_original">Pořadí skladeb v playlistu</string>
     <string name="album_order_original">Pořadí alb</string>
     <string name="show_player_collapse_button">Zobrazit tlačítko pro sbalení přehrávače</string>
@@ -2862,6 +2908,7 @@
     <string name="recognition_history_save_failed">Tuto skladbu se nepodařilo uložit do historie rozpoznávání.</string>
     <string name="device_connect_server_failed">Připojení zařízení se nepodařilo spustit. Zkontrolujte síť a zkuste to znovu.</string>
     <string name="device_connect_discovery_failed">Vyhledávání zařízení selhalo. Zkontrolujte přístup k místní síti a spusťte vyhledávání znovu.</string>
+    <string name="home_offline_mode_empty">Na domovské obrazovce zatím nelze nic přehrát offline. Stažené skladby a skladby v mezipaměti najdete v knihovně.</string>
     <string name="home_offline_empty">Jste offline a obsah domovské stránky není uložen. Připojte se k internetu a obnovte stránku pro načtení doporučení.</string>
     <string name="home_load_failed">Nepodařilo se načíst domovskou stránku. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="library_load_failed">Nepodařilo se načíst knihovnu. Zkontrolujte připojení a zkuste to znovu.</string>
@@ -2910,6 +2957,7 @@
     <string name="music_link_failed">Tento odkaz ze Spotify nebo Apple Music se nepodařilo otevřít. Zkontrolujte odkaz a připojení k internetu a zkuste to znovu.</string>
     <string name="youtube_request_failed">Obsah z YouTube Music se nepodařilo načíst. Zkuste to znovu.</string>
     <string name="youtube_request_failed_http">Chyba při zpracování požadavku YouTube Music (HTTP %1$d). Zkuste to znovu později.</string>
+    <string name="youtube_request_refused_http">YouTube Music odmítl požadavek (HTTP %1$d). Může jít o dočasné omezení vaší sítě. Počkejte několik minut a zkuste to znovu.</string>
     <string name="search_load_more_failed">Nepodařilo se načíst další výsledky.</string>
     <string name="discord_error_activity_rejected">Discord nemohl tuto aktivitu přečíst. Změňte nastavení Rich Presence a obnovte.</string>
     <string name="discord_error_gateway_configuration">Discord odmítl nastavení připojení. Před dalším pokusem aktualizujte Metrolist.</string>
@@ -3048,6 +3096,18 @@
     <string name="mini_player_shape_motion">Otáčet obal ve tvaru sušenky při přehrávání</string>
     <string name="mini_player_progress_overlay">Kruhový ukazatel průběhu kolem obalu</string>
     <string name="mini_player_artwork_playback">Klepněte na obal pro přehrání nebo pozastavení</string>
+    <string name="mini_player_buttons">Tlačítka</string>
+    <string name="mini_player_buttons_description">Zapněte až %1$d tlačítka. Přetažením změníte pořadí.</string>
+    <string name="mini_player_buttons_modern_description">Klepnutím na obal spustíte nebo pozastavíte přehrávání. Vedle názvu můžete zapnout až %1$d tlačítka a přetažením změnit jejich pořadí.</string>
+    <string name="mini_player_buttons_wide_description">Široký přehrávač vždy zobrazuje ovládací prvky přehrávání. Vedle názvu můžete zapnout až %1$d tlačítka a přetažením změnit jejich pořadí.</string>
+    <string name="mini_player_buttons_reset">Obnovit výchozí tlačítka</string>
+    <string name="mini_player_content_blur">Rozmazat obsah za přehrávačem</string>
+    <string name="mini_player_content_blur_description">Uvidíte obsah stránky prosvítající pod přehrávačem při posouvání. Vzhled „Rozmazaný obal“ místo toho rozmaže obal skladby.</string>
+    <string name="mini_player_content_blur_accessibility">Pozastaveno nastavením usnadnění přístupu</string>
+    <string name="mini_player_content_blur_battery_saver">Pozastaveno při zapnutém spořiči baterie</string>
+    <string name="mini_player_content_blur_reduce_transparency">Pozastaveno při zapnuté funkci „Snížit průhlednost“</string>
+    <string name="mini_player_content_blur_unsupported">Vyžaduje systém Android 12L nebo novější</string>
+    <string name="mini_player_preview">Náhled mini přehrávače</string>
     <string name="statistics_continuous_mode">Průběžné</string>
     <string name="statistics_calendar_mode">Kalendář</string>
     <string name="lyrics_provider_user">Uživatel</string>
@@ -3065,6 +3125,9 @@
     <string name="lyrics_editor_revert">Obnovit text skladby od poskytovatele</string>
     <string name="lyrics_editor_revert_message">Chcete smazat svůj text a koncept k této skladbě? Obnoví se původní text skladby od poskytovatele.</string>
     <string name="lyrics_editor_export">Exportovat/kopírovat jako MLX JSON</string>
+    <string name="lyrics_editor_import">Importovat TTML, LRC nebo JSON</string>
+    <string name="lyrics_editor_import_error">Nepodařilo se importovat tento text skladby. Použijte TTML, LRC nebo MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Nebo vložte text skladby</string>
     <string name="lyrics_editor_invalid_timestamp">Neplatná časová značka na řádku %1$d. Použijte formát [mm:ss.cc]. Váš koncept zůstane uložený, dokud chybu neopravíte.</string>
     <string name="lyrics_editor_save_error">Nepodařilo se uložit váš text skladby. Zkuste to znovu před ukončením editoru.</string>
     <string name="lyrics_editor_limit_error">Tento text skladby překračuje podporovanou velikost. Váš koncept zůstává uložený. Před exportem nebo synchronizací jej zkraťte.</string>
@@ -3097,6 +3160,29 @@
     <string name="settings_palette_style_summary">Změnit způsob kombinování vygenerovaných barev motivu</string>
     <string name="settings_library_density_summary">Počet sloupců v mřížce knihovny</string>
     <string name="settings_library_grid_columns">Sloupce mřížky knihovny</string>
+    <string name="accessibility_title">Usnadnění přístupu</string>
+    <string name="accessibility_overview">Kontrast, velikost textu, animace a rozmazání</string>
+    <string name="accessibility_set_by_system">Zapnuto v nastavení systému</string>
+    <string name="accessibility_follow_system">Podle systému</string>
+    <string name="accessibility_readability">Čitelnost</string>
+    <string name="accessibility_high_contrast">Vysoký kontrast</string>
+    <string name="accessibility_high_contrast_description">Použít výraznější barvy a jednobarevné pozadí přehrávače</string>
+    <string name="accessibility_text_size">Minimální velikost textu</string>
+    <string name="accessibility_text_size_description">Zvětší text beze změny ikon a ovládacích prvků. Větší velikost textu ze systému zůstává zachována.</string>
+    <string name="accessibility_text_size_percent">%1$d %2$s</string>
+    <string name="accessibility_motion">Pohyb a efekty</string>
+    <string name="accessibility_animations">Animace</string>
+    <string name="accessibility_animations_description">Změnit míru pohybu v aplikaci</string>
+    <string name="accessibility_animations_faster">Rychlejší</string>
+    <string name="accessibility_animations_reduced">Omezené</string>
+    <string name="accessibility_animations_off">Vypnuté</string>
+    <string name="accessibility_animations_faster_description">Animace trvají poloviční dobu</string>
+    <string name="accessibility_animations_reduced_description">Zachová prolínání, ale zastaví pohyb, posouvání názvů a animované obaly</string>
+    <string name="accessibility_animations_off_description">Změny se projeví okamžitě a text skladby se zvýrazňuje po řádcích</string>
+    <string name="accessibility_animations_system_reduced">Nastavení systému omezuje pohyb</string>
+    <string name="accessibility_animations_system_off">Nastavení systému vypíná animace</string>
+    <string name="accessibility_disable_blur">Vypnout rozmazání</string>
+    <string name="accessibility_disable_blur_description">Nahradit rozmazané pozadí jednobarevnými plochami a přechody</string>
     <string name="settings_interface_density_summary">Velikost textu, ikon a ovládacích prvků v celé aplikaci</string>
     <string name="settings_initial_tab_summary">Vyberte kartu, která se otevře při spuštění aplikace</string>
     <string name="settings_bottom_navigation_summary">Ponechat navigaci dole i na širokých obrazovkách</string>
@@ -3187,6 +3273,7 @@
     <string name="discord_time_left">%1$s zbývá</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">Na cesty</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Stiskli jste přehrát.</string>
