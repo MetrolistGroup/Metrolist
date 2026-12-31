@@ -64,6 +64,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.metrolist.android.ui.webViewSignInBlocked
 import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.metrolist.shared.auth.AccountDiscoveryAction
 import com.metrolist.shared.auth.AuthManager
@@ -96,7 +97,6 @@ import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -238,7 +238,7 @@ fun LoginScreen(
     onNavigateToTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
-    if (signInBlockedByOfflineMode(onNavigateBack)) return
+    if (webViewSignInBlocked(onNavigateBack, onNavigateToTokenLogin)) return
     BlockScreenshots()
 
     val scope = rememberCoroutineScope()

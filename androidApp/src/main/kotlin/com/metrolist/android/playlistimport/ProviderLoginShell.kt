@@ -44,12 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.metrolist.android.ui.isTrustedLoginUrl
 import com.metrolist.android.ui.openExternalLoginUrl
+import com.metrolist.android.ui.webViewSignInBlocked
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.BlockScreenshots
 import org.jetbrains.compose.resources.StringResource
@@ -77,7 +77,7 @@ internal fun <Credentials> ProviderLoginShell(
     onWebViewError: (WebResourceError, WebResourceRequest) -> Unit = { _, _ -> },
     onWebViewDisposed: () -> Unit = {},
 ) {
-    if (signInBlockedByOfflineMode(onNavigateBack)) return
+    if (webViewSignInBlocked(onNavigateBack)) return
     BlockScreenshots()
     val loginError = stringResource(loginErrorRes)
     val currentOnCredentials by rememberUpdatedState(onCredentials)
