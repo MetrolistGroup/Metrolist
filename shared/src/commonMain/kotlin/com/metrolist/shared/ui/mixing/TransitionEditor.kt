@@ -103,6 +103,7 @@ import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
@@ -683,7 +684,7 @@ private fun Presets(state: TransitionEditorState) {
                         0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                         options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
+                    }.morphSafe(),
                 // The default container is too close to the sheet's own color to read as a group.
                 colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
                 modifier = Modifier.semantics { role = Role.RadioButton },

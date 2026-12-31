@@ -56,6 +56,7 @@ import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.widget.WidgetContent
 import com.metrolist.shared.widget.WidgetControl
 import com.metrolist.shared.widget.WidgetCorner
@@ -283,7 +284,7 @@ private fun WidgetPreviewPane(
                                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                                     sizes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                },
+                                }.morphSafe(),
                             colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             modifier = Modifier.semantics { role = Role.RadioButton },
                         ) {
