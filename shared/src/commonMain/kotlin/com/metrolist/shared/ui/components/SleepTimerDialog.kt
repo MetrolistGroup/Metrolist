@@ -91,6 +91,8 @@ import com.metrolist.shared.generated.resources.sleep_timer_finish_song
 import com.metrolist.shared.generated.resources.sleep_timer_finish_song_description
 import com.metrolist.shared.generated.resources.sleep_timer_hour
 import com.metrolist.shared.generated.resources.sleep_timer_minute
+import com.metrolist.shared.generated.resources.sleep_timer_preset_hours
+import com.metrolist.shared.generated.resources.sleep_timer_preset_minutes
 import com.metrolist.shared.generated.resources.sleep_timer_remaining
 import com.metrolist.shared.generated.resources.sleep_timer_separator
 import com.metrolist.shared.generated.resources.start
@@ -110,6 +112,8 @@ import org.jetbrains.compose.resources.stringResource
 private enum class SleepTimerQuickStop { EndOfSong, EndOfPlaylist }
 
 private const val MILLIS_PER_MINUTE = 60_000L
+
+private val SLEEP_TIMER_PRESET_MINUTES = listOf(5, 15, 30, 45, 60)
 
 @Composable
 fun SleepTimerDialog(
@@ -174,6 +178,29 @@ fun SleepTimerDialog(
                             if (quickStop == null) 1f else 0.38f,
                             MaterialTheme.motionScheme.fastEffectsSpec(),
                         )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            SLEEP_TIMER_PRESET_MINUTES.forEach { presetMinutes ->
+                                val presetLabel =
+                                    if (presetMinutes % 60 == 0) {
+                                        stringResource(Res.string.sleep_timer_preset_hours, presetMinutes / 60)
+                                    } else {
+                                        stringResource(Res.string.sleep_timer_preset_minutes, presetMinutes)
+                                    }
+                                ExpressiveFilterChip(
+                                    selected = quickStop == null && wheelMinutes == presetMinutes,
+                                    onClick = {
+                                        quickStopIndex = -1
+                                        scope.launch { hours.animateScrollToOption(presetMinutes / 60) }
+                                        scope.launch { minutes.animateScrollToOption(presetMinutes % 60) }
+                                    },
+                                    label = { Text(presetLabel, maxLines = 1) },
+                                )
+                            }
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = wheelAlpha },
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
