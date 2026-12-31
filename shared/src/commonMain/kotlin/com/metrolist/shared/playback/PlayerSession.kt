@@ -34,6 +34,9 @@ interface PlayerSession {
     val currentMediaItemIndex: StateFlow<Int>
     val isQueueLoading: StateFlow<Boolean>
     val queueTitle: StateFlow<String?>
+
+    /** Whether the user started the queue as a radio. Its first song can still carry the playlist it was picked from. */
+    val isRadioQueue: StateFlow<Boolean>
     val queueChips: StateFlow<List<RadioQueueChip>>
     val isVideoModeActive: StateFlow<Boolean>
     val retimeLyricsOnVideoMode: Boolean get() = true

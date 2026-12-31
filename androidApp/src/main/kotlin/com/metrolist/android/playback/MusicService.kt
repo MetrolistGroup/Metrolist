@@ -545,6 +545,7 @@ class MusicService :
     val isReconnecting = MutableStateFlow(false)
     val isPlaybackLoading: StateFlow<Boolean> get() = queueCoordinator.isPlaybackLoading
     val queueTitle: StateFlow<String?> get() = queueCoordinator.queueTitle
+    val isRadioQueue: StateFlow<Boolean> get() = queueCoordinator.explicitRadioQueue
     private val _discordPlaylistName = MutableStateFlow<String?>(null)
     val discordPlaylistName = _discordPlaylistName.asStateFlow()
 

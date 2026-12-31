@@ -298,7 +298,7 @@ fun AppContentHost(
                                         ListenTogetherState.listenTogetherManager.isInRoom.first { !it }
                                     }
                                     if (request.queue.isNotEmpty()) {
-                                        PlayerState.playTrack(request.song, request.queue)
+                                        PlayerState.playTrack(request.song, request.queue, title = request.queueTitle)
                                     } else {
                                         PlayerState.playTrack(request.song)
                                     }

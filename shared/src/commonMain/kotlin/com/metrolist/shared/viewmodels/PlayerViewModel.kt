@@ -582,8 +582,9 @@ class PlayerViewModel(
                 _uiState.value = _uiState.value.copy(queueTitle = queueTitle)
             }.launchIn(viewModelScope)
 
-        combine(playerConnection.queueState, playerConnection.queueTitle) { queue, title -> queue.origin(title) }
-            .distinctUntilChanged()
+        combine(playerConnection.queueState, playerConnection.queueTitle, playerConnection.isRadioQueue) { queue, title, isRadio ->
+            if (isRadio) null else queue.origin(title)
+        }.distinctUntilChanged()
             .onEach { origin ->
                 _uiState.value = _uiState.value.copy(queueOrigin = origin)
             }.launchIn(viewModelScope)

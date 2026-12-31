@@ -420,6 +420,7 @@ data class ListenTogetherPlaybackRequest(
     val song: SongItem,
     val queue: List<SongItem> = emptyList(),
     val startIndex: Int = 0,
+    val queueTitle: String? = null,
 )
 
 internal fun deviceConnectCanReusePlayback(
@@ -3532,6 +3533,7 @@ object PlayerState {
                     song = track,
                     queue = list ?: emptyList(),
                     startIndex = startIndex,
+                    queueTitle = title,
                 ),
             )
             return

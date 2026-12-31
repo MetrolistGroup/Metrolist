@@ -143,6 +143,7 @@ class PlaybackControllerPlayerSession(
     override val currentMediaItemIndex = derive { it.currentQueueIndex }
     override val isQueueLoading = derive { it.isQueueLoading }
     override val queueTitle = derive { it.queueTitle }
+    override val isRadioQueue = derive { it.isRadioQueue }
     override val queueChips: StateFlow<List<RadioQueueChip>> = derive { it.queueChips }
     override val isVideoModeActive = derive { it.isVideoModeActive }
     override val retimeLyricsOnVideoMode: Boolean get() = controller.state.value.retimeLyricsOnVideoMode

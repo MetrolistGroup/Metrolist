@@ -326,6 +326,9 @@ class PlayerConnection(
     private val _queueTitle = MutableStateFlow<String?>(null)
     override val queueTitle: StateFlow<String?> = _queueTitle.asStateFlow()
 
+    private val _isRadioQueue = MutableStateFlow(false)
+    override val isRadioQueue: StateFlow<Boolean> = _isRadioQueue.asStateFlow()
+
     private val _discordPlaylistName = MutableStateFlow<String?>(null)
     val discordPlaylistName: StateFlow<String?> = _discordPlaylistName.asStateFlow()
 
@@ -582,6 +585,7 @@ class PlayerConnection(
                 _currentMediaItemIndex.value = snapshot.currentIndex
                 val song = snapshot.displayedItems.getOrNull(snapshot.currentIndex)
                 _queueTitle.value = state.queueTitle
+                _isRadioQueue.value = state.explicitRadioQueue ?: false
                 _currentPosition.value = state.currentPosition
                 _duration.value = (song?.duration ?: 0) * 1000L
                 _shuffleModeEnabled.value = snapshot.isShuffled
@@ -750,6 +754,9 @@ class PlayerConnection(
         }
         scope.launch {
             service.queueTitle.collect { _queueTitle.value = it }
+        }
+        scope.launch {
+            service.isRadioQueue.collect { _isRadioQueue.value = it }
         }
         scope.launch {
             service.discordPlaylistName.collect { _discordPlaylistName.value = it }
