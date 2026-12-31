@@ -580,8 +580,16 @@ internal class SettingsUiRegistryBuilder {
     }
 
     fun build(): SettingsUiRegistry {
-        val rootOrder = rootGroups.flatMap { it.pages }
-        val orderedPages = pages.sortedBy { rootOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
+        val rootOrderIndex =
+            buildMap<SettingsPageId, Int> {
+                var idx = 0
+                rootGroups.forEach { group ->
+                    group.pages.forEach { pageId ->
+                        if (pageId !in this) put(pageId, idx++)
+                    }
+                }
+            }
+        val orderedPages = pages.sortedBy { rootOrderIndex[it.id] ?: Int.MAX_VALUE }
         return SettingsUiRegistry(orderedPages, rootGroups.toList())
     }
 }
