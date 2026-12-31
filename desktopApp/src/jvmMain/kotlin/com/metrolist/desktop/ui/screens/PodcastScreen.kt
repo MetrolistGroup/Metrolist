@@ -42,7 +42,7 @@ fun PodcastScreen() {
             onPodcastMenuClick = podcastMenu::open,
             onEpisodeClick = { episode ->
                 val index = page?.episodes?.indexOfFirst { it.id == episode.id } ?: -1
-                songs.getOrNull(index)?.let { PlayerState.playTrack(it, songs) }
+                songs.getOrNull(index)?.let { PlayerState.playTrack(it, songs, title = page?.podcast?.title) }
             },
             onToggleEpisodeSaved = PodcastState::toggleEpisodeSaved,
             onToggleEpisodePlayed = PodcastState::setEpisodePlayed,
