@@ -21,10 +21,12 @@ sealed interface QueueOrigin {
  * of the queue around them. A [queueTitle] that names something else, such as a mix, hides the origin.
  */
 fun MusicQueueState.origin(queueTitle: String?): QueueOrigin? {
+    val current = currentIndex.coerceAtMost(entries.lastIndex)
+    // A song queued by hand can be moved ahead of every song from the page, so look after it too.
     val index =
-        (currentIndex.coerceAtMost(entries.lastIndex) downTo 0).firstOrNull {
-            entries[it].song.queueSourceTitle != QUEUE_SOURCE_ADDED_MANUALLY
-        } ?: return null
+        (current downTo 0).firstOrNull { entries[it].song.queueSourceTitle != QUEUE_SOURCE_ADDED_MANUALLY }
+            ?: (current + 1..entries.lastIndex).firstOrNull { entries[it].song.queueSourceTitle == null }
+            ?: return null
     val song = entries[index].song
     val name = queueTitle?.takeIf(String::isNotBlank)
     val playlist = song.queuePlaylist

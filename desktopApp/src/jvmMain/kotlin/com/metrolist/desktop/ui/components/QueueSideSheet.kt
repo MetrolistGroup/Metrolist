@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -168,7 +169,7 @@ internal fun DesktopQueueContent(
             formatQueueDuration(duration?.times(1000L))
         }
 
-    val queueOrigin = remember(queueState) { PlayerState.queueOrigin(queueState) }
+    val queueOrigin by remember(queueState) { derivedStateOf { PlayerState.queueOrigin(queueState) } }
 
     fun songFor(entryKey: Long): SongItem? =
         if (entryKey < 0) {

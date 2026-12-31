@@ -36,11 +36,12 @@ class MediaMenuPlaybackActions(
     ) {
         if (songs.isEmpty()) return
         val songsOnly = item is ArtistItem
+        val album = item as? AlbumItem
         if (!shuffle && songsOnly && resetArtistShuffle && playback.state.value.isShuffled) playback.toggleShuffle()
         if (shuffle) {
-            playback.shuffleQueue(songs, songsOnly = songsOnly)
-        } else if (item is AlbumItem) {
-            playback.playQueue(songs)
+            playback.shuffleQueue(songs, queueTitle = album?.title, songsOnly = songsOnly)
+        } else if (album != null) {
+            playback.playQueue(songs, queueTitle = album.title)
         } else {
             playback.play(songs.first(), songs, songsOnly = songsOnly)
         }

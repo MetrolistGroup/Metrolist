@@ -1,6 +1,7 @@
 package com.metrolist.desktop.state.playback
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
@@ -44,11 +45,11 @@ internal class DesktopDeviceConnectSession(
         private set
     var audioOutputEnabled = true
         private set
-    var title: String? = null
+    var title by mutableStateOf<String?>(null)
         private set
     var finite = false
         private set
-    var explicitRadioQueue = false
+    var explicitRadioQueue by mutableStateOf(false)
         private set
     var recommendationsLocked = false
         private set
@@ -128,7 +129,7 @@ internal class DesktopDeviceConnectSession(
         ready = value
     }
 
-    fun setTitle(value: String?) {
+    fun updateTitle(value: String?) {
         title = value
     }
 

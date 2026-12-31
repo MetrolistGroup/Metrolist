@@ -2876,8 +2876,9 @@ object PlayerState {
         if (currentTrack != null && queue.currentItem()?.id == currentTrack?.id) DiscordRpcState.updateDiscordRpc()
     }
 
-    /** The playlist or album page the current queue came from. */
-    internal fun queueOrigin(state: MusicQueueState): QueueOrigin? = state.origin(syncSession.title)
+    /** The playlist or album page the current queue came from. A radio started from a playlist song has none. */
+    internal fun queueOrigin(state: MusicQueueState): QueueOrigin? =
+        if (syncSession.explicitRadioQueue) null else state.origin(syncSession.title)
 
     /** The name Discord shows for the current queue. A Listen Together guest's title comes from the host. */
     internal fun discordPlaylistName(): String? =
@@ -3122,7 +3123,7 @@ object PlayerState {
     internal fun currentQueueTitle(): String? = syncSession.title
 
     internal fun setQueueTitleFromSync(title: String?) {
-        syncSession.setTitle(title)
+        syncSession.updateTitle(title)
     }
 
     fun isLiked(songId: String): Boolean = SongLikeState.isLiked(songId)

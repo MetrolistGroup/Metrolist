@@ -587,7 +587,7 @@ fun MobileApp(
         scope.launch {
             val songs = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
             if (songs.isNotEmpty()) {
-                playbackController.playAtGeneration(generation, songs.first(), songs)
+                playbackController.playQueueAtGeneration(generation, songs, queueTitle = album.title)
             } else if (generation == playbackController.explicitPlaybackGeneration) {
                 PlaybackSnackbarEvents.emit(Res.string.error_occurred)
             }
