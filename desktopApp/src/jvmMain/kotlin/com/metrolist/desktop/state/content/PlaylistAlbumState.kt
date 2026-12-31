@@ -352,7 +352,12 @@ object PlaylistAlbumState {
                     playlistData.playlistSongs().isNotEmpty() || !playlistHasMore
                 } else {
                     if (playlistHasMore && playlistLoadJob?.isActive != true && PlaybackNetworkStateStore.current.connected) {
-                        fetchPlaylistData(id, forceRefresh = true)
+                        fetchPlaylistData(
+                            id = id,
+                            thumbnailHint = pendingPlaylistThumbnail,
+                            addToHistory = false,
+                            forceRefresh = true,
+                        )
                     }
                     awaitCompletePlaylist(playlistLoadJob) { playlistHasMore }
                 }
