@@ -109,10 +109,8 @@ import platform.AVFAudio.AVAudioSessionRouteChangeReasonKey
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonNewDeviceAvailable
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonOldDeviceUnavailable
 import platform.AVFAudio.AVAudioSessionRouteDescription
-import platform.AVFAudio.IOBufferDuration
 import platform.AVFAudio.currentRoute
 import platform.AVFAudio.outputVolume
-import platform.AVFAudio.sampleRate
 import platform.AVFAudio.setActive
 import platform.AVFoundation.AVAsset
 import platform.AVFoundation.AVAudioTimePitchAlgorithmSpectral
@@ -952,29 +950,15 @@ class MusicPlayer internal constructor(
         message: String,
         reason: String? = null,
     ) {
-        val session = AVAudioSession.sharedInstance()
+        // Reading the live route and sample rate here can block playback on the audio service.
         PlaybackEventLog.info(
             PlaybackEventKind.PLAYER,
             message,
             details =
                 buildMap {
-                    put("category", session.category.orEmpty())
-                    put("mode", session.mode.orEmpty())
-                    put("categoryOptions", session.categoryOptions.toString())
-                    put(
-                        "outputPorts",
-                        session.currentRoute.outputs
-                            .filterIsInstance<AVAudioSessionPortDescription>()
-                            .joinToString(",") { it.portType.orEmpty() },
-                    )
-                    put(
-                        "inputPorts",
-                        session.currentRoute.inputs
-                            .filterIsInstance<AVAudioSessionPortDescription>()
-                            .joinToString(",") { it.portType.orEmpty() },
-                    )
-                    put("sessionSampleRate", session.sampleRate.toString())
-                    put("ioBufferDuration", session.IOBufferDuration.toString())
+                    put("airPlay", airPlayRoute.toString())
+                    put("singlePlayerRoute", singlePlayerRoute.toString())
+                    put("bluetooth", bluetoothOutputs.isNotEmpty().toString())
                     reason?.let { put("routeChangeReason", it) }
                 },
         )
@@ -1078,20 +1062,22 @@ class MusicPlayer internal constructor(
             }
     }
 
-    // CarPlay and AirPlay render only the newest player, so the previous one goes silent when the next one starts.
-    private fun AVAudioSessionRouteDescription.hasSinglePlayerOutput(): Boolean =
-        hasAirPlayOutput() ||
-            outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortCarAudio }
+    // AVAudioSession can return null outputs during activation despite the non-null binding.
+    private fun AVAudioSessionRouteDescription?.outputPorts(): List<AVAudioSessionPortDescription> =
+        this?.outputs.orEmpty().filterIsInstance<AVAudioSessionPortDescription>()
 
-    private fun AVAudioSessionRouteDescription.hasAirPlayOutput(): Boolean =
-        outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortAirPlay }
+    // CarPlay and AirPlay render only the newest player, so the previous one goes silent when the next one starts.
+    private fun AVAudioSessionRouteDescription?.hasSinglePlayerOutput(): Boolean =
+        hasAirPlayOutput() ||
+            outputPorts().any { it.portType == AVAudioSessionPortCarAudio }
+
+    private fun AVAudioSessionRouteDescription?.hasAirPlayOutput(): Boolean = outputPorts().any { it.portType == AVAudioSessionPortAirPlay }
 
     // AirPlay buffers far ahead and goes silent at a song change that was queued after it reached the early end.
     private fun crossfadeBridgeLeadMs(): Long = if (airPlayRoute) Long.MAX_VALUE else CROSSFADE_BRIDGE_LEAD_MS
 
-    private fun AVAudioSessionRouteDescription.bluetoothOutputIds(): Set<String> =
-        outputs
-            .filterIsInstance<AVAudioSessionPortDescription>()
+    private fun AVAudioSessionRouteDescription?.bluetoothOutputIds(): Set<String> =
+        outputPorts()
             .filter { output ->
                 output.portType == AVAudioSessionPortBluetoothA2DP ||
                     output.portType == AVAudioSessionPortBluetoothHFP ||
