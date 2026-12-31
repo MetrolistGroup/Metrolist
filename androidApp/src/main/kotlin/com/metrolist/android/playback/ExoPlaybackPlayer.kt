@@ -1118,6 +1118,11 @@ class ExoPlaybackPlayer(
 
             override fun onPlayerError(error: PlaybackException) {
                 if (source !== exo) return
+                // A queue request clears the old resource before Media3 can deliver its last error.
+                if (currentResource == null || speculativeQueueReplacementPreparation) {
+                    disableFailedOffload(error)
+                    return
+                }
                 Timber.tag(MUSIC_VIDEO_TAG).e(
                     "player error player=%s instance=%d videoId=%s code=%d type=%s positionMs=%d hasVideo=%s",
                     playerId(),
@@ -1128,8 +1133,6 @@ class ExoPlaybackPlayer(
                     exo.currentPosition.coerceAtLeast(0L),
                     currentResource?.hasVideo,
                 )
-                val isUncommittedQueueReplacement = speculativeQueueReplacementPreparation
-                if (!shouldReportActivePlaybackError(isUncommittedQueueReplacement)) return
                 if (shouldCompleteStuckPlayback(error, currentInstance, eofInstance)) {
                     completePlaybackAtEof()
                     return
@@ -1147,8 +1150,7 @@ class ExoPlaybackPlayer(
                 eventTime: AnalyticsListener.EventTime,
                 audioSinkError: Exception,
             ) {
-                if (source !== exo) return
-                if (!offloadRequested()) return
+                if (source !== exo || !offloadRequested()) return
                 val errorCode =
                     when (audioSinkError) {
                         is AudioSink.InitializationException -> PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED
@@ -1156,7 +1158,14 @@ class ExoPlaybackPlayer(
                         else -> return
                     }
                 // Media3 can retry recoverable sink errors forever without calling onPlayerError.
-                reportPlaybackFailure(PlaybackException("Audio offload output failed", audioSinkError, errorCode))
+                val error = PlaybackException("Audio offload output failed", audioSinkError, errorCode)
+                if (currentResource == null ||
+                    speculativeQueueReplacementPreparation
+                ) {
+                    disableFailedOffload(error)
+                } else {
+                    reportPlaybackFailure(error)
+                }
             }
 
             override fun onAudioUnderrun(
@@ -4176,16 +4185,22 @@ class ExoPlaybackPlayer(
         return TimeoutException("Stream stalled before the output could play").apply { addSuppressed(error) }
     }
 
+    private fun disableFailedOffload(
+        error: Throwable,
+        activeOutputFailure: Boolean = true,
+    ) {
+        if (!offloadRequested() || !isOffloadOutputFailure(error, silenceSupport[exo]?.lastOutputOffloaded == true)) return
+        markOffloadFailed(activeOutputFailure)
+        updateOffloadPreferences(exo)
+        nextPlayer?.let { updateOffloadPreferences(it) }
+    }
+
     private fun reportPlaybackFailure(
         playerError: Throwable,
         activeOutputFailure: Boolean = true,
     ) {
         val error = stallCause(playerError)
-        if (offloadRequested() && isOffloadOutputFailure(error, silenceSupport[exo]?.lastOutputOffloaded == true)) {
-            markOffloadFailed(activeOutputFailure)
-            updateOffloadPreferences(exo)
-            nextPlayer?.let { updateOffloadPreferences(it) }
-        }
+        disableFailedOffload(error, activeOutputFailure)
         val failure =
             createPlaybackFailure(
                 stage = "audio_stream",
@@ -4621,8 +4636,6 @@ internal fun playbackIntentForPreparation(
     if (!preserveCurrentIntent) player.playWhenReady = playWhenReadyProvider?.invoke() ?: resumePlayback
     return playWhenReadyProvider ?: { player.playWhenReady }
 }
-
-internal fun shouldReportActivePlaybackError(isSpeculativeQueueReplacement: Boolean): Boolean = !isSpeculativeQueueReplacement
 
 internal suspend fun prepareStreamReplacement(
     player: Player,
