@@ -277,7 +277,7 @@ class PlaylistMembershipRepairTest {
 
     @Test
     fun likedSongsResumeAtTheMissingPageAndRejectAnIncompleteList() =
-        runBlocking {
+        runBlocking<Unit> {
             secondSongId = "other"
             missingPages = 3
             // The first page becomes unavailable once YouTube issues the continuation.
