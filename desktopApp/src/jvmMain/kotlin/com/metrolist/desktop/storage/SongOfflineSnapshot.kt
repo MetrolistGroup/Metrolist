@@ -1,10 +1,12 @@
 package com.metrolist.desktop.storage
 
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import kotlinx.coroutines.flow.combine
@@ -43,7 +45,8 @@ internal fun desktopSongOfflineAvailability(
                 DownloadManager.downloadedFiles,
                 SongCacheManager.cachedSongIds,
                 DirectPlaybackCache.changes,
-            ) { _, _, _ -> }
+                snapshotFlow { playbackAudioQuality() },
+            ) { _, _, _, _ -> }
 
         override suspend fun songIds(): Set<String> {
             val indexedDownloads = downloads()

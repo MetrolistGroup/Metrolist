@@ -143,7 +143,8 @@ object DirectPlaybackCache {
         }
         if (!evictForIncoming(size, effectiveBudget)) return null
         return Capture(directory, size, audioResource, audioQuality) { discarded ->
-            synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
+            val removed = synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
+            if (removed) this@DirectPlaybackCache.notifyChanged()
         }.also {
             captures[key] = it
             it.attach(prefetch)
@@ -239,10 +240,12 @@ object DirectPlaybackCache {
         }
         val capture =
             Capture(directory, size, audioResource, audioQuality, initialFile = target, initiallyComplete = true) { discarded ->
-                synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
+                val removed = synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
+                if (removed) this@DirectPlaybackCache.notifyChanged()
             }
         captures[key] = capture
         completions.tryEmit(audioResource.videoId)
+        notifyChanged()
         return true
     }
 
@@ -257,8 +260,10 @@ object DirectPlaybackCache {
                 captures.entries.firstOrNull { !it.value.isAttached() && !it.value.isComplete }
                     ?: captures.entries.firstOrNull { !it.value.isAttached() }
                     ?: return false
+            val wasComplete = oldest.value.isComplete
             captures.remove(oldest.key)
             oldest.value.discard()
+            if (wasComplete) notifyChanged()
         }
         return true
     }
@@ -577,6 +582,7 @@ object DirectPlaybackCache {
                                 output!!.close()
                                 output = null
                                 resource?.let { completions.tryEmit(it.videoId) }
+                                this@DirectPlaybackCache.notifyChanged()
                             }
                             notifyChanged()
                             false
