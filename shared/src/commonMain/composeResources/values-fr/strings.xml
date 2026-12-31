@@ -718,7 +718,7 @@
         <item quantity="many">%1$d titres importés</item>
         <item quantity="other">%1$d titres importés</item>
     </plurals>
-    <string name="backup_restore_export_desc">Exporter les paramètres, la base de données de la bibliothèque, les playlists, les favoris et l'historique dans un fichier ZIP</string>
+    <string name="backup_restore_export_desc">Exportez les paramètres, la base de données de la bibliothèque, les playlists, les favoris et l'historique dans un fichier ZIP</string>
     <string name="backup_share_title">Partager la sauvegarde</string>
     <string name="backup_share_desc">Créez une sauvegarde et envoyez-la directement vers une autre application</string>
     <string name="backup_restore_import_desc">Restaurez une sauvegarde Metrolist. L'application redémarrera une fois la restauration effectuée.</string>
@@ -736,7 +736,7 @@
     <string name="metrolist_merge_title">Importer une sauvegarde Metrolist</string>
     <string name="metrolist_merge_desc">Importez vos favoris, vos playlists, les artistes que vous suivez, vos albums enregistrés et votre historique d'écoute depuis un autre appareil. Votre bibliothèque et vos paramètres actuels sont conservés.</string>
     <string name="foreign_import_title">Importer depuis une autre application</string>
-    <string name="foreign_import_desc">Importer vos titres favoris, playlists et historique d'écoute depuis une sauvegarde InnerTune, OuterTune, ViMusiv, RiMusic, Kreate, SimpMusic ou Prism. Votre bibliothèque actuelle est conservée.</string>
+    <string name="foreign_import_desc">Fusionnez vos favoris, vos playlists et votre historique depuis ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism et les applications compatibles. Importez votre historique d'écoute depuis BitChord et les sauvegardes Replay JSON compatibles.</string>
     <string name="recover_artists_title">Récupérer les modifications apportées par l'artiste</string>
     <string name="recover_artists_desc">Sélectionnez une sauvegarde originale Metrolist 13.7 de ce compte pour vérifier les modifications apportées aux artistes. Les titres dont le titre ou l'artiste a été personnalisé restent inchangés.</string>
     <string name="recover_artists_review">Sélectionnez les modifications à appliquer. Ignorez celles que vous avez réinitialisées intentionnellement.</string>
@@ -1047,7 +1047,7 @@
     <string name="ai_model_free">Gratuit</string>
     <string name="ai_model_speed">~%1$s tokens/s</string>
     <string name="ai_model_load_failed">Impossible de charger les modèles</string>
-    <string name="ai_model_api_key_needed">Ajoutez une clé API pour charger la liste de modèles</string>
+    <string name="ai_model_api_key_needed">Ajoutez une clé API pour charger la liste des modèles</string>
     <string name="ai_model_none_found">Aucun modèle ne correspond à votre recherche</string>
     <string name="ai_provider_default">Valeur par défaut du fournisseur</string>
     <string name="ai_provider_compatible">Compatible avec %1$s</string>
@@ -1058,11 +1058,11 @@
     <string name="openrouter_sign_in_description">Connectez-vous depuis votre navigateur ou entrez une clé API ci-dessous</string>
     <string name="ai_test_connection">Tester la connexion</string>
     <string name="ai_test_connection_running">Test de la connexion…</string>
-    <string name="ai_test_connection_description">Envoie une requête contenant un échantillon de paroles en utilisant vos paramètres actuels</string>
+    <string name="ai_test_connection_description">Envoyez une demande d'extrait de paroles en utilisant vos paramètres actuels</string>
     <string name="ai_test_connection_success">Connexion réussie.</string>
-    <string name="ai_test_connection_failed">Échec de la connexion. Vérifiez votre clé API et vos modèles.</string>
-    <string name="ai_test_missing_credentials">Ajoutez une clé API pour tester la connexion.</string>
-    <string name="ai_test_detection_result">Détection : à traduire = %1$s</string>
+    <string name="ai_test_connection_failed">Échec de la connexion. Vérifiez vos identifiants et vos modèles.</string>
+    <string name="ai_test_missing_credentials">Ajoutez vos identifiants avant de lancer le test.</string>
+    <string name="ai_test_detection_result">Détection : à traduire = %1$s</string>
     <string name="ai_test_translation_result">Traduction de l'échantillon : %1$s</string>
     <string name="openrouter_signed_in_description">Connecté. L'application ignore votre clé API tant que vous êtes connecté.</string>
     <string name="ai_runtime">Fonctionnement</string>
@@ -1070,13 +1070,13 @@
     <string name="ai_api_key_optional">Optionnel, les modèles gratuits fonctionnent sans clé</string>
     <string name="ai_system_prompt_label">Prompt système</string>
     <string name="ai_translation_enable">Traduire les paroles</string>
-    <string name="ai_translation_enable_online_description">Afficher les paroles dans votre langue sous le texte original. Metrolist envoie les paroles du titre à un service d'IA en ligne.</string>
+    <string name="ai_translation_enable_online_description">Affichez les paroles dans votre langue sous le texte original. Metrolist envoie les paroles de la chanson à un service d'IA en ligne.</string>
     <string name="ai_translation_mode_literal">Traduction</string>
     <string name="ai_translation_mode_transcribed">Transcription</string>
     <string name="device_language">Langue de l'appareil</string>
     <string name="ai_translation_trigger">Déclenchement</string>
-    <string name="ai_translation_trigger_automatic_description">Traduit automatiquement les paroles qui ne sont pas dans la langue souhaitée</string>
-    <string name="ai_translation_trigger_manual_description">Activez manuellement la traduction via le menu des paroles pour chaque titre</string>
+    <string name="ai_translation_trigger_automatic_description">Détectez la langue, puis traduisez uniquement si nécessaire</string>
+    <string name="ai_translation_trigger_manual_description">Utilisez le bouton du menu des paroles pour chaque morceau</string>
     <string name="album">Album</string>
     <string name="album_link">Lien de l'album</string>
     <string name="album_load_error">Impossible de charger l'album</string>
@@ -1100,19 +1100,19 @@
     <string name="clear_recent_searches_question">Effacer les recherches récentes ?</string>
     <string name="clear_recognition_history_description">Ceci va effacer tous les titres précédemment identifiés par la fonction de reconnaissance musicale.</string>
     <string name="clear_recognition_history_question">Effacer l'historique des titres identifiés ?</string>
-    <string name="clear_section">Nettoyer %1$s</string>
+    <string name="clear_section">Effacer %1$s</string>
     <string name="clear_selection">Effacer la sélection</string>
     <string name="client">Client</string>
     <string name="play_oldest_first">Lire le plus ancien</string>
     <string name="compact_rounded">Compacte</string>
     <string name="configured">Configuré</string>
     <string name="could_not_add_to_playlist">Impossible d'ajouter à %1$s : %2$s</string>
-    <string name="could_not_finish_adding_song">Impossible d'ajouter la totalité des titres à %1$s : %2$s</string>
-    <string name="could_not_finish_removing_songs">Impossible de retirer la totalité des titres : %1$s</string>
-    <string name="could_not_queue_download">Impossible d'ajouter le téléchargement à la file d'attente</string>
+    <string name="could_not_finish_adding_song">Impossible de terminer l'ajout de %1$s : %2$s</string>
+    <string name="could_not_finish_removing_songs">Impossible de terminer la suppression des titres : %1$s</string>
+    <string name="could_not_queue_download">Impossible de mettre le téléchargement en file d'attente</string>
     <string name="deepl_api_key">Clé API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Effacer tous les titres recherchés récemment ?</string>
-    <string name="delete_all_recent_searches_question">Ceci va effacer toutes les recherches récentes</string>
+    <string name="delete_all_recent_from_searches_question">Supprimer tous les titres des recherches récentes ?</string>
+    <string name="delete_all_recent_searches_question">Supprimer toutes les recherches récentes ?</string>
     <string name="delete_downloaded_audio">Supprimer l'audio téléchargé</string>
     <string name="delete_downloaded_episodes">Supprimer les épisodes téléchargés</string>
     <string name="delete_failed">Échec de la suppression</string>
@@ -1142,7 +1142,7 @@
     <string name="export_album">Exporter l'album</string>
     <string name="export_collection">Exporter %1$s</string>
     <string name="export_format_csv_description">Liste des titres dans une feuille de calcul</string>
-    <string name="export_format_m3u_description">Fichier de playlist avec les liens YouTube Music</string>
+    <string name="export_format_m3u_description">Fichier de playlist contenant des liens vers YouTube Music</string>
     <string name="export_as_format">Exporter au format .%1$s</string>
     <string name="exporting_collection">Exportation de %1$s</string>
     <string name="export_saved">Exportation terminée</string>
@@ -1156,10 +1156,10 @@
     <string name="history_deleting_title">Suppression de l'historique</string>
     <string name="history_empty">Aucun historique de lecture</string>
     <string name="history_just_now">À l'instant</string>
-    <string name="history_no_search_results">Aucun résultat</string>
+    <string name="history_no_search_results">Aucun historique ne correspond à votre recherche</string>
     <string name="history_refresh">Actualiser l'historique</string>
     <string name="history_remote_delete_unavailable">Impossible de supprimer un titre de votre historique YouTube tant qu'il n'a pas été synchronisé.</string>
-    <string name="history_remove_item_message">Supprimer %1$s de votre historique d'écoute.</string>
+    <string name="history_remove_item_message">Supprimer &quot;%1$s&quot; de votre historique d'écoute.</string>
     <string name="history_sort_date_listened">Date d'écoute</string>
     <string name="history_sort_listening_time">Durée d'écoute</string>
     <string name="home_load_item_failed">Impossible de charger %1$s</string>
