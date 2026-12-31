@@ -303,6 +303,7 @@ object AppUpdateManager {
                     else -> {
                     }
                 }
+                val retainedDownloaded = (active as? AppUpdateState.Downloaded)?.takeIf { it.file.isFile }
                 if (preserveInstallError) {
                     if (!mutableState.compareAndSet(active, AppUpdateState.Checking)) {
                         return@withLock (mutableState.value as? AppUpdateState.Error)?.release
@@ -343,23 +344,45 @@ object AppUpdateManager {
                                 isNewNightly(nightly, confirm = !crashRecovery)
                         }
                     if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = update?.let { json.encodeToString(it) }.orEmpty()
-                    val nextState = if (update == null) AppUpdateState.UpToDate(now) else AppUpdateState.Available(update)
+                    val nextState =
+                        when {
+                            update == null -> {
+                                AppUpdateState.UpToDate(now)
+                            }
+
+                            retainedDownloaded != null &&
+                                update.updateKey == retainedDownloaded.release.updateKey &&
+                                retainedDownloaded.file.isFile -> {
+                                retainedDownloaded.copy(release = update)
+                            }
+
+                            else -> {
+                                AppUpdateState.Available(update)
+                            }
+                        }
                     if (preserveInstallError) {
                         if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock update
                     } else {
                         mutableState.value = nextState
                     }
-                    if (update != null && notify && !crashRecovery) notifyAvailable(context, update)
+                    if (update != null && nextState is AppUpdateState.Available && notify && !crashRecovery) {
+                        notifyAvailable(context, update)
+                    }
                     update
                 }.getOrElse {
                     val cached = if (crashRecovery) null else cachedAvailableRelease()
-                    val nextState = cached?.let(AppUpdateState::Available) ?: AppUpdateState.Error(UpdateFailure.CHECK)
+                    val retained = retainedDownloaded?.takeIf { it.file.isFile }
+                    val fallbackRelease = retained?.release ?: cached
+                    val nextState =
+                        retained
+                            ?: cached?.let(AppUpdateState::Available)
+                            ?: AppUpdateState.Error(UpdateFailure.CHECK)
                     if (preserveInstallError) {
-                        if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock cached
+                        if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock fallbackRelease
                     } else {
                         mutableState.value = nextState
                     }
-                    cached
+                    fallbackRelease
                 }
             }
         }
