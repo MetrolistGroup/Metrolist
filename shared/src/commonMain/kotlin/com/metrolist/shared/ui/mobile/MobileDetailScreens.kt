@@ -219,10 +219,10 @@ internal fun MobileAlbumScreen(
                 songs = page.songs,
                 text = albumContentText(),
                 onPlayAll = { queue ->
-                    playbackController.playQueue(queue)
+                    playbackController.playQueue(queue, queueTitle = page.album.title)
                 },
                 onShuffle = { queue ->
-                    playbackController.shuffleQueue(queue)
+                    playbackController.shuffleQueue(queue, queueTitle = page.album.title)
                 },
                 onMoreOptions = { onMoreOptions(page.album) },
                 isFavorite = isFavorite,
@@ -239,7 +239,7 @@ internal fun MobileAlbumScreen(
                     if (selection.active) {
                         selection.toggle(occurrenceKey(song))
                     } else {
-                        playbackController.playQueue(queue, index)
+                        playbackController.playQueue(queue, index, page.album.title)
                     }
                 },
                 onTrackLongClick = { song, displayedSongs ->
@@ -252,9 +252,9 @@ internal fun MobileAlbumScreen(
                     SongSelectionControls(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
-                        onPlay = { playbackController.playQueue(selectedSongs) },
+                        onPlay = { playbackController.playQueue(selectedSongs, queueTitle = page.album.title) },
                         onShuffle = {
-                            playbackController.shuffleQueue(selectedSongs)
+                            playbackController.shuffleQueue(selectedSongs, queueTitle = page.album.title)
                         },
                         allSelected = selection.allSelected(allIds),
                         onDone = selection::exit,

@@ -1,0 +1,39 @@
+package com.metrolist.shared.playback
+
+/** The playlist or album page playback started from. */
+sealed interface QueueOrigin {
+    val id: String
+    val title: String
+
+    data class Playlist(
+        override val id: String,
+        override val title: String,
+    ) : QueueOrigin
+
+    data class Album(
+        override val id: String,
+        override val title: String,
+    ) : QueueOrigin
+}
+
+/**
+ * The page the queue came from, or null when it has none, such as a radio. Songs the user queued by hand keep the origin
+ * of the queue around them. A [queueTitle] that names something else, such as a mix, hides the origin.
+ */
+fun MusicQueueState.origin(queueTitle: String?): QueueOrigin? {
+    val index =
+        (currentIndex.coerceAtMost(entries.lastIndex) downTo 0).firstOrNull {
+            entries[it].song.queueSourceTitle != QUEUE_SOURCE_ADDED_MANUALLY
+        } ?: return null
+    val song = entries[index].song
+    val name = queueTitle?.takeIf(String::isNotBlank)
+    val playlist = song.queuePlaylist
+    if (playlist != null) {
+        val id = playlist.id ?: return null
+        val title = playlist.title ?: return null
+        return QueueOrigin.Playlist(id, title).takeIf { name == null || name == title }
+    }
+    val album = song.album ?: return null
+    val albumId = album.id?.takeIf(String::isNotBlank) ?: return null
+    return QueueOrigin.Album(albumId, album.name).takeIf { name == album.name }
+}

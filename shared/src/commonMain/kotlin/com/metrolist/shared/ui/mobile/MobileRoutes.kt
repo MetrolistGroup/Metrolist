@@ -8,6 +8,7 @@ import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -108,6 +109,28 @@ internal sealed interface MobileDeepLink {
     data object Player : MobileDeepLink
 }
 
+internal fun routeForQueueOrigin(origin: QueueOrigin): MobileRoute =
+    when (origin) {
+        is QueueOrigin.Playlist -> routeForPlaylist(origin.id, origin.title, isLocal = origin.id.startsWith("LP"))
+        is QueueOrigin.Album -> MobileRoute.Album(origin.id, origin.title)
+    }
+
+private fun routeForPlaylist(
+    id: String,
+    title: String,
+    isLocal: Boolean,
+): MobileRoute {
+    val builtin = BuiltinPlaylist.fromId(id)
+    return when {
+        builtin == BuiltinPlaylist.HISTORY -> MobileRoute.History
+        builtin?.collectionType != null -> MobileRoute.SongCollection(builtin.collectionType, title)
+        id.startsWith("MPSP") -> MobileRoute.Podcast(id, title)
+        isLocal -> MobileRoute.SongCollection("local", title, id)
+        id.isLikedMusicPlaylistId() -> MobileRoute.SongCollection("liked", title)
+        else -> MobileRoute.Playlist(id, title)
+    }
+}
+
 internal fun routeForMobileItem(item: YTItem): MobileRoute? =
     when (item) {
         is PodcastItem -> {
@@ -115,15 +138,7 @@ internal fun routeForMobileItem(item: YTItem): MobileRoute? =
         }
 
         is PlaylistItem -> {
-            val builtin = BuiltinPlaylist.fromId(item.id)
-            when {
-                builtin == BuiltinPlaylist.HISTORY -> MobileRoute.History
-                builtin?.collectionType != null -> MobileRoute.SongCollection(builtin.collectionType, item.title)
-                item.id.startsWith("MPSP") -> MobileRoute.Podcast(item.id, item.title)
-                item.isLocal -> MobileRoute.SongCollection("local", item.title, item.id)
-                item.id.isLikedMusicPlaylistId() -> MobileRoute.SongCollection("liked", item.title)
-                else -> MobileRoute.Playlist(item.id, item.title)
-            }
+            routeForPlaylist(item.id, item.title, item.isLocal)
         }
 
         is AlbumItem -> {

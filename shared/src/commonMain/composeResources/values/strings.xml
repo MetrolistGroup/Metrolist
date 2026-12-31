@@ -221,6 +221,8 @@
     <string name="view_song_info">View song information</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->
     <string name="view_album">View album</string>
+    <!-- Translators: Imperative action label read by screen readers for the queue title. It opens the playlist the queue came from. -->
+    <string name="view_playlist">View playlist</string>
     <!-- Translators: Imperative action label for refetch in the multiple app screens. -->
     <string name="refetch">Refetch</string>
     <!-- Translators: Imperative action label for share in the multiple app screens. -->

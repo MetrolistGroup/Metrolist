@@ -297,6 +297,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
@@ -2105,6 +2106,15 @@ fun MetrolistApp(
                                 onNavigateToIntegrations = {
                                     playerBottomSheetState.collapseSoft()
                                     navigator.navigate(Screen.Integrations)
+                                },
+                                onNavigateToQueueOrigin = { origin ->
+                                    playerBottomSheetState.collapseSoft()
+                                    navigator.navigate(
+                                        when (origin) {
+                                            is QueueOrigin.Playlist -> Screen.Playlist(origin.id)
+                                            is QueueOrigin.Album -> Screen.Album(origin.id)
+                                        },
+                                    )
                                 },
                             )
                         }

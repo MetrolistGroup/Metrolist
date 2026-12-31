@@ -78,6 +78,7 @@ import com.metrolist.shared.playback.IncompleteCachedAudioException
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
 import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackCrossfadeState
@@ -91,6 +92,7 @@ import com.metrolist.shared.playback.PlaybackRecoveryAction
 import com.metrolist.shared.playback.PlaybackRecoveryBudget
 import com.metrolist.shared.playback.PlaybackRecoveryPolicy
 import com.metrolist.shared.playback.PlaybackSeekSource
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.VideoFrame
@@ -111,6 +113,7 @@ import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
 import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.observePlaybackCheckpoints
+import com.metrolist.shared.playback.origin
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.randomShuffleStartIndex
@@ -2873,6 +2876,9 @@ object PlayerState {
         if (currentTrack != null && queue.currentItem()?.id == currentTrack?.id) DiscordRpcState.updateDiscordRpc()
     }
 
+    /** The playlist or album page the current queue came from. */
+    internal fun queueOrigin(state: MusicQueueState): QueueOrigin? = state.origin(syncSession.title)
+
     /** The name Discord shows for the current queue. A Listen Together guest's title comes from the host. */
     internal fun discordPlaylistName(): String? =
         resolveDiscordPlaylistName(
@@ -3433,6 +3439,7 @@ object PlayerState {
         songsOnly: Boolean = false,
         advanceGeneration: Boolean = true,
         expectedReplacementGeneration: Long? = null,
+        title: String? = null,
     ) {
         val playable = BlockedContent.filterPlayableSongs(songs)
         val startIndex = playable.randomShuffleStartIndex(currentTrack?.id) ?: return
@@ -3444,6 +3451,7 @@ object PlayerState {
             startIndex = startIndex,
             advanceGeneration = advanceGeneration,
             expectedReplacementGeneration = expectedReplacementGeneration,
+            title = title,
         )
     }
 
@@ -3459,6 +3467,7 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
         requireActiveSession: Boolean = false,
         mixingOrigin: String? = null,
+        title: String? = null,
     ) {
         if (expectedReplacementGeneration != null &&
             playbackReplacementGeneration != expectedReplacementGeneration
@@ -3481,6 +3490,7 @@ object PlayerState {
                 advanceGeneration = advanceGeneration,
                 expectedReplacementGeneration = expectedReplacementGeneration,
                 mixingOrigin = mixingOrigin,
+                title = title,
             )
             return
         }
@@ -3496,6 +3506,7 @@ object PlayerState {
                     action,
                     songs = songs,
                     index = startIndex ?: index,
+                    title = title,
                     finite = list != null,
                     enabled = shuffleModeEnabled ?: (Settings.shared.persistentShuffleAcrossQueues && shuffleEnabled),
                     preserveHistory = false,
@@ -3528,6 +3539,7 @@ object PlayerState {
             queueEntryKey = queueEntryKey,
             expectedReplacementGeneration = expectedReplacementGeneration,
             mixingOrigin = mixingOrigin,
+            title = title,
         )
     }
 
@@ -3746,6 +3758,7 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
         resumeCurrent: Boolean = false,
         mixingOrigin: String? = null,
+        title: String? = null,
     ) {
         clearPendingResumePrompt()
         cancelCrossfadeForManualAction()
@@ -3782,6 +3795,7 @@ object PlayerState {
                             songsOnly = songsOnly,
                             shuffleModeEnabled = shuffleModeEnabled,
                             mixingOrigin = mixingOrigin,
+                            title = title,
                         )
                     }
                     playableTrack = queue

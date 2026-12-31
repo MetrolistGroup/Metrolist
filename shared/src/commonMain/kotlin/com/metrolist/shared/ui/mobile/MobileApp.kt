@@ -2443,6 +2443,10 @@ fun MobileApp(
                                     showPlayer = false
                                     open(MobileRoute.Integrations)
                                 },
+                                onNavigateToQueueOrigin = { origin ->
+                                    showPlayer = false
+                                    open(routeForQueueOrigin(origin))
+                                },
                                 onNavigateToArtist = { artistId ->
                                     showPlayer = false
                                     open(

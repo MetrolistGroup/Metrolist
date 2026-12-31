@@ -162,6 +162,7 @@ fun AlbumScreen(albumId: String) {
                 }
             resolvedSongs to keys
         }
+    val queueTitle = loaded?.album?.title
     val listState = if (loaded != null) HomeState.rememberListState("album_$albumId") else rememberLazyListState()
     val albumMenu = rememberCursorContextMenuState()
     val songMenu = rememberCursorContextMenuState()
@@ -243,13 +244,13 @@ fun AlbumScreen(albumId: String) {
             onMoreOptions = { albumMenu.open() }.takeIf { loaded != null },
             isFavorite = isFavorite,
             onFavorite = onFavorite.takeIf { loaded != null },
-            onPlayAll = { queue -> queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) } },
+            onPlayAll = { queue -> queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, title = queueTitle) } },
             onShuffle = { queue ->
-                PlayerState.shuffleQueue(queue)
+                PlayerState.shuffleQueue(queue, title = queueTitle)
             },
             onArtistClick = { ArtistState.fetchArtistData(it) },
             onTrackClick = { song, queue, _ ->
-                if (selection.active) selection.toggle(occurrenceKey(song)) else PlayerState.playTrack(song, queue)
+                if (selection.active) selection.toggle(occurrenceKey(song)) else PlayerState.playTrack(song, queue, title = queueTitle)
             },
             onTrackLongClick = { song, displayedSongs ->
                 selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
@@ -261,9 +262,13 @@ fun AlbumScreen(albumId: String) {
                 SongSelectionControls(
                     selectedCount = selectedSongs.size,
                     selectedSongs = selectedSongs,
-                    onPlay = { selectedSongs.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, selectedSongs) } },
+                    onPlay = {
+                        selectedSongs
+                            .firstOrNull { !it.isUnavailable }
+                            ?.let { PlayerState.playTrack(it, selectedSongs, title = queueTitle) }
+                    },
                     onShuffle = {
-                        PlayerState.shuffleQueue(selectedSongs)
+                        PlayerState.shuffleQueue(selectedSongs, title = queueTitle)
                     },
                     allSelected = selection.allSelected(displayedIds),
                     onDone = selection::exit,

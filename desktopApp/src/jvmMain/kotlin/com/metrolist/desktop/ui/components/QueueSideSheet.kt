@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.state.playback.SuggestedSongKeys
@@ -38,6 +39,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
+import com.metrolist.shared.playback.QueueOrigin
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
@@ -166,6 +168,8 @@ internal fun DesktopQueueContent(
             formatQueueDuration(duration?.times(1000L))
         }
 
+    val queueOrigin = remember(queueState) { PlayerState.queueOrigin(queueState) }
+
     fun songFor(entryKey: Long): SongItem? =
         if (entryKey < 0) {
             keyedSuggestions[entryKey]
@@ -189,9 +193,10 @@ internal fun DesktopQueueContent(
                     QueueScreenState(
                         playlist =
                             PlaylistInfo(
-                                name = stringResource(Res.string.queue),
+                                name = queueOrigin?.title ?: stringResource(Res.string.queue),
                                 trackCount = queueSongs.size,
                                 totalDuration = totalDuration,
+                                origin = queueOrigin,
                             ),
                         tracks = tracks,
                         suggestedTracks = suggestedTracks,
@@ -209,6 +214,12 @@ internal fun DesktopQueueContent(
                     ),
                 isListenTogetherGuest = isListenTogetherGuest,
                 isDesktopPanel = true,
+                onOpenOrigin = { origin ->
+                    when (origin) {
+                        is QueueOrigin.Playlist -> PlaylistAlbumState.fetchPlaylistData(origin.id)
+                        is QueueOrigin.Album -> PlaylistAlbumState.fetchAlbumData(origin.id)
+                    }
+                },
                 onDismiss = onDismiss,
                 backHandlerEnabled = false,
                 reorderEnabled = !isQueueLocked,
