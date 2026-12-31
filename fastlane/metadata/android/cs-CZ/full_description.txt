@@ -1,18 +1,18 @@
 <ul>
-<li>Blazingly fast interruption-free YouTube Music playback</li>
-<li>YouTube Music login support, logged-out users can also enjoy the app</li>
-<li>Material 3 Expressive design</li>
-<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
-<li>No ads</li>
-<li>Listen Together with other people online in real-time</li>
-<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
-<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
-<li>Music recognition thru Shazam</li>
-<li>Fast custom lyrics provider, lyrics translations and romanization</li>
-<li>Translations in over 15 languages</li>
-<li>Video playback support</li>
-<li>Extensive content filtering options</li>
-<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
-<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
-<li>... and much more!</li>
+<li>Bleskově rychlé přehrávání z YouTube Music bez přerušování</li>
+<li>Podpora přihlášení k YouTube Music, aplikaci ale mohou naplno využívat i nepřihlášení uživatelé</li>
+<li>Design Material 3 Expressive</li>
+<li>Discord Rich Presence, scrobblování přes Last.fm a ListenBrainz</li>
+<li>Bez reklam</li>
+<li>Funkce Listen Together pro poslech s ostatními lidmi online v reálném čase</li>
+<li>Přehrávání na zařízeních Google Cast, F-Cast, reproduktorech SONOS a přes DLNA</li>
+<li>Import záloh a playlistů z více než 30 dalších klientů a 6 různých služeb</li>
+<li>Rozpoznávání hudby přes Shazam</li>
+<li>Rychlý vlastní poskytovatel textů skladeb, překlady textů a přepis do latinky</li>
+<li>Překlad do více než 15 jazyků</li>
+<li>Podpora přehrávání videí</li>
+<li>Rozsáhlé možnosti filtrování obsahu</li>
+<li>Animované obaly Canvas ze služeb Apple Music, Spotify a YouTube Music</li>
+<li>Výběr z několika stylů přehrávače, náhledů, mini přehrávače a pozadí</li>
+<li>... a mohem více!</li>
 </ul>
