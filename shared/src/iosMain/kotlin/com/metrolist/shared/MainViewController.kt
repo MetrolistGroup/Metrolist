@@ -696,7 +696,7 @@ private fun MetrolistIOSContent() {
                     appLanguageChoices = localeChoices.first,
                     storageTotalBytes = storageUsage?.totalBytes,
                     storageFreeBytes = storageUsage?.freeBytes,
-                    onRemoveDownloads = { ids -> appScope.async { ids.count { downloadManager.removeDownload(it) } }.await() },
+                    onRemoveDownloads = { ids -> appScope.async { downloadManager.removeDownloads(ids) }.await() },
                     onUploadSongs = { account ->
                         IosNativeFiles.pickSongs(presenter) { files -> SongUploadQueue.enqueue(account, database, files) }
                     },
@@ -706,7 +706,7 @@ private fun MetrolistIOSContent() {
                         appScope
                             .async {
                                 downloadManager.stopTrackingPlaylist(playlistId)
-                                ids.count { downloadManager.removeDownload(it) }
+                                downloadManager.removeDownloads(ids)
                             }.await()
                     },
                     iosSettingsPageContent = { page, onDownloads ->

@@ -384,7 +384,24 @@ class IosAudioDownloadManager(
         }
     }
 
-    suspend fun removeDownload(songId: String): Boolean {
+    suspend fun removeDownload(songId: String): Boolean = removeDownload(songId, reconcileCollections = true)
+
+    suspend fun removeDownloads(songIds: List<String>): Int {
+        if (songIds.isEmpty()) return 0
+        var removedCount = 0
+        for (songId in songIds) {
+            if (removeDownload(songId, reconcileCollections = false)) {
+                removedCount++
+            }
+        }
+        reconcileTrackedCollections(songIds.toSet())
+        return removedCount
+    }
+
+    private suspend fun removeDownload(
+        songId: String,
+        reconcileCollections: Boolean,
+    ): Boolean {
         ready.await()
         val song = database.dao().getSongById(songId)?.toSongItem()
         val active =
@@ -405,7 +422,14 @@ class IosAudioDownloadManager(
                     removeStoredAudio(entry)
                 }
             }
-        val snapshotRevision = DownloadedAlbums.revision()
+        if (reconcileCollections) reconcileTrackedCollections(setOf(songId))
+        return removed
+    }
+
+    private suspend fun reconcileTrackedCollections(removedSongIds: Set<String>) {
+        if (removedSongIds.isEmpty() || (DownloadedAlbums.ids().isEmpty() && DownloadedPlaylists.ids().isEmpty())) return
+        val albumSnapshotRevision = DownloadedAlbums.revision()
+        val playlistSnapshotRevision = DownloadedPlaylists.revision()
         val pending =
             queueMutex.withLock {
                 readQueue()
@@ -417,9 +441,9 @@ class IosAudioDownloadManager(
             }
         withContext(Dispatchers.IO) {
             val remaining = pending + database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first()
-            DownloadedAlbums.reconcileRemoved(database, setOf(songId), remaining, snapshotRevision)
+            DownloadedAlbums.reconcileRemoved(database, removedSongIds, remaining, albumSnapshotRevision)
+            DownloadedPlaylists.reconcileRemoved(database, removedSongIds, remaining, playlistSnapshotRevision)
         }
-        return removed
     }
 
     suspend fun clearDownloads() {

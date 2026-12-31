@@ -150,22 +150,42 @@ class SongDownloadManager(
             showAggregateNotification(force = true)
         }
 
-    suspend fun removeDownload(song: SongItem): Boolean {
+    suspend fun removeDownload(song: SongItem): Boolean = removeDownload(song, reconcileCollections = true)
+
+    private suspend fun removeDownload(
+        song: SongItem,
+        reconcileCollections: Boolean,
+    ): Boolean {
         cancel(song).join()
         persistence.flush()
         val removed = audioCacheManager.removeDownload(song.id)
-        reconcileTrackedAlbums(setOf(song.id))
+        if (reconcileCollections) reconcileTrackedCollections(setOf(song.id))
         return removed
     }
 
-    suspend fun reconcileTrackedAlbums(removedSongIds: Set<String>) {
-        if (removedSongIds.isEmpty() || DownloadedAlbums.ids().isEmpty()) return
+    suspend fun removeDownloads(songs: List<SongItem>): Set<String> {
+        if (songs.isEmpty()) return emptySet()
+        val removedIds = mutableSetOf<String>()
+        for (song in songs) {
+            if (removeDownload(song, reconcileCollections = false)) {
+                removedIds += song.id
+            }
+        }
+        reconcileTrackedCollections(songs.mapTo(mutableSetOf()) { it.id })
+        return removedIds
+    }
+
+    suspend fun reconcileTrackedCollections(removedSongIds: Set<String>) {
+        if (removedSongIds.isEmpty() || (DownloadedAlbums.ids().isEmpty() && DownloadedPlaylists.ids().isEmpty())) return
         queueRestored.await()
-        val snapshotRevision = DownloadedAlbums.revision()
+        val albumSnapshotRevision = DownloadedAlbums.revision()
+        val playlistSnapshotRevision = DownloadedPlaylists.revision()
         val pending = synchronized(queueLock) { readQueue().filter { it.isPending }.mapTo(mutableSetOf()) { it.song.id } }
-        val downloaded = withContext(Dispatchers.IO) { database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first().toSet() }
+        val remaining =
+            withContext(Dispatchers.IO) { database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first().toSet() } + pending
         withContext(Dispatchers.IO) {
-            DownloadedAlbums.reconcileRemoved(database, removedSongIds, downloaded + pending, snapshotRevision)
+            DownloadedAlbums.reconcileRemoved(database, removedSongIds, remaining, albumSnapshotRevision)
+            DownloadedPlaylists.reconcileRemoved(database, removedSongIds, remaining, playlistSnapshotRevision)
         }
     }
 

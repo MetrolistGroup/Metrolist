@@ -114,7 +114,7 @@ internal fun rememberMediaDownloadAction(
                 removeMediaDownloads(ids) { id ->
                     if (item is SongItem) downloadManager.removeDownload(item) else audioCacheManager.removeDownload(id)
                 }
-            if (item !is SongItem) downloadManager.reconcileTrackedAlbums(ids)
+            if (item !is SongItem) downloadManager.reconcileTrackedCollections(ids)
             Toast
                 .makeText(
                     context,
