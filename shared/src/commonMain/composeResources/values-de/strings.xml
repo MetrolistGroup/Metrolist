@@ -424,19 +424,24 @@
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrationen</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">Aussehen &amp; Oberfläche</string>
     <string name="settings_interface">Oberfläche</string>
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_player_audio_description">Audio, Übergänge, Warteschlange</string>
     <string name="settings_sound">Sound</string>
     <string name="track_transition_fade_desc">Sanft zwischen dem aktuellen und dem nächsten Song überblenden</string>
+    <string name="settings_content_discovery">Inhalt &amp; Entdecken</string>
     <string name="settings_content_title">Inhalt</string>
     <string name="settings_content_description">Sprache, Feed, Entdecken</string>
     <string name="settings_network">Netzwerk</string>
     <string name="settings_lyrics_description">Lyricsabrufung und Übersetzung</string>
+    <string name="settings_data_privacy">Daten &amp; Privatsphäre</string>
     <string name="settings_privacy_security">Privatsphäre &amp; Sicherheit</string>
     <string name="settings_privacy_description">Verlauf, Screenshot-Beschränkung</string>
     <string name="settings_storage_data">Speicher &amp; Daten</string>
     <string name="settings_backup_restore_description">Deine Bibliothek sichern oder aus anderen Apps importieren</string>
+    <string name="settings_devices_links">Geräte &amp; Links</string>
+    <string name="settings_application">Anwendung</string>
     <string name="settings_application_about">Applikation &amp; Über</string>
     <string name="settings_open_supported_links_title">Unterstützte Links öffnen</string>
     <string name="settings_updates_title">Updates</string>
@@ -735,6 +740,7 @@
     <string name="recover_artists_apply">Anwenden (%1$d)</string>
     <string name="recover_artists_result">%1$d von %2$d Künstlerbearbeitungen angewendet. Songs, die während der Überprüfung geändert wurden, wurden übersprungen.</string>
     <string name="recover_artists_empty">Keine passenden Künstlerbearbeitungen zum Wiederherstellen</string>
+    <string name="recover_artists_account">Melde dich mit dem gleichen YouTube-Konto an, den du für dieses Backup genutzt hast.</string>
     <string name="recover_artists_failed">Konnte die Künstlerbearbeitungen nicht wiederherstellen. Wähle ein originales Metrolist-13.7-Backup.</string>
     <string name="legacy_recovery_export_title">Alte Bibliothek exportieren</string>
     <string name="legacy_recovery_export_desc">Die Bibliothek, die nicht aus Version 13 migriert werden konnte, als Backup-Datei speichern. Diese Datei wiederherstellen, um die Migration erneut zu versuchen.</string>
@@ -932,10 +938,10 @@
     <string name="updates_installing_description">Lädt das Update herunter und installiert es</string>
     <string name="updates_installing_prompt_description">Bestätigen Sie die Aufforderung zum System-Update, falls diese angezeigt wird. Metrolist wird kurz geschlossen, während Android das Update durchführt.</string>
     <string name="updates_install_prompt_notification_title">Update bereit zur Installation</string>
-    <string name="updates_install_prompt_notification_text">Tippen Sie auf die Android-Update-Eingabeaufforderung, um sie zu bestätigen</string>
+    <string name="updates_install_prompt_notification_text">Tippe auf die Android-Update-Eingabeaufforderung, um sie zu bestätigen</string>
     <string name="updates_install_failed_title">Konnte Update nicht installieren</string>
     <string name="updates_install_failed_notification_title">Metrolist-Update fehlgeschlagen</string>
-    <string name="updates_install_failed_notification_text">Tippe, um die Update-Details zu sehen und versuche es noch mal</string>
+    <string name="updates_install_failed_notification_text">Tippe, um die Update-Details zu sehen und versuche es erneut</string>
     <string name="updates_install_status_blocked">Installation wurde vom System oder den Sicherheitseinstellungen des Geräts blockiert.</string>
     <string name="updates_install_status_conflict">Das heruntergeladene Paket hat Konflikte mit der aktuell installierten App.</string>
     <string name="updates_install_status_incompatible">Diese APK ist nicht mit deinem Gerät kompatibel.</string>
@@ -1116,7 +1122,7 @@
     <string name="dislike_song">Song gefällt mir nicht</string>
     <string name="done">Fertig</string>
     <string name="download_not_found">Download nicht gefunden</string>
-    <string name="drag_to_reorder">Ziehen um neu anzuordnen</string>
+    <string name="drag_to_reorder">Zum Neuanordnen ziehen</string>
     <string name="duplicate_song">Song duplizieren</string>
     <string name="duration">Dauer</string>
     <string name="edit_song_description">Songtitel und Künstler bearbeiten</string>
@@ -1486,7 +1492,7 @@
     <string name="seek_seconds_addup">Progressives Springen</string>
     <string name="seek_seconds_addup_desc">Die Sprungweite bei jedem schnellen Springen erhöhen</string>
     <string name="podcast_seek_on_skip">Im Podcast springen beim Überspringen</string>
-    <string name="podcast_seek_on_skip_desc">Nächstes und vorheriges Springen anhand des Sprungintervalls in Podcastfolgen, anstatt die Folge/Song zu wechseln. Drücke und halte nächstes oder vorheriges auf dem Bildschirm oder drücke dreimal schnell mit Auto-Steuerung, um die Folge/Song zu wechseln</string>
+    <string name="podcast_seek_on_skip_desc">Nächstes und vorheriges Springen anhand des Sprungintervalls in Podcastfolgen, anstatt die Folge/Song zu wechseln. Drücke und halte Nächster oder Vorheriger auf dem Bildschirm oder drücke dreimal schnell mit Auto-Steuerung, um die Folge/Song zu wechseln</string>
     <string name="podcast_skip_next_episode">Zur nächsten Folge springen</string>
     <string name="podcast_skip_previous_episode">Zur vorherigen Folge springen</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
@@ -1737,7 +1743,7 @@
     <string name="error_title">Fehler</string>
     <!-- Widget strings -->
     <string name="album_art">Albumcover</string>
-    <string name="previous">Vorherige</string>
+    <string name="previous">Vorheriger</string>
     <string name="play_pause">Abspielen/Pause</string>
     <string name="next">Nächste</string>
     <string name="not_playing">Kein Song wird abgespielt</string>
@@ -1761,7 +1767,10 @@
     <string name="widget_settings_corners_description">Zum Neuanordnen ziehen. Jede Gruppe befindet sich in einer Ecke. Bis zu zwei miteinander verknüpfte Schaltflächen können sich einen Platz teilen.</string>
     <string name="widget_settings_expressive_description">Die Grafik dient zum Starten und Pausieren. Bis zu vier Schaltflächen darunter ziehen, um sie neu anzuordnen.</string>
     <string name="widget_settings_buttons_footer">Ein</string>
+    <string name="widget_settings_corners_footer">Schaltflächen bleiben in ihren Ecken. Falls die obere oder unter Reihe keinen Platz mehr hat, versteckt diese Reihe als erstes Wiederholen, dann Shuflle, Liken, Vorheriger und Nächster.</string>
     <string name="widget_settings_content">Inhalt</string>
+    <string name="widget_settings_link">%1$s mit den Schaltflächen davor gruppieren</string>
+    <string name="widget_settings_linked">Mit den Schaltflächen davor gruppiert</string>
     <string name="widget_corner_top_left">Ecke links oben</string>
     <string name="widget_corner_top_right">Ecke rechts oben</string>
     <string name="widget_corner_bottom_left">Ecke links unten</string>
@@ -1784,7 +1793,7 @@
     <string name="widget_recognizer_no_match">Keine Übereinstimmung gefunden. Erneut versuchen</string>
     <string name="widget_recognizer_mic_desc">Einen Song identifizieren</string>
     <string name="widget_recognizer_channel_name">Musik-Erkennung</string>
-    <string name="widget_recognizer_channel_desc">Zeigt eine Benachrichtigung an, während ein Song vom Widget erkannt wird</string>
+    <string name="widget_recognizer_channel_desc">Eine Benachrichtigung anzeigen, während ein Song vom Widget erkannt wird</string>
     <string name="widget_recognizer_notification_text">Nehme Audio auf, um Song zu identifizieren…</string>
     <!-- Listen Together -->
     <string name="listen_together">Gemeinsam Hören</string>
@@ -2034,7 +2043,7 @@
     <string name="menu_play">Wiedergabe</string>
     <string name="menu_pause">Pause</string>
     <string name="menu_next">Nächste</string>
-    <string name="menu_previous">Vorherige</string>
+    <string name="menu_previous">Vorheriger</string>
     <string name="menu_seek_forward">Vorwärts springen</string>
     <string name="menu_seek_backward">Zurück springen</string>
     <string name="menu_shuffle">Shuffle</string>
@@ -2101,6 +2110,7 @@
     <string name="start_login_process">Anmeldeprozess starten</string>
     <string name="complete_sign_in">Anmeldung abschließen</string>
     <string name="login_webview_unavailable">Die Anmeldeseite konnte nicht geöffnet werden. Aktivieren oder aktualisieren Sie Android System WebView oder Chrome, und versuchen Sie es dann erneut.</string>
+    <string name="login_webview_unsupported">Dieses Gerät unterstützt keine Android-WebView, also kann es diese Anmeldeseite nicht öffnen.</string>
     <string name="youtube_login_webview_unwritable">YouTube-Anmeldung kann nicht starten, da das WebView-Datenverzeichnis nicht beschreibbar ist.</string>
     <string name="discord_login_webview_unwritable">Discord-Anmeldung kann nicht starten, da das WebView-Datenverzeichnis nicht beschreibbar ist.</string>
     <string name="confirm_delete_stored_audio">Die ausgewählten Audiodateien werden gelöscht.</string>
@@ -2202,7 +2212,7 @@
     <string name="shortcut_seek_backward_forward">5s vor / zurück springen</string>
     <string name="shortcut_jump_percent" formatted="false">Zu 0\u0025 – 90\u0025 springen</string>
     <string name="shortcut_next_track">Nächster Titel</string>
-    <string name="shortcut_previous_track">Vorheriger Titel</string>
+    <string name="shortcut_previous_track">Vorheriger Song</string>
     <string name="shortcut_toggle_shuffle">Shuffle umschalten</string>
     <string name="shortcut_cycle_repeat">Wiederholmodus durchschalten</string>
     <string name="shortcut_volume_up_down">Lautstärke um 10\u0025 erhöhen/verringern</string>
@@ -2345,7 +2355,7 @@
     <string name="tray_pause">Pausieren</string>
     <string name="tray_play">Wiedergeben</string>
     <string name="tray_next_track">Nächster Titel</string>
-    <string name="tray_previous_track">Vorheriger Titel</string>
+    <string name="tray_previous_track">Vorheriger Song</string>
     <string name="tray_hide_window">Fenster ausblenden</string>
     <string name="tray_show_window">Fenster anzeigen</string>
     <string name="desktop_minimize_to_tray">In den Taskbereich minimieren</string>
@@ -2410,6 +2420,7 @@
     <string name="playback_error_unable_to_play_link">Der angeforderte Link kann nicht wiedergegeben werden.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">Der Update-Manager konnte nicht heruntergeladen werden</string>
+    <string name="could_not_update_appimage">Konnte das AppImage nicht aktualisieren</string>
     <string name="update_not_published_stable">Das ausgewählte Update ist keine veröffentlichte stabile Version</string>
     <string name="error_with_message">Fehler: %1$s</string>
     <string name="failed_to_load_logs">Fehler beim Laden der Protokolle: %1$s</string>
@@ -2993,10 +3004,15 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="mini_player_progress_overlay">Cover Fortschrittskreis</string>
     <string name="mini_player_artwork_playback">Cover zum Spielen und Pausieren antippen</string>
     <string name="mini_player_buttons">Schaltflächen</string>
-    <string name="mini_player_buttons_modern_description"></string>
+    <string name="mini_player_buttons_description">Bis zu %1$d Schaltflächen einschalten. Zum Neuanordnen ziehen.</string>
+    <string name="mini_player_buttons_modern_description">Die Grafik dient zum Starten und Pausieren. Bis zu %1$d Schaltflächen neben dem Titel einschalten und ziehen zum Neuanordnen.</string>
+    <string name="mini_player_buttons_wide_description">Der breite Player zeigt stets seine Wiedergabesteuerelemente an. Bis zu %1$d Schaltflächen neben dem Titel einschalten und zum Neuanordnen ziehen.</string>
     <string name="mini_player_buttons_reset">Schaltflächen auf Standard zurücksetzen</string>
     <string name="mini_player_content_blur">Inhalt hinter dem Player unscharf machen</string>
     <string name="mini_player_content_blur_description">Die Seite durch den Player sehen, während sie scrollt. Der unscharfe-Grafiken-Hintergrund macht stattdessen das Song-Cover unscharf.</string>
+    <string name="mini_player_content_blur_accessibility">Von Barrierefreiheitseinstellungen pausiert</string>
+    <string name="mini_player_content_blur_battery_saver">Während Energiesparmodus an ist, pausiert</string>
+    <string name="mini_player_content_blur_reduce_transparency">Während Transparenz reduzieren an ist, pausiert</string>
     <string name="mini_player_content_blur_unsupported">Benötigt Android 12L oder höher</string>
     <string name="mini_player_preview">Mini-Player-Vorschau</string>
     <string name="statistics_continuous_mode">Fortlaufend</string>
