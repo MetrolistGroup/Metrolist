@@ -1349,13 +1349,15 @@ object DownloadManager {
         if (ids.isEmpty()) return
         withContext(downloadDispatcher) {
             deleteStoredDownloads(ids)
+            val snapshotRevision = DownloadedAlbums.revision()
             val remaining =
                 synchronized(metadataLock) {
                     _downloadedFiles.value.mapTo(mutableSetOf()) { it.songId } +
                         pendingSongs.keys +
-                        activeJobs.keys
+                        activeJobs.keys +
+                        deferredDownloadBatches.flatten()
                 }
-            database?.let { DownloadedAlbums.reconcileRemoved(it, ids, remaining) }
+            database?.let { DownloadedAlbums.reconcileRemoved(it, ids, remaining, snapshotRevision) }
         }
     }
 

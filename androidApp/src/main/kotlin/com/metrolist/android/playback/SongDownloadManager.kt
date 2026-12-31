@@ -161,10 +161,11 @@ class SongDownloadManager(
     suspend fun reconcileTrackedAlbums(removedSongIds: Set<String>) {
         if (removedSongIds.isEmpty() || DownloadedAlbums.ids().isEmpty()) return
         queueRestored.await()
+        val snapshotRevision = DownloadedAlbums.revision()
         val pending = synchronized(queueLock) { readQueue().filter { it.isPending }.mapTo(mutableSetOf()) { it.song.id } }
         val downloaded = withContext(Dispatchers.IO) { database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first().toSet() }
         withContext(Dispatchers.IO) {
-            DownloadedAlbums.reconcileRemoved(database, removedSongIds, downloaded + pending)
+            DownloadedAlbums.reconcileRemoved(database, removedSongIds, downloaded + pending, snapshotRevision)
         }
     }
 

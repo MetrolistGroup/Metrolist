@@ -333,7 +333,23 @@ interface SongDao {
         songIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { getSongsByIdsChunk(it) }
 
     @Transaction
-    @Query("SELECT * FROM album WHERE id IN (:albumIds)")
+    @Query(
+        """
+        SELECT album.*,
+               (SELECT MIN(song.inLibrary)
+                FROM song
+                WHERE song.id IN (
+                    SELECT direct.id FROM song AS direct WHERE direct.albumId = album.id
+                    UNION
+                    SELECT songId FROM song_album_map WHERE albumId = album.id
+                )) AS firstSongAddedAt,
+               (SELECT SUM(song.totalPlayTime)
+                FROM song
+                WHERE song.albumId = album.id) AS timeListened
+        FROM album
+        WHERE id IN (:albumIds)
+        """,
+    )
     suspend fun getAlbumsByIdsChunk(albumIds: List<String>): List<Album>
 
     @Transaction

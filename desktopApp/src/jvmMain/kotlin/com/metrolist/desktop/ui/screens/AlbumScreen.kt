@@ -188,8 +188,8 @@ fun AlbumScreen(albumId: String) {
                                         }
                                     val songsToDownload = BlockedContent.filterSongs(allSongs)
                                     if (songsToDownload.isNotEmpty()) {
-                                        DownloadedAlbums.track(album.id)
                                         DownloadManager.downloadAll(songsToDownload)
+                                        DownloadedAlbums.track(album.id)
                                     }
                                 } catch (e: CancellationException) {
                                     throw e

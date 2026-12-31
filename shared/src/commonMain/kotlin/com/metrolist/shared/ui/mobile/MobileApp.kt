@@ -214,6 +214,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.storage.isAvailableCachedAudio
 import com.metrolist.shared.storage.isAvailableDownload
 import com.metrolist.shared.ui.TokenLoginScreen
@@ -2091,6 +2092,13 @@ fun MobileApp(
                     onDownloadSong = { song -> downloadSongs(listOf(song)) },
                     onRemoveDownloads = removeDownloads,
                     onDownloadSongs = downloadSongs,
+                    onDownloadAlbum = { albumId, songs ->
+                        reportDownloads(Res.plurals.queued_downloads) {
+                            onDownloadSongs(songs).also {
+                                if (songs.isNotEmpty()) DownloadedAlbums.track(albumId)
+                            }
+                        }
+                    },
                     onDownloadPlaylist = { id -> reportDownloads(Res.plurals.queued_downloads) { onDownloadPlaylist(id) } },
                     onRemovePlaylistDownloads = { id, ids ->
                         reportDownloads(Res.plurals.removed_downloads) { onRemovePlaylistDownloads(id, ids) }

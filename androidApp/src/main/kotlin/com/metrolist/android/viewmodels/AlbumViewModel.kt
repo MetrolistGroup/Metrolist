@@ -72,8 +72,8 @@ class AlbumViewModel(
                                             ).songs
                                     }
                                 if (allSongs.isNotEmpty()) {
-                                    DownloadedAlbums.track(album.id)
                                     downloadManager.downloadAll(allSongs)
+                                    DownloadedAlbums.track(album.id)
                                 }
                             } catch (e: CancellationException) {
                                 throw e

@@ -432,8 +432,8 @@ fun AlbumContextMenu(
             },
             onDownload = {
                 withMediaSongs(album, songs) { loadedSongs ->
-                    DownloadedAlbums.track(album.id)
                     DownloadManager.downloadAll(loadedSongs)
+                    if (loadedSongs.isNotEmpty()) DownloadedAlbums.track(album.id)
                 }
             },
             onHideFromLibrary = onHideFromLibrary,
