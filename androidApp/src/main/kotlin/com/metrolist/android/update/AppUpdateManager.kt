@@ -526,6 +526,7 @@ object AppUpdateManager {
     }
 
     fun cancelDownload() {
+        backgroundUpdateKey = null
         activeDownload?.cancel()
     }
 

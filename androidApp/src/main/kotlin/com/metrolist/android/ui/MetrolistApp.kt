@@ -669,6 +669,7 @@ fun MetrolistApp(
             // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
             val pending =
                 when (val state = AppUpdateManager.state.value) {
+                    is AppUpdateState.Available -> state.release
                     is AppUpdateState.Downloading -> state.release
                     is AppUpdateState.Downloaded -> state.release
                     else -> null
