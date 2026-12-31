@@ -488,6 +488,7 @@ fun UpdateDetailsScreen(
         }
 
     fun install(downloaded: AppUpdateState.Downloaded) {
+        autoInstallHandled = true
         installerError = false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || AppUpdateManager.canInstallPackages(context, crashRecovery)) {
             scope.launch { installerError = !AppUpdateManager.install(context, downloaded, crashRecovery) }
