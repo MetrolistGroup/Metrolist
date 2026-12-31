@@ -43,7 +43,7 @@ internal object IosMemoryPressure {
         clearLiquidBackgroundArtCache()
         playerTrim?.invoke()
         NSURLCache.sharedURLCache.removeAllCachedResponses()
-        GC.collect()
+        GC.schedule()
     }
 }
 
