@@ -107,7 +107,6 @@ import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
-import com.metrolist.shared.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
@@ -145,6 +144,7 @@ import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.utils.XdgUtils
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -206,8 +206,23 @@ fun PlaylistScreen(
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
     val networkState by PlaybackNetworkStateStore.state.collectAsState()
+    LaunchedEffect(route.id, networkState.connected) {
+        if (
+            networkState.connected &&
+            PlaylistAlbumState.selectedPlaylistId == route.id &&
+            PlaylistAlbumState.playlistHasMore &&
+            !PlaylistAlbumState.isPlaylistLoading
+        ) {
+            PlaylistAlbumState.fetchPlaylistData(
+                id = route.id,
+                thumbnailHint = PlaylistAlbumState.pendingPlaylistThumbnail,
+                addToHistory = false,
+                forceRefresh = true,
+            )
+        }
+    }
     val hasMore = PlaylistAlbumState.playlistHasMore
-    val deferSorting = hasMore && (PlaylistAlbumState.isPlaylistLoading || networkState.connected)
+    val deferSorting = hasMore && PlaylistAlbumState.isPlaylistLoading
     val playbackValues = if (deferSorting) null else SongMetadataState.playbackValues(sortMode)
     val displayedSongs =
         remember(
