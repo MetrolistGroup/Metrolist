@@ -444,19 +444,24 @@
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Интеграции</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">Внешний вид и интерфейс</string>
     <string name="settings_interface">Интерфейс</string>
     <string name="settings_playback">Воспроизведение</string>
     <string name="settings_player_audio_description">Аудио, переходы, очередь</string>
     <string name="settings_sound">Звук</string>
     <string name="track_transition_fade_desc">Плавный переход между текущим и следующим треком</string>
+    <string name="settings_content_discovery">Контент и рекомендации</string>
     <string name="settings_content_title">Контент</string>
     <string name="settings_content_description">Язык, лента, рекомендации</string>
     <string name="settings_network">Сеть</string>
     <string name="settings_lyrics_description">Получение и перевод текстов песен</string>
+    <string name="settings_data_privacy">Данные и конфиденциальность</string>
     <string name="settings_privacy_security">Конфиденциальность и безопасность</string>
     <string name="settings_privacy_description">История, ограничения скриншотов</string>
     <string name="settings_storage_data">Хранилище и данные</string>
     <string name="settings_backup_restore_description">Создать резервную копию библиотеки или импортировать её из других приложений</string>
+    <string name="settings_devices_links">Устройства и ссылки</string>
+    <string name="settings_application">Приложение</string>
     <string name="settings_application_about">Приложение и информация</string>
     <string name="settings_open_supported_links_title">Открывать поддерживаемые ссылки</string>
     <string name="settings_updates_title">Обновления</string>
@@ -1837,7 +1842,7 @@
     <string name="widget_settings_buttons_description">Перетащите, чтобы изменить порядок. Свяжите кнопку с предыдущей, чтобы у них был общий фон.</string>
     <string name="widget_settings_corners_description">Перетащите, чтобы изменить порядок. Каждая группа располагается в одном из углов и объединяет до двух связанных кнопок.</string>
     <string name="widget_settings_expressive_description">Обложка запускает и приостанавливает воспроизведение. Перетащите кнопки под ней (до четырёх), чтобы изменить их порядок.</string>
-    <string name="widget_settings_buttons_footer">Если виджет слишком мал для всех кнопок, сначала скрывается «Повтор», затем «Перемешивание», «Нравится», «Предыдущий» и «Следующий».</string>
+    <string name="widget_settings_buttons_footer">Если виджет слишком мал для всех кнопок, сначала скрывается «Повтор», затем «Перемешать», «Нравится», «Предыдущий» и «Следующий».</string>
     <string name="widget_settings_corners_footer">Кнопки остаются в своих углах. Если в верхнем или нижнем ряду не хватает места, в нём сначала скрывается «Повтор», затем «Перемешивание», «Нравится», «Предыдущий» и «Следующий».</string>
     <string name="widget_settings_content">Содержимое</string>
     <string name="widget_settings_link">Сгруппировать кнопку «%1$s» с предыдущей</string>
@@ -2504,6 +2509,7 @@
     <string name="playback_error_unable_to_play_link">Не удалось запустить воспроизведение по запрошенной ссылке.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">Не удалось скачать менеджер обновлений</string>
+    <string name="could_not_update_appimage">Не удалось обновить AppImage</string>
     <string name="update_not_published_stable">Выбранное обновление не является опубликованным стабильным релизом</string>
     <string name="error_with_message">Ошибка: %1$s</string>
     <string name="failed_to_load_logs">Не удалось загрузить логи: %1$s</string>
