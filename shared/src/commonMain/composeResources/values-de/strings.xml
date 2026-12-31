@@ -910,9 +910,9 @@
     <string name="lyrics_timing_line_synced">Synchronisiert</string>
     <string name="lyrics_timing_word_synced">Silbe</string>
     <string name="lyrics_providers_loading">Suche nach Lyrics-Anbietern…</string>
-    <string name="use_rounded_rect_play_button">Rechteckige Wiedergabschaltfläche mit abgerundeten Ecken</string>
+    <string name="use_rounded_rect_play_button">Abgerundete rechteckige Wiedergabeschaltfläche</string>
     <string name="monochrome_player_controls">Monochrome Bedienelemente im Player</string>
-    <string name="monochrome_player_controls_description">Verwende im Dunkelmodus weiße Schaltflächen und im Hellmodus schwarze Schaltflächen anstelle der Designfarben</string>
+    <string name="monochrome_player_controls_description">Im Dunkelmodus weiße Schaltflächen und im Hellmodus schwarze Schaltflächen anstelle der Designfarben verwenden</string>
     <string name="player_actions_at_bottom">Untere Player-Aktionen</string>
     <string name="player_actions_at_bottom_description">Die Optionen „Zusammenklappen“, „Wiedergabe“ und „Video“ in die unteren Steuerelemente verschieben, sodass sie mit dem Daumen erreichbar sind</string>
     <string name="artwork">Grafiken</string>
@@ -1696,7 +1696,7 @@
     <string name="cast_background_expired">Hintergrundcasting wurde beendet. Stelle die Verbindung wieder her und lass Metrolist geöffnet.</string>
     <string name="cast_listen_together_active">Gemeinsam Hören vor dem Casting verlassen.</string>
     <string name="cast_device_description_url">URL zur Gerätebeschreibung</string>
-    <string name="cast_device_description_url_hint">Verwenden Sie die URL der HTTP-Gerätebeschreibung des Renderers mit dessen privater IPv4-Adresse. Hostnamen werden nicht unterstützt.</string>
+    <string name="cast_device_description_url_hint">Die URL der HTTP-Gerätebeschreibung des Renderers mit dessen privater IPv4-Adresse verwenden. Hostnamen werden nicht unterstützt.</string>
     <string name="cast_permission_required">Um Cast-Geräte zu finden, ist Zugriff auf das lokale Netzwerk erforderlich.</string>
     <string name="cast_no_media">Wähle vor dem Casten einen Song.</string>
     <string name="cast_unsupported_stream">Dieser Song hat keinen Cast-kompatiblen Stream.</string>
@@ -1800,7 +1800,7 @@
     <string name="listen_together_server_url">Server-URL</string>
     <string name="listen_together_invalid_server_url">Gib eine wss://-Adresse oder eine ws://-Adresse in deinem lokalen Netzwerk ein</string>
     <string name="listen_together_insecure_server_title">Eine unverschlüsselte Verbindung nutzen?</string>
-    <string name="listen_together_insecure_server_message">Personen, die den Datenverkehr in diesem Netzwerk überwachen oder verändern können, können Ihrem Raum als Sie selbst beitreten und die Wiedergabe beeinflussen. Verwenden Sie diesen Server nur in einem Netzwerk, dem Sie vertrauen.</string>
+    <string name="listen_together_insecure_server_message">Personen, die den Datenverkehr in diesem Netzwerk überwachen oder verändern können, können deinem Raum als du selbst beitreten und die Wiedergabe beeinflussen. Diesen Server nur in einem Netzwerk verwenden, dem du vertraust.</string>
     <string name="listen_together_server_name">Servername</string>
     <string name="listen_together_server_maintainer">Betreuer</string>
     <string name="listen_together_location_poland">Polen</string>
@@ -2185,7 +2185,7 @@
     <string name="switch_to_audio">Zu Audio wechseln</string>
     <string name="switch_to_video">Zum Video wechseln</string>
     <string name="prefer_word_synced_lyrics">Lyrics mit Wort-zu-Wort-Synchronisation bevorzugen</string>
-    <string name="prefer_word_synced_lyrics_description">Durchsuche aktivierte Quellen nach wortsynchronisierten Lyrics, bevor zeilensynchronisierte oder einfache Lyrics verwendet werden</string>
+    <string name="prefer_word_synced_lyrics_description">Aktivierte Quellen nach wortsynchronisierten Lyrics druchsuchen, bevor zeilensynchronisierte oder einfache Lyrics verwendet werden</string>
     <string name="thumbnail">Miniaturansicht</string>
     <string name="miniplayer">Miniplayer</string>
     <string name="pin_miniplayer_on_hyprland">Miniplayer in allen Arbeitsbereichen sichtbar lassen</string>
@@ -2594,7 +2594,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="display_settings">Bildschirm</string>
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
-    <string name="refresh_rate_description">Fordert diese Bildwiederholrate für das App-Fenster an. Android verwendet möglicherweise eine andere Bildwiederholrate, abhängig von der Displayunterstützung, dem Batteriesparmodus, thermischen Grenzwerten oder den Systemeinstellungen.</string>
+    <string name="refresh_rate_description">Diese Bildwiederholrate für das App-Fenster anfordern. Android verwendet möglicherweise eine andere Bildwiederholrate, abhängig von der Displayunterstützung, dem Energiesparmodus, thermischen Grenzwerten oder den Systemeinstellungen.</string>
     <string name="refresh_rate_system">Systemstandard</string>
     <string name="refresh_rate_maximum">Höchster verfügbarer Wert</string>
     <string name="refresh_rate_90">90 Hz</string>
@@ -2830,7 +2830,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="widget_recognizer_open_result">Erkannten Song öffnen</string>
     <string name="statistics_load_failed">Statistiken konnten nicht aktualisiert werden. Versuche es erneut.</string>
     <string name="desktop_platform_unsupported">Dieses Betriebssystem wird von Metrolist nicht unterstützt. Verwende Windows 10 oder neuer, macOS oder eine andere Linux-Distribution als Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist läuft nicht unter Omarchy. Verwenden Sie eine andere Linux-Distribution, Windows 10 oder höher oder macOS.</string>
+    <string name="desktop_omarchy_unsupported">Metrolist läuft nicht unter Omarchy. Eine andere Linux-Distribution, Windows 10 oder höher oder macOS verwenden.</string>
     <string name="learn_more">Mehr erfahren</string>
     <string name="shortcut_toggle_expanded">Erweiterten Player ein-/ausblenden</string>
     <string name="desktop_display_unavailable">Metrolist konnte keine Verbindung zum X-Display dieser Sitzung herstellen. Starte die App aus deiner Desktopsitzung mit gesetzter DISPLAY-Variable.</string>
@@ -2887,7 +2887,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="playlist_update_partially_failed">Die Playlist wurde umbenannt, aber die Beschreibung konnte nicht gespeichert werden. Bearbeite die Beschreibung erneut.</string>
     <string name="import_error_resolution_failed">Songs konnten nicht gesucht werden. Prüfe deine Verbindung und versuche den Import erneut.</string>
     <string name="import_error_search_limited">YouTube Music schränkt vorübergehend Suchanfragen aus deinem Netzwerk ein. Warte eine Weile und versuche den Import dann erneut.</string>
-    <string name="import_api_partial">Import unvollständig. Verwende add_to_playlist mit der zurückgegebenen Playlist-ID sowie retry_tracks, um den Vorgang abzuschließen.</string>
+    <string name="import_api_partial">Import unvollständig. add_to_playlist mit der zurückgegebenen Playlist-ID und retry_tracks verwenden, um den Vorgang abzuschließen.</string>
     <string name="import_api_lookup_failed">Keine Songs wurden hinzugefügt. Versuche failed_tracks, wenn YouTube Music verfügbar ist.</string>
     <string name="import_api_no_matches">Keine der Songs stimmt mit einem Song auf YouTube Music überein.</string>
     <string name="import_api_missing_track">Jeder Song braucht einen Titel und eine gültige Video-ID.</string>
@@ -3033,7 +3033,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="lyrics_editor_revert_message">Deine Lyrics und den Entwurf für diesen Song löschen? Die Anbieter-Lyrics werden dann verwendet.</string>
     <string name="lyrics_editor_export">Als MLX JSON exportieren/kopieren</string>
     <string name="lyrics_editor_import">Importiere TTML, LRC oder JSON</string>
-    <string name="lyrics_editor_import_error">Konnte diese Lyrics nicht importieren. Verwende TTML, LRC oder MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_error">Konnte diese Lyrics nicht importieren. TTML, LRC oder MLX v2 JSON verwenden.</string>
     <string name="lyrics_editor_import_paste">Oder füge Lyrics ein</string>
     <string name="lyrics_editor_invalid_timestamp">Ungültiger Zeitstempel bei Zeile %1$d. Verwende [mm:ss.cc]. Dein Entwurf wird gespeichert, bis du es korrigierst.</string>
     <string name="lyrics_editor_save_error">Konnte deine Lyrics nicht speichern. Versuche es erneut, bevor du den Editor verlässt.</string>
