@@ -214,7 +214,6 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
-import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.storage.isAvailableCachedAudio
 import com.metrolist.shared.storage.isAvailableDownload
 import com.metrolist.shared.ui.TokenLoginScreen
@@ -393,6 +392,7 @@ fun MobileApp(
     onRemoveDownloads: suspend (List<String>) -> Int,
     onUploadSongs: (String) -> Unit,
     onDownloadSongs: suspend (List<SongItem>) -> Int,
+    onDownloadAlbum: suspend (String, List<SongItem>) -> Int,
     onDownloadPlaylist: suspend (String) -> Int,
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
     iosSettingsPageContent: @Composable (SettingsPageId, onDownloads: () -> Unit) -> Unit,
@@ -2094,9 +2094,7 @@ fun MobileApp(
                     onDownloadSongs = downloadSongs,
                     onDownloadAlbum = { albumId, songs ->
                         reportDownloads(Res.plurals.queued_downloads) {
-                            onDownloadSongs(songs).also {
-                                if (songs.isNotEmpty()) DownloadedAlbums.track(albumId)
-                            }
+                            onDownloadAlbum(albumId, songs)
                         }
                     },
                     onDownloadPlaylist = { id -> reportDownloads(Res.plurals.queued_downloads) { onDownloadPlaylist(id) } },

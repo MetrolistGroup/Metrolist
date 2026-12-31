@@ -95,7 +95,6 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.collectionPlayCounts
 import com.metrolist.shared.db.loadAndCachePlaylist
 import com.metrolist.shared.db.refreshHistoryPlaylist
-import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
@@ -432,8 +431,7 @@ fun AlbumContextMenu(
             },
             onDownload = {
                 withMediaSongs(album, songs) { loadedSongs ->
-                    DownloadManager.downloadAll(loadedSongs)
-                    if (loadedSongs.isNotEmpty()) DownloadedAlbums.track(album.id)
+                    DownloadManager.downloadAll(loadedSongs, albumId = album.id)
                 }
             },
             onHideFromLibrary = onHideFromLibrary,

@@ -973,13 +973,18 @@ object DownloadManager {
         return { subscription, songs -> enqueueDownloads(songs, subscription, generation) }
     }
 
-    fun downloadAll(songs: List<SongItem>) = enqueueDownloads(songs)
+    fun downloadAll(
+        songs: List<SongItem>,
+        albumId: String? = null,
+    ) = enqueueDownloads(songs, albumId = albumId)
 
     private fun enqueueDownloads(
         songs: List<SongItem>,
         subscription: PlaylistSubscription? = null,
         batchGeneration: Long? = null,
+        albumId: String? = null,
     ) {
+        val normalizedAlbumId = albumId?.trim()?.takeIf { it.isNotEmpty() }
         val requestIds = mutableSetOf<String>()
         val (generation, removalRevision) =
             synchronized(metadataLock) {
@@ -1010,6 +1015,16 @@ object DownloadManager {
                                     )
                             }
                     startDownloads(requests)
+                    if (normalizedAlbumId != null) {
+                        val candidateIds = songs.filter(::isDownloadableSong).mapTo(mutableSetOf(), SongItem::id)
+                        val hasRetained =
+                            candidateIds.any { id ->
+                                isDownloaded(id) || id in pendingSongs || activeJobs.containsKey(id)
+                            }
+                        if (hasRetained) {
+                            DownloadedAlbums.track(normalizedAlbumId)
+                        }
+                    }
                 }
             }.invokeOnCompletion {
                 synchronized(metadataLock) { deferredDownloadBatches.remove(requestIds) }
@@ -1348,25 +1363,33 @@ object DownloadManager {
         val ids = songIds.filter(::isValidSongId).toSet()
         if (ids.isEmpty()) return
         withContext(downloadDispatcher) {
-            deleteStoredDownloads(ids)
-            if (DownloadedAlbums.ids().isEmpty() && DownloadedPlaylists.ids().isEmpty()) return@withContext
-            val albumSnapshotRevision = DownloadedAlbums.revision()
-            val playlistSnapshotRevision = DownloadedPlaylists.revision()
-            val remaining =
-                synchronized(metadataLock) {
-                    _downloadedFiles.value.mapTo(mutableSetOf()) { it.songId } +
-                        pendingSongs.keys +
-                        activeJobs.keys +
-                        deferredDownloadBatches.flatten()
+            val failed = deleteStoredDownloadsReturningFailed(ids)
+            val removed = ids - failed
+            if (removed.isNotEmpty() && (DownloadedAlbums.ids().isNotEmpty() || DownloadedPlaylists.ids().isNotEmpty())) {
+                val albumSnapshotRevision = DownloadedAlbums.revision()
+                val playlistSnapshotRevision = DownloadedPlaylists.revision()
+                val remaining =
+                    synchronized(metadataLock) {
+                        _downloadedFiles.value.mapTo(mutableSetOf()) { it.songId } +
+                            pendingSongs.keys +
+                            activeJobs.keys +
+                            deferredDownloadBatches.flatten()
+                    }
+                database?.let {
+                    DownloadedAlbums.reconcileRemoved(it, removed, remaining, albumSnapshotRevision)
+                    DownloadedPlaylists.reconcileRemoved(it, removed, remaining, playlistSnapshotRevision)
                 }
-            database?.let {
-                DownloadedAlbums.reconcileRemoved(it, ids, remaining, albumSnapshotRevision)
-                DownloadedPlaylists.reconcileRemoved(it, ids, remaining, playlistSnapshotRevision)
             }
+            check(failed.isEmpty()) { "Some downloads could not be deleted" }
         }
     }
 
     private fun deleteStoredDownloads(ids: Set<String>) {
+        val failed = deleteStoredDownloadsReturningFailed(ids)
+        check(failed.isEmpty()) { "Some downloads could not be deleted" }
+    }
+
+    private fun deleteStoredDownloadsReturningFailed(ids: Set<String>): Set<String> =
         synchronized(metadataLock) {
             loadMetadata()
             val savedIds = persistedDownloadIds
@@ -1384,9 +1407,8 @@ object DownloadManager {
             _downloadStates.update { it - removed }
             _downloadProgress.update { it - ids }
             _downloadTitles.update { it - removed }
-            check(failed.isEmpty()) { "Some downloads could not be deleted" }
+            failed
         }
-    }
 
     private fun deleteStoredFiles(entry: DownloadedFile): Boolean =
         try {

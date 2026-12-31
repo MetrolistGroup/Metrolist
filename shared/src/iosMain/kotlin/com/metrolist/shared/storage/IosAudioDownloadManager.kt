@@ -288,12 +288,16 @@ class IosAudioDownloadManager(
 
     suspend fun download(song: SongItem): Boolean = enqueueAll(listOf(song)) > 0
 
-    suspend fun downloadAll(songs: List<SongItem>): Int = enqueueAll(songs)
+    suspend fun downloadAll(
+        songs: List<SongItem>,
+        albumId: String? = null,
+    ): Int = enqueueAll(songs, albumId = albumId)
 
-    suspend fun downloadPlaylist(playlistId: String): Int {
-        queueMutex.withLock { DownloadedPlaylists.track(playlistId) }
-        return enqueueAll(DownloadedPlaylists.songs(playlistId, database, manual = true))
-    }
+    suspend fun downloadPlaylist(playlistId: String): Int =
+        DownloadedPlaylists.withActiveLoad(playlistId) {
+            queueMutex.withLock { DownloadedPlaylists.track(playlistId) }
+            enqueueAll(DownloadedPlaylists.songs(playlistId, database, manual = true))
+        }
 
     suspend fun stopTrackingPlaylist(playlistId: String) = queueMutex.withLock { DownloadedPlaylists.stop(playlistId) }
 
@@ -448,16 +452,17 @@ class IosAudioDownloadManager(
 
     suspend fun clearDownloads() {
         ready.await()
-        val active =
+        val (clearAlbumRevision, active) =
             queueMutex.withLock {
                 enqueueGeneration++
+                val albumRevision = DownloadedAlbums.revision()
                 val queue =
                     readQueue().map { request ->
                         val cancelledState = cancelAudioDownload(request.state)
                         if (cancelledState == request.state) request else request.copy(state = cancelledState, updatedAt = now())
                     }
                 writeQueue(queue)
-                activeTransfers.values.toList().also { jobs -> jobs.forEach { it.cancel() } }
+                albumRevision to activeTransfers.values.toList().also { jobs -> jobs.forEach { it.cancel() } }
             }
         active.forEach { it.join() }
         withContext(Dispatchers.IO) {
@@ -470,7 +475,7 @@ class IosAudioDownloadManager(
         }
         queueMutex.withLock {
             DownloadedPlaylists.ids().forEach(DownloadedPlaylists::stop)
-            DownloadedAlbums.clear()
+            DownloadedAlbums.clearBefore(clearAlbumRevision)
         }
     }
 
@@ -677,8 +682,10 @@ class IosAudioDownloadManager(
         preserveBlockedRequests: Boolean = false,
         subscription: PlaylistSubscription? = null,
         batchGeneration: Long? = null,
+        albumId: String? = null,
     ): Int {
         ready.await()
+        val normalizedAlbumId = albumId?.trim()?.takeIf { it.isNotEmpty() }
         val candidates = songs.filter { !it.isLocal && it.id.isNotBlank() }.distinctBy(SongItem::id)
         val (generation, observed) = queueMutex.withLock { (batchGeneration ?: enqueueGeneration) to downloadQueue.snapshot() }
         val candidateIds = candidates.mapTo(mutableSetOf(), SongItem::id)
@@ -704,6 +711,20 @@ class IosAudioDownloadManager(
             if (enqueued > 0) {
                 persistQueueLocked()
                 queueStarts.trySend(Unit)
+            }
+            if (normalizedAlbumId != null) {
+                val hasPending =
+                    downloadQueue.snapshot().any {
+                        it.song.id in candidateIds &&
+                            (
+                                it.state == IosDownloadQueueState.QUEUED ||
+                                    it.state == IosDownloadQueueState.RUNNING ||
+                                    it.state == IosDownloadQueueState.PAUSED
+                            )
+                    }
+                if (downloaded.isNotEmpty() || hasPending) {
+                    DownloadedAlbums.track(normalizedAlbumId)
+                }
             }
             enqueued
         }

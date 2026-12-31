@@ -35,7 +35,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.state.observeDownloadedSongIds
-import com.metrolist.shared.storage.DownloadedAlbums
+import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.storage.loadPlaylistForDownload
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
@@ -173,14 +173,24 @@ internal fun rememberMediaDownloadAction(
                     } else {
                         scope.launch {
                             try {
-                                val songs =
-                                    if (item is PlaylistItem && !item.isLocal && !item.id.startsWith("auto:")) {
-                                        database.loadPlaylistForDownload(item.id)
+                                val count =
+                                    if (item is PlaylistItem) {
+                                        DownloadedPlaylists.withActiveLoad(item.id) {
+                                            val songs =
+                                                if (!item.isLocal && !item.id.startsWith("auto:")) {
+                                                    database.loadPlaylistForDownload(item.id)
+                                                } else {
+                                                    loadSongs()
+                                                }
+                                            downloadManager.downloadAll(songs, item.id)
+                                        }
                                     } else {
-                                        loadSongs()
+                                        val songs = loadSongs()
+                                        downloadManager.downloadAll(
+                                            songs,
+                                            albumId = (item as? AlbumItem)?.id,
+                                        )
                                     }
-                                val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
-                                if (item is AlbumItem && songs.isNotEmpty()) DownloadedAlbums.track(item.id)
                                 Toast
                                     .makeText(
                                         context,

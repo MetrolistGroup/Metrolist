@@ -100,6 +100,15 @@ object DownloadedAlbums {
         }
     }
 
+    fun clearBefore(snapshotRevision: Long) {
+        synchronized(lock) {
+            val toRemove = idsLocked().filterTo(mutableSetOf()) { (trackedRevision[it] ?: 0L) <= snapshotRevision }
+            if (toRemove.isEmpty()) return
+            toRemove.forEach(trackedRevision::remove)
+            Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(idsLocked() - toRemove)
+        }
+    }
+
     private fun removeIfUnchangedLocked(
         candidates: Set<String>,
         snapshotRevision: Long,
@@ -146,6 +155,7 @@ object DownloadedPlaylists {
     private val lock = SynchronizedObject()
     private var revision = 0L
     private val trackedRevision = mutableMapOf<String, Long>()
+    private val activeLoads = mutableMapOf<String, Int>()
     private val subscriptions = mutableMapOf<String, PlaylistSubscription>()
 
     private fun idsLocked(): Set<String> =
@@ -191,11 +201,32 @@ object DownloadedPlaylists {
         }
     }
 
+    suspend fun <T> withActiveLoad(
+        id: String,
+        block: suspend () -> T,
+    ): T {
+        val normalized = trackedDownloadPlaylistId(id) ?: return block()
+        synchronized(lock) {
+            activeLoads[normalized] = (activeLoads[normalized] ?: 0) + 1
+        }
+        return try {
+            block()
+        } finally {
+            synchronized(lock) {
+                val remaining = (activeLoads[normalized] ?: 0) - 1
+                if (remaining > 0) activeLoads[normalized] = remaining else activeLoads.remove(normalized)
+            }
+        }
+    }
+
     private fun removeIfUnchangedLocked(
         candidates: Set<String>,
         snapshotRevision: Long,
     ) {
-        val toRemove = candidates.filterTo(mutableSetOf()) { (trackedRevision[it] ?: 0L) <= snapshotRevision }
+        val toRemove =
+            candidates.filterTo(mutableSetOf()) {
+                (trackedRevision[it] ?: 0L) <= snapshotRevision && (activeLoads[it] ?: 0) == 0
+            }
         if (toRemove.isEmpty()) return
         toRemove.forEach {
             trackedRevision.remove(it)
@@ -213,7 +244,9 @@ object DownloadedPlaylists {
         if (removedSongIds.isEmpty()) return
         val tracked =
             synchronized(lock) {
-                idsLocked().filterTo(mutableSetOf()) { it != "LM" && (trackedRevision[it] ?: 0L) <= snapshotRevision }
+                idsLocked().filterTo(mutableSetOf()) {
+                    it != "LM" && (trackedRevision[it] ?: 0L) <= snapshotRevision && (activeLoads[it] ?: 0) == 0
+                }
             }
         if (tracked.isEmpty()) return
         if (remainingSongIds.isEmpty()) {

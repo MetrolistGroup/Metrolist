@@ -200,6 +200,7 @@ class SongDownloadManager(
     suspend fun downloadAll(
         songs: List<SongItem>,
         playlistId: String? = null,
+        albumId: String? = null,
     ): Int {
         // Leaving the requesting screen must not cancel the queue write or service start.
         val revision = synchronized(queueLock) { cancellationRevision }
@@ -212,6 +213,8 @@ class SongDownloadManager(
                     pendingPlaylistDownloads(songs, downloadedIds),
                     revision,
                     manualPlaylistId = playlistId?.let(::trackedDownloadPlaylistId),
+                    albumId = albumId,
+                    hasExistingDownload = downloadedIds.isNotEmpty(),
                     observed = observed,
                 )
             }.await()
@@ -487,10 +490,13 @@ class SongDownloadManager(
         revision: Long,
         manualPlaylistId: String? = null,
         subscription: PlaylistSubscription? = null,
+        albumId: String? = null,
+        hasExistingDownload: Boolean = false,
         observed: List<DownloadRequest>? = null,
     ): Int {
         queueRestored.await()
-        if (songs.isEmpty()) return 0
+        val normalizedAlbumId = albumId?.trim()?.takeIf { it.isNotEmpty() }
+        if (songs.isEmpty() && (normalizedAlbumId == null || !hasExistingDownload)) return 0
         val added =
             synchronized(queueLock) {
                 if (manualPlaylistId != null && manualPlaylistId !in readTrackedPlaylistIds()) return 0
@@ -510,12 +516,24 @@ class SongDownloadManager(
                     } else {
                         songs
                     }
-                if (eligible.isEmpty()) return 0
                 val retained = prepareDownloadBatch(queue)
                 val merged =
-                    mergeDownloadQueue(retained, eligible, System.currentTimeMillis(), trackedPlaylistId, syncing = subscription != null)
+                    if (eligible.isEmpty()) {
+                        retained
+                    } else {
+                        mergeDownloadQueue(retained, eligible, System.currentTimeMillis(), trackedPlaylistId, syncing = subscription != null)
+                    }
+                if (merged != retained) {
+                    writeQueue(merged)
+                }
+                if (normalizedAlbumId != null) {
+                    val candidateIds = songs.mapTo(mutableSetOf(), SongItem::id)
+                    val hasPending = merged.any { it.isPending && it.song.id in candidateIds }
+                    if (hasExistingDownload || hasPending) {
+                        DownloadedAlbums.track(normalizedAlbumId)
+                    }
+                }
                 if (merged == retained) return 0
-                writeQueue(merged)
                 val previous = retained.associateBy { it.song.id }
                 merged.count { it.state != previous[it.song.id]?.state }
             }

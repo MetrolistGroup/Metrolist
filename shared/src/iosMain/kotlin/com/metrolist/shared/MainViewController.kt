@@ -701,6 +701,9 @@ private fun MetrolistIOSContent() {
                         IosNativeFiles.pickSongs(presenter) { files -> SongUploadQueue.enqueue(account, database, files) }
                     },
                     onDownloadSongs = { songs -> appScope.async { downloadManager.downloadAll(songs) }.await() },
+                    onDownloadAlbum = { albumId, songs ->
+                        appScope.async { downloadManager.downloadAll(songs, albumId = albumId) }.await()
+                    },
                     onDownloadPlaylist = { playlistId -> appScope.async { downloadManager.downloadPlaylist(playlistId) }.await() },
                     onRemovePlaylistDownloads = { playlistId, ids ->
                         appScope
