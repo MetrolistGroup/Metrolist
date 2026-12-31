@@ -139,6 +139,7 @@ import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
 import com.metrolist.shared.constants.IosCustomFontFileKey
 import com.metrolist.shared.constants.IosCustomFontNameKey
 import com.metrolist.shared.constants.IosCustomFontRevisionKey
+import com.metrolist.shared.constants.IosCustomFontSelectionMigratedKey
 import com.metrolist.shared.constants.IosOnboardingCompleteKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
 import com.metrolist.shared.constants.KeepPausedOnSongChangeKey
@@ -441,6 +442,7 @@ class Settings(
     var iosCustomFontFile by preference(IosCustomFontFileKey, "")
     var iosCustomFontName by preference(IosCustomFontNameKey, "")
     var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
+    var iosCustomFontSelectionMigrated by preference(IosCustomFontSelectionMigratedKey, false)
     var animatedGradient by preference(true)
     var appIcon by preference(AppIconKey, "ORIGINAL")
     internal val hasSavedAppIcon: Boolean
@@ -1711,6 +1713,7 @@ class Settings(
                     CollectionCoversKey,
                     IosCustomFontNameKey,
                     IosCustomFontRevisionKey,
+                    IosCustomFontSelectionMigratedKey,
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
                     RemoteApiEnabledKey,

@@ -90,6 +90,15 @@ internal object IosFontManager {
         NSFileManager.defaultManager.removeItemAtPath("${fontDirectory()}/$IMPORTED_FONT_OTF_FILE", error = null)
     }
 
+    fun migrateLegacySelection() {
+        val settings = Settings.shared
+        if (settings.iosCustomFontSelectionMigrated) return
+        if (settings.appFont == FontOption.SYSTEM && hasImportedFont(settings.iosCustomFontFile)) {
+            settings.appFont = FontOption.CUSTOM
+        }
+        settings.iosCustomFontSelectionMigrated = true
+    }
+
     fun isAvailable(option: FontOption): Boolean =
         when (option) {
             FontOption.SYSTEM -> true

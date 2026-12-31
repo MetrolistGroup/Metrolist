@@ -60,6 +60,7 @@ val AndroidCustomFontNameKey = "androidCustomFontName"
 val IosCustomFontFileKey = "iosCustomFontFile"
 val IosCustomFontNameKey = "iosCustomFontName"
 val IosCustomFontRevisionKey = "iosCustomFontRevision"
+val IosCustomFontSelectionMigratedKey = "iosCustomFontSelectionMigrated"
 val IosOnboardingCompleteKey = "iosOnboardingComplete"
 
 // Holds only the names of erased secrets, never their values.

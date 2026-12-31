@@ -41,6 +41,7 @@ object MetrolistPlatform {
         if (isInitialized) return
         IosBackupRestoreManager().recoverInterruptedRestore()
         isInitialized = true
+        IosFontManager.migrateLegacySelection()
         DisplayProfiles.appFontAvailabilityCheck = IosFontManager::isAvailable
         PlaybackNetworkStateStore.setOfflineMode(Settings.shared.offlineMode)
         startKoin {
