@@ -61,6 +61,9 @@
     <string name="other_versions">Altre versioni</string>
     <!-- Playlist -->
     <string name="liked_songs">Brani piaciuti</string>
+    <string name="import_opus_downloads">Importa download Opus</string>
+    <string name="import_opus_downloads_desc">Copia i file Metrolist .opus selezionati nei tuoi download. Gli originali restano al loro posto.</string>
+    <string name="import_opus_downloads_result">Importati %1$d file su %2$d. I download esistenti rimangono al loro posto.</string>
     <string name="downloaded_songs">Brani scaricati</string>
     <!-- Button -->
     <string name="retry">Riprova</string>
