@@ -88,17 +88,24 @@ internal object PendingYouTubePlaybackReportStore {
             true
         }
 
-    fun upsert(report: PendingYouTubePlaybackReport) =
-        synchronized(lock) {
-            val entries = read()
-            if (entries.none { it.id == report.id } && entries.size >= MAX_PENDING_REPORTS) return@synchronized
-            write(entries.filterNot { it.id == report.id } + report)
-        }
+    fun upsert(
+        report: PendingYouTubePlaybackReport,
+        expectedGeneration: Long = generation,
+    ) = synchronized(lock) {
+        if (expectedGeneration != currentGeneration) return@synchronized
+        val entries = read()
+        if (entries.none { it.id == report.id } && entries.size >= MAX_PENDING_REPORTS) return@synchronized
+        write(entries.filterNot { it.id == report.id } + report)
+    }
 
     fun markRetry(
         id: String,
         nowMs: Long,
-    ) = synchronized(lock) { write(read().map { if (it.id == id) it.nextAttempt(nowMs) else it }) }
+        expectedGeneration: Long = generation,
+    ) = synchronized(lock) {
+        if (expectedGeneration != currentGeneration) return@synchronized
+        write(read().map { if (it.id == id) it.nextAttempt(nowMs) else it })
+    }
 
     fun remove(
         id: String,
@@ -112,24 +119,33 @@ internal object PendingYouTubePlaybackReportStore {
         if (ids.isNotEmpty() && expectedGeneration == currentGeneration) write(read().filterNot { it.id in ids })
     }
 
-    fun removeIfEmpty(id: String) =
-        synchronized(lock) {
-            val entries = read()
-            if (entries.any { it.id == id && it.pings.isEmpty() }) {
-                write(entries.filterNot { it.id == id && it.pings.isEmpty() })
-            }
+    fun removeIfEmpty(
+        id: String,
+        expectedGeneration: Long = generation,
+    ) = synchronized(lock) {
+        if (expectedGeneration != currentGeneration) return@synchronized
+        val entries = read()
+        if (entries.any { it.id == id && it.pings.isEmpty() }) {
+            write(entries.filterNot { it.id == id && it.pings.isEmpty() })
         }
+    }
 
     fun removePing(
         id: String,
         ping: PendingYouTubePlaybackPing,
         retainEmpty: Boolean = false,
+        expectedGeneration: Long = generation,
     ) = synchronized(lock) {
+        if (expectedGeneration != currentGeneration) return@synchronized
         val updated =
             read().mapNotNull { report ->
                 if (report.id != id) return@mapNotNull report
                 val pings = report.pings.toMutableList().also { it.remove(ping) }
-                report.copy(pings = pings, lastAcknowledgedOffsetMs = ping.offsetMs).takeIf { pings.isNotEmpty() || retainEmpty }
+                report
+                    .copy(
+                        pings = pings,
+                        lastAcknowledgedOffsetMs = maxOf(report.lastAcknowledgedOffsetMs, ping.offsetMs),
+                    ).takeIf { pings.isNotEmpty() || retainEmpty }
             }
         write(updated)
     }
