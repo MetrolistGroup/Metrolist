@@ -503,6 +503,15 @@ internal fun PlaybackResource.withSabrVideoVariant(variant: SabrVideoVariant): P
         videoContentLengthBytes = variant.contentLengthBytes,
     )
 
+internal fun PlaybackResource.lowerSabrVideoAfterDecoderFailure(): PlaybackResource? {
+    val bootstrap = sabrVideoBootstrap ?: return null
+    val height = videoHeight ?: return null
+    // Keep auto quality from selecting the failed resolution again in this session.
+    val lower = bootstrap.videoVariants.filter { it.height < height && it.height <= ANDROID_AUTO_VIDEO_MAX_HEIGHT }
+    val next = lower.maxByOrNull { it.height } ?: return null
+    return copy(sabrVideoBootstrap = bootstrap.copy(videoVariants = lower)).withSabrVideoVariant(next)
+}
+
 private const val SABR_UPSWITCH_HEADROOM = 1.5
 
 internal fun SongItem.toAndroidContentHints(wantVideo: Boolean) =

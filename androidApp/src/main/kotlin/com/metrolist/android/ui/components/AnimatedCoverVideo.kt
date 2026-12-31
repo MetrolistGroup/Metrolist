@@ -46,6 +46,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.FileDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
@@ -509,6 +510,7 @@ private class ArtworkVideoSession {
                 val videoPlayer =
                     ExoPlayer
                         .Builder(context)
+                        .setRenderersFactory(DefaultRenderersFactory(context).setEnableDecoderFallback(true))
                         .setLooper(handler.looper)
                         .setTrackSelector(selector)
                         .setLoadControl(createArtworkVideoLoadControl())

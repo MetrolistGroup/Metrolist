@@ -49,6 +49,10 @@ internal suspend fun recoverPlaybackResource(
             if (action == PlaybackRecoveryAction.REBUILD_RENDERER && currentResource?.hasVideo == true &&
                 failure?.isVideoRendererFailure() == true
             ) {
+                // Leave the last attempt for audio alone.
+                if (budget.attemptsRemaining > 0) {
+                    currentResource.lowerSabrVideoAfterDecoderFailure()?.let { return RecoveryResourceResult(it, budget) }
+                }
                 currentResource.copy(
                     videoUrl = null,
                     videoWidth = null,
