@@ -6,7 +6,14 @@ import android.content.Intent
 import android.media.audiofx.AudioEffect
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
+
+// Keep opens and closes in order even when the playback service restarts.
+private val audioEffectBroadcasts = CoroutineScope(Dispatchers.IO.limitedParallelism(1) + SupervisorJob())
 
 internal class SystemAudioEffects(
     private val context: Context,
@@ -49,10 +56,12 @@ internal class SystemAudioEffects(
         action: String,
         sessionId: Int,
     ) {
-        try {
-            context.sendBroadcast(audioEffectIntent(action, context.packageName, sessionId))
-        } catch (error: SecurityException) {
-            Timber.w(error, "System audio effects session notification denied")
+        audioEffectBroadcasts.launch {
+            try {
+                context.sendBroadcast(audioEffectIntent(action, context.packageName, sessionId))
+            } catch (error: SecurityException) {
+                Timber.w(error, "System audio effects session notification denied")
+            }
         }
     }
 }
