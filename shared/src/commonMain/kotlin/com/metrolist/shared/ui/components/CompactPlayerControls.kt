@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.add_to_playlist
+import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
@@ -82,6 +83,7 @@ fun CompactPlayerTransportControls(
     val previousDesc = stringResource(Res.string.previous)
     val nextDesc = stringResource(Res.string.next)
     val playPauseDesc = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
+    val loadingDesc = stringResource(Res.string.loading)
     val addToPlaylistDesc = stringResource(Res.string.add_to_playlist)
     val haptics = rememberMetrolistHaptics()
 
@@ -151,7 +153,8 @@ fun CompactPlayerTransportControls(
                         .size(playSize)
                         .let { if (playPauseFocusRequester != null) it.focusRequester(playPauseFocusRequester) else it }
                         .semantics {
-                            contentDescription = playPauseDesc
+                            role = Role.Button
+                            contentDescription = if (isLoading && showLoadingIndicator) loadingDesc else playPauseDesc
                         },
             ) {
                 Box(contentAlignment = Alignment.Center) {
