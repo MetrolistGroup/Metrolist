@@ -35,7 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -130,6 +129,7 @@ import com.metrolist.shared.ui.components.SongSwipeActions
 import com.metrolist.shared.ui.components.TopPlaylistOrderControls
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
+import com.metrolist.shared.ui.components.rememberFlingSafePullToRefreshState
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -269,7 +269,7 @@ internal fun MobileLibrary(
         snapshotFlow { isLoadingNow }.first { !it }
         userRefreshing = false
     }
-    val pullToRefreshState = rememberPullToRefreshState()
+    val pullToRefreshState = rememberFlingSafePullToRefreshState()
     val libraryGridState = rememberLibrarySearchScrollState(searchQuery, rememberLazyGridState())
     Box(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(

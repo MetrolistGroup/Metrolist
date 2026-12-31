@@ -61,7 +61,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -244,6 +243,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.components.rememberFlingSafePullToRefreshState
 import com.metrolist.shared.ui.components.showSwipeFeedback
 import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -1213,7 +1213,7 @@ fun MobileApp(
                                                 .padding(routePadding)
                                                 .nestedScroll(fabNestedScrollConnection),
                                     ) {
-                                        val pullToRefreshState = rememberPullToRefreshState()
+                                        val pullToRefreshState = rememberFlingSafePullToRefreshState()
                                         PullToRefreshBox(
                                             isRefreshing = isRefreshing,
                                             onRefresh = {

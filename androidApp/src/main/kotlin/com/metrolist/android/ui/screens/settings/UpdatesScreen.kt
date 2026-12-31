@@ -151,6 +151,7 @@ import com.metrolist.shared.generated.resources.updates_size
 import com.metrolist.shared.generated.resources.updates_status_current
 import com.metrolist.shared.generated.resources.updates_title
 import com.metrolist.shared.generated.resources.updates_version
+import com.metrolist.shared.ui.components.rememberFlingSafePullToRefreshState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
@@ -695,6 +696,7 @@ fun UpdateDetailsScreen(
             isRefreshing = current is AppUpdateState.Checking,
             onRefresh = { scope.launch { AppUpdateManager.check(context, crashRecovery = crashRecovery) } },
             modifier = Modifier.fillMaxSize().padding(paddingValues),
+            state = rememberFlingSafePullToRefreshState(),
             // The linear progress indicator below already shows the check.
             indicator = {},
         ) {
