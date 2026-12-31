@@ -893,6 +893,8 @@ class MusicService :
                 elapsedRealtimeMs = SystemClock::elapsedRealtime,
                 isMediaButtonLockAvailable = true,
                 lockMediaButtonsOnExpiry = { Settings.shared.sleepTimerDefaultLockMediaButtons },
+                initialMediaButtonsLocked = Settings.shared.sleepTimerMediaButtonsLocked,
+                onMediaButtonsLockedChanged = { Settings.shared.sleepTimerMediaButtonsLocked = it },
             )
         player.startPreloadedNextAtEof = { completedInstance ->
             if (!sleepTimerController.isStopAfterCurrentSong) queueCoordinator.tryStartPreloadedNextAtEof(completedInstance)

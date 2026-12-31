@@ -72,6 +72,8 @@ open class SleepTimerController(
     private val updateIntervalMs: Long = 500L,
     private val isMediaButtonLockAvailable: Boolean = false,
     private val lockMediaButtonsOnExpiry: () -> Boolean = { false },
+    initialMediaButtonsLocked: Boolean = false,
+    private val onMediaButtonsLockedChanged: (Boolean) -> Unit = {},
 ) {
     companion object {
         private const val FADE_DURATION_MS = 60_000L
@@ -81,7 +83,13 @@ open class SleepTimerController(
     private var playlistJob: Job? = null
     private var appliedGain = 1f
     private var fadeDurationMs: Long? = null
-    private val _state = MutableStateFlow(SleepTimerState(isMediaButtonLockAvailable = isMediaButtonLockAvailable))
+    private val _state =
+        MutableStateFlow(
+            SleepTimerState(
+                isMediaButtonLockAvailable = isMediaButtonLockAvailable,
+                isMediaButtonsLocked = isMediaButtonLockAvailable && initialMediaButtonsLocked,
+            ),
+        )
     val state: StateFlow<SleepTimerState> = _state.asStateFlow()
 
     val isStopAfterCurrentSong: Boolean
@@ -93,6 +101,7 @@ open class SleepTimerController(
     fun unlockMediaButtons() {
         if (!_state.value.isMediaButtonsLocked) return
         _state.value = _state.value.copy(isMediaButtonsLocked = false)
+        onMediaButtonsLockedChanged(false)
     }
 
     fun setFadeOutAvailable(available: Boolean) {
@@ -263,12 +272,16 @@ open class SleepTimerController(
 
     private fun expireTimer() {
         val lock = _state.value.lockMediaButtons
-        if (lock) _state.value = _state.value.copy(isMediaButtonsLocked = true)
+        if (lock && !_state.value.isMediaButtonsLocked) {
+            _state.value = _state.value.copy(isMediaButtonsLocked = true)
+            onMediaButtonsLockedChanged(true)
+        }
         player.pause()
         clearTimerState(isMediaButtonsLocked = lock)
     }
 
     private fun clearTimerState(isMediaButtonsLocked: Boolean) {
+        val wasLocked = _state.value.isMediaButtonsLocked
         playlistJob?.cancel()
         playlistJob = null
         resetTimer()
@@ -278,6 +291,9 @@ open class SleepTimerController(
                 isMediaButtonLockAvailable = isMediaButtonLockAvailable,
                 isMediaButtonsLocked = isMediaButtonsLocked,
             )
+        if (wasLocked != isMediaButtonsLocked) {
+            onMediaButtonsLockedChanged(isMediaButtonsLocked)
+        }
     }
 
     fun onEndOfMediaItem() {

@@ -255,6 +255,7 @@ import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultLockMediaButtonsKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
+import com.metrolist.shared.constants.SleepTimerMediaButtonsLockedKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
 import com.metrolist.shared.constants.SongShareLinkKey
@@ -377,6 +378,7 @@ class Settings(
     private val sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
     private val sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
     var sleepTimerDefaultLockMediaButtons by preference(SleepTimerDefaultLockMediaButtonsKey, false)
+    var sleepTimerMediaButtonsLocked by preference(SleepTimerMediaButtonsLockedKey, false)
 
     val sleepTimerDefaults: SleepTimerDefaults
         get() =
@@ -1795,6 +1797,7 @@ class Settings(
             secureSettingsKeys +
                 setOf(
                     "lastFmSessionExpired",
+                    SleepTimerMediaButtonsLockedKey,
                     SkipSoundProofArtistsKey,
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",
