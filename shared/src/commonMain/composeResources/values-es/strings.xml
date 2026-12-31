@@ -63,7 +63,7 @@
     <string name="liked_songs">Canciones que te gustan</string>
     <string name="import_opus_downloads">Importar descargas de Opus</string>
     <string name="import_opus_downloads_desc">Copia los archivos Metrolist .opus seleccionados en tus descargas. Los originales permanecen en su lugar.</string>
-    <string name="import_opus_downloads_result">Importado %1$d de archivos %2$d. Las descargas existentes permanecen en su lugar.</string>
+    <string name="import_opus_downloads_result">Importado %1$d de %2$d archivos. Las descargas existentes permanecen en su lugar.</string>
     <string name="downloaded_songs">Canciones descargadas</string>
     <!-- Button -->
     <string name="retry">Reintentar</string>
@@ -385,9 +385,9 @@
     <string name="open_website">Abrir sitio web</string>
     <string name="open_github_profile">Abrir perfil de GitHub</string>
     <string name="sponsor_developer">Patrocinar al desarrollador</string>
-    <string name="support_prompt_title">¿Disfrutando de la app?</string>
-    <string name="support_prompt_message">Apoya el desarrollo de Metrolist apoyando a los desarrolladores que lo respaldan. Toca a alguien para abrir su página de soporte.</string>
-    <string name="support_prompt_never_show">No vuelvas a mostrar esto nunca más</string>
+    <string name="support_prompt_title">¿Disfrutas la app?</string>
+    <string name="support_prompt_message">Apoya el desarrollo de Metrolist mostrando tu apoyo a los desarrolladores que lo respaldan. Toca a alguien para abrir su página de soporte.</string>
+    <string name="support_prompt_never_show">No volver a mostrar nunca</string>
     <string name="credits_license_name">Licencia</string>
     <string name="credits_license_desc">Metrolist se distribuye bajo la licencia GPL-3.0</string>
     <string name="credits_collaborators_section">Colaboradores</string>
