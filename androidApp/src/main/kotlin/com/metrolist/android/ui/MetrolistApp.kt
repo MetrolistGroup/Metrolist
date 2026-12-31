@@ -2113,6 +2113,7 @@ fun MetrolistApp(
                                         when (origin) {
                                             is QueueOrigin.Playlist -> Screen.Playlist(origin.id)
                                             is QueueOrigin.Album -> Screen.Album(origin.id)
+                                            is QueueOrigin.Podcast -> Screen.Podcast(origin.id)
                                         },
                                     )
                                 },

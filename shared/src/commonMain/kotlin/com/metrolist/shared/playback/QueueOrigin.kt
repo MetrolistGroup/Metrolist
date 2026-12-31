@@ -1,6 +1,8 @@
 package com.metrolist.shared.playback
 
-/** The playlist or album page playback started from. */
+import com.metrolist.shared.model.isPodcastBrowseId
+
+/** The playlist, album or podcast page playback started from. */
 sealed interface QueueOrigin {
     val id: String
     val title: String
@@ -11,6 +13,11 @@ sealed interface QueueOrigin {
     ) : QueueOrigin
 
     data class Album(
+        override val id: String,
+        override val title: String,
+    ) : QueueOrigin
+
+    data class Podcast(
         override val id: String,
         override val title: String,
     ) : QueueOrigin
@@ -33,9 +40,12 @@ fun MusicQueueState.origin(queueTitle: String?): QueueOrigin? {
     if (playlist != null) {
         val id = playlist.id ?: return null
         val title = playlist.title ?: return null
-        return QueueOrigin.Playlist(id, title).takeIf { name == null || name == title }
+        val origin = if (id.isPodcastBrowseId()) QueueOrigin.Podcast(id, title) else QueueOrigin.Playlist(id, title)
+        return origin.takeIf { name == null || name == title }
     }
     val album = song.album ?: return null
     val albumId = album.id?.takeIf(String::isNotBlank) ?: return null
-    return QueueOrigin.Album(albumId, album.name).takeIf { name == album.name }
+    // Episodes carry their podcast as the album.
+    val origin = if (albumId.isPodcastBrowseId()) QueueOrigin.Podcast(albumId, album.name) else QueueOrigin.Album(albumId, album.name)
+    return origin.takeIf { name == album.name }
 }

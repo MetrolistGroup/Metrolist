@@ -158,6 +158,7 @@ import com.metrolist.shared.generated.resources.unlock_queue
 import com.metrolist.shared.generated.resources.up_next
 import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.generated.resources.view_playlist
+import com.metrolist.shared.generated.resources.view_podcast
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -1214,6 +1215,7 @@ internal fun queueOriginActionLabel(origin: QueueOrigin): String =
         when (origin) {
             is QueueOrigin.Playlist -> Res.string.view_playlist
             is QueueOrigin.Album -> Res.string.view_album
+            is QueueOrigin.Podcast -> Res.string.view_podcast
         },
     )
 

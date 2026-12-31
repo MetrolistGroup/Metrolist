@@ -1174,7 +1174,14 @@ object PlayerState {
                             song
                         } else {
                             resolved?.let {
-                                withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.getSongMetadata(it.videoId) }
+                                val metadata =
+                                    withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.getSongMetadata(it.videoId) }
+                                // The video takes the song's place in the queue, so it still belongs to the same page.
+                                metadata?.copy(
+                                    album = metadata.album ?: song.album,
+                                    queueSourceTitle = song.queueSourceTitle,
+                                    queuePlaylist = song.queuePlaylist,
+                                )
                             }
                         }
                     if (!isCurrentSource()) return@launch

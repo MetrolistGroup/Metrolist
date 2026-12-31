@@ -113,6 +113,7 @@ internal fun routeForQueueOrigin(origin: QueueOrigin): MobileRoute =
     when (origin) {
         is QueueOrigin.Playlist -> routeForPlaylist(origin.id, origin.title, isLocal = origin.id.startsWith("LP"))
         is QueueOrigin.Album -> MobileRoute.Album(origin.id, origin.title)
+        is QueueOrigin.Podcast -> MobileRoute.Podcast(origin.id, origin.title)
     }
 
 private fun routeForPlaylist(

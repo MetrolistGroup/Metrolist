@@ -323,7 +323,10 @@ fun FullscreenPlayerContent(
                                 onClose = { viewModel.setQueueVisible(false) },
                                 onShowSleepTimer = onShowSleepTimer,
                                 onNavigateToArtist = onNavigateToArtist,
-                                onOpenOrigin = onNavigateToQueueOrigin,
+                                onOpenOrigin = { origin ->
+                                    viewModel.setQueueVisible(false)
+                                    onNavigateToQueueOrigin(origin)
+                                },
                                 modifier = Modifier.fillMaxSize().blockInput(!uiState.isQueueVisible),
                                 viewModel = viewModel,
                                 backHandlerEnabled = backHandlerEnabled && uiState.isQueueVisible,
