@@ -28,7 +28,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
@@ -164,8 +163,7 @@ class CrashActivity : ComponentActivity() {
                     var showUpdate by rememberSaveable {
                         mutableStateOf(incomingUpdateActionState.value || incomingInstallErrorState.value != null)
                     }
-                    val scope = rememberCoroutineScope()
-                    val updateState by AppUpdateManager.state.collectAsState()
+                        val updateState by AppUpdateManager.state.collectAsState()
                     val incomingUpdateAction = incomingUpdateActionState.value
                     val incomingInstallError = incomingInstallErrorState.value
                     LaunchedEffect(incomingUpdateAction, incomingInstallError) {
@@ -214,9 +212,7 @@ class CrashActivity : ComponentActivity() {
                                             val release = (updateState as? AppUpdateState.Available)?.release
                                             showUpdate = true
                                             if (release != null) {
-                                                scope.launch {
-                                                    AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true)
-                                                }
+                                                AppUpdateManager.startDownload(this@CrashActivity, release, crashRecovery = true)
                                             }
                                         },
                                         onDetails = { showUpdate = true },

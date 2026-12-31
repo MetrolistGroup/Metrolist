@@ -32,9 +32,11 @@ import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -174,6 +176,7 @@ object AppUpdateManager {
     private val mutableState = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     private val mutableReleases = MutableStateFlow<List<GitHubRelease>>(emptyList())
     private val operationMutex = Mutex()
+    private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile private var activeDownload: Call? = null
     private val autoInstallJob = AtomicReference<Job?>(null)
@@ -235,7 +238,7 @@ object AppUpdateManager {
 
     /** True for a release an automatic update downloaded. Screens must not install it on their own; only the Install button may. */
     fun isBackgroundUpdate(release: GitHubRelease): Boolean =
-        backgroundUpdateKey != null && (release.updateKey == backgroundUpdateKey || autoInstallJob.get() != null)
+        autoInstallJob.get() != null || release.updateKey == backgroundUpdateKey
 
     val state: StateFlow<AppUpdateState> = mutableState.asStateFlow()
     val releases: StateFlow<List<GitHubRelease>> = mutableReleases.asStateFlow()
@@ -374,6 +377,19 @@ object AppUpdateManager {
             }
         }
 
+    fun startDownload(
+        context: Context,
+        release: GitHubRelease,
+        crashRecovery: Boolean = false,
+        skipVerification: Boolean = false,
+    ) {
+        if (!BuildConfig.UPDATER_ENABLED) return
+        val appContext = context.applicationContext
+        downloadScope.launch {
+            download(appContext, release, crashRecovery, skipVerification)
+        }
+    }
+
     suspend fun download(
         context: Context,
         release: GitHubRelease,
@@ -496,11 +512,21 @@ object AppUpdateManager {
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
                     return@withLock
                 }
+                if (call.isCanceled()) {
+                    partial.delete()
+                    mutableState.value = AppUpdateState.Available(release)
+                    return@withLock
+                }
                 check(partial.renameTo(output)) { "Could not finalize update" }
                 // Android's installer still rejects an update signed by a different key.
                 if (!skipVerification && !verifyApkIdentity(context, output)) {
                     output.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
+                    return@withLock
+                }
+                if (call.isCanceled()) {
+                    output.delete()
+                    mutableState.value = AppUpdateState.Available(release)
                     return@withLock
                 }
                 if (!crashRecovery) Settings.shared.pendingUpdateReleaseJson = json.encodeToString(release)
