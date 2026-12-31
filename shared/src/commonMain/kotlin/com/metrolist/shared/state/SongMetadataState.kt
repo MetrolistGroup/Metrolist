@@ -50,7 +50,7 @@ object SongMetadataState {
         val loaded: Boolean = false,
         val values: Map<String, SongDisplayMetadata> = emptyMap(),
         val durations: Map<String, Long> = emptyMap(),
-        val libraryMemberships: Map<String, Boolean> = emptyMap(),
+        val librarySongIds: Set<String> = emptySet(),
     )
 
     private val mutableSnapshot = MutableStateFlow(MetadataSnapshot())
@@ -131,16 +131,21 @@ object SongMetadataState {
                 database
                     .dao()
                     .songMetadataValues()
-                    .distinctUntilChanged()
                     .map { rows ->
                         val metadata = rows.filter { it.customTitle != null || it.customArtist != null }.groupBy { it.id }
+                        val durations = hashMapOf<String, Long>()
+                        val librarySongIds = hashSetOf<String>()
+                        for (row in rows) {
+                            if (row.duration > 0L) durations[row.id] = row.duration
+                            if (row.inLibrary) librarySongIds.add(row.id)
+                        }
                         MetadataSnapshot(
                             loaded = true,
                             values =
                                 metadata.mapValues { (_, artists) ->
                                     val song = artists.first()
                                     SongDisplayMetadata(
-                                        canonicalTitle = song.title,
+                                        canonicalTitle = checkNotNull(song.title),
                                         canonicalArtists =
                                             artists.mapNotNull { artist ->
                                                 artist.artistName?.let { name ->
@@ -155,10 +160,11 @@ object SongMetadataState {
                                         customArtist = song.customArtist,
                                     )
                                 },
-                            durations = rows.filter { it.duration > 0L }.associate { it.id to it.duration },
-                            libraryMemberships = rows.associate { it.id to it.inLibrary },
+                            durations = durations,
+                            librarySongIds = librarySongIds,
                         )
-                    }.collect { collected ->
+                    }.distinctUntilChanged()
+                    .collect { collected ->
                         synchronized(snapshotLock) {
                             if (generation != bindingGeneration || this@SongMetadataState.database !== database) return@synchronized
                             val reset =
@@ -250,7 +256,7 @@ object SongMetadataState {
         current: MetadataSnapshot,
     ): Boolean {
         // History and playlist caching create rows without inLibrary, so only a saved row adds to the remote token.
-        return current.libraryMemberships[song.id] == true || song.libraryRemoveToken != null
+        return song.id in current.librarySongIds || song.libraryRemoveToken != null
     }
 }
 
