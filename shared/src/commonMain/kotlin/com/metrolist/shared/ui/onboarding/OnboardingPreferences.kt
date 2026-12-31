@@ -34,7 +34,10 @@ fun OnboardingPreferences(
             }
 
             OnboardingPage.PLAYBACK -> {
-                mapOf(SettingsPageId.PLAYER to setOf("musicVideoPlaybackEnabled", "castEnabled"))
+                mapOf(
+                    SettingsPageId.PLAYER to setOf("musicVideoPlaybackEnabled"),
+                    SettingsPageId.PLAYER_DEVICES to setOf("castEnabled"),
+                )
             }
 
             else -> {

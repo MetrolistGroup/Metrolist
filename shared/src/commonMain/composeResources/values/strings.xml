@@ -6481,4 +6481,16 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="settings_layout_display">Layout &amp; display</string>
+    <string name="settings_layout_display_description">Library grid, list layout, and display density</string>
+    <string name="settings_sound_effects">Sound &amp; effects</string>
+    <string name="settings_sound_effects_description">Equalizer, loudness, and crossfade</string>
+    <string name="settings_devices_casting">Devices &amp; casting</string>
+    <string name="settings_devices_casting_description">Cast options, screen wake, and device behavior</string>
+    <string name="settings_content_filters">Content filters</string>
+    <string name="settings_content_filters_description">Explicit content, podcasts, videos, and duration filters</string>
+    <string name="settings_sources_sharing">Sources &amp; sharing</string>
+    <string name="settings_sources_sharing_description">Artist artwork sources and song share links</string>
+    <string name="settings_lyrics_display">Display &amp; advanced</string>
+    <string name="settings_lyrics_display_description">Typography, accessibility, and advanced lyrics options</string>
 </resources>

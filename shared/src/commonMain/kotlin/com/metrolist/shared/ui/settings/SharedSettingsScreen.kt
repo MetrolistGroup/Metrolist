@@ -752,7 +752,10 @@ private fun SettingsPageList(
     LaunchedEffect(page.id, highlightedItemId, highlightedGroupIndex) {
         if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
     }
-    val preview = page.preview ?: lyricsPreview.takeIf { page.id == SettingsPageId.LYRICS }
+    val preview =
+        page.preview ?: lyricsPreview.takeIf {
+            page.id == SettingsPageId.LYRICS || page.id == SettingsPageId.LYRICS_DISPLAY
+        }
     val hasPreview = preview != null
     val fixedPreview = hasPreview && !LocalIsTv.current
     val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
