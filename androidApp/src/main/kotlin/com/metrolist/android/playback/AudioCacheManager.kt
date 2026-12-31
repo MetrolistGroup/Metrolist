@@ -1296,7 +1296,7 @@ class AudioCacheManager(
         try {
             val mimeType =
                 try {
-                    val reuseCacheAudio: suspend () -> String? = {
+                    val reuseCacheAudio: suspend () -> Pair<Boolean, String?> = {
                         val candidate = if (storageLocked) existing else database.dao().cachedAudio(song.id)
                         val format =
                             if (candidate?.kind == KIND_CACHE && kind == KIND_DOWNLOAD) {
@@ -1327,12 +1327,12 @@ class AudioCacheManager(
                                 error("Stored audio is corrupt")
                             }
                             onProgress(candidate.fileSize, candidate.fileSize)
-                            candidate.mimeType
+                            true to candidate.mimeType
                         } else {
-                            null
+                            false to null
                         }
                     }
-                    val reusedMimeType =
+                    val (reusedCache, reusedMimeType) =
                         if (existing?.kind == KIND_CACHE && kind == KIND_DOWNLOAD) {
                             if (storageLocked) {
                                 reuseCacheAudio()
@@ -1340,9 +1340,9 @@ class AudioCacheManager(
                                 storageLock.song(song.id) { reuseCacheAudio() }
                             }
                         } else {
-                            null
+                            false to null
                         }
-                    if (reusedMimeType != null) {
+                    if (reusedCache) {
                         reusedMimeType
                     } else {
                         check(!promoteCache) { "Cached audio is no longer complete" }
