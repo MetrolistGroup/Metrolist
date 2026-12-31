@@ -750,6 +750,7 @@ class LibraryViewModel(
                                         savedPlaylists,
                                         currentRemotePlaylistIds,
                                         remotePlaylistIdsComplete = canReconcile && musicResult.complete,
+                                        prioritizeTransportDeferred = transportRetryAttempt > 0,
                                         retryCurrentSession = {
                                             if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
                                                 refresh(force = true)

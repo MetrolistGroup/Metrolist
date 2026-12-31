@@ -195,6 +195,7 @@ internal class CachedPlaylistMembershipAttempts {
     fun ordered(
         currentSession: InnerTube.SessionSnapshot,
         candidates: List<PlaylistEntity>,
+        prioritizeTransportDeferred: Boolean = false,
     ): List<PlaylistEntity> {
         if (session != currentSession) {
             session = currentSession
@@ -204,13 +205,20 @@ internal class CachedPlaylistMembershipAttempts {
         }
         attempted.retainAll(candidates.mapTo(mutableSetOf()) { it.id })
         val order = attempted.withIndex().associate { it.value to it.index }
-        return candidates.sortedWith(compareBy<PlaylistEntity> { order[it.id] ?: -1 }.thenBy { it.lastUpdateTime })
+        return candidates.sortedWith(
+            compareBy<PlaylistEntity>(
+                { if (prioritizeTransportDeferred && it.id in transportDeferred) 0 else 1 },
+                { order[it.id] ?: -1 },
+                { it.lastUpdateTime },
+            ),
+        )
     }
 
     fun record(
         id: String,
         result: MembershipRepairResult,
     ) {
+        if (result == MembershipRepairResult.DEFERRED) return
         attempted.remove(id)
         attempted.add(id)
         when (result) {
@@ -245,6 +253,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
     playlists: List<PlaylistItem>,
     currentRemotePlaylistIds: Set<String> = emptySet(),
     remotePlaylistIdsComplete: Boolean = false,
+    prioritizeTransportDeferred: Boolean = false,
     retryCurrentSession: (suspend () -> Unit)? = null,
     isCurrent: () -> Boolean,
 ): MembershipRepairDeferral {
@@ -354,7 +363,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
         if (!isCurrent() || repository.sessionSnapshot() != session) return MembershipRepairDeferral.NONE
         val cutoff = Clock.System.now() - playlistMembershipRefreshAge
         var attemptedCount = 0
-        val ordered = attempts.ordered(session, cached)
+        val ordered = attempts.ordered(session, cached, prioritizeTransportDeferred)
         repairedUrgent.forEach { attempts.forget(it) }
         failedUrgent.forEach { attempts.record(it, MembershipRepairResult.FAILED) }
         transportDeferredUrgent.forEach { attempts.record(it, MembershipRepairResult.TRANSPORT_DEFERRED) }
@@ -389,8 +398,8 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             attemptedCount++
             val result = refreshMembership(entity)
             if (!isCurrent() || repository.sessionSnapshot() != session) return MembershipRepairDeferral.NONE
-            attempts.record(entity.id, result)
             if (stopDeferral != null) break
+            attempts.record(entity.id, result)
         }
         if (isCurrent()) {
             if (!attempts.hasUnresolvedFailures) {
