@@ -847,7 +847,7 @@ object PlayerState {
         attestationRecovery.clear()
         video.resetCrashRecovery()
         video.discardSource()
-        showPlayerError = false
+        clearPlayerError()
         playerErrorMessage = ""
         playerErrorDetails = ""
         if (castManager.state.value.status != CastConnectionStatus.DISCONNECTED &&
@@ -1338,21 +1338,31 @@ object PlayerState {
     var animatedGradient by Settings.shared::animatedGradient
 
     var showPlayerError by mutableStateOf(false)
+    private var currentTrackPlaybackFailed = false
     var showContinuePlaybackPrompt by mutableStateOf(false)
     var playerErrorMessage by mutableStateOf("")
         private set
     var playerErrorDetails by mutableStateOf("")
         private set
 
+    private fun clearPlayerError() {
+        showPlayerError = false
+        currentTrackPlaybackFailed = false
+    }
+
     private fun reportPlayerError(
         message: String,
         error: Throwable? = null,
         failure: PlaybackFailure? = null,
+        marksCurrentTrackFailed: Boolean = true,
     ) {
         playerErrorMessage = message
         // Offline mode explains itself, so the refused requests are no use to the user.
         val explained = PlaybackNetworkStateStore.blocked.value || (error == null && failure == null)
         playerErrorDetails = if (explained) "" else playbackErrorDetails(error, failure)
+        if (marksCurrentTrackFailed) {
+            currentTrackPlaybackFailed = true
+        }
         showPlayerError = true
     }
 
@@ -1410,7 +1420,7 @@ object PlayerState {
             return
         }
         val skipsToSavedSong = desiredPlayback.value && skipsToSavedSong(category)
-        if (skipsToSavedSong) showPlayerError = false
+        if (skipsToSavedSong) clearPlayerError()
         val advance =
             canAdvanceAfterFailure() && (skipsToSavedSong || skipsFailedTracks()) &&
                 failureSkipBudget.tryAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
@@ -1698,7 +1708,7 @@ object PlayerState {
                         error = failure.cause,
                     )
                 } else if (isPlaybackResolving || player.playbackReady) {
-                    showPlayerError = false
+                    clearPlayerError()
                 }
             }
         }
@@ -2025,7 +2035,7 @@ object PlayerState {
                             )
                         }
                     if (recovered) {
-                        showPlayerError = false
+                        clearPlayerError()
                         return@collect
                     }
                     resource = nextResource
@@ -2135,7 +2145,7 @@ object PlayerState {
                             )
                             interruptedNetworkPlaybackInstanceId = null
                             pendingResumePosition = null
-                            showPlayerError = false
+                            clearPlayerError()
                             return@collect
                         }
                     } finally {
@@ -3476,6 +3486,10 @@ object PlayerState {
                 allPlayable
             }
         if (filterOffline && playable.isEmpty()) {
+            if (advanceGeneration) {
+                _playbackReplacementGeneration.incrementAndGet()
+                _explicitPlaybackGeneration.updateAndGet { it + 1 }
+            }
             reportOfflinePlaybackUnavailable()
             return
         }
@@ -4515,6 +4529,7 @@ object PlayerState {
                         pendingResumePosition = previousResumePosition
                         playerErrorMessage = previousError.first
                         playerErrorDetails = previousError.second
+                        currentTrackPlaybackFailed = true
                         showPlayerError = true
                     }
                 }
@@ -4602,7 +4617,7 @@ object PlayerState {
                     playbackTransitionGeneration == transitionGeneration &&
                     explicitPlaybackGeneration == explicitGeneration
                 ) {
-                    reportPlayerError(message)
+                    reportPlayerError(message, marksCurrentTrackFailed = false)
                 }
             }
     }
@@ -5657,7 +5672,7 @@ object PlayerState {
         video.resetSeek()
         if (interruptedNetworkPlaybackInstanceId == player.currentPlaybackInstanceId) {
             interruptedNetworkPlaybackInstanceId = null
-            showPlayerError = false
+            clearPlayerError()
             player.resume()
             player.invalidateActiveStreamForNetworkChange(forceRecovery = true)
             return
@@ -5691,7 +5706,8 @@ object PlayerState {
     private fun retryPendingTrack(): Boolean {
         val track = currentTrack ?: return false
         if (networkRecoveryActive) return false
-        if (player.playbackReady && player.loadFailure.value == null && !showPlayerError) return false
+        val hasTrackFailure = showPlayerError && currentTrackPlaybackFailed
+        if (player.playbackReady && player.loadFailure.value == null && !hasTrackFailure) return false
         playTrackInternal(track, emptyList(), resumeCurrent = true)
         return true
     }
