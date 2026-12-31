@@ -20,7 +20,9 @@ import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.emptyHistoryPlaylist
+import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toPlaylistItem
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.loadAndCachePlaylistPage
@@ -164,6 +166,7 @@ object PlaylistAlbumState {
         thumbnailHint: String? = null,
         forceRefresh: Boolean = false,
         database: MusicDatabase,
+        offlineSongAvailability: () -> OfflineSongAvailability? = { GlobalContext.getOrNull()?.getOrNull() },
         repository: () -> YouTubeRepository,
     ) {
         val previousPlaylistSongs = unfilteredPlaylistData.playlistSongs().takeIf { selectedPlaylistId == id }.orEmpty()
@@ -181,12 +184,30 @@ object PlaylistAlbumState {
                     withContext(Dispatchers.IO) {
                         database.dao().playlistSongs(localPlaylist.id).first()
                     }
+                val isOfflineRemote =
+                    !localPlaylist.playlist.isLocal &&
+                        localPlaylist.playlist.browseId != null &&
+                        !forceRefresh &&
+                        !PlaybackNetworkStateStore.current.connected &&
+                        localSongs.isNotEmpty()
+                val displayedLocalSongs =
+                    if (isOfflineRemote) {
+                        val availableSongIds =
+                            withContext(Dispatchers.IO) {
+                                offlineSongAvailability()?.songIds()
+                            }
+                        localSongs
+                            .filter { it.song.isAvailableOffline(availableSongIds) }
+                            .ifEmpty { localSongs }
+                    } else {
+                        localSongs
+                    }
                 val headerItem =
-                    localPlaylist.playlist.toPlaylistItem(localSongs.size).copy(
+                    localPlaylist.playlist.toPlaylistItem(displayedLocalSongs.size).copy(
                         thumbnail = localPlaylist.playlist.customThumbnailUrl ?: thumbnailHint ?: localPlaylist.thumbnailUrl,
                     )
                 val songItems =
-                    localSongs.map {
+                    displayedLocalSongs.map {
                         it.toSongItem().copy(
                             playlistLocalMappingId = if (headerItem.isLocal) it.map.id else null,
                             playlistOccurrenceId = "local:${it.map.id}",
@@ -194,8 +215,10 @@ object PlaylistAlbumState {
                     }
                 invocationPlaylistSongs = songItems
                 if (selectedPlaylistId == id) {
-                    playlistHasMore = !hasCompleteStoredPlaylist(localPlaylist.playlist, songItems)
-                    playlistDurationComplete = !playlistHasMore
+                    playlistHasMore =
+                        displayedLocalSongs.size < localSongs.size ||
+                            !hasCompleteStoredPlaylist(localPlaylist.playlist, songItems)
+                    playlistDurationComplete = !playlistHasMore && !isOfflineRemote
                     playlistTrackCount = songItems.size
                     isPlaylistBookmarked = localPlaylist.playlist.bookmarkedAt != null
                     unfilteredPlaylistData = mapOf("header" to listOf(headerItem), "songs" to songItems)
@@ -209,7 +232,7 @@ object PlaylistAlbumState {
                 ) {
                     return
                 }
-                if (!forceRefresh && !PlaybackNetworkStateStore.current.connected && songItems.isNotEmpty()) {
+                if (isOfflineRemote) {
                     return
                 }
             }
@@ -892,6 +915,9 @@ object PlaylistAlbumState {
             }
         }
     }
+
+    private fun Song.isAvailableOffline(availableSongIds: Set<String>?): Boolean =
+        song.isLocal || if (availableSongIds != null) id in availableSongIds else song.isDownloaded || song.isCached
 
     private fun applyBlockedContentFilter() {
         playlistData = unfilteredPlaylistData.withoutBlockedContent()
