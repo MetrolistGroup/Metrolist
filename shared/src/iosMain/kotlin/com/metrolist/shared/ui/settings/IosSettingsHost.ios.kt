@@ -16,6 +16,7 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.localeRegionQualifier
 import com.metrolist.shared.settings.mapIosDeviceSettings
@@ -182,14 +183,19 @@ actual fun rememberIosFontActions(
         SettingsHostAction(
             id = "iosFontChoose",
             title = chooseTitle,
-            description = settings.iosCustomFontName.ifBlank { chooseDescription },
+            description =
+                if (settings.appFont == FontOption.CUSTOM) {
+                    settings.iosCustomFontName.ifBlank { chooseDescription }
+                } else {
+                    chooseDescription
+                },
             onClick = { IosNativeFiles.pickFont(controller, onImportResult) },
         ),
         SettingsHostAction(
             id = "iosFontReset",
             title = resetTitle,
             description = resetDescription,
-            enabled = settings.iosCustomFontFile.isNotBlank(),
+            enabled = settings.iosCustomFontFile.isNotBlank() || settings.appFont != FontOption.SYSTEM,
             onClick = { IosFontManager.reset() },
         ),
     )

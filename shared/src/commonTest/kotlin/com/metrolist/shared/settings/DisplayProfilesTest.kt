@@ -387,4 +387,70 @@ class DisplayProfilesTest {
             DisplayProfiles.androidFontRestoreHandler = previousHandler
         }
     }
+
+    @Test
+    fun emptyAndroidFontIdNormalizesToSystemAndOverridesCustomFont() {
+        val previousHandler = DisplayProfiles.androidFontRestoreHandler
+        try {
+            val settings =
+                Settings(MapSettings()).apply {
+                    appFont = FontOption.SYSTEM
+                    androidActiveFontId = ""
+                    androidCustomFontFile = ""
+                }
+            val saved = assertNotNull(DisplayProfiles.saveCurrent("Default System", settings))
+            assertEquals("SYSTEM", saved.snapshot.androidActiveFontId)
+
+            settings.androidCustomFontFile = "custom_font.ttf"
+            settings.androidActiveFontId = "CUSTOM"
+            assertTrue(DisplayProfiles.isModified(saved, settings))
+
+            DisplayProfiles.androidFontRestoreHandler = { fontId, targetSettings ->
+                targetSettings.androidActiveFontId = fontId
+                true
+            }
+            DisplayProfiles.apply(saved, settings)
+            assertEquals("SYSTEM", settings.androidActiveFontId)
+            assertFalse(DisplayProfiles.isModified(saved, settings))
+        } finally {
+            DisplayProfiles.androidFontRestoreHandler = previousHandler
+        }
+    }
+
+    @Test
+    fun customAppFontSelectionCapturesRestoresAndHandlesUnavailableFallback() {
+        val previousCheck = DisplayProfiles.appFontAvailabilityCheck
+        try {
+            val settings =
+                Settings(MapSettings()).apply {
+                    appFont = FontOption.SYSTEM
+                }
+            val systemProfile = assertNotNull(DisplayProfiles.saveCurrent("System", settings))
+
+            settings.appFont = FontOption.CUSTOM
+            assertTrue(DisplayProfiles.isModified(systemProfile, settings))
+            val customProfile = assertNotNull(DisplayProfiles.saveCurrent("Custom", settings))
+            assertEquals(FontOption.CUSTOM.name, customProfile.snapshot.appFont)
+
+            DisplayProfiles.appFontAvailabilityCheck = { option -> option == FontOption.SYSTEM }
+            DisplayProfiles.apply(systemProfile, settings)
+            assertEquals(FontOption.SYSTEM, settings.appFont)
+            assertFalse(DisplayProfiles.isModified(systemProfile, settings))
+
+            val unavailableResult = DisplayProfiles.apply(customProfile, settings)
+            assertEquals(FontOption.CUSTOM.name, unavailableResult.unavailableAndroidFontId)
+            assertEquals(FontOption.SYSTEM, settings.appFont)
+            assertFalse(DisplayProfiles.isModified(customProfile, settings))
+
+            DisplayProfiles.appFontAvailabilityCheck = { option ->
+                option == FontOption.SYSTEM || option == FontOption.CUSTOM
+            }
+            val restoredResult = DisplayProfiles.apply(customProfile, settings)
+            assertNull(restoredResult.unavailableAndroidFontId)
+            assertEquals(FontOption.CUSTOM, settings.appFont)
+            assertFalse(DisplayProfiles.isModified(customProfile, settings))
+        } finally {
+            DisplayProfiles.appFontAvailabilityCheck = previousCheck
+        }
+    }
 }

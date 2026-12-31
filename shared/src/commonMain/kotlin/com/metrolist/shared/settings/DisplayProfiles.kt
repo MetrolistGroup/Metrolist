@@ -160,7 +160,7 @@ object DisplayProfiles {
             selectedThemeColor = settings.selectedThemeColor,
             themePaletteStyle = settings.themePaletteStyle.name,
             appFont = settings.appFont.name,
-            androidActiveFontId = settings.androidActiveFontId.takeUnless { it == CUSTOM_ANDROID_FONT_ID },
+            androidActiveFontId = effectiveAndroidFontId(settings).takeUnless { it == CUSTOM_ANDROID_FONT_ID },
             multilineSongTitles = settings.multilineSongTitles,
             densityScaleFactor = settings.densityScaleFactor,
             enableLandscapeScaling = settings.enableLandscapeScaling,
@@ -237,39 +237,37 @@ object DisplayProfiles {
             skippedAppFontName = requestedAppFont.name
         }
         snapshot.androidActiveFontId?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }?.let { fontId ->
+            val effectiveFontId = normalizedAndroidFontId(fontId, requestedAppFont)
             val handler = androidFontRestoreHandler
             when {
-                fontId.isEmpty() && !appFontAvailable -> {
+                (effectiveFontId.isEmpty() || effectiveFontId == SYSTEM_ANDROID_FONT_ID) && !appFontAvailable -> {
                     skippedAndroidFontId = fontId
                 }
-                fontId.isEmpty() && nextAppFont == FontOption.GOOGLE_SANS && handler != null -> {
-                    if (!handler(GOOGLE_SANS_ANDROID_FONT_ID, settings)) {
-                        unavailableAndroidFontId = GOOGLE_SANS_ANDROID_FONT_ID
-                        nextAppFont = previousAppFont
-                        skippedAppFontName = requestedAppFont?.name
-                        skippedAndroidFontId = fontId
-                    } else {
-                        settings.androidActiveFontId = fontId
-                    }
+                effectiveFontId.isEmpty() -> {
+                    settings.androidActiveFontId = effectiveFontId
                 }
-                fontId.isEmpty() || fontId == SYSTEM_ANDROID_FONT_ID -> {
-                    settings.androidActiveFontId = fontId
+                effectiveFontId == SYSTEM_ANDROID_FONT_ID -> {
+                    if (handler != null) {
+                        handler(SYSTEM_ANDROID_FONT_ID, settings)
+                    } else {
+                        settings.androidActiveFontId = SYSTEM_ANDROID_FONT_ID
+                    }
                 }
                 handler == null && availabilityCheck != null -> {
                     if (requestedAppFont != null && requestedAppFont != FontOption.SYSTEM && appFontAvailable) {
                         skippedAndroidFontId = fontId
                     } else {
-                        unavailableAndroidFontId = fontId
+                        unavailableAndroidFontId = effectiveFontId
                         nextAppFont = previousAppFont
                         skippedAppFontName = requestedAppFont?.name
                         skippedAndroidFontId = fontId
                     }
                 }
                 handler == null -> {
-                    settings.androidActiveFontId = fontId
+                    settings.androidActiveFontId = effectiveFontId
                 }
-                !handler(fontId, settings) -> {
-                    unavailableAndroidFontId = fontId
+                !handler(effectiveFontId, settings) -> {
+                    unavailableAndroidFontId = effectiveFontId
                     nextAppFont = previousAppFont
                     skippedAppFontName = requestedAppFont?.name
                     skippedAndroidFontId = fontId
@@ -343,14 +341,15 @@ object DisplayProfiles {
                         retained = nextAppFont.name,
                     )
                 }
+        val currentEffectiveAndroidFontId = effectiveAndroidFontId(settings)
         val androidFontFallback =
             skippedAndroidFontId
-                ?.takeIf { it != settings.androidActiveFontId }
+                ?.takeIf { it != currentEffectiveAndroidFontId }
                 ?.let { savedFontId ->
                     FallbackValue(
                         profileId = profile.id,
                         saved = savedFontId,
-                        retained = settings.androidActiveFontId,
+                        retained = currentEffectiveAndroidFontId,
                     )
                 }
         saveFallbacks(settings, PersistedFontFallbacks(appFont = appFontFallback, androidFont = androidFontFallback))
@@ -503,6 +502,11 @@ object DisplayProfiles {
     ): Boolean {
         val saved = profile.snapshot
         val current = captureCurrent(settings)
+        val savedAppFont = saved.appFont?.let { name -> FontOption.entries.firstOrNull { it.name == name } }
+        val savedAndroidFontId =
+            saved.androidActiveFontId
+                ?.takeUnless { it == CUSTOM_ANDROID_FONT_ID }
+                ?.let { normalizedAndroidFontId(it, savedAppFont) }
         val appFontFallbackActive = currentAppFontFallback(profile, settings) != null
         val androidFontFallbackActive = currentAndroidFontFallback(profile, settings) != null
         return enumDiffers(saved.themeMode, current.themeMode, ThemeMode.entries) ||
@@ -515,9 +519,8 @@ object DisplayProfiles {
             (!appFontFallbackActive && enumDiffers(saved.appFont, current.appFont, FontOption.entries)) ||
             (
                 !androidFontFallbackActive &&
-                    saved.androidActiveFontId != null &&
-                    saved.androidActiveFontId != CUSTOM_ANDROID_FONT_ID &&
-                    saved.androidActiveFontId != current.androidActiveFontId
+                    savedAndroidFontId != null &&
+                    savedAndroidFontId != current.androidActiveFontId
             ) ||
             (saved.multilineSongTitles != null && saved.multilineSongTitles != current.multilineSongTitles) ||
             (saved.densityScaleFactor != null && saved.densityScaleFactor != current.densityScaleFactor) ||
@@ -682,7 +685,7 @@ object DisplayProfiles {
     ): FallbackValue? {
         val fallbacks = loadFallbacks(settings)
         val fallback = fallbacks.androidFont ?: return null
-        if (settings.activeDisplayProfileId != fallback.profileId || settings.androidActiveFontId != fallback.retained) {
+        if (settings.activeDisplayProfileId != fallback.profileId || effectiveAndroidFontId(settings) != fallback.retained) {
             saveFallbacks(settings, fallbacks.copy(androidFont = null))
             return null
         }
@@ -691,6 +694,27 @@ object DisplayProfiles {
         }
         return fallback
     }
+
+    private fun effectiveAndroidFontId(settings: Settings): String =
+        normalizedAndroidFontId(
+            rawFontId = settings.androidActiveFontId,
+            appFont = settings.appFont,
+            hasCustomAndroidFont = settings.androidCustomFontFile.isNotBlank(),
+        )
+
+    private fun normalizedAndroidFontId(
+        rawFontId: String,
+        appFont: FontOption?,
+        hasCustomAndroidFont: Boolean = false,
+    ): String =
+        rawFontId.ifEmpty {
+            when {
+                appFont == FontOption.GOOGLE_SANS -> GOOGLE_SANS_ANDROID_FONT_ID
+                hasCustomAndroidFont -> CUSTOM_ANDROID_FONT_ID
+                appFont == FontOption.SYSTEM || appFont == null -> SYSTEM_ANDROID_FONT_ID
+                else -> ""
+            }
+        }
 
     private fun <T : Enum<T>> enumDiffers(
         savedName: String?,

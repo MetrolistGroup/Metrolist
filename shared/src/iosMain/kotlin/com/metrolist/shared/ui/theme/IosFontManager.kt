@@ -71,7 +71,7 @@ internal object IosFontManager {
                 if (files.fileExistsAtPath(backupPath)) files.removeItemAtPath(backupPath, error = null)
                 if (targetName != IMPORTED_FONT_FILE) files.removeItemAtPath("$directory/$IMPORTED_FONT_FILE", error = null)
                 if (targetName != IMPORTED_FONT_OTF_FILE) files.removeItemAtPath("$directory/$IMPORTED_FONT_OTF_FILE", error = null)
-                Settings.shared.appFont = FontOption.SYSTEM
+                Settings.shared.appFont = FontOption.CUSTOM
                 Settings.shared.iosCustomFontFile = targetName
                 Settings.shared.iosCustomFontName = fileName.substringBeforeLast('.')
                 Settings.shared.iosCustomFontRevision++
@@ -82,11 +82,24 @@ internal object IosFontManager {
         }.getOrNull()
 
     fun reset() {
+        Settings.shared.appFont = FontOption.SYSTEM
         Settings.shared.iosCustomFontFile = ""
         Settings.shared.iosCustomFontName = ""
         Settings.shared.iosCustomFontRevision++
         NSFileManager.defaultManager.removeItemAtPath("${fontDirectory()}/$IMPORTED_FONT_FILE", error = null)
         NSFileManager.defaultManager.removeItemAtPath("${fontDirectory()}/$IMPORTED_FONT_OTF_FILE", error = null)
+    }
+
+    fun isAvailable(option: FontOption): Boolean =
+        when (option) {
+            FontOption.SYSTEM -> true
+            FontOption.CUSTOM -> hasImportedFont(Settings.shared.iosCustomFontFile)
+            else -> false
+        }
+
+    fun hasImportedFont(fileName: String): Boolean {
+        if (fileName !in setOf(IMPORTED_FONT_FILE, IMPORTED_FONT_OTF_FILE)) return false
+        return NSFileManager.defaultManager.fileExistsAtPath("${fontDirectory()}/$fileName")
     }
 
     fun loadFontFamily(fileName: String): FontFamily? =

@@ -12,11 +12,13 @@ import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.DisplayProfiles
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.recoverIosCredentials
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.coreModule
+import com.metrolist.shared.ui.theme.IosFontManager
 import com.metrolist.shared.youtube.di.sharedModule
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
@@ -39,6 +41,7 @@ object MetrolistPlatform {
         if (isInitialized) return
         IosBackupRestoreManager().recoverInterruptedRestore()
         isInitialized = true
+        DisplayProfiles.appFontAvailabilityCheck = IosFontManager::isAvailable
         PlaybackNetworkStateStore.setOfflineMode(Settings.shared.offlineMode)
         startKoin {
             modules(

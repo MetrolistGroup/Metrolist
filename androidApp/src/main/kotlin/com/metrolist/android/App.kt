@@ -82,6 +82,7 @@ import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.DisplayProfiles
+import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -210,10 +211,13 @@ class App :
     @OptIn(ExperimentalResourceApi::class)
     private fun initializeMainProcess() {
         setResourceReaderAndroidContext(applicationContext)
+        DisplayProfiles.appFontAvailabilityCheck = { option ->
+            option == FontOption.SYSTEM || option == FontOption.GOOGLE_SANS
+        }
         DisplayProfiles.androidFontRestoreHandler = { fontId, targetSettings ->
             when {
                 fontId.isEmpty() || fontId == QuickFontManager.SYSTEM_ID -> {
-                    targetSettings.androidActiveFontId = fontId
+                    targetSettings.androidActiveFontId = QuickFontManager.SYSTEM_ID
                     true
                 }
                 fontId == QuickFontManager.CUSTOM_ID -> false
