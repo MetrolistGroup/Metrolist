@@ -1939,6 +1939,8 @@
     <string name="lyrics_providers_loading">Searching lyrics providers…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Rounded rectangle play button</string>
+    <string name="compact_player_controls">Compact player controls</string>
+    <string name="compact_player_controls_description">Replace the pill transport bar with a circular play button flanked by like, skip, and add to playlist actions</string>
     <string name="monochrome_player_controls">Monochrome player controls</string>
     <string name="monochrome_player_controls_description">Use white buttons in dark mode and black buttons in light mode instead of theme colors</string>
     <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
