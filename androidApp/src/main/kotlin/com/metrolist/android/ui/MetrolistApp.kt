@@ -172,7 +172,6 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
-import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.playback.AndroidApiDownloads
 import com.metrolist.android.playback.AndroidPlaybackController
 import com.metrolist.android.playback.ListenTogetherPlaybackRequest
@@ -384,6 +383,7 @@ import com.metrolist.shared.ui.utils.contentBackdropSource
 import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.ui.utils.rememberContentBackdrop
 import com.metrolist.shared.utils.BlockScreenshots
+import com.metrolist.shared.utils.SystemLocale
 import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.parseYouTubePodcastId
@@ -456,7 +456,7 @@ fun MetrolistApp(
         }
     }
 
-    val systemJvmLocale = AppLocale.systemLocale(context)
+    val systemJvmLocale = SystemLocale.current
     val contentCountry = Settings.shared.contentCountry
     val contentLanguage = Settings.shared.contentLanguage
     // Not in composition: it writes settings that startup code also writes, which fails the snapshot apply.

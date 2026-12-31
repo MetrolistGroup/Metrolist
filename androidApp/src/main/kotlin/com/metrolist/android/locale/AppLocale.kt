@@ -56,7 +56,7 @@ object AppLocale {
             val locales = locale?.let(::LocaleList) ?: LocaleList.getEmptyLocaleList()
             if (manager.applicationLocales != locales) manager.applicationLocales = locales
         }
-        Locale.setDefault(locale ?: systemLocale(context))
+        Locale.setDefault(locale ?: SystemLocale.current)
     }
 
     fun sync(context: Context) = applySelection(context, Settings.shared.appLanguage)
