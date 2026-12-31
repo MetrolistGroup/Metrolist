@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.ArtistFilter
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.SongSearchRow
+import com.metrolist.shared.db.daos.mapSavedPlaylistSongs
 import com.metrolist.shared.db.daos.matchesNormalizedQuery
 import com.metrolist.shared.db.entities.Album
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -1155,16 +1156,14 @@ class LibraryViewModel(
                 localDownloadedSongs =
                     downloads.map { it.toLibrarySongItem() }.withDownloadsPlayable(downloads.mapTo(mutableSetOf(), Song::id))
                 val playlistSongs =
-                    dao
-                        .songsFromSavedPlaylists(
-                            listOf(
-                                PlaylistEntity.LIKED_PLAYLIST_ID,
-                                PlaylistEntity.DOWNLOADED_PLAYLIST_ID,
-                                PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID,
-                                PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID,
-                            ),
-                        ).first()
-                        .map { it.toLibrarySongItem() }
+                    database.mapSavedPlaylistSongs(
+                        listOf(
+                            PlaylistEntity.LIKED_PLAYLIST_ID,
+                            PlaylistEntity.DOWNLOADED_PLAYLIST_ID,
+                            PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID,
+                            PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID,
+                        ),
+                    ) { it.toLibrarySongItem() }
                 val likes = SongLikeState.likedSongsFlow.value
                 val storedLikes = dao.getSongsByIds(likes.map(SongItem::id)).associateBy { it.id }
                 localCollectionSongs =

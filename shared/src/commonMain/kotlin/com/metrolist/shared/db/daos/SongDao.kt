@@ -9,10 +9,12 @@ import androidx.room3.RoomWarnings
 import androidx.room3.Transaction
 import androidx.room3.Update
 import androidx.room3.Upsert
+import androidx.room3.withReadTransaction
 import com.metrolist.shared.constants.AlbumSortType
 import com.metrolist.shared.constants.ArtistSortType
 import com.metrolist.shared.constants.SongSortType
 import com.metrolist.shared.db.LibrarySongArtist
+import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.REPAIR_SONG_PLAY_TIMES_SQL
 import com.metrolist.shared.db.entities.Album
 import com.metrolist.shared.db.entities.AlbumArtistMap
@@ -46,7 +48,7 @@ data class SongCustomMetadata(
 
 data class SongMetadataValues(
     val id: String,
-    val title: String,
+    val title: String?,
     val customTitle: String?,
     val customArtist: String?,
     val duration: Long,
@@ -92,6 +94,20 @@ fun SongSearchRow.matchesNormalizedQuery(normalizedQuery: String): Boolean =
 
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
 
+internal suspend fun <T> MusicDatabase.mapSavedPlaylistSongs(
+    excludedPlaylistIds: List<String>,
+    transform: (Song) -> T,
+): List<T> =
+    withReadTransaction {
+        val dao = dao()
+        val ids = dao.songIdsFromSavedPlaylists(excludedPlaylistIds)
+        // Keep only one batch of Room relations alive and preserve the original row order.
+        ids.chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { batch ->
+            val songs = dao.getSongsByIdsChunk(batch).associateBy(Song::id)
+            batch.map { transform(songs.getValue(it)) }
+        }
+    }
+
 @Dao
 @Suppress(RoomWarnings.QUERY_MISMATCH)
 interface SongDao {
@@ -123,10 +139,9 @@ interface SongDao {
     @Query("SELECT * FROM song WHERE inLibrary IS NOT NULL ORDER BY inLibrary")
     fun songsByCreateDateAsc(): Flow<List<Song>>
 
-    @Transaction
     @Query(
         """
-        SELECT song.* FROM song
+        SELECT song.id FROM song
         WHERE song.isEpisode = 0 AND song.id IN (
             SELECT map.songId FROM playlist_song_map map
             JOIN playlist ON playlist.id = map.playlistId
@@ -136,7 +151,7 @@ interface SongDao {
         ORDER BY song.rowid
         """,
     )
-    fun songsFromSavedPlaylists(excludedPlaylistIds: List<String>): Flow<List<Song>>
+    suspend fun songIdsFromSavedPlaylists(excludedPlaylistIds: List<String>): List<String>
 
     @Transaction
     @Query("SELECT * FROM song WHERE inLibrary IS NOT NULL ORDER BY COALESCE(customTitle, title), id LIMIT :limit OFFSET :offset")
@@ -859,7 +874,9 @@ interface SongDao {
 
     @Query(
         """
-        SELECT song.id, song.title, song.customTitle, song.customArtist, song.duration,
+        SELECT song.id,
+               CASE WHEN song.customTitle IS NOT NULL OR song.customArtist IS NOT NULL THEN song.title END AS title,
+               song.customTitle, song.customArtist, song.duration,
                song.inLibrary IS NOT NULL AS inLibrary,
                artist.id AS artistId, artist.name AS artistName,
                artist.thumbnailUrl AS artistThumbnail, artist.isLocal AS artistIsLocal
@@ -867,6 +884,7 @@ interface SongDao {
         LEFT JOIN song_artist_map ON song_artist_map.songId = song.id
             AND (song.customTitle IS NOT NULL OR song.customArtist IS NOT NULL)
         LEFT JOIN artist ON artist.id = song_artist_map.artistId
+        WHERE song.duration > 0 OR song.inLibrary IS NOT NULL OR song.customTitle IS NOT NULL OR song.customArtist IS NOT NULL
         ORDER BY song.id, song_artist_map.position
         """,
     )
