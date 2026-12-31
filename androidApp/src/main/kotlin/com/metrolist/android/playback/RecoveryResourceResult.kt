@@ -1,7 +1,9 @@
 package com.metrolist.android.playback
 
+import android.media.MediaCodec
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.model.SongItem
@@ -152,4 +154,17 @@ private fun Throwable.alternateAudioQuality(): AudioQuality? {
 private fun Throwable.isVideoRendererFailure(): Boolean =
     generateSequence(this) { it.cause }
         .filterIsInstance<ExoPlaybackException>()
-        .any { it.type == ExoPlaybackException.TYPE_RENDERER && MimeTypes.isVideo(it.rendererFormat?.sampleMimeType) }
+        .any {
+            (it.type == ExoPlaybackException.TYPE_RENDERER && MimeTypes.isVideo(it.rendererFormat?.sampleMimeType)) ||
+                it.isUnexpectedVideoCodecFailure()
+        }
+
+internal fun Throwable.isUnexpectedVideoCodecFailure(): Boolean {
+    if (this !is ExoPlaybackException || type != ExoPlaybackException.TYPE_UNEXPECTED) return false
+    // Media3 omits the renderer format when a codec throws during flush or a surface change.
+    val error = cause ?: return false
+    if (error !is MediaCodec.CodecException && error !is IllegalArgumentException) return false
+    val frames = error.stackTrace
+    return frames.firstOrNull()?.className == MediaCodec::class.java.name &&
+        frames.any { it.className == MediaCodecVideoRenderer::class.java.name }
+}
