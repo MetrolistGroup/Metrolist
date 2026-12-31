@@ -112,6 +112,7 @@ import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
+import com.metrolist.shared.utils.SystemLocale
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -160,7 +161,7 @@ fun SettingsScreen(
     LaunchedEffect(context, configuration) {
         availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
     }
-    val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
+    val systemLocale = SystemLocale.current
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val contentLanguageChoices = rememberAppLanguageChoices()
     val contentCountryChoices =
