@@ -73,11 +73,12 @@ object IosRecognitionWidget {
             scope.launch {
                 widgetThemeSettings().collect { theme ->
                     synchronized(lock) {
-                        val stored =
-                            IosWidgets.read(RECOGNITION_KEY)?.let {
-                                runCatching { json.decodeFromString<WidgetRecognitionSnapshot>(it) }.getOrNull()
+                        IosWidgets.update(RECOGNITION_KEY) { value ->
+                            val stored = runCatching { json.decodeFromString<WidgetRecognitionSnapshot>(value) }.getOrNull()
+                            stored?.let {
+                                json.encodeToString(it.copy(palette = widgetPalette(theme, it.seed?.let { seed -> Color(seed) })))
                             }
-                        stored?.let { write(it.copy(palette = widgetPalette(theme, it.seed?.let { seed -> Color(seed) }))) }
+                        }
                     }
                 }
             }

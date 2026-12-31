@@ -161,7 +161,7 @@ object IosPlaylistWidget {
                     id = pick.targetId,
                     title = pick.title,
                     playLabel = getString(environment, Res.string.widget_play_item, pick.title),
-                    artwork = pick.artworkName()?.let(IosWidgets::storedImage),
+                    artwork = pick.artworkName()?.let { IosWidgets.storedImage(it) },
                     openUrl = pick.openUrl(),
                     isLiked = pick.targetType == WidgetPlaylistTargetType.LIKED,
                 )

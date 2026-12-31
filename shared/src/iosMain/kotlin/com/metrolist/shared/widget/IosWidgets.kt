@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.getDrawableResourceBytes
@@ -60,6 +61,10 @@ import platform.Foundation.NSUserDefaults
 import platform.Foundation.create
 import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.writeToFile
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_queue_create
+import platform.darwin.dispatch_sync
+import kotlin.coroutines.resume
 import kotlin.uuid.Uuid
 
 private const val APP_GROUP_INFO_KEY = "MetrolistWidgetAppGroupIdentifier"
@@ -75,6 +80,8 @@ interface IosWidgetTimelineReloader {
 
 /** App group storage shared with the WidgetKit extension in iosApp/MetrolistWidget. */
 object IosWidgets {
+    // Publish snapshots and prune their artwork in the same order, off the main queue.
+    private val storageQueue = dispatch_queue_create("com.metrolist.widgets.storage", null)
     private var reloader: IosWidgetTimelineReloader? = null
 
     private val group: String? by lazy(::resolveAppGroup)
@@ -140,9 +147,31 @@ object IosWidgets {
         IosRecognitionWidget.unbind()
     }
 
-    internal fun read(key: String): String? = defaults?.stringForKey(key)
-
     internal fun write(
+        key: String,
+        json: String,
+    ) {
+        dispatch_async(storageQueue) { persist(key, json) }
+    }
+
+    internal fun update(
+        key: String,
+        transform: (String) -> String?,
+    ) {
+        dispatch_async(storageQueue) {
+            defaults?.stringForKey(key)?.let(transform)?.let { persist(key, it) }
+        }
+    }
+
+    internal fun writeBeforeTermination(
+        key: String,
+        json: String,
+    ) {
+        // The app can exit as soon as the termination observer returns.
+        dispatch_sync(storageQueue) { persist(key, json) }
+    }
+
+    private fun persist(
         key: String,
         json: String,
     ) {
@@ -153,23 +182,31 @@ object IosWidgets {
         reloader?.reloadTimelines()
     }
 
-    /** The file name the widget reads for [name] if it is already stored, without loading anything. */
-    internal fun storedImage(name: String): String? {
-        val directory = imageDirectory ?: return null
-        return name.takeIf { NSFileManager.defaultManager.fileExistsAtPath("$directory/$it") }
-    }
+    private suspend fun <T> onStorageQueue(block: () -> T): T =
+        suspendCancellableCoroutine { continuation ->
+            dispatch_async(storageQueue) {
+                if (continuation.isActive) continuation.resume(block())
+            }
+        }
+
+    /** Check after earlier snapshots have finished pruning their artwork. */
+    internal suspend fun storedImage(name: String): String? =
+        onStorageQueue {
+            val directory = imageDirectory ?: return@onStorageQueue null
+            name.takeIf { NSFileManager.defaultManager.fileExistsAtPath("$directory/$it") }
+        }
 
     /** Writes a square JPEG once per [name] and returns the file name the widget reads, or null when it cannot be stored. */
     internal suspend fun storeImage(
         name: String,
         encode: suspend () -> ByteArray?,
     ): String? {
+        if (storedImage(name) != null) return name
         val directory = imageDirectory ?: return null
         val path = "$directory/$name"
-        if (NSFileManager.defaultManager.fileExistsAtPath(path)) return name
         val bytes = encode()?.takeIf(ByteArray::isNotEmpty) ?: return null
         val written =
-            withContext(Dispatchers.Default) {
+            onStorageQueue {
                 bytes.usePinned { NSData.create(it.addressOf(0), bytes.size.toULong()).writeToFile(path, atomically = true) }
             }
         return name.takeIf { written }
@@ -180,13 +217,15 @@ object IosWidgets {
         prefix: String,
         keep: Set<String>,
     ) {
-        val directory = imageDirectory ?: return
-        val files = NSFileManager.defaultManager
-        files
-            .contentsOfDirectoryAtPath(directory, error = null)
-            ?.filterIsInstance<String>()
-            ?.filter { it.startsWith(prefix) && it !in keep }
-            ?.forEach { files.removeItemAtPath("$directory/$it", error = null) }
+        dispatch_async(storageQueue) {
+            val directory = imageDirectory ?: return@dispatch_async
+            val files = NSFileManager.defaultManager
+            files
+                .contentsOfDirectoryAtPath(directory, error = null)
+                ?.filterIsInstance<String>()
+                ?.filter { it.startsWith(prefix) && it !in keep }
+                ?.forEach { files.removeItemAtPath("$directory/$it", error = null) }
+        }
     }
 }
 
