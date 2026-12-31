@@ -325,6 +325,8 @@ class AudioCacheManager(
         activeMigrations.map { it > 0 }.stateIn(migrationScope, SharingStarted.Eagerly, false)
     private val _downloadMigrationFailed = MutableStateFlow(false)
     val downloadMigrationFailed: StateFlow<Boolean> = _downloadMigrationFailed.asStateFlow()
+    private val _downloadMigrationCompletionCount = MutableStateFlow(0L)
+    val downloadMigrationCompletionCount: StateFlow<Long> = _downloadMigrationCompletionCount.asStateFlow()
     internal val sabrPlaybackCache = SabrPlaybackCache()
 
     suspend fun isDownloaded(
@@ -1063,6 +1065,7 @@ class AudioCacheManager(
                     }
             } finally {
                 activeMigrations.update { (it - 1).coerceAtLeast(0) }
+                _downloadMigrationCompletionCount.update { it + 1 }
             }
         }
     }

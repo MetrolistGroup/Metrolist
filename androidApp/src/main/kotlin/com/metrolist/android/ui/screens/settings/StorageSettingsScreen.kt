@@ -181,6 +181,7 @@ fun StorageSettingsScreen(
     val migrationFailed by audioCacheManager.downloadMigrationFailed.collectAsState()
     var folderAccessFailed by remember { mutableStateOf(false) }
     val migrationInProgress by audioCacheManager.downloadMigrationInProgress.collectAsState()
+    val migrationCompletionCount by audioCacheManager.downloadMigrationCompletionCount.collectAsState()
     var storageOperationFailed by remember { mutableStateOf(false) }
     var activeStorageOperations by remember { mutableIntStateOf(0) }
 
@@ -391,12 +392,10 @@ fun StorageSettingsScreen(
         }
     }
 
-    var wasMigrationInProgress by remember { mutableStateOf(false) }
-    LaunchedEffect(migrationInProgress) {
-        if (migrationInProgress) {
-            wasMigrationInProgress = true
-        } else if (wasMigrationInProgress) {
-            wasMigrationInProgress = false
+    var lastObservedMigrationCompletion by remember { mutableLongStateOf(migrationCompletionCount) }
+    LaunchedEffect(migrationCompletionCount) {
+        if (migrationCompletionCount != lastObservedMigrationCompletion) {
+            lastObservedMigrationCompletion = migrationCompletionCount
             refreshStorageSizes()
         }
     }
