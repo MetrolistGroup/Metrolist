@@ -9,6 +9,7 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import kotlinx.serialization.Serializable
 import kotlin.time.Clock
@@ -65,8 +66,12 @@ fun StatisticsPeriod.calendarRange(
     clock: Clock = Clock.System,
     zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
     firstDayOfWeek: DayOfWeek = statisticsFirstDayOfWeek(),
+): StatisticsDateRange? = calendarRange(clock.todayIn(zone), firstDayOfWeek)
+
+private fun StatisticsPeriod.calendarRange(
+    today: LocalDate,
+    firstDayOfWeek: DayOfWeek,
 ): StatisticsDateRange? {
-    val today = clock.todayIn(zone)
     val start =
         when (this) {
             StatisticsPeriod.WEEK -> today.minus((today.dayOfWeek.ordinal - firstDayOfWeek.ordinal + 7) % 7, DateTimeUnit.DAY)
@@ -90,7 +95,7 @@ fun StatisticsPeriod.epochRange(
     val now = clock.now()
     val start =
         if (mode == StatisticsPeriodMode.CALENDAR) {
-            calendarRange(clock, zone, firstDayOfWeek)?.start?.atStartOfDayIn(zone)
+            calendarRange(now.toLocalDateTime(zone).date, firstDayOfWeek)?.start?.atStartOfDayIn(zone)
         } else {
             val days =
                 when (this) {
