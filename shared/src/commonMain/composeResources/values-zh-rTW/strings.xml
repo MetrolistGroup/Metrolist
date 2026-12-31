@@ -59,6 +59,7 @@
     <string name="other_versions">其他版本</string>
     <!-- Playlist -->
     <string name="liked_songs">喜歡的歌曲</string>
+    <string name="import_opus_downloads">匯入 Opus 下載</string>
     <string name="downloaded_songs">已下載的歌曲</string>
     <!-- Button -->
     <string name="retry">重試</string>
@@ -409,19 +410,23 @@
     <string name="discord_integration_description">在 Discord 個人資料上顯示您播放的音樂</string>
     <string name="integrations">整合</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">外觀 &amp; 介面</string>
     <string name="settings_interface">介面</string>
     <string name="settings_playback">播放</string>
     <string name="settings_player_audio_description">音訊、過渡、佇列</string>
     <string name="settings_sound">音響</string>
     <string name="track_transition_fade_desc">兩曲之間流暢淡入淡出</string>
+    <string name="settings_content_discovery">內容 &amp; 發現</string>
     <string name="settings_content_title">內容</string>
     <string name="settings_content_description">語言、動態、探索</string>
     <string name="settings_network">網路</string>
     <string name="settings_lyrics_description">歌詞擷取與翻譯</string>
+    <string name="settings_data_privacy">資料 &amp; 隱私</string>
     <string name="settings_privacy_security">隱私與安全</string>
     <string name="settings_privacy_description">歷史紀錄，螢幕擷取限制</string>
     <string name="settings_storage_data">儲存空間與數據</string>
     <string name="settings_backup_restore_description">備份媒體庫或從其他應用程式匯入</string>
+    <string name="settings_devices_links">裝置 &amp; 連結</string>
     <string name="settings_application_about">應用程式與關於</string>
     <string name="settings_open_supported_links_title">開啟支援的連結</string>
     <string name="settings_updates_title">更新</string>
