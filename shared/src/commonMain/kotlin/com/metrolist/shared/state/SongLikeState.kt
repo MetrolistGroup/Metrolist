@@ -27,7 +27,6 @@ import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.deviceconnect.toBase64
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.moveSelection
-import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.ContentUndoHints
 import com.metrolist.shared.settings.ContentUndoPage
@@ -71,6 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
@@ -1230,9 +1230,9 @@ internal suspend fun loadLikedSongPages(
             if (error is CancellationException || cursor == null || !cursor.hasMore) throw error
             val transient =
                 when (error) {
-                    is MissingBrowseContinuationException -> true
+                    is MissingBrowseContinuationException, is IOException -> true
                     is InnerTubeHttpException -> error.status.value in 500..599 || error.status.value == 408
-                    else -> error.isHttpTransportException()
+                    else -> false
                 }
             if (!transient || !PlaybackNetworkStateStore.current.connected) throw error
             YtLogger.w("SongLikeState", "Retrying Liked songs after ${songs.size} songs type=${error::class.simpleName}")
