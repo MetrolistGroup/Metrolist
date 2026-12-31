@@ -83,6 +83,10 @@ internal class SilenceSkippingSupport(
 
     val renderersFactory =
         object : DefaultRenderersFactory(context) {
+            init {
+                setEnableDecoderFallback(true)
+            }
+
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
