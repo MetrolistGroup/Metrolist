@@ -102,6 +102,14 @@
         <meta-data
             android:name="androidx.car.app.TintableAttributionIcon"
             android:resource="@drawable/ic_launcher_monochrome" />
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                tools:node="remove" />
+        </provider>
         <!-- Media clients need exported artwork URIs; the provider checks callers and serves only approved artwork. -->
         <provider
             android:name="com.metrolist.android.playback.MediaArtworkProvider"

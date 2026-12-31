@@ -30,6 +30,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.room3.useReaderConnection
+import androidx.work.WorkManager
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.metrolist.android.backup.BackupRestoreManager
@@ -114,11 +115,16 @@ import timber.log.Timber
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
+import androidx.work.Configuration as WorkConfiguration
 import com.metrolist.shared.BuildConfig as SharedBuildConfig
 
 class App :
     Application(),
+    WorkConfiguration.Provider,
     SingletonImageLoader.Factory {
+    override val workManagerConfiguration: WorkConfiguration
+        get() = WorkConfiguration.Builder().build()
+
     internal val startup = AppStartup()
     internal lateinit var recovery: StartupRecovery
         private set
@@ -228,6 +234,8 @@ class App :
                         finishInfrastructure()
                         get<CoroutineScope>().launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
                         withContext(Dispatchers.IO) {
+                            // Recover scheduled backups after a force-stop without racing the pending restore check.
+                            WorkManager.getInstance(this@App)
                             playbackNetworkMonitor.start()
                             AppUpdateManager.ensureNotificationChannel(this@App)
                             AndroidPlaylistImportNotifier.ensureChannel(this@App)

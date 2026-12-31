@@ -6,6 +6,8 @@
 
 Backup restore finishes before infrastructure and database readers initialize. Keep legacy migration recovery and SQLite identity checks synchronous until a replacement preserves service binding. A detected legacy installation clears the onboarding-complete flag before playback services or database readers start, so replacing a library after setup still opens migration and recovery.
 
+WorkManager opens on I/O after the pending restore check. Its database migration can otherwise hold Android's directory lock while the main thread checks for a restore. Initialize it even when the backup screen stays closed so it can recover scheduled work after a force-stop. Android can also start a scheduled job directly through the configuration provider on `App`.
+
 `App.infrastructureReady` permits platform/session objects after DI, locale, migration checks and notification channels. `App.startup.await()` also waits for liked songs, saved accounts and database-dependent setup. Controllers, browsing, downloads, widgets and activity content must wait for completion.
 
 Widget updates and post-restore refreshes stop when Android provides no app-widget service. Progress demand clears and playlist observation stops too. Playlist widgets wait for onboarding completion before observing the library. Widget broadcasts share one async completion handler. It finishes once after success, failure or cancellation, cancels unfinished work after eight seconds and tolerates a result Android has already finished.
