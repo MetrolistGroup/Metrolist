@@ -1948,6 +1948,13 @@ class ExoPlaybackPlayer(
 
     private fun expectsVideoSurface(): Boolean = activeVideoSurface != null || isVideoTransitionPending()
 
+    // Warming an offscreen decoder can block MediaCodec while Android reclaims background codecs.
+    private fun canWarmVideoTrack(): Boolean =
+        ProcessLifecycleOwner
+            .get()
+            .lifecycle.currentState
+            .isAtLeast(Lifecycle.State.STARTED)
+
     override fun setVideoSurface(surface: Any?) {
         Timber.tag(MUSIC_VIDEO_TAG).d(
             "surface attach player=%s instance=%d videoId=%s old=%s new=%s",
@@ -2276,7 +2283,7 @@ class ExoPlaybackPlayer(
                     candidate,
                     shouldEnableVideoTrack(
                         hasVideo = resource.hasVideo,
-                        preserveWarmTrack = true,
+                        preserveWarmTrack = canWarmVideoTrack(),
                         hasSurface = activeVideoSurface != null,
                     ),
                 )
@@ -3401,7 +3408,7 @@ class ExoPlaybackPlayer(
                 candidate,
                 shouldEnableVideoTrack(
                     hasVideo = preparedResource.hasVideo,
-                    preserveWarmTrack = prepareInBackground || isVideoTransitionPending(),
+                    preserveWarmTrack = (prepareInBackground && canWarmVideoTrack()) || isVideoTransitionPending(),
                     hasSurface = activeVideoSurface != null,
                 ),
             )
