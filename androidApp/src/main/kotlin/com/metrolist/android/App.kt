@@ -353,6 +353,10 @@ class App :
             accountChannelHandle
             accountThumbnail
             listenTogetherDesktopSession
+            lyricsOpenRouterOAuthKey
+            lyricsAiApiKeys
+            lyricsAiApiKey
+            lyricsDeepLApiKey
         }
 
         val koinStart = SystemClock.elapsedRealtime()
