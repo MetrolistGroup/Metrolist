@@ -11,10 +11,11 @@ import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.youtube_sync_failed
+import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 
@@ -22,14 +23,14 @@ import org.jetbrains.compose.resources.getString
 fun YouTubeSyncSnackbar(snackbarHostState: SnackbarHostState) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(snackbarHostState) {
-        var dismissedFailure: YouTubeSyncState.Failure? = null
         YouTubeSyncState.failures
             .combine(PlaybackNetworkStateStore.state) { failures, network ->
-                if (network.connected) failures.values.firstOrNull() else null
-            }.distinctUntilChanged()
+                if (network.connected) failures.values.firstOrNull { !it.acknowledged } else null
+            }.distinctUntilChangedBy { it?.id }
             .collectLatest { current ->
                 val failure = current ?: return@collectLatest
-                if (failure === dismissedFailure || YouTubeSessionState.showExpiredSessionNotice.value) return@collectLatest
+                if (YouTubeSessionState.showExpiredSessionNotice.value) return@collectLatest
+                YtLogger.w("YouTubeSync", "Sync failed operation=${failure.operation.substringBefore(':')}")
                 val result =
                     snackbarHostState.showSnackbar(
                         message = getString(Res.string.youtube_sync_failed),
@@ -37,17 +38,9 @@ fun YouTubeSyncSnackbar(snackbarHostState: SnackbarHostState) {
                         withDismissAction = true,
                         duration = SnackbarDuration.Long,
                     )
-                when (result) {
-                    SnackbarResult.Dismissed -> {
-                        dismissedFailure = failure
-                    }
-
-                    SnackbarResult.ActionPerformed -> {
-                        scope.launch {
-                            YouTubeSyncState.succeeded(failure.operation)
-                            failure.retry()
-                        }
-                    }
+                val pending = YouTubeSyncState.acknowledge(failure) ?: return@collectLatest
+                if (result == SnackbarResult.ActionPerformed) {
+                    scope.launch { pending.retry() }
                 }
             }
     }

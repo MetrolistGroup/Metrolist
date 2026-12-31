@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -189,15 +190,15 @@ object SongLikeState {
                 }
         }
         scope.launch {
-            // A read can fail after reconnect. The same failure stays registered until success or manual retry.
+            // A read can fail after reconnect. Retry once per connection, even if the user acknowledges the warning.
             combine(PlaybackNetworkStateStore.state, YouTubeSyncState.failures) { network, failures ->
                 if (network.connected) failures["likes"] else null
-            }.distinctUntilChanged().collectLatest { failure ->
+            }.distinctUntilChangedBy { it?.id }.collectLatest { failure ->
                 if (failure == null) return@collectLatest
                 // Wait for the failed read to release its job so the retry cannot join it.
                 isRefreshing.first { !it }
                 scope.launch {
-                    if (PlaybackNetworkStateStore.current.connected && YouTubeSyncState.failures.value["likes"] === failure &&
+                    if (PlaybackNetworkStateStore.current.connected && YouTubeSyncState.failures.value["likes"]?.id === failure.id &&
                         !Settings.shared.credentialsPending && !isDelegatedSessionLookupPending()
                     ) {
                         // The recorded failure can predate channel discovery. Start a new read for the live session.
@@ -862,14 +863,14 @@ object SongLikeState {
                                         )
                                 if (applied && voteRevision.value == refresh.voteRevision && pendingVotes().isEmpty()) {
                                     successfulRefresh = SuccessfulRefresh(requestSession, refresh.account, nowMs())
-                                    YouTubeSyncState.succeeded("likes")
                                 }
+                                if (applied) YouTubeSyncState.succeeded("likes")
                                 applied
                             }
                         } catch (e: CancellationException) {
                             throw e
-                        } catch (_: Exception) {
-                            YtLogger.w(TAG, "Unable to refresh liked songs")
+                        } catch (error: Exception) {
+                            YtLogger.w(TAG, "Unable to refresh liked songs type=${error::class.simpleName}")
                             notifySyncFailure("likes", requestSession)
                             false
                         }
@@ -1086,6 +1087,7 @@ object SongLikeState {
 
     private fun savePendingVotes(votes: Map<String, SongVote>) {
         Settings.shared.pendingSongVotesJson = Json.encodeToString(votes)
+        if (votes.isEmpty()) YouTubeSyncState.succeeded("votes")
     }
 
     private fun syncLike(
