@@ -316,8 +316,8 @@ internal fun warmReplacementAction(
     if (shouldRetargetWarmedReplacement(targetPositionMs, replacementPositionMs, sourcePlaying) ||
         (preservePosition && replacementPositionMs < targetPositionMs)
     ) {
-        if (preservePosition && replacementPositionMs > targetPositionMs && !sourceSeekPending) {
-            return if (sourcePlaying) WarmReplacementAction.WAIT_FOR_SOURCE else WarmReplacementAction.FAILED
+        if (preservePosition && sourcePlaying && replacementPositionMs > targetPositionMs && !sourceSeekPending) {
+            return WarmReplacementAction.WAIT_FOR_SOURCE
         }
         if (!sourcePlaying || retargets == 0 || sourceSeekPending) {
             return if (retargets < MAX_SWITCH_RETARGETS) WarmReplacementAction.RETARGET else WarmReplacementAction.FAILED
@@ -3517,6 +3517,8 @@ class ExoPlaybackPlayer(
                                                 WarmReplacementAction.RETARGET -> {
                                                     candidate.playWhenReady = warmingPlayback()
                                                     setPlaybackParameters(candidate, currentTempoPitch())
+                                                    // Seeking flushes the sped-up audio. Draining it would restart a paused replacement.
+                                                    catchUpUsed = false
                                                     retargets++
                                                     sourceSeekPending = false
                                                     Timber.tag(MUSIC_VIDEO_TAG).d(
