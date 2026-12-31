@@ -1222,6 +1222,13 @@ class AudioCacheManager(
         promoteCache: Boolean = false,
         storageLocked: Boolean = false,
     ) {
+        var activeArtworkUrl: String? = null
+        val releaseActiveArtworkUrl = {
+            activeArtworkUrl?.let { url ->
+                synchronized(activeDownloadArtworkUrls) { activeDownloadArtworkUrls.remove(url) }
+                activeArtworkUrl = null
+            }
+        }
         val existing: CachedAudioEntity?
         if (kind == KIND_DOWNLOAD && !storageLocked) {
             var alreadyAvailable = false
@@ -1233,6 +1240,11 @@ class AudioCacheManager(
                         if (url != current.thumbnailUrl) database.dao().upsert(current.copy(thumbnailUrl = url))
                         downloadedArtwork.retain(url)
                         alreadyAvailable = true
+                    } else {
+                        song.thumbnail?.takeIf { it.isNotBlank() }?.let { url ->
+                            synchronized(activeDownloadArtworkUrls) { activeDownloadArtworkUrls.add(url) }
+                            activeArtworkUrl = url
+                        }
                     }
                     current
                 }
@@ -1258,104 +1270,130 @@ class AudioCacheManager(
         }
         if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
 
-        val cacheDir = audioDirectory(kind)
         val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
-        val tempDir =
-            if (isShared(kind) || isCustom(kind)) {
-                File(context.cacheDir, if (kind == KIND_DOWNLOAD) "download-export" else "cache-export")
-            } else {
-                cacheDir
-            }
-        tempDir.mkdirs()
-        // Caching and downloading the same song can overlap in one directory, so each store writes its own files.
-        val tempName = "$safeId-${temporaryAudioIds.incrementAndGet()}"
-        val tempFile = File(tempDir, "$tempName.tmp")
-        val temporaryFiles =
-            listOf(tempFile, File(tempDir, "$tempName.opus.tmp"), File(tempDir, "$tempName.m4a.tmp")).map { it.canonicalFile }
-        synchronized(activeAudioFiles) { activeAudioFiles.addAll(temporaryFiles) }
-        var activeArtworkUrl: String? = null
-        val releaseActiveArtworkUrl = {
-            activeArtworkUrl?.let { url ->
-                synchronized(activeDownloadArtworkUrls) { activeDownloadArtworkUrls.remove(url) }
-                activeArtworkUrl = null
-            }
+        val tempFile: File
+        val temporaryFiles: List<File>
+        try {
+            val cacheDir = audioDirectory(kind)
+            val tempDir =
+                if (isShared(kind) || isCustom(kind)) {
+                    File(context.cacheDir, if (kind == KIND_DOWNLOAD) "download-export" else "cache-export")
+                } else {
+                    cacheDir
+                }
+            tempDir.mkdirs()
+            // Caching and downloading the same song can overlap in one directory, so each store writes its own files.
+            val tempName = "$safeId-${temporaryAudioIds.incrementAndGet()}"
+            tempFile = File(tempDir, "$tempName.tmp")
+            temporaryFiles =
+                listOf(tempFile, File(tempDir, "$tempName.opus.tmp"), File(tempDir, "$tempName.m4a.tmp")).map { it.canonicalFile }
+        } catch (t: Throwable) {
+            releaseActiveArtworkUrl()
+            throw t
         }
+        synchronized(activeAudioFiles) { activeAudioFiles.addAll(temporaryFiles) }
 
         try {
             val mimeType =
                 try {
-                    val format = if (existing?.kind == KIND_CACHE && kind == KIND_DOWNLOAD) database.dao().format(song.id).first() else null
-                    val reuseCache =
-                        existing?.kind == KIND_CACHE && kind == KIND_DOWNLOAD &&
-                            (
-                                promoteCache ||
-                                    canReuseCachedAudio(resource, format?.itag, format?.mimeType, format?.codecs, existing.fileSize)
-                            ) &&
-                            audioSize(existing.filePath, readSpanProbe = true) == existing.fileSize
-                    check(reuseCache || !promoteCache) { "Cached audio is no longer complete" }
-                    val downloadedMimeType =
+                    val reuseCacheAudio: suspend () -> String? = {
+                        val candidate = if (storageLocked) existing else database.dao().cachedAudio(song.id)
+                        val format =
+                            if (candidate?.kind == KIND_CACHE && kind == KIND_DOWNLOAD) {
+                                database.dao().format(song.id).first()
+                            } else {
+                                null
+                            }
+                        val reuseCache =
+                            candidate?.kind == KIND_CACHE && kind == KIND_DOWNLOAD &&
+                                (
+                                    promoteCache ||
+                                        canReuseCachedAudio(resource, format?.itag, format?.mimeType, format?.codecs, candidate.fileSize)
+                                ) &&
+                                audioSize(candidate.filePath, readSpanProbe = true) == candidate.fileSize
+                        check(reuseCache || !promoteCache) { "Cached audio is no longer complete" }
                         if (reuseCache) {
-                            checkNotNull(existing)
-                            val opusId = song.id.takeIf { existing.mimeType == "audio/ogg" && downloadOrigin(it) != null }
-                            copyAudioTo(existing.filePath, tempFile, opusId)
-                            onProgress(existing.fileSize, existing.fileSize)
-                            existing.mimeType
-                        } else if (sabrCapture?.copyTo(tempFile) == true) {
-                            checkNotNull(resource.sabrBootstrap).mimeType.substringBefore(';')
-                        } else if (copyPlaybackCapture(kind, resource, tempFile, control, onProgress)) {
-                            resource.mimeType?.substringBefore(';')
-                                ?: resource.sabrBootstrap?.mimeType?.substringBefore(';')
-                                ?: "application/octet-stream"
-                        } else if (resource.isDirectFile && resource.contentLengthBytes != null && kind == KIND_CACHE) {
-                            error("Playback capture is incomplete")
-                        } else if (resource.isSabr) {
-                            check(allowSabrDownload) { "SABR playback did not reach the cache download threshold" }
-                            withAudioDownloadControl(control) {
-                                downloadSabrAudio(
-                                    resource,
-                                    tempFile,
-                                    maxBytes = maxBytes,
-                                    awaitReady = { control?.awaitIfPaused() },
-                                    onProgress = onProgress,
+                            checkNotNull(candidate)
+                            val opusId = song.id.takeIf { candidate.mimeType == "audio/ogg" && downloadOrigin(it) != null }
+                            copyAudioTo(candidate.filePath, tempFile, opusId)
+                            if (tempFile.length() < MIN_AUDIO_BYTES) {
+                                tempFile.delete()
+                                error("Downloaded audio is too small")
+                            }
+                            if (!hasIntactAudioContainer(tempFile)) {
+                                // Drop the bytes that were rejected, or the next download attempt would copy them again.
+                                deleteEntry(candidate)
+                                tempFile.delete()
+                                error("Stored audio is corrupt")
+                            }
+                            onProgress(candidate.fileSize, candidate.fileSize)
+                            candidate.mimeType
+                        } else {
+                            null
+                        }
+                    }
+                    val reusedMimeType =
+                        if (existing?.kind == KIND_CACHE && kind == KIND_DOWNLOAD) {
+                            if (storageLocked) {
+                                reuseCacheAudio()
+                            } else {
+                                storageLock.song(song.id) { reuseCacheAudio() }
+                            }
+                        } else {
+                            null
+                        }
+                    if (reusedMimeType != null) {
+                        reusedMimeType
+                    } else {
+                        check(!promoteCache) { "Cached audio is no longer complete" }
+                        val downloadedMimeType =
+                            if (sabrCapture?.copyTo(tempFile) == true) {
+                                checkNotNull(resource.sabrBootstrap).mimeType.substringBefore(';')
+                            } else if (copyPlaybackCapture(kind, resource, tempFile, control, onProgress)) {
+                                resource.mimeType?.substringBefore(';')
+                                    ?: resource.sabrBootstrap?.mimeType?.substringBefore(';')
+                                    ?: "application/octet-stream"
+                            } else if (resource.isDirectFile && resource.contentLengthBytes != null && kind == KIND_CACHE) {
+                                error("Playback capture is incomplete")
+                            } else if (resource.isSabr) {
+                                check(allowSabrDownload) { "SABR playback did not reach the cache download threshold" }
+                                withAudioDownloadControl(control) {
+                                    downloadSabrAudio(
+                                        resource,
+                                        tempFile,
+                                        maxBytes = maxBytes,
+                                        awaitReady = { control?.awaitIfPaused() },
+                                        onProgress = onProgress,
+                                    )
+                                }
+                                checkNotNull(resource.sabrBootstrap).mimeType.substringBefore(';')
+                            } else {
+                                downloadWithRangeFallback(
+                                    control = control,
+                                    range = {
+                                        if (kind == KIND_DOWNLOAD || (resource.useRangeChunks && resource.contentLengthBytes != null)) {
+                                            downloadWithRanges(resource, tempFile, control, onProgress)
+                                        } else {
+                                            null
+                                        }
+                                    },
+                                    single = { downloadSingleStream(resource, tempFile, control, onProgress, maxBytes) },
+                                    onRangeFailure = { Timber.tag(TAG).w(it, "range download failed, falling back to single stream") },
                                 )
                             }
-                            checkNotNull(resource.sabrBootstrap).mimeType.substringBefore(';')
-                        } else {
-                            downloadWithRangeFallback(
-                                control = control,
-                                range = {
-                                    if (kind == KIND_DOWNLOAD || (resource.useRangeChunks && resource.contentLengthBytes != null)) {
-                                        downloadWithRanges(resource, tempFile, control, onProgress)
-                                    } else {
-                                        null
-                                    }
-                                },
-                                single = { downloadSingleStream(resource, tempFile, control, onProgress, maxBytes) },
-                                onRangeFailure = { Timber.tag(TAG).w(it, "range download failed, falling back to single stream") },
-                            )
-                        }
 
-                    if (tempFile.length() < MIN_AUDIO_BYTES) {
-                        tempFile.delete()
-                        error("Downloaded audio is too small")
-                    }
-                    if (!hasIntactAudioContainer(tempFile)) {
-                        // Drop the bytes that were rejected, or the next download attempt would copy them again.
-                        if (reuseCache) {
-                            if (storageLocked) {
-                                deleteEntry(existing)
-                            } else {
-                                storageLock.song(song.id) {
-                                    if (database.dao().cachedAudio(song.id) == existing) deleteEntry(existing)
-                                }
-                            }
-                        } else {
-                            DirectPlaybackCache.discard(resource.videoId)
+                        if (tempFile.length() < MIN_AUDIO_BYTES) {
+                            tempFile.delete()
+                            error("Downloaded audio is too small")
                         }
-                        tempFile.delete()
-                        error("Stored audio is corrupt")
+                        if (!hasIntactAudioContainer(tempFile)) {
+                            // Drop the bytes that were rejected, or the next download attempt would copy them again.
+                            DirectPlaybackCache.discard(resource.videoId)
+                            tempFile.delete()
+                            error("Stored audio is corrupt")
+                        }
+                        downloadedMimeType
                     }
-                    downloadedMimeType
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -1363,12 +1401,6 @@ class AudioCacheManager(
                 }
 
             val publicStorage = isShared(kind) || isCustom(kind)
-            if (kind == KIND_DOWNLOAD && publicStorage && !storageLocked) {
-                song.thumbnail?.takeIf { it.isNotBlank() }?.let { url ->
-                    synchronized(activeDownloadArtworkUrls) { activeDownloadArtworkUrls.add(url) }
-                    activeArtworkUrl = url
-                }
-            }
             val artwork =
                 if (publicStorage) {
                     if (storageLocked) {
