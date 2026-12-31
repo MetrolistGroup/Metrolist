@@ -37,8 +37,8 @@ class ExperimentTest(unittest.TestCase):
             (work / "classpath.txt").write_text(classpath)
             args = argparse.Namespace(work=work, java=Path("/jdk/bin/java"), mode="trace", media=None, jvm_config=None)
             command = run.command(args, work / "profile")
-            self.assertIn("-Xmx384m", command)
-            self.assertIn("-XX:TieredStopAtLevel=1", command)
+            self.assertIn("-Xmx512m", command)
+            self.assertIn("-XX:+UseG1GC", command)
             self.assertEqual(command[-2:], [classpath, run.MAIN])
             self.assertIn(f"-agentlib:native-image-agent=config-merge-dir={work / 'agent'}", command)
 

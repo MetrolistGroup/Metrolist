@@ -219,7 +219,7 @@ make flatpak-bundle
 
 `desktopApp/build.gradle.kts` defines launcher options. Packaging generates a Java 25 base CDS archive with the target jlinked VM and the launcher's module options, without running the app. [AutoCreateSharedArchive](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#creating-dynamic-cds-archive-file-with--xxautocreatesharedarchive) saves an optional `appcds-<bundle-id>.jsa` dynamic archive on normal exit and reuses it on later launches.
 
-The packaging JDK must be Java 25.0.5.1 or a newer Java 25 update, including when supplied through `metrolist.desktop.javaHome`. This fixes [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/) in the bundled runtime. The existing C1 launcher setting also blocks the affected C2 intrinsic, but does not replace the runtime update.
+The packaging JDK must be Java 25.0.5.1 or a newer Java 25 update, including when supplied through `metrolist.desktop.javaHome`. This fixes [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/) in the bundled runtime.
 
 Windows JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge when assistive technology is enabled and `jdk.crypto.mscapi` for the [Windows root store](#startup), and Linux JVM packages include `jdk.security.auth` for D-Bus portal authentication. Native-image builds use the full GraalVM JDK and the existing AWT AccessBridge metadata rather than a jlink module list.
 
@@ -312,15 +312,15 @@ The hidden desktop Devtools page has a Render backend setting and a Restart app 
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
 
-Skiko's GPU resource-cache budget defaults to 32 MiB per context (`skiko.gpu.resourceCacheLimit=32m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+Skiko's GPU resource-cache budget defaults to 128 MiB per context (`skiko.gpu.resourceCacheLimit=128m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
 
-On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 32 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
+On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 128 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
 
 ## Logs and profiling
 
 Sanitized warnings and errors go to `$XDG_STATE_HOME/metrolist/logs/app.log`, defaulting to `~/.local/state/metrolist/logs/app.log`. On Windows the default is `%USERPROFILE%\.local\state\metrolist\logs\app.log`. Detailed logging adds lower severities. Rotation keeps five 10 MiB archives.
 
-With detailed logging enabled before launch, Skiko logs its selected renderer and GPU when it initializes a rendering context. An explicit `skiko.hardwareInfo.enabled` property overrides this behavior. After the first visible frame, `Runtime` records the JVM vendor, build, architecture, VM mode, selected JIT/CDS arguments and requested Skiko backend. HotSpot's `emulated-client` mode describes its C1 configuration, not CPU emulation. Requested options do not prove which backend or CDS archives are active. Use Skiko's `Renderer info` for the active backend and `-Xlog:cds=info` for archive mapping. These diagnostics leave rendering and JVM defaults unchanged.
+With detailed logging enabled before launch, Skiko logs its selected renderer and GPU when it initializes a rendering context. An explicit `skiko.hardwareInfo.enabled` property overrides this behavior. After the first visible frame, `Runtime` records the JVM vendor, build, architecture, VM mode, selected GC/JIT/CDS arguments and requested Skiko backend. Requested options do not prove which backend or CDS archives are active. Use Skiko's `Renderer info` for the active backend and `-Xlog:cds=info` for archive mapping. These diagnostics leave rendering and JVM defaults unchanged.
 
 Packaged JVMs write fatal HotSpot reports as `hs_err_pid<PID>.log` in the log directory. A termination outside HotSpot's fatal handler may produce no file.
 

@@ -34,6 +34,7 @@ object NativeMemoryTrimmer {
     private const val LINUX_ARENA_LIMIT = "2"
     private const val CLOSE_RANGE_CLOEXEC = 1 shl 2
 
+    private val isNativeImageRuntime = System.getProperty("org.graalvm.nativeimage.imagecode") == "runtime"
     private val explicitRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var lastGcNanos = 0L
 
@@ -111,11 +112,13 @@ object NativeMemoryTrimmer {
                 ),
             ) {
                 withContext(Dispatchers.IO) {
-                    val now = System.nanoTime()
-                    if (lastGcNanos == 0L || (now - lastGcNanos) >= MIN_GC_INTERVAL_MS * 1_000_000L) {
-                        lastGcNanos = now
-                        // Compacting tenured heap lets Serial GC return startup and track-transition pages to the OS.
-                        System.gc()
+                    if (isNativeImageRuntime) {
+                        val now = System.nanoTime()
+                        if (lastGcNanos == 0L || (now - lastGcNanos) >= MIN_GC_INTERVAL_MS * 1_000_000L) {
+                            lastGcNanos = now
+                            // Native Image uses Serial GC without periodic uncommit; JVM relies on G1PeriodicGCInterval.
+                            System.gc()
+                        }
                     }
                     val _ = runCatching { trimAction?.invoke() }
                 }

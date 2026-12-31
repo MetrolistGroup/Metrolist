@@ -24,7 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
 import java.io.File
 
-private const val MEMORY_CACHE_BYTES = 8L * 1024 * 1024
+private const val MEMORY_CACHE_BYTES = 32L * 1024 * 1024
 private const val MAX_CONCURRENT_IMAGE_DECODES = 2
 private const val MAX_CONCURRENT_IMAGE_FETCHES = 4
 

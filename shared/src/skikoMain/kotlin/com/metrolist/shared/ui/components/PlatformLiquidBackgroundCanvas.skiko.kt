@@ -494,7 +494,7 @@ private class ArtworkShaderRenderer : RememberObserver {
             releaseSnapshot()
             // Liquid and static blurred backdrops sample a 128 px preblurred texture. Rasterizing into a small
             // target image avoids SkPictureShader re-expanding localMatrix back to full viewport GPU textures and
-            // stops 20 Hz Liquid ticks from churning the 32 MiB Skiko GPU cache.
+            // stops 20 Hz Liquid ticks from churning the Skiko GPU cache.
             val (renderW, renderH, useDownscaledRaster) = desktopRenderTarget(w, h, style)
             if (softwareRendering || useDownscaledRaster) {
                 val surface = obtainRasterSurface(renderW, renderH)
