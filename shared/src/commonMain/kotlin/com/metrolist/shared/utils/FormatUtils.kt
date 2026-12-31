@@ -42,13 +42,18 @@ fun formatFileSize(
     units: FileSizeUnits,
 ): String {
     val magnitude = bytes.toDouble().absoluteValue
+    val unitNames = listOf(units.byte, units.kilobyte, units.megabyte, units.gigabyte, units.terabyte)
     val (value, unit) =
-        when {
-            magnitude < 1024 -> magnitude.toLong().toString() to units.byte
-            magnitude < 1024 * 1024 -> (magnitude / 1024.0).format(1) to units.kilobyte
-            magnitude < 1024L * 1024 * 1024 -> (magnitude / (1024.0 * 1024.0)).format(1) to units.megabyte
-            magnitude < 1024L * 1024 * 1024 * 1024 -> (magnitude / (1024.0 * 1024.0 * 1024.0)).format(1) to units.gigabyte
-            else -> (magnitude / (1024.0 * 1024.0 * 1024.0 * 1024.0)).format(1) to units.terabyte
+        if (magnitude < 1024) {
+            magnitude.toLong().toString() to units.byte
+        } else {
+            var unitIndex = 1
+            var scaled = magnitude / 1024.0
+            while (scaled >= 1023.95 && unitIndex < unitNames.lastIndex) {
+                scaled /= 1024.0
+                unitIndex++
+            }
+            scaled.format(1) to unitNames[unitIndex]
         }
     val sign = if (bytes < 0) "-" else ""
     return "$sign$value\u00a0$unit"
