@@ -476,7 +476,6 @@ fun AlbumScreen(
                     playerConnection?.shuffleQueue(songs, album.title, finite = true, playlistPage = albumPage?.playlistPage)
                     showMenu = false
                 },
-                onDownload = { withAllSongs(::downloadSongs) },
                 onPlayNext = {
                     withAllSongs { all ->
                         playerConnection?.addDownloadedAlbumToQueue(all, downloadedSongIds, playNext = true)

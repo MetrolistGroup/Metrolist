@@ -170,7 +170,6 @@ internal fun rememberMediaDownloadAction(
                     if (item is PlaylistItem) downloadManager.trackPlaylist(item.id)
                     if (onDownload != null) {
                         onDownload()
-                        if (item is AlbumItem) DownloadedAlbums.track(item.id)
                     } else {
                         scope.launch {
                             try {

@@ -372,7 +372,7 @@ interface SongDao {
 
     @Transaction
     suspend fun albumSongIds(albumIds: List<String>): List<AlbumSongId> =
-        albumIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { albumSongIdsChunk(it) }
+        albumIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS / 2).flatMap { albumSongIdsChunk(it) }
 
     @Query("SELECT * FROM song_album_map WHERE albumId IN (:albumIds)")
     suspend fun getAlbumSongMapsByIdsChunk(albumIds: List<String>): List<SongAlbumMap>
