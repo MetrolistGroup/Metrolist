@@ -257,7 +257,12 @@ object SongLikeState {
         }
 
     // Mix takes a song with a queue source for one added from outside the playlist.
-    private fun SongItem.withoutQueueOrigin() = copy(originalQueueItemId = null, queuePlaylist = null, queueSourceTitle = null)
+    private fun SongItem.withoutQueueOrigin() =
+        if (originalQueueItemId == null && queuePlaylist == null && queueSourceTitle == null) {
+            this
+        } else {
+            copy(originalQueueItemId = null, queuePlaylist = null, queueSourceTitle = null)
+        }
 
     private fun loadLikedSongs(): List<SongItem> {
         val jsonString = Settings.shared.likedSongsJson
@@ -1048,9 +1053,11 @@ object SongLikeState {
         if (votes.isEmpty() || voteRevision.value != revision || currentOrderAccount().startsWith(OFFLINE_ACCOUNT)) return@withLock
         val previousDislikedSongIds = dislikedSongIds.value
         val pending = pendingVotes().toMutableMap()
+        val removedLikes = mutableSetOf<String>()
         votes.forEach { (id, vote) ->
             if (pending[id] != null && pending[id] != vote) return@forEach
             if (pending[id] == SongVote.DISLIKE) pending.remove(id)
+            if (vote != SongVote.LIKE && id in likedSongIds.value) removedLikes += id
             when (vote) {
                 SongVote.DISLIKE -> {
                     updateDislikedSongIds { it + id }
@@ -1058,21 +1065,18 @@ object SongLikeState {
                         (_likedSongsFlow.value.firstOrNull { it.id == id } ?: dislikedSongs[id])
                             ?.let(BlockedContent::rememberDislikedSong)
                     }
-                    updateLikedSongs(_likedSongsFlow.value.filterNot { it.id == id })
                 }
 
-                SongVote.INDIFFERENT -> {
-                    removeDislike(id, sync = false)
-                    updateLikedSongs(_likedSongsFlow.value.filterNot { it.id == id })
-                }
-
-                SongVote.LIKE -> {
+                SongVote.INDIFFERENT, SongVote.LIKE -> {
                     removeDislike(id, sync = false)
                 }
             }
         }
+        if (removedLikes.isNotEmpty()) {
+            updateLikedSongs(_likedSongsFlow.value.filterNot { it.id in removedLikes })
+            saveLikedSongs()
+        }
         savePendingVotes(pending)
-        saveLikedSongs()
         saveDislikedSongIds()
         if (dislikedSongIds.value != previousDislikedSongIds) BlockedContent.contentFiltersChanged()
     }
