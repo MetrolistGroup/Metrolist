@@ -676,7 +676,12 @@ fun MetrolistApp(
                 }
             if (pending != null && AppUpdateManager.isBackgroundUpdate(pending)) {
                 updateScope.launch {
-                    AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
+                    AppUpdateManager.autoInstall(
+                        context,
+                        pending,
+                        playbackViewModel.playerConnection.playbackActive(),
+                        onlyIfBackground = true,
+                    )
                 }
             }
             // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
