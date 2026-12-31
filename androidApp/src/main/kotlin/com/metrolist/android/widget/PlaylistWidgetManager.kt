@@ -579,7 +579,7 @@ class PlaylistWidgetManager(
                 if (preferPersisted) {
                     WidgetStateStore.loadArtworkBitmap(context, artworkUri)
                         ?: loadBitmap(artworkUri, 240)?.also { recovered ->
-                            WidgetStateStore.saveArtwork(context, artworkUri, recovered, onlyIfCurrent = true)
+                            WidgetStateStore.saveArtwork(context, artworkUri, recovered, onlyIfCurrent = true, overwrite = true)
                         }
                 } else {
                     loadBitmap(artworkUri, 240) ?: WidgetStateStore.loadArtworkBitmap(context, artworkUri)

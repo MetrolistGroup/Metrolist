@@ -201,16 +201,33 @@ class MetrolistWidgetManager(
         playbackInstanceId: Long = 0,
     ) = publishWidgets {
         publishedPlayback = null
-        val state = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
+        val restored = if (songId == null) WidgetStateStore.load() else null
+        val state = restored ?: WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
+        val effectiveControls =
+            if (restored != null) {
+                WidgetControls(canPlayPause = controls.canPlayPause, isLiked = restored.isLiked)
+            } else {
+                controls.copy(isLiked = isLiked)
+            }
         lastWidgetState = state
-        lastControls = controls.copy(isLiked = isLiked)
+        lastControls = effectiveControls
         mutableRevision.value++
         if (songId != null) {
             WidgetStateStore.save(state)
         }
-        renderPlaybackWidgets(persistArtwork = songId != null)
+        renderPlaybackWidgets(persistArtwork = songId != null, preferPersistedArtwork = restored != null)
         try {
-            playlistWidgetManager.updateWidgets(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition, controls)
+            playlistWidgetManager.updateWidgets(
+                title = state.title,
+                artist = state.artist,
+                artworkUri = state.artworkUri,
+                isPlaying = state.isPlaying,
+                isLiked = state.isLiked,
+                duration = state.duration,
+                currentPosition = state.currentPosition,
+                controls = effectiveControls,
+                preferPersistedArtwork = restored != null,
+            )
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -314,8 +331,9 @@ class MetrolistWidgetManager(
                 renderPlaybackWidgets()
                 playlistWidgetManager.refreshWidgetsFromLastState()
             } else {
-                lastWidgetState = restoredOrIdleWidgetState()
-                lastControls = WidgetControls(canPlayPause = true)
+                val restored = restoredOrIdleWidgetState()
+                lastWidgetState = restored
+                lastControls = WidgetControls(canPlayPause = true, isLiked = restored.isLiked)
                 publishedPlayback = null
                 renderPlaybackWidgets(preferPersistedArtwork = true)
                 playlistWidgetManager.updateIdleWidgets()
@@ -333,12 +351,13 @@ class MetrolistWidgetManager(
         val manager = getAppWidgetManager() ?: return@publishWidgets
         val ids = appWidgetIds ?: widgetIds(manager, kind)
         if (ids.isEmpty() || MusicService.isRunning) return@publishWidgets
+        val restored = restoredOrIdleWidgetState()
         publishedPlayback = null
         renderWidgets(
             manager = manager,
             placed = mapOf(kind to ids),
-            state = restoredOrIdleWidgetState(),
-            controls = WidgetControls(),
+            state = restored,
+            controls = WidgetControls(isLiked = restored.isLiked),
             preferPersistedArtwork = true,
         )
     }
@@ -926,7 +945,7 @@ class MetrolistWidgetManager(
                 if (preferPersisted) {
                     WidgetStateStore.loadArtworkBitmap(context, uri)
                         ?: loadAlbumArt(uri, 300)?.also { loaded ->
-                            WidgetStateStore.saveArtwork(context, uri, loaded, onlyIfCurrent = true)
+                            WidgetStateStore.saveArtwork(context, uri, loaded, onlyIfCurrent = true, overwrite = true)
                         }
                 } else {
                     loadAlbumArt(uri, 300) ?: WidgetStateStore.loadArtworkBitmap(context, uri)
