@@ -34,6 +34,7 @@ internal data class BranchingParsedPage<T>(
 internal data class ContinuationBranch(
     val token: String,
     val sectionTitle: String? = null,
+    val fromSectionList: Boolean = false,
 )
 
 internal fun String?.normalizedContinuation(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

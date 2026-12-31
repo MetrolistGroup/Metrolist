@@ -1276,7 +1276,13 @@ class YouTubeRepository(
 
     private suspend fun loadUnfilteredPlaylistPage(page: PlaylistPage): PlaylistPage {
         val branch = page.pending.firstOrNull() ?: return page
-        val response = readBrowseContinuation { requestPlaylistContinuation(page, branch) }
+        // Section list cursors load related content after the tracks. YouTube answers with only metadata when there is none.
+        val response =
+            if (branch.fromSectionList) {
+                requestPlaylistContinuation(page, branch)
+            } else {
+                readBrowseContinuation { requestPlaylistContinuation(page, branch) }
+            }
         val parsed = parseBrowseResponse(response, classifyPlaylistSuggestions = true)
         val sections = linkedMapOf<String, MutableList<YTItem>>()
         parsed.sections.forEach { (title, items) ->
@@ -1289,7 +1295,10 @@ class YouTubeRepository(
             (
                 page.pending.drop(1) +
                     parsed.continuationBranches.map {
-                        if (it.sectionTitle == null) it.copy(sectionTitle = branch.sectionTitle) else it
+                        it.copy(
+                            sectionTitle = it.sectionTitle ?: branch.sectionTitle,
+                            fromSectionList = it.fromSectionList || branch.fromSectionList,
+                        )
                     }
             ).distinctBy { it.token }.filterNot { it.token in seen }
         requireCurrentSession(page.session)
@@ -1798,7 +1807,7 @@ class YouTubeRepository(
                     PlaylistPage(
                         sections =
                             mapOf("Tracks" to response.uploadShelfObjects().flatMap { parseUploadedSongItems(it["contents"].asArray()) }),
-                        pending = parsed.continuationBranches.map { it.copy(sectionTitle = "Tracks") },
+                        pending = parsed.continuationBranches.map { it.copy(sectionTitle = "Tracks", fromSectionList = false) },
                         seen = emptySet(),
                         session = requestSession,
                         album = albumItem,

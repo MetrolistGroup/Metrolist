@@ -52,6 +52,7 @@ class PlaylistMembershipRepairTest {
     private val requests = mutableListOf<String>()
     private var missingPages = 0
     private var secondSongId = "song"
+    private var relatedCursor = ""
     private var failContinuation = false
     private var missingHeaders = emptySet<String>()
     private var notFound = emptySet<String>()
@@ -76,7 +77,9 @@ class PlaylistMembershipRepairTest {
                     requests += key
                     beforeResponse(key)
                     val body =
-                        if (continuation != null && missingPages > 0) {
+                        if (continuation == "related") {
+                            """{"responseContext":{},"trackingParams":"fixture"}"""
+                        } else if (continuation != null && missingPages > 0) {
                             missingPages--
                             """{"responseContext":{},"trackingParams":"fixture","microformat":{}}"""
                         } else if (key in missingHeaders) {
@@ -84,7 +87,7 @@ class PlaylistMembershipRepairTest {
                         } else if (continuation == null) {
                             """{"header":{"musicDetailHeaderRenderer":{"title":{"simpleText":"Playlist"}}},"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[${row(
                                 "first",
-                            )}],"continuations":[{"nextContinuationData":{"continuation":"next"}}]}}]}}}"""
+                            )}],"continuations":[{"nextContinuationData":{"continuation":"next"}}]}}]$relatedCursor}}}"""
                         } else {
                             """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[${row("second", secondSongId)}]}}}"""
                         }
@@ -312,6 +315,19 @@ class PlaylistMembershipRepairTest {
             database.repairRemotePlaylistMembership(repository, listOf(changed)) { true }
             assertEquals(2, database.dao().localPlaylistSongCount(id))
             assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+        }
+
+    @Test
+    fun emptyRelatedContentDoesNotFailPlaylistReads() =
+        runBlocking<Unit> {
+            relatedCursor = ""","continuations":[{"nextContinuationData":{"continuation":"related"}}]"""
+            assertEquals(setOf("song"), repository.playlistSongIds("PLrelated", allowOfflineFallback = false))
+            assertFalse(repository.playlistContainsSong("PLrelated", "absent", allowOfflineFallback = false))
+
+            missingPages = 10
+            assertFailsWith<IllegalStateException> {
+                repository.playlistSongIds("PLrelated", allowOfflineFallback = false, refresh = true)
+            }
         }
 
     @Test

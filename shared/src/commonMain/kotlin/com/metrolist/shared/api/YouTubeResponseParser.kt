@@ -752,6 +752,7 @@ internal object YouTubeResponseParser {
         fun recordContinuation(
             element: JsonElement?,
             sectionTitle: String? = null,
+            fromSectionList: Boolean = false,
         ) {
             // Header menus and track actions can carry tokens for other endpoints.
             val container = element.asObject()
@@ -776,7 +777,7 @@ internal object YouTubeResponseParser {
             sources.flatMap { it.findContinuationTokens() }.forEach { token ->
                 continuationTokens += token
                 if (token !in continuationBranches) {
-                    continuationBranches[token] = ContinuationBranch(token, sectionTitle)
+                    continuationBranches[token] = ContinuationBranch(token, sectionTitle, fromSectionList)
                 }
             }
         }
@@ -878,7 +879,7 @@ internal object YouTubeResponseParser {
                     }
                 }
 
-                recordContinuation(sectionList["continuations"])
+                recordContinuation(sectionList["continuations"], fromSectionList = true)
             }
 
         response.continuationContents?.let { cont ->
@@ -926,7 +927,7 @@ internal object YouTubeResponseParser {
                         }
                     }
                 }
-                recordContinuation(sectionList["continuations"])
+                recordContinuation(sectionList["continuations"], fromSectionList = true)
             }
         }
 
