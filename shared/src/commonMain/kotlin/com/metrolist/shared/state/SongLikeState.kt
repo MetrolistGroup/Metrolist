@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTubeHttpException
+import com.metrolist.shared.api.MissingBrowseContinuationException
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.SongVote
 import com.metrolist.shared.api.YouTubeRepository
@@ -46,6 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -53,11 +56,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -65,6 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
@@ -765,10 +771,7 @@ object SongLikeState {
         nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
         loadSongs: suspend (onProgress: (List<SongItem>) -> Unit) -> List<SongItem>? = { onProgress ->
             if (GlobalYouTubeRepository.instance.isYouTubeHistoryAvailable()) {
-                loadLikedSongPages(
-                    GlobalYouTubeRepository.instance.getPlaylistPages("VLLM", applyContentFilters = false),
-                    onProgress,
-                )
+                loadLikedSongPages(GlobalYouTubeRepository.instance, onProgress)
             } else {
                 null
             }
@@ -1214,19 +1217,35 @@ object SongLikeState {
 }
 
 internal suspend fun loadLikedSongPages(
-    pages: Flow<PlaylistPage>,
+    repository: YouTubeRepository,
     onProgress: (List<SongItem>) -> Unit,
 ): List<SongItem>? {
     val songs = linkedMapOf<String, SongItem>()
     var last: PlaylistPage? = null
     var hasSections = false
-    pages.collect { page ->
-        check(!page.isOffline) { "Liked songs are only available offline" }
-        hasSections = hasSections || page.sections.isNotEmpty()
-        page.songs.forEach { val _ = songs.getOrPut(it.id) { it } }
-        last = page
-        onProgress(songs.values.toList())
-    }
+    repository
+        .getPlaylistPages("VLLM", applyContentFilters = false)
+        .catch { error ->
+            val cursor = last
+            if (error is CancellationException || cursor == null || !cursor.hasMore) throw error
+            val transient =
+                when (error) {
+                    is MissingBrowseContinuationException, is IOException -> true
+                    is InnerTubeHttpException -> error.status.value in 500..599 || error.status.value == 408
+                    else -> false
+                }
+            if (!transient || !PlaybackNetworkStateStore.current.connected) throw error
+            YtLogger.w("SongLikeState", "Retrying Liked songs after ${songs.size} songs type=${error::class.simpleName}")
+            delay(1_000)
+            // playlistPages emits its starting page. Resume once without replaying those likes.
+            emitAll(repository.playlistPages(cursor, applyContentFilters = false).drop(1))
+        }.collect { page ->
+            check(!page.isOffline) { "Liked songs are only available offline" }
+            hasSections = hasSections || page.sections.isNotEmpty()
+            page.songs.forEach { val _ = songs.getOrPut(it.id) { it } }
+            last = page
+            onProgress(songs.values.toList())
+        }
     check(last?.hasMore != true) { "Liked songs are incomplete" }
     return songs.values.toList().takeIf { hasSections }
 }
