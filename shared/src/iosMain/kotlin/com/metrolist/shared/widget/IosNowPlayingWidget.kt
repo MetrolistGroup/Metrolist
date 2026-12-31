@@ -150,7 +150,7 @@ object IosNowPlayingWidget {
                             return@addObserverForName
                         }
                         written?.stopped(controller.currentPositionMs())?.let { paused ->
-                            IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(paused))
+                            IosWidgets.writeBeforeTermination(SNAPSHOT_KEY, Json.encodeToString(paused))
                             written = paused
                         }
                     }
