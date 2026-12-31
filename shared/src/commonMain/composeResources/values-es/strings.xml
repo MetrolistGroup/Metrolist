@@ -61,6 +61,9 @@
     <string name="other_versions">Otras versiones</string>
     <!-- Playlist -->
     <string name="liked_songs">Canciones que te gustan</string>
+    <string name="import_opus_downloads">Importar descargas de Opus</string>
+    <string name="import_opus_downloads_desc">Copia los archivos Metrolist .opus seleccionados en tus descargas. Los originales permanecen en su lugar.</string>
+    <string name="import_opus_downloads_result">Importado %1$d de archivos %2$d. Las descargas existentes permanecen en su lugar.</string>
     <string name="downloaded_songs">Canciones descargadas</string>
     <!-- Button -->
     <string name="retry">Reintentar</string>
@@ -431,19 +434,24 @@
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integraciones</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">Apariencia e interfaz</string>
     <string name="settings_interface">Interfaz</string>
     <string name="settings_playback">Reproducción</string>
     <string name="settings_player_audio_description">Audio, transiciones, cola</string>
     <string name="settings_sound">Sonido</string>
     <string name="track_transition_fade_desc">Transición suave entre la canción actual y la siguiente</string>
+    <string name="settings_content_discovery">Contenido y descubrimiento</string>
     <string name="settings_content_title">Contenido</string>
     <string name="settings_content_description">Idioma, recomendaciones y descubrimiento</string>
     <string name="settings_network">Red</string>
     <string name="settings_lyrics_description">Obtención y traducción de letras</string>
+    <string name="settings_data_privacy">Datos y privacidad</string>
     <string name="settings_privacy_security">Privacidad y seguridad</string>
     <string name="settings_privacy_description">Historial, restricciones de capturas de pantalla</string>
     <string name="settings_storage_data">Almacenamiento y datos</string>
     <string name="settings_backup_restore_description">Haz una copia de seguridad de tu biblioteca o impórtala desde otras aplicaciones</string>
+    <string name="settings_devices_links">Dispositivos y enlaces</string>
+    <string name="settings_application">Aplicación</string>
     <string name="settings_application_about">Aplicación e información</string>
     <string name="settings_open_supported_links_title">Abrir enlaces compatibles</string>
     <string name="settings_updates_title">Actualizaciones</string>
@@ -740,6 +748,15 @@
     <string name="metrolist_merge_desc">Agrega los «Me gusta», las listas de reproducción, los artistas a los que sigues, los álbumes guardados y el historial de reproducción de otro dispositivo. Tu biblioteca y tus configuraciones actuales se mantendrán.</string>
     <string name="foreign_import_title">Importar desde otra aplicación</string>
     <string name="foreign_import_desc">Importa me gusta, listas de reproducción e historial de escucha desde una copia de seguridad de InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. La aplicación conserva tu biblioteca actual.</string>
+    <string name="recover_artists_title">Recuperar ediciones de artistas</string>
+    <string name="recover_artists_desc">Elige una copia de seguridad original de Metrolist 13.7 desde esta cuenta para revisar las ediciones de artistas. Las canciones con títulos o artistas personalizados permanecen sin cambios.</string>
+    <string name="recover_artists_review">Selecciona las ediciones que quieres aplicar. Omite las que hayas restablecido a propósito.</string>
+    <string name="recover_artists_comparison">Actual: %1$s\nCopia de seguridad: %2$s</string>
+    <string name="recover_artists_apply">Aplicar (%1$d)</string>
+    <string name="recover_artists_result">Se aplicó %1$d de %2$d de ediciones de artistas. Se omitieron canciones que cambiaron durante la revisión.</string>
+    <string name="recover_artists_empty">No hay ediciones de artista coincidentes que recuperar.</string>
+    <string name="recover_artists_account">Inicia sesión en la misma cuenta de YouTube y canal que usaste para esta copia de seguridad.</string>
+    <string name="recover_artists_failed">No se pudieron recuperar las ediciones de artistas. Elige una copia de seguridad original de Metrolist 13.7.</string>
     <string name="legacy_recovery_export_title">Exportar biblioteca antigua</string>
     <string name="legacy_recovery_export_desc">Guarda la biblioteca que no se pudo migrar desde la versión 13 como un archivo de respaldo. Restaura ese archivo para intentar la migración nuevamente.</string>
     <string name="legacy_recovery_export_success">Biblioteca antigua exportada</string>
@@ -1779,7 +1796,34 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">Reproducir %1$s</string>
+    <string name="widget_mini_player_description">El minireproductor de la app con botones de reproducción</string>
     <string name="widget_turntable">Tocadiscos</string>
+    <string name="settings_widgets">Widgets</string>
+    <string name="settings_widgets_description">Elige los botones y detalles en los widgets de tu pantalla de inicio</string>
+    <string name="widget_settings_buttons">Botones</string>
+    <string name="widget_settings_buttons_description">Arrastra para reordenar. Vincula un botón al anterior para compartir un fondo.</string>
+    <string name="widget_settings_corners_description">Arrastra para reordenar. Cada grupo se sitúa en una esquina, y hasta dos botones vinculados lo comparten.</string>
+    <string name="widget_settings_expressive_description">La ilustración se reproduce y se pausa. Arrastra para reordenar hasta cuatro botones debajo de ella.</string>
+    <string name="widget_settings_buttons_footer">Un widget demasiado pequeño para cada botón oculta Repetir primero, luego Aleatorio, Me gusta, Anterior y Siguiente.</string>
+    <string name="widget_settings_corners_footer">Los botones permanecen en sus esquinas. Si la fila superior o inferior se queda sin espacio, esa fila oculta Repetir primero, luego Aleatorio, Me gusta, Anterior y Siguiente.</string>
+    <string name="widget_settings_content">Contenido</string>
+    <string name="widget_settings_link">Agrupar %1$s con el botón anterior</string>
+    <string name="widget_settings_linked">Agrupado con el botón anterior</string>
+    <string name="widget_corner_top_left">Esquina superior izquierda</string>
+    <string name="widget_corner_top_right">Esquina superior derecha</string>
+    <string name="widget_corner_bottom_left">Esquina inferior izquierda</string>
+    <string name="widget_corner_bottom_right">Esquina inferior derecha</string>
+    <string name="widget_content_progress">Barra de progreso</string>
+    <string name="widget_content_times">Tiempo transcurrido y total</string>
+    <string name="widget_settings_reset">Restablecer a los valores predeterminados</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">En tu pantalla de inicio</string>
+    <string name="widget_size_small">Pequeño</string>
+    <string name="widget_size_medium">Mediano</string>
+    <string name="widget_size_large">Grande</string>
+    <string name="widget_preview_description">Vista previa del widget %1$s</string>
+    <string name="widget_shuffle_enable">Activa la aleatoriedad.</string>
+    <string name="widget_shuffle_disable">Desactivar la aleatoriedad</string>
     <string name="widget_recognizer_name">Reconocimiento de música</string>
     <string name="widget_recognizer_description">Identifica canciones que suenan a tu alrededor desde tu pantalla de inicio</string>
     <string name="widget_recognizer_tap_to_search">Toca para identificar una canción</string>
@@ -1874,6 +1918,9 @@
     <!-- Upload songs -->
     <string name="uploading">Cargando…</string>
     <string name="upload_failed">La carga falló</string>
+    <string name="upload_progress">Subido %1$d de %2$d</string>
+    <string name="upload_failures">%1$d falló. %2$s</string>
+    <string name="upload_channel_unavailable">No se pudo verificar el canal de YouTube seleccionado. Inténtalo de nuevo.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Configure la privacidad y los permisos del sistema antes de escuchar por primera vez.</string>
     <string name="onboarding_welcome_privacy_description">Configura tus preferencias de privacidad antes de empezar a escuchar.</string>
@@ -2103,6 +2150,7 @@
     <string name="start_login_process">Iniciar proceso de inicio de sesión</string>
     <string name="complete_sign_in">Completar inicio de sesión</string>
     <string name="login_webview_unavailable">No se pudo abrir la página de inicio de sesión. Activa o actualiza Android System WebView o Chrome, y vuelve a intentarlo.</string>
+    <string name="login_webview_unsupported">Este dispositivo no soporta Android WebView, por lo que no puede abrir la página de inicio de sesión.</string>
     <string name="youtube_login_webview_unwritable">El inicio de sesión de YouTube no puede iniciarse porque no se puede escribir en su directorio de datos WebView.</string>
     <string name="discord_login_webview_unwritable">El inicio de sesión de Discord no puede iniciarse porque no se puede escribir en su directorio de datos WebView.</string>
     <string name="confirm_delete_stored_audio">Se eliminarán los archivos de audio almacenados seleccionados.</string>
@@ -2417,6 +2465,7 @@
     <string name="playback_error_unable_to_play_link">No se pudo reproducir el enlace solicitado.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">No se pudo descargar el gestor de actualizaciones</string>
+    <string name="could_not_update_appimage">No se pudo actualizar la AppImage</string>
     <string name="update_not_published_stable">La actualización seleccionada no es una versión estable publicada</string>
     <string name="error_with_message">Error: %1$s</string>
     <string name="failed_to_load_logs">No se pudieron cargar los registros: %1$s</string>
