@@ -3,7 +3,6 @@ package com.metrolist.shared.ui.utils
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +24,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.tv.tvFocusRestorer
 import com.metrolist.shared.utils.isDesktop
@@ -50,7 +50,7 @@ fun Modifier.verticalScrollWithDrag(
     reverseScrolling: Boolean = false,
 ): Modifier =
     composed {
-        val resolvedFlingBehavior = flingBehavior ?: ScrollableDefaults.flingBehavior()
+        val resolvedFlingBehavior = flingBehavior ?: rememberReleaseTimedFlingBehavior()
         verticalMouseDragScroll(state, enabled, resolvedFlingBehavior, reverseScrolling)
             .verticalScroll(state, enabled, resolvedFlingBehavior, reverseScrolling)
     }
@@ -89,10 +89,11 @@ fun DragScrollableColumn(
     desktopScrollbar: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
-    val flingBehavior = ScrollableDefaults.flingBehavior()
+    val smoother = rememberDragReleaseSmoother()
+    val flingBehavior = rememberReleaseTimedFlingBehavior(smoother)
     WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
         LazyColumn(
-            modifier = listModifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+            modifier = listModifier.tvFocusRestorer().nestedScroll(smoother).verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,
             flingBehavior = flingBehavior,
             contentPadding = contentPadding,
@@ -117,11 +118,12 @@ fun DragScrollableGrid(
     desktopScrollbar: Boolean = false,
     content: LazyGridScope.() -> Unit,
 ) {
-    val flingBehavior = ScrollableDefaults.flingBehavior()
+    val smoother = rememberDragReleaseSmoother()
+    val flingBehavior = rememberReleaseTimedFlingBehavior(smoother)
     WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
         LazyVerticalGrid(
             columns = columns,
-            modifier = listModifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+            modifier = listModifier.tvFocusRestorer().nestedScroll(smoother).verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,
             flingBehavior = flingBehavior,
             contentPadding = contentPadding,
