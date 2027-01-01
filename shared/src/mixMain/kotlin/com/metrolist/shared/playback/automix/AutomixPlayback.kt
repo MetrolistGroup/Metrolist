@@ -384,6 +384,9 @@ actual object Automix {
                         "Analyzed $songId ${if (row.isPartial) "edges" else "full"} in ${started.elapsedNow().inWholeMilliseconds} ms, urgent=$urgent",
                     )
                 row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
+            } catch (error: AnalysisDeferredException) {
+                AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
+                throw error
             } catch (error: MixCancelledException) {
                 throw CancellationException("Song analysis cancelled", error)
             } catch (error: Throwable) {
