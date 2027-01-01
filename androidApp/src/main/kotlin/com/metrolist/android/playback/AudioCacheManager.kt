@@ -1474,17 +1474,29 @@ class AudioCacheManager(
         commit: suspend (String) -> Unit,
     ): String =
         withContext(NonCancellable) {
-            val path = publish()
+            val activeTree = Settings.shared.customDownloadPath.takeIf { it.startsWith("content://") }
+            if (activeTree != null) {
+                activeCustomTreePublishers.merge(activeTree, 1, Int::plus)
+            }
             try {
-                commit(path)
-            } catch (e: Exception) {
-                if (path != previous?.filePath) deleteAudio(path)
-                throw e
+                val path = publish()
+                try {
+                    commit(path)
+                } catch (e: Exception) {
+                    if (path != previous?.filePath) deleteAudio(path)
+                    throw e
+                }
+                if (previous != null && previous.filePath != path && !deleteAudio(previous.filePath)) {
+                    Timber.tag(TAG).w("Could not remove previous audio songId=%s", previous.songId)
+                }
+                path
+            } finally {
+                if (activeTree != null) {
+                    activeCustomTreePublishers.computeIfPresent(activeTree) { _, count ->
+                        if (count > 1) count - 1 else null
+                    }
+                }
             }
-            if (previous != null && previous.filePath != path && !deleteAudio(previous.filePath)) {
-                Timber.tag(TAG).w("Could not remove previous audio songId=%s", previous.songId)
-            }
-            path
         }
 
     private fun buildRequest(
@@ -2075,6 +2087,10 @@ class AudioCacheManager(
         const val LOCATION_INTERNAL = "INTERNAL"
         const val LOCATION_SHARED_MEDIA = "SHARED_MEDIA"
         const val LOCATION_CUSTOM = "CUSTOM"
+
+        private val activeCustomTreePublishers = ConcurrentHashMap<String, Int>()
+
+        fun isCustomTreeInUse(treeUriString: String): Boolean = (activeCustomTreePublishers[treeUriString] ?: 0) > 0
 
         fun formatDocumentTreeUriLabel(
             uriString: String,

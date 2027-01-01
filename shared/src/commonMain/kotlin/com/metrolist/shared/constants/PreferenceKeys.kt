@@ -257,6 +257,8 @@ val ResumeOnBluetoothConnectKey = "resumeOnBluetoothConnect"
 val AutoBackupEnabledKey = "autoBackupEnabled"
 val AutoBackupFrequencyKey = "autoBackupFrequency"
 val AutoBackupLastSuccessEpochKey = "autoBackupLastSuccessEpoch"
+val AutoBackupDirectoryKey = "autoBackupDirectory"
+val AutoBackupDeviceIdKey = "autoBackupDeviceId"
 
 enum class SongSortType {
     CREATE_DATE,

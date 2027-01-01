@@ -40,6 +40,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.automatic_backup
 import com.metrolist.shared.generated.resources.automatic_backup_daily
 import com.metrolist.shared.generated.resources.automatic_backup_description
+import com.metrolist.shared.generated.resources.automatic_backup_directory
+import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
+import com.metrolist.shared.generated.resources.automatic_backup_directory_default
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
 import com.metrolist.shared.generated.resources.automatic_backup_location
 import com.metrolist.shared.generated.resources.automatic_backup_monthly
@@ -84,6 +87,7 @@ fun BackupRestorePage(
     status: BackupRestoreStatus? = null,
     failure: Throwable? = null,
     onAutoBackupSettingsChanged: () -> Unit = {},
+    onChooseDirectory: (() -> Unit)? = null,
     foreignImportStatus: String? = null,
 ) {
     val settings = Settings.shared
@@ -152,6 +156,35 @@ fun BackupRestorePage(
                             },
                         ),
                     )
+                }
+            }
+            if (onChooseDirectory != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(Res.string.automatic_backup_directory),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            if (settings.autoBackupDirectory.isBlank()) {
+                                stringResource(Res.string.automatic_backup_directory_default)
+                            } else {
+                                settings.autoBackupDirectory
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Button(
+                        onClick = onChooseDirectory,
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.automatic_backup_directory_choose))
+                    }
                 }
             }
         }

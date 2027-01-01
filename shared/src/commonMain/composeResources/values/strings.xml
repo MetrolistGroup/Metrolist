@@ -1563,6 +1563,13 @@
     <string name="automatic_backup_weekly">Weekly</string>
     <string name="automatic_backup_monthly">Monthly</string>
     <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
+    <string name="automatic_backup_directory">Backup directory</string>
+    <string name="automatic_backup_directory_choose">Choose folder</string>
+    <string name="automatic_backup_directory_choose_countdown">Choose folder (%1$d)</string>
+    <string name="automatic_backup_directory_default">Default (app data folder)</string>
+    <string name="automatic_backup_directory_invalid">The selected folder could not be used. The backup directory was not changed.</string>
+    <string name="automatic_backup_directory_permission_lost">Folder access was lost. Choose the folder again.</string>
+    <string name="backup_directory_saved">Backup directory saved</string>
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
     <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>

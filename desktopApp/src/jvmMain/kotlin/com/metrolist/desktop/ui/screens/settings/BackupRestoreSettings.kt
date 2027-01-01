@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
+import com.metrolist.desktop.backup.supportsPrivateBackupFiles
 import com.metrolist.desktop.spotifyimport.DesktopAmazonMusicImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopAppleMusicImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopDeezerImportFlow
@@ -59,6 +60,7 @@ import com.metrolist.desktop.spotifyimport.DesktopTidalImportFlow
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.validatedLocalMediaUrl
+import com.metrolist.desktop.utils.pickDesktopDirectory
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.utils.saveDesktopFile
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -73,6 +75,12 @@ import com.metrolist.shared.generated.resources.app_data
 import com.metrolist.shared.generated.resources.automatic_backup
 import com.metrolist.shared.generated.resources.automatic_backup_daily
 import com.metrolist.shared.generated.resources.automatic_backup_description
+import com.metrolist.shared.generated.resources.automatic_backup_directory
+import com.metrolist.shared.generated.resources.automatic_backup_directory_choose
+import com.metrolist.shared.generated.resources.automatic_backup_directory_choose_countdown
+import com.metrolist.shared.generated.resources.automatic_backup_directory_default
+import com.metrolist.shared.generated.resources.automatic_backup_directory_invalid
+import com.metrolist.shared.generated.resources.automatic_backup_directory_permission_lost
 import com.metrolist.shared.generated.resources.automatic_backup_frequency
 import com.metrolist.shared.generated.resources.automatic_backup_location
 import com.metrolist.shared.generated.resources.automatic_backup_monthly
@@ -150,6 +158,7 @@ import com.metrolist.shared.generated.resources.or_choose_existing_playlist
 import com.metrolist.shared.generated.resources.playlist_imports_title
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_type
+import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.restore
 import com.metrolist.shared.generated.resources.restore_backup
 import com.metrolist.shared.generated.resources.restore_backup_confirm
@@ -340,6 +349,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     val editablePlaylists = remember(playlists) { playlists.filter { it.isEditable } }
 
     var showBackupWarning by remember { mutableStateOf(false) }
+    var chooseDirectoryAfterWarning by remember { mutableStateOf(false) }
     var warningSeconds by remember { mutableIntStateOf(5) }
     var restoreFile by remember { mutableStateOf<File?>(null) }
     var automaticBackups by remember { mutableStateOf<List<File>>(emptyList()) }
@@ -655,10 +665,57 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 DesktopAutomaticBackupScheduler.schedule()
                             },
                         ),
+                        run {
+                            val directoryPickerTitle = stringResource(Res.string.automatic_backup_directory)
+                            val launchDirectoryPicker: () -> Unit = {
+                                chooseDirectoryAfterWarning = true
+                                showBackupWarning = true
+                            }
+                            Material3SettingsItem(
+                                title = { Text(directoryPickerTitle) },
+                                description = {
+                                    Text(
+                                        if (appSettings.autoBackupDirectory.isBlank()) {
+                                            stringResource(Res.string.automatic_backup_directory_default)
+                                        } else {
+                                            appSettings.autoBackupDirectory
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                },
+                                enabled = appSettings.autoBackupEnabled,
+                                onClick = { launchDirectoryPicker() },
+                                trailingContent = {
+                                    if (appSettings.autoBackupDirectory.isNotBlank()) {
+                                        TextButton(
+                                            onClick = {
+                                                appSettings.autoBackupDirectory = ""
+                                                status = null
+                                                DesktopAutomaticBackupScheduler.schedule()
+                                            },
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) {
+                                            Text(stringResource(Res.string.reset))
+                                        }
+                                    } else {
+                                        TextButton(
+                                            onClick = { launchDirectoryPicker() },
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) {
+                                            Text(stringResource(Res.string.automatic_backup_directory_choose))
+                                        }
+                                    }
+                                },
+                            )
+                        },
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.create_backup)) },
                             description = { Text(stringResource(Res.string.create_backup_desc)) },
-                            onClick = { showBackupWarning = true },
+                            onClick = {
+                                chooseDirectoryAfterWarning = false
+                                showBackupWarning = true
+                            },
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.restore_backup)) },
@@ -677,8 +734,15 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             description = { Text(stringResource(Res.string.automatic_backup_restore_desc)) },
                             onClick = {
                                 scope.launch {
-                                    automaticBackups = withContext(Dispatchers.IO) { DesktopAutomaticBackupScheduler.listBackups() }
-                                    showAutomaticBackupPicker = true
+                                    runCatching {
+                                        withContext(Dispatchers.IO) { DesktopAutomaticBackupScheduler.listBackups() }
+                                    }.onSuccess { backups ->
+                                        status = null
+                                        automaticBackups = backups
+                                        showAutomaticBackupPicker = true
+                                    }.onFailure {
+                                        status = getString(Res.string.automatic_backup_directory_permission_lost)
+                                    }
                                 }
                             },
                         ),
@@ -831,27 +895,65 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
+                        val pickDir = chooseDirectoryAfterWarning
+                        chooseDirectoryAfterWarning = false
                         scope.launch {
-                            runCatching {
-                                saveDesktopFile(
-                                    title = createBackupDialogTitle,
-                                    suggestedName = defaultBackupFilename(backupFilenamePrefix),
-                                    extension = "zip",
-                                )
-                            }.onSuccess { selected ->
-                                val destination = selected ?: return@onSuccess
-                                val result = withContext(Dispatchers.IO) { DesktopBackupRestoreManager.backup(destination) }
-                                status = result.fold({ backupCreated }, { getString(Res.string.backup_failed, it.message ?: "") })
-                            }.onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
+                            if (pickDir) {
+                                try {
+                                    pickDesktopDirectory(getString(Res.string.automatic_backup_directory))
+                                        ?.let { directory ->
+                                            val supported =
+                                                withContext(Dispatchers.IO) {
+                                                    runCatching { supportsPrivateBackupFiles(directory.toPath()) }.getOrDefault(false)
+                                                }
+                                            if (supported) {
+                                                appSettings.autoBackupDirectory = directory.path
+                                                status = null
+                                                DesktopAutomaticBackupScheduler.schedule()
+                                            } else {
+                                                status = getString(Res.string.automatic_backup_directory_invalid)
+                                            }
+                                        }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    status = getString(Res.string.could_not_open_file_picker, e.message ?: "")
+                                }
+                            } else {
+                                runCatching {
+                                    saveDesktopFile(
+                                        title = createBackupDialogTitle,
+                                        suggestedName = defaultBackupFilename(backupFilenamePrefix),
+                                        extension = "zip",
+                                    )
+                                }.onSuccess { selected ->
+                                    val destination = selected ?: return@onSuccess
+                                    val result = withContext(Dispatchers.IO) { DesktopBackupRestoreManager.backup(destination) }
+                                    status = result.fold({ backupCreated }, { getString(Res.string.backup_failed, it.message ?: "") })
+                                }.onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
+                            }
                         }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(
                         if (warningSeconds == 0) {
-                            stringResource(Res.string.create_backup)
+                            stringResource(
+                                if (chooseDirectoryAfterWarning) {
+                                    Res.string.automatic_backup_directory_choose
+                                } else {
+                                    Res.string.create_backup
+                                },
+                            )
                         } else {
-                            stringResource(Res.string.create_backup_countdown, warningSeconds)
+                            stringResource(
+                                if (chooseDirectoryAfterWarning) {
+                                    Res.string.automatic_backup_directory_choose_countdown
+                                } else {
+                                    Res.string.create_backup_countdown
+                                },
+                                warningSeconds,
+                            )
                         },
                     )
                 }
