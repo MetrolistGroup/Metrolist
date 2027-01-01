@@ -1,6 +1,6 @@
 # Romanization and language detection
 
-Metrolist uses [glyphmind 0.3.0](https://github.com/nyxiereal/glyphmind) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
+Metrolist uses [Glyphmind 0.4.0](https://github.com/nyxiereal/glyphmind/releases/tag/0.4.0) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
 
 ## Display and timing
 
@@ -8,7 +8,7 @@ Metrolist uses [glyphmind 0.3.0](https://github.com/nyxiereal/glyphmind) for com
 
 For word-synced lyrics, Metrolist sends lead and backing vocals to Glyphmind separately so syllables stay with their singer. It puts the romanized words back in their original order and preserves timestamps, background flags and spacing flags.
 
-Japanese uses the NORMAL-mode Kuromoji 0.9.0 lattice algorithm ported to Kotlin. Kana rules and sokuon splitting retain Metrolist's output. Mandarin uses the former JVM MPY1 table on every platform. Arabic, Thai, Hangul, Devanagari, Gurmukhi and Cyrillic use the downloaded core tables.
+Japanese uses the NORMAL-mode Kuromoji 0.9.0 lattice algorithm ported to Kotlin. Glyphmind handles kana and doubled consonants across timestamp boundaries. Mandarin uses the former JVM MPY1 table on every platform. Arabic, Thai, Hangul, Devanagari, Gurmukhi and Cyrillic use the downloaded core tables.
 
 Han-only lines use the local detector when confident. Short or uncertain lines retain the lyric's Japanese/Chinese context heuristic. This can change routing for mixed Japanese/Chinese lyrics. iOS now shares JVM Mandarin phrase readings and Japanese tokenization, including kana-only segmentation.
 
@@ -16,7 +16,7 @@ Han-only lines use the local detector when confident. Short or uncertain lines r
 
 The core pack contains all lookup tables, Unicode data and the detector model. The first conversion for an enabled script or the first automatic translation decision downloads it. Automatic detection needs core even for Latin-script lyrics. Japanese preparation also downloads its tokenizer dictionary, including for kana-only lines. Mandarin preparation also downloads its reading dictionary. Missing data preserves the original text. Plain lyrics remain available during preparation and failures retry on a later request.
 
-The host shares one lazy `DictionaryPacks` store between the romanizer and detector. Glyphmind asks for each pack in byte ranges of at most 1 MiB, and the host fetches each range with an HTTP `Range` request, a byte limit and a 60-second timeout. It accepts `206 Partial Content` with the matching `Content-Range`, or `200 OK` only when the range covers the whole pack. Glyphmind keeps completed ranges in `.<id>.part`, so a slow or interrupted download of the 14.5 MB Japanese pack resumes on the next request instead of restarting. Glyphmind pins release URLs under `nyxiereal/glyphmind`, byte sizes and SHA-256. Core uses tag `dict-v2`; the compatible Japanese and Mandarin packs retain `dict-v1`. It verifies the complete file, serializes installs, and renames a complete staging directory atomically.
+The host shares one lazy `DictionaryPacks` store between the romanizer and detector. Glyphmind asks for each pack in byte ranges of at most 1 MiB, and the host fetches each range with an HTTP `Range` request, a byte limit and a 60-second timeout. It accepts `206 Partial Content` with the matching `Content-Range`, or `200 OK` only when the range covers the whole pack. Glyphmind keeps completed ranges in `.<id>.part`, so a slow or interrupted download of the 14.5 MB Japanese pack resumes on the next request instead of restarting. Glyphmind pins release URLs under `nyxiereal/glyphmind`, byte sizes and SHA-256. Core uses `dict-v3`. The Japanese and Mandarin packs still use `dict-v1`. It verifies the complete file, serializes installs, and renames a complete staging directory atomically.
 
 Storage paths are:
 
@@ -28,13 +28,13 @@ After successful preparation, Metrolist removes the retired `japanese-dictionary
 
 ## Local detection and translation
 
-Glyphmind checks scripts and a character n-gram model trained on attributed Tatoeba and FLORES-200 data. Detection remains synchronous after suspendable core preparation. Before preparation, or when uncertain or no letters are present, it returns an unknown result. The model covers the translation catalog's language families; regional tags share their base language. Hindi written in Latin script is not a separately trained class.
+Glyphmind checks scripts and scores character sequences and distinctive words using a model trained on Tatoeba and FLORES-200 data. It skips short repeated refrains such as "oh oh oh". Detection remains synchronous after suspendable core preparation. Before preparation, or when uncertain or no letters are present, it returns an unknown result. The model covers the translation catalog's language families; regional tags share their base language. Hindi written in Latin script is not a separately trained class.
 
 Automatic translation awaits core preparation before checking each main/background vocal locally. It tests the whole line, script runs and overlapping three-word passages for a confident foreign language. No paid detection request or separate detector model setting remains. Translation still uses the selected provider, and forced requests still bypass detection. Unknown text does not trigger automatic translation. Download or installation failures return through the existing detection-failure path and never create a cached no-translation-needed decision. Cancellation propagates.
 
 This is statistical classification, so short interjections, names and short phrases in a shared script can be missed or misclassified. It does not reproduce an AI model's semantic judgment. The library README reports held-out accuracy and unknown rates; those sentence scores are not a lyric benchmark. Manual translation remains available for uncertain lyrics.
 
-Completed cached translations survive detector-policy changes when source, target, translation mode and provider configuration match. Old generated romanization and negative decisions are invalidated for 0.2.0. User lyrics and their translations remain intact. Negative decisions carry the new local-detection policy and cannot suppress forced translation.
+After the upgrade, Metrolist rechecks old decisions that a song needed no translation. It reuses completed translations and provider romanizations when the source, target, mode and provider configuration still match. Forced translation bypasses detection.
 
 ## Verification
 
@@ -50,4 +50,4 @@ Metrolist's `GlyphmindDictionaryWiringTest` runs on desktop and Android host tes
 
 The bundled upstream `NOTICE.md` and `LICENSE` stay at `files/licenses/glyphmind/`; the retained third-party texts sit in its `licenses/` subdirectory, matching the notice. Shared JAR verification checks those references and packaged files; release verification checks the retained files in the final package.
 
-The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.3.0` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.
+The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.4.0` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.

@@ -1716,8 +1716,9 @@ class LyricsRepository(
     }
 
     private companion object {
-        const val AI_TRANSLATION_CACHE_VERSION = "v6"
-        val LEGACY_AI_TRANSLATION_CACHE_VERSIONS = listOf("v2", "v3", "v4", "v5")
+        // Recheck negative decisions with Glyphmind 0.4.0 while reusing completed provider results.
+        const val AI_TRANSLATION_CACHE_VERSION = "v7"
+        val LEGACY_AI_TRANSLATION_CACHE_VERSIONS = listOf("v2", "v3", "v4", "v5", "v6")
         const val SYNCED_TRANSLATION_PREFIX = "METROLIST_TRANSLATION_V2:"
         const val PROVIDER_TIMEOUT_MS = 10_000L
         const val PROVIDER_RESULTS_CONCURRENCY = 12
