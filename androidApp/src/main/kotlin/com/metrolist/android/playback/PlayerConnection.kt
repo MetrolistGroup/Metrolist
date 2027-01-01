@@ -1624,8 +1624,7 @@ class PlayerConnection(
     }
 
     override fun cycleRepeatMode() {
-        val nextMode = (_repeatMode.value + 1) % 3
-        setRepeatMode(nextMode)
+        setRepeatMode(nextMediaSessionRepeatMode(_repeatMode.value))
     }
 
     override fun toggleShuffle() {
