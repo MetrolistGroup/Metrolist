@@ -1,0 +1,32 @@
+package com.metrolist.shared.playback.automix
+
+import com.metrolist.shared.api.lyrics.romanizer.createGlyphmindDictionaries
+import com.metrolist.shared.api.lyrics.romanizer.glyphmindStorageDirectory
+import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.playback.AnalysisDeferredException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
+import meow.nyx.glyphmind.DictionaryPack
+
+private val models by lazy { createGlyphmindDictionaries(glyphmindStorageDirectory(), createHttpClient()) }
+
+internal class DownbeatModel(
+    val id: String,
+    file: String,
+    size: Long,
+    sha256: String,
+) {
+    private val pack = DictionaryPack(id, "https://github.com/MetrolistGroup/Downbeat/releases/download/v2/$file", size, sha256)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun bytes(): ByteArray {
+        models.readInstalled(pack)?.let { return it }
+        // Cancel an in-flight download if Mix loses permission to use this network.
+        return automixDownloadPermission()
+            .mapLatest { allowed ->
+                if (!allowed) throw AnalysisDeferredException()
+                models.install(pack)
+            }.first()
+    }
+}
