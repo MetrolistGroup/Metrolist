@@ -7,26 +7,19 @@
 
 package com.metrolist.shared.ui.components.lyrics
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FloatTweenSpec
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.layout.onPlaced
+import androidx.compose.runtime.withFrameNanos
+import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.Channel
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -157,31 +150,26 @@ internal class LyricsItemFlip {
     var stagedOffset by mutableFloatStateOf(0f)
     var seenShiftSeq = 0L
     var seenResetSeq = 0L
-    private var layers by mutableStateOf<List<FlipLayer>>(emptyList())
+    private val layers = ArrayList<FlipLayer>()
+    private var animatedOffset by mutableFloatStateOf(0f)
 
     private class FlipLayer(
         val offset: Float,
-        val progress: Animatable<Float, AnimationVector1D>,
+        delayMs: Int,
+        spring: LyPlusSpring,
     ) {
-        var job: Job? = null
-
-        fun translation(): Float = offset * (1f - progress.value)
+        val tween = FloatTweenSpec(spring.totalMs.roundToInt(), delayMs) { spring.value(it * spring.totalMs) }
+        val durationNanos = tween.getDurationNanos(0f, 1f, 0f)
+        var startNanos = Long.MIN_VALUE
+        var translation = offset
     }
 
-    fun translation(): Float {
-        val current = layers
-        var sum = stagedOffset
-        for (i in current.indices) sum += current[i].translation()
-        return sum
-    }
+    fun translation(): Float = stagedOffset + animatedOffset
 
     fun clearLayers() {
         stagedOffset = 0f
-        val current = layers
-        if (current.isNotEmpty()) {
-            layers = emptyList()
-            for (i in current.indices) current[i].job?.cancel()
-        }
+        layers.clear()
+        animatedOffset = 0f
     }
 
     fun reset(top: Float) {
@@ -190,31 +178,35 @@ internal class LyricsItemFlip {
     }
 
     fun add(
-        scope: CoroutineScope,
         offset: Float,
-        delayMs: Float,
+        delayMs: Int,
         spring: LyPlusSpring,
-        elapsedMs: Float = 0f,
     ) {
-        if (abs(offset) < MIN_FLIP_DISTANCE_PX) return
-        val wait = (delayMs - elapsedMs).coerceAtLeast(0f)
-        val duration = spring.totalMs.roundToInt().coerceAtLeast(1)
-        val easing = Easing { f -> spring.value(f * spring.totalMs) }
-        val layer = FlipLayer(offset, Animatable(0f))
-        layers = layers + layer
-        layer.job =
-            scope.launch {
-                try {
-                    withLyricsMotion {
-                        layer.progress.animateTo(
-                            1f,
-                            tween(duration, wait.roundToInt(), easing),
-                        )
-                    }
-                } finally {
-                    layers = layers - layer
-                }
+        layers.add(FlipLayer(offset, delayMs, spring))
+        // Show the full offset on placement, before the clock receives its first frame.
+        var sum = 0f
+        for (i in layers.indices) sum += layers[i].translation
+        animatedOffset = sum
+    }
+
+    fun advance(
+        frameNanos: Long,
+        reducedMotion: Boolean,
+    ): Boolean {
+        var sum = 0f
+        for (i in layers.lastIndex downTo 0) {
+            val layer = layers[i]
+            if (layer.startNanos == Long.MIN_VALUE) layer.startNanos = frameNanos
+            val elapsed = frameNanos - layer.startNanos
+            if (reducedMotion || elapsed >= layer.durationNanos) {
+                layers.removeAt(i)
+            } else {
+                layer.translation = layer.offset * (1f - layer.tween.getValueFromNanos(elapsed, 0f, 1f, 0f))
+                sum += layer.translation
             }
+        }
+        animatedOffset = sum
+        return layers.isNotEmpty()
     }
 }
 
@@ -229,7 +221,7 @@ internal fun buildLinesBefore(processedItems: List<LyricsListItem>): IntArray {
 @Stable
 internal class LyricsScrollShifter {
     private val origin = TimeSource.Monotonic.markNow()
-    private var scope: CoroutineScope? = null
+    private val startClock = Channel<Unit>(Channel.CONFLATED)
     private var suppressedUntilMs = 0f
     private var stagger: LyricsScrollStagger? = null
     private var txStartMs = 0f
@@ -237,6 +229,7 @@ internal class LyricsScrollShifter {
     private var lastDurationMs = DEFAULT_FLIP_DURATION_MS
     private var lastZeta = SPRING_ZETA_DEFAULT
     private var resetSeq by mutableLongStateOf(0L)
+    private val movingFlips = LinkedHashSet<LyricsItemFlip>()
     private val stagedFlips = LinkedHashSet<LyricsItemFlip>()
     private val measuredBgHeights = HashMap<Int, Int>()
     private val reportedBgHeights = HashMap<Int, Int>()
@@ -303,6 +296,17 @@ internal class LyricsScrollShifter {
         return flip.translation()
     }
 
+    private fun animateShift(
+        flip: LyricsItemFlip,
+        offset: Float,
+        delayMs: Float,
+        spring: LyPlusSpring,
+        elapsedMs: Float = 0f,
+    ) {
+        flip.add(offset, (delayMs - elapsedMs).coerceAtLeast(0f).roundToInt(), spring)
+        if (movingFlips.add(flip) && movingFlips.size == 1) startClock.trySend(Unit)
+    }
+
     fun beginStaging() {
         if (nowMs() < suppressedUntilMs) return
         isStaging = true
@@ -325,9 +329,8 @@ internal class LyricsScrollShifter {
     fun commitStaged() {
         isStaging = false
         if (stagedFlips.isEmpty()) return
-        val sc = scope
         val now = nowMs()
-        if (sc == null || now < suppressedUntilMs) {
+        if (now < suppressedUntilMs) {
             clearStaged()
             return
         }
@@ -348,8 +351,8 @@ internal class LyricsScrollShifter {
                     } else {
                         0f
                     }
-                flip.add(
-                    scope = sc,
+                animateShift(
+                    flip = flip,
                     offset = offset,
                     delayMs = delayMs,
                     spring = spring,
@@ -417,7 +420,7 @@ internal class LyricsScrollShifter {
         }
         val shift = consumeLayoutShift(flip, index)
         if (abs(shift) < MIN_FLIP_DISTANCE_PX) return
-        scope?.let { flip.add(it, -shift, 0f, lyPlusSpringFor(lastDurationMs, lastZeta)) }
+        animateShift(flip, -shift, 0f, lyPlusSpringFor(lastDurationMs, lastZeta))
     }
 
     fun suppress(forMs: Long) {
@@ -449,8 +452,6 @@ internal class LyricsScrollShifter {
         }
         val last = flip.lastTop
         flip.lastTop = top
-        val sc = scope ?: return
-
         if (last.isNaN()) {
             return
         }
@@ -477,8 +478,8 @@ internal class LyricsScrollShifter {
         val elapsedMs = if (running != null) (now - txStartMs).coerceAtLeast(0f) else 0f
         val duration = running?.durationMs ?: lastDurationMs
         val zeta = running?.zeta ?: lastZeta
-        flip.add(
-            scope = sc,
+        animateShift(
+            flip = flip,
             offset = totalDelta,
             delayMs = delayMs,
             spring = lyPlusSpringFor(duration, zeta),
@@ -486,13 +487,17 @@ internal class LyricsScrollShifter {
         )
     }
 
+    // One callback advances every moving row. Overlapping scrolls keep their own start times.
     suspend fun runClock() {
-        coroutineScope {
-            scope = this
-            try {
-                awaitCancellation()
-            } finally {
-                scope = null
+        while (true) {
+            startClock.receive()
+            withLyricsMotion {
+                while (movingFlips.isNotEmpty()) {
+                    withFrameNanos { frame ->
+                        val reducedMotion = FixedMotionDurationScale.scaleFactor == 0f
+                        movingFlips.removeAll { !it.advance(frame, reducedMotion) }
+                    }
+                }
             }
         }
     }

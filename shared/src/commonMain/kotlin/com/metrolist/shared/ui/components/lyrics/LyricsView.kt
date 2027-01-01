@@ -1364,7 +1364,7 @@ fun LyricsView(
                                             snapshotFlow { isSelectionMode || isManualScrolling.value || !isAutoScrollEnabled },
                                         )
                                     }
-                                    val flip = remember(itemKey) { LyricsItemFlip() }
+                                    val flip = remember(scrollShifter, itemKey) { LyricsItemFlip() }
                                     Box(
                                         modifier =
                                             Modifier

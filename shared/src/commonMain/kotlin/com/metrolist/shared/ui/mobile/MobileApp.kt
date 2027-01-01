@@ -221,6 +221,7 @@ import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AccountPopupDialog
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
+import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DynamicNotificationPill
@@ -911,7 +912,10 @@ fun MobileApp(
             MiniPlayerType.EXPRESSIVE -> expressiveMiniPlayerHeight()
             else -> classicMiniPlayerHeight()
         }
-    var playerSheetSettled by remember { mutableStateOf(false) }
+    var playerSheet by remember { mutableStateOf<BottomSheetState?>(null) }
+    val playerCoversContent by remember {
+        derivedStateOf { playerSheet?.let { it.isSettledExpanded && it.progress >= 1f } == true }
+    }
     val playbackState = playerState
     val artworkSeedColor =
         rememberArtworkSeedColor(
@@ -939,8 +943,7 @@ fun MobileApp(
         NavigationContentProvider(
             LocalNavigationContainerState provides containers,
             LocalPlaybackController provides playbackController,
-            LocalContentObscured provides
-                (playerState.currentSong != null && playerSheetSettled),
+            LocalContentObscured provides playerCoversContent,
         ) {
             val isTopLevelRoute =
                 routeStack.isEmpty() &&
@@ -952,7 +955,11 @@ fun MobileApp(
             val showsMiniPlayer = playbackState.currentSong != null && currentRoute != MobileRoute.Wrapped
             val miniPlayerBackdrop = rememberContentBackdrop(Settings.shared.miniPlayerContentBlur && showsMiniPlayer)
             AdaptiveNavigationScaffold(
-                modifier = Modifier.contentBackdropSource(miniPlayerBackdrop),
+                modifier =
+                    Modifier
+                        .drawWithContent {
+                            if (!playerCoversContent) drawContent()
+                        }.contentBackdropSource(miniPlayerBackdrop),
                 layout = adaptiveLayout,
                 items = navigationItems,
                 selectedKey = selectedTab,
@@ -2287,10 +2294,10 @@ fun MobileApp(
                             sheetState.collapseSoft()
                         }
                     }
-                    SideEffect { playerSheetSettled = sheetState.isSettledExpanded }
-                    DisposableEffect(Unit) {
+                    DisposableEffect(sheetState) {
+                        playerSheet = sheetState
                         onDispose {
-                            playerSheetSettled = false
+                            playerSheet = null
                             playerSheetCoversSnackbars = false
                         }
                     }

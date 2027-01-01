@@ -90,9 +90,7 @@ class ArtworkSizingInterceptor(
                 }
             }
             if (request.diskCachePolicy.readEnabled) {
-                for (candidate in candidates) {
-                    if (candidate in memoryCandidates) continue
-                    if (!loader.hasOnDisk(candidate)) continue
+                loader.forEachDiskCandidate(candidates, memoryCandidates) { candidate ->
                     val cached = chain.proceedFromCache(candidate)
                     if (cached is SuccessResult) {
                         if (!needsSourceRefresh(cached)) return cached
@@ -139,16 +137,34 @@ class ArtworkSizingInterceptor(
                 return result
             }
         }
-        for (candidate in (listOf(url) + artworkCacheCandidates(url, 1).reversed()).distinct()) {
-            if (!loader.hasOnDisk(candidate)) continue
+        val fallbacks = (listOf(url) + artworkCacheCandidates(url, 1).reversed()).distinct()
+        loader.forEachDiskCandidate(fallbacks) { candidate ->
             val cached = chain.proceedFromCache(candidate)
             if (cached is SuccessResult) return cached
         }
         return sizedRequest.withVideoArtworkFallback(result)
     }
 
-    private suspend fun ImageLoader.hasOnDisk(key: String): Boolean =
-        withContext(Dispatchers.IO) { diskCache?.openSnapshot(key)?.use { true } == true }
+    // Scan consecutive misses in one IO dispatch. Resume on the request context for each decode.
+    private suspend inline fun ImageLoader.forEachDiskCandidate(
+        candidates: List<String>,
+        skip: List<String> = emptyList(),
+        onHit: (String) -> Unit,
+    ) {
+        val remaining = candidates.iterator()
+        while (remaining.hasNext()) {
+            val hit =
+                withContext(Dispatchers.IO) {
+                    val cache = diskCache ?: return@withContext null
+                    for (key in remaining) {
+                        if (key in skip) continue
+                        cache.openSnapshot(key)?.use { return@withContext key }
+                    }
+                    null
+                } ?: return
+            onHit(hit)
+        }
+    }
 
     private suspend fun Interceptor.Chain.proceedFromCache(url: String): ImageResult =
         withRequest(
