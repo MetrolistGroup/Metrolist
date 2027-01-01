@@ -27,6 +27,7 @@ import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.network.endWhenOfflineModeBlocks
 import com.metrolist.shared.settings.AnimatedCoverResolution
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -462,6 +463,7 @@ class MusicPlayer internal constructor(
         val capture: IosPlaybackCapture?,
         val startMs: Long,
         val endMs: Long,
+        val bridgeOffsetMs: Long,
         val audioTapInstalled: Boolean,
         val audioTapGain: MutableStateFlow<Float>,
         val outgoing: Pair<Long, SongItem>,
@@ -473,7 +475,7 @@ class MusicPlayer internal constructor(
 
         fun positionMs(): Long {
             val seconds = CMTimeGetSeconds(player.currentTime())
-            return if (seconds.isFinite() && seconds >= 0.0) (seconds * 1000).toLong() else endMs
+            return if (seconds.isFinite() && seconds >= 0.0) ((seconds * 1000).toLong() + bridgeOffsetMs).coerceAtLeast(0L) else endMs
         }
     }
 
@@ -673,7 +675,11 @@ class MusicPlayer internal constructor(
             }
         }
         scope.launch {
-            snapshotFlow { Settings.shared.mixedPlaylistsJson }.collect { sampleChanges.trySend(Unit) }
+            snapshotFlow { Settings.shared.mixedPlaylistsJson }.collect {
+                applyPlaybackVolume()
+                ensureAudioTapIfNeeded()
+                sampleChanges.trySend(Unit)
+            }
         }
         scope.launch {
             snapshotFlow { Triple(Settings.shared.crossfadeEnabled, Settings.shared.crossfadeDuration, Settings.shared.crossfadeGapless) }
@@ -889,9 +895,16 @@ class MusicPlayer internal constructor(
             resource?.perceptualLoudnessDb,
         )
 
-    private fun needsAudioTap(resource: PlaybackResource?): Boolean {
+    // AVQueuePlayer can advance before the item observer runs. Keep its volume constant across a Mix handoff.
+    private fun normalizeInTap(song: SongItem?): Boolean =
+        airPlayRoute || (!singlePlayerRoute && song?.queuePlaylist?.mixingOrigin?.let(MixedPlaylists::isMixed) == true)
+
+    private fun needsAudioTap(
+        resource: PlaybackResource?,
+        song: SongItem,
+    ): Boolean {
         val gain = normalizationGain(resource)
-        return (airPlayRoute && gain != 1f) ||
+        return (normalizeInTap(song) && gain != 1f) ||
             needsIosAudioProcessingTap(
                 equalizerIdentity = EqualizerProfiles.configuration.isIdentity,
                 normalizationGain = gain,
@@ -905,7 +918,7 @@ class MusicPlayer internal constructor(
         val resource = _currentPlaybackResource.value ?: return
         if (!audioTapInstalled && !audioTapAttempted && audioProcessingReady &&
             canUseIosAudioProcessingTap(resource, resource.url) &&
-            needsAudioTap(resource) &&
+            needsAudioTap(resource, song) &&
             _loadError.value == null &&
             playbackInstanceId > 0L
         ) {
@@ -916,7 +929,7 @@ class MusicPlayer internal constructor(
             prepared.audioProcessingReady &&
             crossfadeStartMs == null && !crossfadeAwaitingIncoming &&
             canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) &&
-            needsAudioTap(prepared.resource)
+            needsAudioTap(prepared.resource, prepared.song)
         ) {
             if (completeCrossfadeBridge()) return
             val nextSong = prepared.song
@@ -1040,6 +1053,7 @@ class MusicPlayer internal constructor(
                 val addedOutputs = currentOutputs - bluetoothOutputs
                 bluetoothOutputs = currentOutputs
                 val wasAirPlay = airPlayRoute
+                val wasSinglePlayer = singlePlayerRoute
                 airPlayRoute = session.currentRoute.hasAirPlayOutput()
                 val singlePlayer = session.currentRoute.hasSinglePlayerOutput()
                 if (singlePlayerRoute != singlePlayer) {
@@ -1048,9 +1062,9 @@ class MusicPlayer internal constructor(
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
-                if (wasAirPlay != airPlayRoute) {
+                if (wasAirPlay != airPlayRoute || wasSinglePlayer != singlePlayerRoute) {
                     applyPlaybackVolume()
-                    if (airPlayRoute) ensureAudioTapIfNeeded()
+                    ensureAudioTapIfNeeded()
                 }
                 sampleChanges.trySend(Unit)
                 val userInfo = notification?.userInfo ?: return@addObserverForName
@@ -1160,7 +1174,7 @@ class MusicPlayer internal constructor(
         if (preservePlaybackInstance) _loadError.value = null
         audioCaptureFailure = null
         val tapCapable = canUseIosAudioProcessingTap(resource, url)
-        val shouldInstallTap = tapCapable && needsAudioTap(resource)
+        val shouldInstallTap = tapCapable && needsAudioTap(resource, song)
         val reusablePrepared =
             preparedPlayback?.takeIf {
                 !preservePlaybackInstance && it.song.id == song.id && it.resource.url == url &&
@@ -1772,9 +1786,9 @@ class MusicPlayer internal constructor(
             playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb)
         val nextNormalizationGain =
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
-        // Keep AirPlay attenuation before the limiter on both sides of the handoff.
-        val mixedGain = bridgeOverlap?.mixedGain
-        audioTapGain.value = mixedGain ?: tapNormalizationGain(currentNormalizationGain)
+        val itemGain =
+            bridgeOverlap?.mixedGain ?: currentNormalizationGain.takeIf { audioTapInstalled && normalizeInTap(_currentSong.value) }
+        audioTapGain.value = itemGain ?: tapNormalizationGain(currentNormalizationGain)
         preparedPlayback?.audioTapGain?.value = tapNormalizationGain(nextNormalizationGain)
         val fading = fadingOut
         val progress =
@@ -1792,9 +1806,9 @@ class MusicPlayer internal constructor(
                 sleepTimerGain,
                 if (fading != null) incomingGain else outgoingGain,
                 when {
-                    mixedGain == null -> playerNormalizationGain(currentNormalizationGain, audioTapInstalled)
+                    itemGain == null -> playerNormalizationGain(currentNormalizationGain, audioTapInstalled)
                     audioTapInstalled -> 1f
-                    else -> mixedGain
+                    else -> itemGain
                 },
             )
         if (fading != null) {
@@ -1889,7 +1903,7 @@ class MusicPlayer internal constructor(
                 volume = 0f
             }
         val tapCapable = canUseIosAudioProcessingTap(resource, resource.url)
-        val shouldInstallTap = tapCapable && needsAudioTap(resource)
+        val shouldInstallTap = tapCapable && needsAudioTap(resource, song)
         val prepared =
             PreparedPlayback(
                 song,
@@ -2265,7 +2279,9 @@ class MusicPlayer internal constructor(
             }
         // AVQueuePlayer shares its volume across items and can advance before the item observer runs.
         // If the stream cannot apply its own normalization, let it play through instead.
-        if (airPlayRoute && !audioTapInstalled && normalizationGain(_currentPlaybackResource.value) != 1f) {
+        if ((airPlayRoute || (origin != null && !singlePlayerRoute)) &&
+            !audioTapInstalled && normalizationGain(_currentPlaybackResource.value) != 1f
+        ) {
             discardCrossfadeBridge()
             setCrossfadeSwitch(null)
             return origin != null || configuredFadeMs > 0L
@@ -2312,8 +2328,7 @@ class MusicPlayer internal constructor(
     private fun crossfadeBridgeGains(prepared: PreparedPlayback): Pair<Float, Float> {
         val outgoing = normalizationGain(_currentPlaybackResource.value)
         val incoming = normalizationGain(prepared.resource)
-        // On local routes the player attenuates the stream. The queued file applies the incoming gain in its tap.
-        if (!singlePlayerRoute) return (if (audioTapInstalled) outgoing else outgoing.coerceAtMost(1f)) to incoming
+        if (!singlePlayerRoute) return outgoing to incoming
         val outgoingTapGain = if (audioTapInstalled) outgoing.coerceAtLeast(1f) else 1f
         val incomingTapGain = if (airPlayRoute || needsBridgeAudioTap(prepared)) incoming.coerceAtLeast(1f) else 1f
         val tailVolume = if (airPlayRoute) outgoing.coerceAtMost(1f) / incoming.coerceAtMost(1f) else 1f
@@ -2321,7 +2336,7 @@ class MusicPlayer internal constructor(
     }
 
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
-        canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource)
+        canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource, prepared.song)
 
     internal fun mixResource(id: String): PlaybackResource? =
         _currentPlaybackResource.value?.takeIf { it.videoId == id && !it.hasVideo }
@@ -2771,6 +2786,7 @@ class MusicPlayer internal constructor(
             crossfadePlaybackReporter = null
         }
         cleanupItemObservers()
+        val outgoingOffsetMs = bridgeOffsetMs
         retireBridgeFile()
         if (keepOutgoingTail) {
             // The tail keeps its own reference so replacing the current capture does not stop its stream.
@@ -2781,6 +2797,7 @@ class MusicPlayer internal constructor(
                     capture = playbackCapture,
                     startMs = requireNotNull(fadeStartMs),
                     endMs = requireNotNull(fadeEndMs),
+                    bridgeOffsetMs = outgoingOffsetMs,
                     audioTapInstalled = audioTapInstalled,
                     audioTapGain = audioTapGain,
                     outgoing = requireNotNull(outgoingInstance),

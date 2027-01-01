@@ -827,10 +827,9 @@ internal fun MobileSongCollectionScreen(
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
 
             val mixId = localPlaylistId?.takeUnless(::isHistoryPlaylistId) ?: BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection }
-            val mixOrigin =
-                remember(mixId, displayedSongs, baseSongs, selectionQuery) {
-                    mixingQueueOrigin(mixId, displayedSongs, baseSongs).takeIf { selectionQuery.isBlank() }
-                }
+
+            fun mixOriginFor(queue: List<SongItem>) = mixingQueueOrigin(mixId?.takeIf { selectionQuery.isBlank() }, queue, baseSongs)
+            val mixOrigin = remember(mixId, displayedSongs, baseSongs, selectionQuery) { mixOriginFor(displayedSongs) }
 
             fun playSongs(
                 shuffle: Boolean,
@@ -842,7 +841,11 @@ internal fun MobileSongCollectionScreen(
                             selected == null -> queue
                             queue === songs -> selected
                             else -> queue.filter(selected.toSet()::contains)
-                        }.fromOrderedPlaylist(localPlaylistId, playlist.title, mixOrigin.takeIf { selected == null && !shuffle })
+                        }.fromOrderedPlaylist(
+                            localPlaylistId,
+                            playlist.title,
+                            if (selected == null && !shuffle) mixOriginFor(queue) else null,
+                        )
                     if (tracks.isNotEmpty()) {
                         if (shuffle) playbackController.shuffleQueue(tracks) else playbackController.play(tracks.first(), tracks)
                     }
@@ -908,7 +911,8 @@ internal fun MobileSongCollectionScreen(
                         selection.toggle(displayedRows[index].second)
                     } else {
                         order.clickTrack(displayedSongs, index, selecting = false) { _, queue, target ->
-                            playbackController.playQueue(queue.fromOrderedPlaylist(localPlaylistId, playlist.title, mixOrigin), target)
+                            playbackController
+                                .playQueue(queue.fromOrderedPlaylist(localPlaylistId, playlist.title, mixOriginFor(queue)), target)
                         }
                     }
                 },

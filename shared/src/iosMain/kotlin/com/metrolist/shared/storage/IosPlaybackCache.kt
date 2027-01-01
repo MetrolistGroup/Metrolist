@@ -166,7 +166,10 @@ internal class IosPlaybackCache(
 
     // Analysis can read the player's capture without replacing its AVURLAsset or rebinding its requests.
     internal fun acquireForMix(resource: PlaybackResource): IosPlaybackCapture? =
-        captures.lastOrNull { !it.failed && it.owns(resource) }?.also { it.retainOwner() } ?: acquire(resource)
+        captures.lastOrNull { !it.failed && it.owns(resource) }?.also {
+            it.resumeRequests()
+            it.retainOwner()
+        } ?: acquire(resource)
 
     fun publicationLimit(): Long {
         val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES

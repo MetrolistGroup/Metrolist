@@ -765,7 +765,8 @@ internal fun MobilePlaylistScreen(
                     }
                 }
             }
-            val mixOrigin = mixingQueueOrigin(playlistId, sorting.sort, sorting.direction, selectionQuery.isNotBlank(), shuffled = false)
+            val playbackQuery = selectionQuery
+            val mixOrigin = mixingQueueOrigin(playlistId, sorting.sort, sorting.direction, playbackQuery.isNotBlank(), shuffled = false)
             PlaylistContent(
                 mixingPlaylistId = playlistId.takeIf { playbackController is MobileMixHost },
                 onEditTransition = playbackController.mobileMixEditor(mixOrigin.takeUnless { selection.active }),
@@ -880,14 +881,14 @@ internal fun MobilePlaylistScreen(
                 onPlayAll = {
                     withPlaybackSongs { ordered ->
                         val queue =
-                            ordered.filterForPlaylistSearch(selectionQuery).fromOrderedPlaylist(playlistId, playlist.title, mixOrigin)
+                            ordered.filterForPlaylistSearch(playbackQuery).fromOrderedPlaylist(playlistId, playlist.title, mixOrigin)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
                 },
                 onShuffle = {
                     withPlaybackSongs { ordered ->
                         playbackController
-                            .shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId, playlist.title))
+                            .shuffleQueue(ordered.filterForPlaylistSearch(playbackQuery).fromPlaylist(playlistId, playlist.title))
                     }
                 },
                 onMoreOptions = { onMoreOptions(playlist) },
