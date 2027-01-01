@@ -13,6 +13,6 @@
 <li>Suporte a reprodução de vídeo</li>
 <li>Catálogo extenso de filtragem de conteúdo</li>
 <li>Pesquise por músicas, álbuns, artistas, vídeos e playlists</li>
-<li>Vários estilos de plano de fundo, reprodutores, miniaturas e mini-players para escolher</li>
-<li>... e muito mais!</li>
+<li>Vários estilos de plano de fundo, reprodutores, miniaturas e mini-reprodutores para escolher</li>
+<li>... and much more!</li>
 </ul>

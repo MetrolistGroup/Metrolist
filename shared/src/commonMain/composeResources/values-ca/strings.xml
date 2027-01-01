@@ -7,6 +7,9 @@
     <!-- Bottom navigation -->
     <string name="home">Inici</string>
     <string name="offline_mode">Mode fora de línia</string>
+    <string name="offline_mode_off">Apagat</string>
+    <string name="offline_mode_wifi_only">Només Wi-Fi</string>
+    <string name="offline_mode_no_internet">Sense internet</string>
     <string name="songs">Cançons</string>
     <string name="artists">Artistes</string>
     <string name="verified_artists">Artistes verificats</string>
@@ -102,6 +105,7 @@
     <string name="add_to_playlist">Afegeix a una llista</string>
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Visualitza l’artista</string>
+    <string name="view_artists">Mostra els artistes</string>
     <string name="view_song_info">Veure la informació de la cançó</string>
     <string name="view_album">Visualitza l’àlbum</string>
     <string name="refetch">Torna a carregar</string>
@@ -109,6 +113,7 @@
     <string name="delete">Suprimeix</string>
     <string name="remove_from_queue">Elimina de la cua</string>
     <string name="search_online">Cerca en línia</string>
+    <string name="search_online_short">En línia</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Data d’addició</string>
     <string name="sort_by_name">Nom</string>
@@ -120,10 +125,12 @@
     <string name="bitrate">Velocitat de bits</string>
     <string name="sample_rate">Freqüència de mostreig</string>
     <string name="loudness">Sonoritat</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Volum</string>
     <string name="file_size">Mida del fitxer</string>
     <string name="unknown">Desconegut</string>
     <string name="copied">S’ha copiat al porta-retalls</string>
+    <string name="clipboard_copy_failed">No s'ha pogut copiar al porta-retalls</string>
     <string name="edit_lyrics">Edita la lletra</string>
     <string name="lyrics_song_artist">Artista de la cançó</string>
     <string name="lyrics_capability_line_syllable">Línia i síl·laba</string>
@@ -133,12 +140,15 @@
     <string name="lyrics_capability_unsynced">Sense sincronitzar</string>
     <string name="lyrics_youtube_captions">Subtítols de YouTube</string>
     <string name="search_lyrics">Cerca la lletra</string>
+    <string name="lyrics_search_online_query">%1$s %2$s lletres</string>
     <string name="select_songs">Selecciona cançons</string>
     <string name="edit_song">Edita la cançó</string>
     <string name="song_title">Títol de la cançó</string>
     <string name="save">Desa</string>
     <string name="edit_playlist">Edita la llista</string>
     <string name="edit_playlist_cover">Edita la portada de la llista</string>
+    <string name="playlist_cover_local">Només en Metrolist</string>
+    <string name="playlist_cover_youtube">Sincronitzar amb YouTube Music</string>
     <string name="edit_playlist_cover_note">El teu compte ha d’estar vinculat a un número de telèfon i verificat a YouTube Music per canviar la portada de la llista.</string>
     <string name="choose_from_library">Tria de la biblioteca</string>
     <string name="remove_custom_image">Elimina la imatge personalitzada</string>
@@ -184,6 +194,7 @@
     <string name="sleep_timer_cancel">Cancel·la el temporitzador</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minut</string>
+    <string name="sleep_timer_end_of_playlist">Fin de la llista de reproducció</string>
     <string name="error_unknown">Error desconegut</string>
     <!-- Player action -->
     <string name="action_like">M’agrada</string>
@@ -344,6 +355,7 @@
     <string name="open_website">Obre el lloc web</string>
     <string name="open_github_profile">Obre el perfil de GitHub</string>
     <string name="sponsor_developer">Patrocina el desenvolupador</string>
+    <string name="support_prompt_title">T'està gaudint l'app?</string>
     <string name="credits_license_name">Llicència</string>
     <string name="credits_license_desc">Metrolist està sota la llicència GPL-3.0.</string>
     <string name="credits_collaborators_section">Col·laboradors</string>
@@ -405,7 +417,10 @@
     <string name="devtools_render_backend">Motor de renderització</string>
     <string name="devtools_render_backend_description">Els canvis s’apliquen en reiniciar. Els ajustos de l’API de renderització de l’entorn i de la JVM tenen prioritat. Skiko pot recórrer a una alternativa si el motor seleccionat no es pot inicialitzar.</string>
     <string name="devtools_render_backend_auto">Automàtic</string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
     <string name="devtools_render_backend_software">Programari</string>
+    <string name="devtools_render_backend_metal">Metal</string>
     <string name="settings_search_placeholder">Cerca als paràmetres</string>
     <string name="settings_search_no_results">No s’han trobat paràmetres</string>
     <string name="settings_search_no_results_desc">No s’han trobat coincidències per %1$s</string>
@@ -422,11 +437,13 @@
     <string name="theme_palette_content">Contingut</string>
     <string name="theme_palette_style">Estil de paleta</string>
     <string name="theme_palette_tonal_spot">Punt tonal</string>
+    <string name="theme_palette_vibrant">Vibrant</string>
     <string name="theme_palette_rainbow">Arc de Sant Martí</string>
     <string name="theme_palette_fruit_salad">Macedònia de fruites</string>
     <string name="theme_palette_monochrome">Monocrom</string>
     <string name="theme_palette_neutral">Neutre</string>
     <string name="app_icon_static">Estàtic</string>
+    <string name="app_icon_christmas">Nadal</string>
     <string name="app_font_choose">Selecciona el fitxer de font</string>
     <string name="app_font_picker_desc">Selecciona un fitxer TTF o OTF. Metrolist el copia a l’emmagatzematge privat de l’aplicació.</string>
     <string name="app_font_system">Valor per defecte del sistema</string>
@@ -488,6 +505,7 @@
     <string name="player_settings_title">Reproductor i àudio</string>
     <!-- Lyrics Settings -->
     <string name="lyrics_settings_title">Lletra</string>
+    <string name="open_lyrics_settings">Paràmetres de les lletres</string>
     <string name="sources">Fonts</string>
     <string name="lyrics_provider_better_lyrics_description">TTML sincronitzat paraula per paraula amb rols de cantant, vocals d’acompanyament i transliteracions quan estiguin disponibles</string>
     <string name="lyrics_provider_unison_description">Font comunitària amb coincidències per l’ID de YouTube o les metadades. Pot retornar lletra sincronitzada per paraula, per línia o sense sincronització.</string>
@@ -530,6 +548,9 @@
     <string name="history_duration_desc">Temps mínim de reproducció abans de guardar a l’historial</string>
     <string name="privacy_blocklists">Llistes de bloqueig</string>
     <string name="blocked_songs">Cançons bloquejats</string>
+    <string name="blocked_songs_empty">No hi ha cançons bloquejades</string>
+    <string name="content_undo_hint">Pots desfer això en %1$s.</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="blocked_artists">Artistes bloquejats</string>
     <string name="blocked_artists_desc">Artistes bloquejats de cues, recomanacions i estadístiques</string>
     <string name="blocked_artists_empty">No hi ha artistes bloquejats</string>
@@ -556,6 +577,7 @@
     <string name="continue_playback_title">Vols reprendre la reproducció?</string>
     <string name="continue_playback_message">Vols reprendre la reproducció de «%1$s»?</string>
     <string name="yes">Sí</string>
+    <string name="no">No</string>
     <string name="voice_search">Cerca de veu</string>
     <string name="voice_search_prompt">Què vols escoltar?</string>
     <string name="voice_search_unavailable">La cerca de veu no està disponible en aquest dispositiu.</string>
@@ -586,6 +608,7 @@
     <string name="playlist_url">URL o ID de la llista</string>
     <string name="playlist_name">Nom de la llista</string>
     <string name="load_playlist">Carrega la llista</string>
+    <string name="local_playlist">Local</string>
     <string name="or_choose_existing_playlist">O tria una llista existent</string>
     <plurals name="playlist_import_success">
         <item quantity="one">S’ha importat %1$d pista</item>
@@ -1289,6 +1312,12 @@
     <string name="pause_music_when_media_is_muted_desc">Pausa la reproducció quan el volum de mitjans del dispositiu està silenciat. Reprèn quan es restaura.</string>
     <string name="keep_screen_on">Mantén la pantalla encesa</string>
     <string name="crossfade">Fosa encadenada</string>
+    <string name="settings_mix_about">El que fa Mix</string>
+    <string name="mixing_enable">Mix</string>
+    <string name="mixing_bpm">%1$d PPM</string>
+    <string name="mixing_transition_auto">Auto</string>
+    <string name="mixing_transition_custom">Personalitzat</string>
+    <string name="mixing_transition_chip_description">Edita la transició: %1$s a %2$s</string>
     <string name="crossfade_duration">Durada de la fosa encadenada</string>
     <string name="crossfade_gapless">Desactiva per a àlbums sense pauses</string>
     <string name="crossfade_gapless_desc">No apliquis la fosa encadenada si l’àlbum és sense pauses</string>
@@ -2405,7 +2434,6 @@
     <string name="mini_player_shape_motion">Gira la forma de galeta durant la reproducció</string>
     <string name="mini_player_progress_overlay">Cercle de progrés al voltant de la portada</string>
     <string name="mini_player_artwork_playback">Toca la portada per reproduir o posar en pausa</string>
-    <string name="mini_player_play_pause_button">Botó de reproducció/pausa</string>
     <string name="statistics_continuous_mode">Continu</string>
     <string name="statistics_calendar_mode">Calendari</string>
     <string name="lyrics_provider_user">Usuari</string>
@@ -2421,8 +2449,6 @@
     <string name="lyrics_editor_revert">Restaura la lletra del proveïdor</string>
     <string name="lyrics_editor_revert_message">Vols eliminar la teva lletra i l’esborrany d’aquesta cançó? Es tornarà a mostrar la lletra del proveïdor.</string>
     <string name="lyrics_editor_export">Exporta/Copia com a JSON MLX</string>
-    <string name="lyrics_editor_import">Importa/Enganxa JSON o LRC</string>
-    <string name="lyrics_editor_import_error">No s’ha pogut importar aquesta lletra. Utilitza JSON MLX v2 o LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Marca de temps no vàlida a la línia %1$d. Utilitza [mm:ss.cc]. Es conservarà l’esborrany fins que ho corregeixis.</string>
     <string name="lyrics_editor_save_error">No s’ha pogut desar la lletra. Torna-ho a provar abans de sortir de l’editor.</string>
     <string name="lyrics_editor_limit_error">Aquesta lletra supera la mida admesa. Es conservarà l’esborrany. Escurça-la abans d’exportar-la o sincronitzar-la.</string>
@@ -2461,7 +2487,6 @@
     <string name="settings_app_layout_summary">Tria com el contingut i el reproductor es reparteixen la finestra</string>
     <string name="settings_swipe_sensitivity_summary">Ajusta la facilitat per canviar de cançó amb un lliscament</string>
     <string name="settings_player_control_summary">Mostra aquest control al reproductor ampliat</string>
-    <string name="settings_mini_player_control_summary">Mostra aquest control al minireproductor</string>
     <string name="settings_mini_player_progress_summary">Mostra el progrés de reproducció al voltant de la imatge del minireproductor</string>
     <string name="settings_normalization_summary">Equilibra el volum entre cançons per evitar grans canvis</string>
     <string name="settings_loudness_target_summary">Estableix la sonoritat objectiu quan la normalització d’àudio està activada</string>

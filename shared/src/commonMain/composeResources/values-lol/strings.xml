@@ -2735,7 +2735,6 @@
     <string name="mini_player_shape_motion">Spin cookie shape while playin</string>
     <string name="mini_player_progress_overlay">Art progress circle</string>
     <string name="mini_player_artwork_playback">Boop art to play or paws</string>
-    <string name="mini_player_play_pause_button">Play/paws button</string>
     <string name="statistics_continuous_mode">Continuous</string>
     <string name="statistics_calendar_mode">Calendar</string>
     <string name="lyrics_provider_user">User</string>
@@ -2753,8 +2752,6 @@
     <string name="lyrics_editor_revert">Go bak to provider lyricz</string>
     <string name="lyrics_editor_revert_message">Deleet ur lyricz an draft fer dis song? Teh provider lyricz will come bak.</string>
     <string name="lyrics_editor_export">Export/Copy as MLX JSON</string>
-    <string name="lyrics_editor_import">Import/Paest JSON or LRC</string>
-    <string name="lyrics_editor_import_error">Cant import dese lyricz. Use MLX v2 JSON or LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Invalid timestamp on line %1$d. Use [mm:ss.cc]. Ur draft stayz till u fix it.</string>
     <string name="lyrics_editor_save_error">Cant saev ur lyricz. Try agin before leavin teh editor.</string>
     <string name="lyrics_editor_limit_error">Dese lyricz iz too long. Ur draft iz kept. Shorten it before exportin or syncin.</string>
@@ -2793,7 +2790,6 @@
     <string name="settings_app_layout_summary">Pick how content an teh playr shair teh window</string>
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swiep changez trackz</string>
     <string name="settings_player_control_summary">Show dis control in teh expanded playr</string>
-    <string name="settings_mini_player_control_summary">Show dis control in teh mini playr</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around teh mini playr's art</string>
     <string name="settings_normalization_summary">Balance volume between songz to avoid big changez</string>
     <string name="settings_loudness_target_summary">Set teh target loudness when audio normalization iz on</string>

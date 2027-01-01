@@ -620,7 +620,6 @@
     <string name="settings_app_layout_summary">Виберіть розподіл вікна між вмістом і плеєром</string>
     <string name="settings_swipe_sensitivity_summary">Налаштуйте, наскільки легко рух пальцем перемикає пісню</string>
     <string name="settings_player_control_summary">Показувати цей елемент керування в розгорнутому плеєрі</string>
-    <string name="settings_mini_player_control_summary">Показувати цей елемент керування в мініплеєрі</string>
     <string name="settings_mini_player_progress_summary">Показувати перебіг відтворення навколо обкладинки мініплеєра</string>
     <string name="settings_normalization_summary">Вирівнювати гучність пісень, щоб уникнути різких перепадів</string>
     <string name="settings_loudness_target_summary">Задайте цільову гучність, коли нормалізацію звуку ввімкнено</string>

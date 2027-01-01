@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">Główna</string>
     <string name="offline_mode">Tryb offline</string>
+    <string name="offline_mode_desc">Odłącza aplikację Metrolist od danych mobilnych lub internetu.</string>
     <string name="offline_mode_off">Wyłączony</string>
     <string name="offline_mode_wifi_only">Tylko Wi-Fi</string>
     <string name="offline_mode_wifi_only_desc">Aplikacja Metrolist przechodzi w tryb offline, gdy urządzenie korzysta z danych mobilnych.</string>
@@ -15,16 +16,6 @@
     <string name="offline_mode_sign_in">Logowanie wymaga połączenia z internetem. Wyłącz tryb offline, aby kontynuować.</string>
     <string name="playback_error_offline_mode">Ten utwór nie jest zapisany na Twoim urządzeniu. Wyłącz tryb offline, aby go odtworzyć.</string>
     <string name="offline_mode_turn_off">Wyłącz</string>
-    <string name="offline_lyrics_download">Pobierz teksty</string>
-    <string name="offline_lyrics_desc">Zapisuje teksty pobranych utworów i utworów z pamięci podręcznej, zanim przejdziesz w tryb offline.</string>
-    <string name="offline_lyrics_progress">Sprawdzono %1$d z %2$d utworów</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="one">Zapisano tekst dla %1$d utworu</item>
-        <item quantity="few">Zapisano teksty dla %1$d utworów</item>
-        <item quantity="many">Zapisano teksty dla %1$d utworów</item>
-        <item quantity="other">Zapisano teksty dla %1$d utworów</item>
-    </plurals>
-    <string name="offline_lyrics_failed">Nie udało się pobrać tekstów. Spróbuj ponownie.</string>
     <string name="songs">Utwory</string>
     <string name="artists">Wykonawcy</string>
     <string name="verified_artists">Zweryfikowani wykonawcy</string>
@@ -71,9 +62,13 @@
     <string name="other_versions">Inne wersje</string>
     <!-- Playlist -->
     <string name="liked_songs">Polubione utwory</string>
+    <string name="import_opus_downloads">Importuj pobrane pliki Opus</string>
+    <string name="import_opus_downloads_desc">Kopiuje wybrane pliki .opus z Metrolist do pobranych utworów. Oryginały pozostają na swoim miejscu.</string>
+    <string name="import_opus_downloads_result">Zaimportowano %1$d z %2$d plików. Istniejące pobrane utwory pozostają bez zmian.</string>
     <string name="downloaded_songs">Pobrane utwory</string>
     <!-- Button -->
     <string name="retry">Ponów</string>
+    <string name="retry_all">Ponów wszystko</string>
     <string name="shuffle">Losuj</string>
     <string name="reset">Resetuj</string>
     <string name="settings_reset_to_default">Przywróć ustawienia domyślne</string>
@@ -274,6 +269,9 @@
     <string name="classic_recommendations">Klasyczne rekomendacje</string>
     <string name="classic_recommendations_desc">Tworzy Szybki wybór na podstawie Twojej historii słuchania i odtwarza spersonalizowaną kolejkę Następne z YouTube po kolei, tak jak w Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Odtwarza spersonalizowaną kolejkę Następne z YouTube po kolei, tak jak w Metrolist 13</string>
+    <string name="audio_output_device">Urządzenie wyjścia audio</string>
+    <string name="audio_output_system_default">Domyślne systemowe</string>
+    <string name="audio_output_disconnected">%1$s (niepodłączone)</string>
     <string name="skip_silence">Pomiń ciszę</string>
     <string name="audio_normalization">Normalizacja audio</string>
     <string name="auto_skip_next_on_error">Przejdź do następnego utworu w przypadku wystąpienia błędu</string>
@@ -378,6 +376,7 @@
     <string name="backup_create_success">Utworzono kopię zapasową</string>
     <string name="backup_create_failed">Nie udało się utworzyć kopii zapasowej</string>
     <string name="restore_failed">Nie udało się przywrócić kopii zapasowej</string>
+    <string name="restore_credentials_recovering">Poczekaj, aż aplikacja Metrolist odzyska zapisane dane logowania, zanim przywrócisz kolejną kopię zapasową.</string>
     <string name="dismiss">Odrzuć</string>
     <string name="bottom_sheet_pane_title">Arkusz dolny</string>
     <string name="preview">Podgląd</string>
@@ -445,18 +444,24 @@
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integracje</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">Wygląd i interfejs</string>
     <string name="settings_interface">Interfejs</string>
     <string name="settings_playback">Odtwarzanie</string>
     <string name="settings_player_audio_description">Dźwięk, przejścia, kolejka</string>
     <string name="settings_sound">Dźwięk</string>
     <string name="track_transition_fade_desc">Płynne przejście między bieżącym a następnym utworem</string>
+    <string name="settings_content_discovery">Treści i odkrywanie</string>
     <string name="settings_content_title">Zawartość</string>
     <string name="settings_content_description">Język, strona główna, odkrywanie</string>
+    <string name="settings_network">Sieć</string>
     <string name="settings_lyrics_description">Pobieranie i tłumaczenie tekstów</string>
+    <string name="settings_data_privacy">Dane i prywatność</string>
     <string name="settings_privacy_security">Prywatność i bezpieczeństwo</string>
     <string name="settings_privacy_description">Historia odtwarzania, ograniczenie zrzutów ekranu</string>
     <string name="settings_storage_data">Pamięć i dane</string>
     <string name="settings_backup_restore_description">Utwórz kopię zapasową biblioteki lub zaimportuj ją z innych aplikacji</string>
+    <string name="settings_devices_links">Urządzenia i linki</string>
+    <string name="settings_application">Aplikacja</string>
     <string name="settings_application_about">O aplikacji</string>
     <string name="settings_open_supported_links_title">Otwieranie obsługiwanych linków</string>
     <string name="settings_updates_title">Aktualizacje</string>
@@ -758,6 +763,15 @@
     <string name="metrolist_merge_desc">Dodaje polubienia, playlisty, obserwowanych wykonawców, zapisane albumy i historię odtwarzania z innego urządzenia. Obecna biblioteka i ustawienia pozostają bez zmian.</string>
     <string name="foreign_import_title">Importuj z innej aplikacji</string>
     <string name="foreign_import_desc">Dołącz polubienia, playlisty i historię odtwarzania z aplikacji ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism i innych zgodnych aplikacji. Importuj historię odtwarzania z BitChord i zgodnych kopii zapasowych w formacie Replay JSON.</string>
+    <string name="recover_artists_title">Odzyskaj zmiany wykonawców</string>
+    <string name="recover_artists_desc">Wybierz oryginalną kopię zapasową Metrolist 13.7 z tego konta, aby przejrzeć zmiany wykonawców. Utwory z własnymi tytułami lub wykonawcami pozostają bez zmian.</string>
+    <string name="recover_artists_review">Wybierz zmiany do zastosowania. Pomiń te, które zostały celowo zresetowane.</string>
+    <string name="recover_artists_comparison">Obecnie: %1$s\nKopia zapasowa: %2$s</string>
+    <string name="recover_artists_apply">Zastosuj (%1$d)</string>
+    <string name="recover_artists_result">Zastosowano %1$d z %2$d zmian wykonawców. Utwory zmodyfikowane podczas przeglądania zostały pominięte.</string>
+    <string name="recover_artists_empty">Brak pasujących zmian wykonawców do odzyskania</string>
+    <string name="recover_artists_account">Zaloguj się na to samo konto i kanał YouTube, z których utworzono tę kopię zapasową.</string>
+    <string name="recover_artists_failed">Nie udało się odzyskać zmian wykonawców. Wybierz oryginalną kopię zapasową Metrolist 13.7.</string>
     <string name="legacy_recovery_export_title">Eksportuj starą bibliotekę</string>
     <string name="legacy_recovery_export_desc">Zapisuje bibliotekę z wersji 13, której nie udało się przenieść, jako plik kopii zapasowej. Przywróć ten plik, aby ponownie spróbować migracji.</string>
     <string name="legacy_recovery_export_success">Wyeksportowano starą bibliotekę</string>
@@ -848,6 +862,8 @@
     <string name="hide_podcasts_desc">Ukrywa podcasty i odcinki podczas przeglądania, wyszukiwania i odtwarzania</string>
     <string name="hide_playlist_recommendations">Ukryj polecane na playlistach</string>
     <string name="hide_playlist_recommendations_desc">Ukrywa polecane utwory wyświetlane pod playlistami</string>
+    <string name="hide_home_genre_chips">Ukryj etykiety gatunków na ekranie głównym</string>
+    <string name="hide_home_genre_chips_desc">Ukrywa wiersz etykiet gatunków i nastrojów u góry ekranu głównego</string>
     <string name="hide_short_songs">Ukryj krótkie utwory</string>
     <string name="hide_short_songs_desc">Ukrywa podglądy, dźwięki z Shorts i inne utwory krótsze niż ustawiony czas trwania</string>
     <string name="minimum_song_duration">Minimalna długość utworu</string>
@@ -1322,6 +1338,8 @@
     <string name="skip">Pomiń</string>
     <string name="skipped_duplicate">Pominięto duplikat</string>
     <string name="small_album_art">Mała okładka albumu</string>
+    <string name="show_album_art">Pokaż okładkę albumu</string>
+    <string name="show_canvas">Pokaż Canvas</string>
     <string name="solid_black">Czysta czerń</string>
     <string name="song_already_in_playlist">%1$s znajduje się już na tej playliście.</string>
     <string name="song_already_in_named_playlist">%1$s znajduje się już na playliście %2$s.</string>
@@ -1370,6 +1388,7 @@
     <string name="theme_mode_light">Jasny</string>
     <string name="tv_sign_in_warning">Logowanie do konta Google pilotem bywa niewygodne. Jeśli nie możesz dotrzeć przyciskami kierunkowymi do jakiegoś pola, podłącz klawiaturę lub mysz.</string>
     <string name="unable_to_load_podcast">Nie udało się wczytać podcastu</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music nie zwrócił tego podcastu. Niektóre podcasty wczytują się dopiero po zalogowaniu.</string>
     <string name="unable_to_update_podcast">Nie udało się zaktualizować podcastu</string>
     <string name="unavailable">Niedostępne</string>
     <string name="unknown_artist">Nieznany wykonawca</string>
@@ -1388,6 +1407,7 @@
     <string name="library_sort_updated">Ostatnio zaktualizowane</string>
     <string name="library_empty">Twoja biblioteka jest pusta</string>
     <string name="library_albums_liked_empty">Brak polubionych albumów. Wybierz filtr „Biblioteka”, aby wyświetlić albumy powiązane z utworami z Twojej biblioteki.</string>
+    <string name="library_artists_subscribed_empty">Brak subskrybowanych wykonawców. Wybierz Biblioteka, aby zobaczyć wykonawców z utworów w swojej bibliotece.</string>
     <string name="new_playlist">Nowa playlista</string>
     <string name="new_label">Nowości</string>
     <string name="sort_options">Opcje sortowania</string>
@@ -1630,6 +1650,15 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Płynne przejście</string>
+    <string name="settings_mix_description">Jak działa Miks, gdzie go włączyć i jak edytować przejście</string>
+    <string name="settings_mix_about">Jak działa Miks</string>
+    <string name="settings_mix_about_desc">Miks łączy koniec jednego utworu z początkiem następnego, jak DJ. Jeśli potrafi dopasować rytm, wyrównuje uderzenia. W przeciwnym razie odtwarza krótkie płynne przejście.</string>
+    <string name="settings_mix_turn_on">Jak włączyć</string>
+    <string name="settings_mix_turn_on_desc">Otwórz playlistę, wybierz Miks u góry lub w jej menu, a następnie rozpocznij odtwarzanie z tej strony. Każda playlista ma własny przełącznik.</string>
+    <string name="settings_mix_edit">Edycja przejścia</string>
+    <string name="settings_mix_edit_desc">Gdy funkcja Miks jest włączona, na playliście między utworami pojawia się przycisk. Wyświetla on napis %1$s lub %2$s po zmianie ustawień. Wybierz go, aby otworzyć edytor przejścia.</string>
+    <string name="settings_mix_skipped">Kiedy utwory nie są łączone</string>
+    <string name="settings_mix_skipped_desc">Miks wymaga własnej kolejności playlisty, dlatego nie działa podczas losowego odtwarzania, sortowania w inny sposób ani odtwarzania wyników wyszukiwania. Pomija też odtwarzanie wideo, transmisje na żywo, utwory dodane do kolejki, polecane utwory oraz funkcję Słuchaj razem.</string>
     <string name="automix_mobile_data">Używaj danych mobilnych dla funkcji Miks</string>
     <string name="automix_mobile_data_confirm">Utwory spoza pamięci podręcznej zostaną pobrane ponownie przez sieć komórkową.</string>
     <string name="mixing_enable">Miks</string>
@@ -1805,7 +1834,34 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">Odtwórz %1$s</string>
+    <string name="widget_mini_player_description">Miniodtwarzacz aplikacji z przyciskami odtwarzania</string>
     <string name="widget_turntable">Gramofon</string>
+    <string name="settings_widgets">Widżety</string>
+    <string name="settings_widgets_description">Wybierz przyciski i szczegóły wyświetlane na widżetach ekranu głównego</string>
+    <string name="widget_settings_buttons">Przyciski</string>
+    <string name="widget_settings_buttons_description">Przeciągnij, aby zmienić kolejność. Połącz przycisk z poprzednim, aby miały wspólne tło.</string>
+    <string name="widget_settings_corners_description">Przeciągnij, aby zmienić kolejność. Każda grupa znajduje się w jednym rogu, który mogą współdzielić maksymalnie dwa połączone przyciski.</string>
+    <string name="widget_settings_expressive_description">Okładka służy do odtwarzania i wstrzymywania. Przeciągnij, aby zmienić kolejność maksymalnie czterech przycisków pod nią.</string>
+    <string name="widget_settings_buttons_footer">Jeśli widżet jest zbyt mały dla wszystkich przycisków, najpierw ukrywa Powtarzaj, następnie Losuj, Polub, Poprzedni i Następny.</string>
+    <string name="widget_settings_corners_footer">Przyciski pozostają w swoich rogach. Jeśli w górnym lub dolnym wierszu zabraknie miejsca, ten wiersz ukrywa najpierw Powtarzaj, następnie Losuj, Polub, Poprzedni i Następny.</string>
+    <string name="widget_settings_content">Zawartość</string>
+    <string name="widget_settings_link">Połącz przycisk %1$s z poprzednim</string>
+    <string name="widget_settings_linked">Połączony z poprzednim przyciskiem</string>
+    <string name="widget_corner_top_left">Lewy górny róg</string>
+    <string name="widget_corner_top_right">Prawy górny róg</string>
+    <string name="widget_corner_bottom_left">Lewy dolny róg</string>
+    <string name="widget_corner_bottom_right">Prawy dolny róg</string>
+    <string name="widget_content_progress">Pasek postępu</string>
+    <string name="widget_content_times">Czas odtwarzania i całkowity</string>
+    <string name="widget_settings_reset">Przywróć domyślne</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">Na Twoim ekranie głównym</string>
+    <string name="widget_size_small">Mały</string>
+    <string name="widget_size_medium">Średni</string>
+    <string name="widget_size_large">Duży</string>
+    <string name="widget_preview_description">Podgląd widżetu %1$s</string>
+    <string name="widget_shuffle_enable">Włącz losowanie</string>
+    <string name="widget_shuffle_disable">Wyłącz losowanie</string>
     <string name="widget_recognizer_name">Rozpoznawanie utworów</string>
     <string name="widget_recognizer_description">Rozpoznawaj utwory odtwarzane w Twoim otoczeniu z poziomu ekranu głównego</string>
     <string name="widget_recognizer_tap_to_search">Stuknij, aby zidentyfikować utwór</string>
@@ -1901,6 +1957,9 @@
     <!-- Upload songs -->
     <string name="uploading">Przesyłanie…</string>
     <string name="upload_failed">Błąd przesyłania</string>
+    <string name="upload_progress">Przesłano %1$d z %2$d</string>
+    <string name="upload_failures">Niepowodzenia: %1$d. %2$s</string>
+    <string name="upload_channel_unavailable">Nie udało się zweryfikować wybranego kanału YouTube. Spróbuj ponownie.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Ustawmy prywatność i uprawnienia systemowe, zanim zaczniesz słuchać.</string>
     <string name="onboarding_welcome_privacy_description">Dostosujmy Twoje ustawienia prywatności, zanim zaczniesz słuchać.</string>
@@ -1950,6 +2009,7 @@
     <string name="account_logout_confirm">Wylogować?</string>
     <string name="account_logout_message">Nastąpi wylogowanie z Twojego konta YouTube Music na tym urządzeniu. Pobrane i lokalne treści pozostaną dostępne.</string>
     <string name="account_sign_in">Zaloguj się</string>
+    <string name="account_windows_restore_pending">Aplikacja Metrolist ponawia próbę odczytania zapisanych danych logowania. Jeśli system Windows nadal nie będzie mógł ich odszyfrować po ponownym zalogowaniu, Metrolist utworzy ich kopię zapasową i założy nowy plik.</string>
     <string name="account_keyring_required">Odblokuj systemowy pęk kluczy, aby przywrócić Twoje konto.</string>
     <string name="account_linux_keyring_required">Aby przywrócić Twoje konto, zainstaluj narzędzie secret-tool (libsecret) i odblokuj pęk kluczy.</string>
     <string name="account_keyring_save_required">Odblokuj lub utwórz systemowy pęk kluczy, aby bezpiecznie zapisać dane Twojego konta.</string>
@@ -2130,6 +2190,7 @@
     <string name="start_login_process">Rozpocznij proces logowania</string>
     <string name="complete_sign_in">Zakończ logowanie</string>
     <string name="login_webview_unavailable">Nie udało się otworzyć strony logowania. Włącz lub zaktualizuj Android System WebView albo Chrome, a następnie spróbuj ponownie.</string>
+    <string name="login_webview_unsupported">To urządzenie nie obsługuje Android WebView, więc nie można otworzyć strony logowania.</string>
     <string name="youtube_login_webview_unwritable">Nie można rozpocząć logowania do YouTube, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
     <string name="discord_login_webview_unwritable">Nie można rozpocząć logowania do Discorda, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
     <string name="confirm_delete_stored_audio">Wybrane zapisane pliki audio zostaną usunięte.</string>
@@ -2218,6 +2279,7 @@
     <string name="more_options_for">Więcej opcji dla %1$s</string>
     <string name="keyboard_shortcuts_sheet">Tablica skrótów klawiszowych</string>
     <string name="keyboard_shortcuts">Skróty klawiszowe</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">Naciśnij %1$s ` lub Esc, aby zamknąć</string>
     <string name="search_shortcuts">Szukaj skrótów…</string>
     <string name="no_shortcuts_matching">Brak skrótów pasujących do %1$s</string>
@@ -2440,12 +2502,15 @@
     <string name="playback_error_age_restricted">Ten utwór podlega ograniczeniom wiekowym.</string>
     <string name="playback_error_no_music_video">Nie znaleziono teledysku dla tego utworu.</string>
     <string name="playback_error_network">Nie udało się połączyć z YouTube w celu pobrania danych strumienia.</string>
+    <string name="playback_error_youtube_blocked">YouTube tymczasowo odrzuca żądania z Twojej sieci. Odczekaj kilka minut i spróbuj ponownie.</string>
+    <string name="playback_error_youtube_server">YouTube zwrócił błąd zamiast tego utworu. Spróbuj ponownie później.</string>
     <string name="playback_error_unknown_resolution">Nieznany błąd podczas ustalania źródła strumienia.</string>
     <string name="playback_error_unknown">Nieznany błąd odtwarzania.</string>
     <string name="playback_error_track_not_found">Nie znaleziono żądanego utworu.</string>
     <string name="playback_error_unable_to_play_link">Nie można odtworzyć żądanego linku.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">Nie udało się pobrać menedżera aktualizacji</string>
+    <string name="could_not_update_appimage">Nie udało się zaktualizować pliku AppImage</string>
     <string name="update_not_published_stable">Wybrana aktualizacja nie jest oficjalną wersją stabilną</string>
     <string name="error_with_message">Błąd: %1$s</string>
     <string name="failed_to_load_logs">Nie udało się załadować dzienników: %1$s</string>
@@ -2499,6 +2564,12 @@
     <string name="import_status_fetching_tracks">Wczytywanie utworów: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Dopasowywanie %1$d z %2$d…</string>
     <string name="import_status_search_paused">YouTube Music ogranicza liczbę wyszukiwań. Sprawdzono %1$d z %2$d, oczekiwanie na kontynuację…</string>
+    <string name="import_keep_running">Możesz opuścić ten ekran. Pozostaw aplikację Metrolist uruchomioną do zakończenia importu. Zamknięcie aplikacji zatrzyma import.</string>
+    <string name="import_keep_running_ios">Pozostaw aplikację Metrolist otwartą do zakończenia importu. System iOS może wstrzymać import w tle. Zamknięcie aplikacji go zatrzyma.</string>
+    <string name="import_queue_progress">Sprawdzono %1$d z %2$d utworów. Zapisano: %3$d.</string>
+    <string name="import_queue_waiting">Oczekiwanie na ponowienie próby. Sprawdzono %1$d z %2$d utworów. Zapisano: %3$d.</string>
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">Oczekiwanie na ponowienie próby</string>
     <string name="import_status_saving_tracks">Zapisywanie do biblioteki: %1$d / %2$d…</string>
     <string name="import_status_completed">Import zakończony pomyślnie</string>
     <plurals name="import_unresolved_songs">
@@ -2523,6 +2594,7 @@
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <string name="import_duplicate_playlist_message">Playlista „%1$s” już istnieje. Liczba utworów: %2$d. Zaimportować mimo to?</string>
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
+    <string name="import_duplicate_playlist_add_missing">Dodaj brakujące utwory</string>
     <string name="import_duplicate_playlist_skip">Pomiń</string>
     <string name="import_action_start">Rozpocznij import</string>
     <string name="import_action_choose_file">Wybierz plik</string>
@@ -2891,6 +2963,7 @@
     <string name="music_link_failed">Nie udało się otworzyć tego linku ze Spotify lub Apple Music. Sprawdź link i połączenie, a następnie spróbuj ponownie.</string>
     <string name="youtube_request_failed">Nie udało się wczytać treści z YouTube Music. Spróbuj ponownie.</string>
     <string name="youtube_request_failed_http">YouTube Music nie może zrealizować żądania (HTTP %1$d). Spróbuj ponownie później.</string>
+    <string name="youtube_request_refused_http">YouTube Music odrzucił żądanie (HTTP %1$d). Możliwe, że tymczasowo ogranicza ruch z Twojej sieci. Odczekaj kilka minut i spróbuj ponownie.</string>
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>
     <string name="discord_error_activity_rejected">Discord nie mógł odczytać tej aktywności. Zmień ustawienia Rich Presence i odśwież.</string>
     <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj Metrolist przed kolejną próbą.</string>
@@ -2905,6 +2978,7 @@
     <string name="listen_together_suggestion_rejected">Twoja propozycja utworu została odrzucona</string>
     <string name="listen_together_queue_too_large">Kolejka pokoju jest zbyt duża. Usuń część utworów i spróbuj ponownie.</string>
     <string name="listen_together_track_load_failed">Nie udało się wczytać utworu z pokoju</string>
+    <string name="listen_together_session_ended">Pokój został zamknięty lub Twoje miejsce w nim wygasło</string>
     <string name="listen_together_became_host">Jesteś teraz hostem i sterujesz odtwarzaniem w pokoju</string>
     <string name="listen_together_participants">Uczestnicy</string>
     <string name="listen_together_submitting_join">Wysyłanie prośby o dołączenie…</string>
@@ -3029,7 +3103,18 @@
     <string name="mini_player_shape_motion">Obracaj kształt ciastka podczas odtwarzania</string>
     <string name="mini_player_progress_overlay">Okrągły wskaźnik postępu na okładce</string>
     <string name="mini_player_artwork_playback">Stuknij okładkę, aby odtworzyć lub wstrzymać</string>
-    <string name="mini_player_play_pause_button">Przycisk odtwórz/wstrzymaj</string>
+    <string name="mini_player_buttons">Przyciski</string>
+    <string name="mini_player_buttons_description">Włącz maksymalnie %1$d przyciski. Przeciągnij, aby zmienić kolejność.</string>
+    <string name="mini_player_buttons_modern_description">Okładka służy do odtwarzania i wstrzymywania. Włącz maksymalnie %1$d przyciski obok tytułu i przeciągnij, aby zmienić kolejność.</string>
+    <string name="mini_player_buttons_wide_description">Szeroki odtwarzacz zawsze wyświetla przyciski sterowania odtwarzaniem. Włącz maksymalnie %1$d przyciski obok tytułu i przeciągnij, aby zmienić kolejność.</string>
+    <string name="mini_player_buttons_reset">Przywróć domyślne przyciski</string>
+    <string name="mini_player_content_blur">Rozmyj zawartość za odtwarzaczem</string>
+    <string name="mini_player_content_blur_description">Pozwala widzieć przewijaną stronę przez odtwarzacz. Tło „Rozmyta okładka” rozmywa zamiast tego okładkę utworu.</string>
+    <string name="mini_player_content_blur_accessibility">Wstrzymano przez ustawienia ułatwień dostępu</string>
+    <string name="mini_player_content_blur_battery_saver">Wstrzymano, gdy włączone jest Oszczędzanie baterii</string>
+    <string name="mini_player_content_blur_reduce_transparency">Wstrzymano, gdy włączona jest opcja Zmniejsz przezroczystość</string>
+    <string name="mini_player_content_blur_unsupported">Wymaga systemu Android 12L lub nowszego</string>
+    <string name="mini_player_preview">Podgląd miniodtwarzacza</string>
     <string name="statistics_continuous_mode">Ciągły</string>
     <string name="statistics_calendar_mode">Kalendarz</string>
     <string name="lyrics_provider_user">Użytkownik</string>
@@ -3047,8 +3132,9 @@
     <string name="lyrics_editor_revert">Przywróć tekst od dostawcy</string>
     <string name="lyrics_editor_revert_message">Usunąć Twój tekst i wersję roboczą dla tego utworu? Zostanie przywrócony tekst od dostawcy.</string>
     <string name="lyrics_editor_export">Eksportuj/skopiuj jako MLX JSON</string>
-    <string name="lyrics_editor_import">Importuj/wklej JSON lub LRC</string>
-    <string name="lyrics_editor_import_error">Nie udało się zaimportować tego tekstu. Użyj formatu MLX v2 JSON lub LRC.</string>
+    <string name="lyrics_editor_import">Importuj TTML, LRC lub JSON</string>
+    <string name="lyrics_editor_import_error">Nie udało się zaimportować tego tekstu. Użyj formatu TTML, LRC lub MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Lub wklej tekst</string>
     <string name="lyrics_editor_invalid_timestamp">Nieprawidłowy znacznik czasu w wierszu %1$d. Użyj formatu [mm:ss.cc]. Twoja wersja robocza zostanie zachowana do momentu poprawienia błędu.</string>
     <string name="lyrics_editor_save_error">Nie udało się zapisać Twojego tekstu. Spróbuj ponownie przed opuszczeniem edytora.</string>
     <string name="lyrics_editor_limit_error">Ten tekst przekracza obsługiwany rozmiar. Twoja wersja robocza została zachowana. Skróć go przed wyeksportowaniem lub synchronizacją.</string>
@@ -3081,13 +3167,35 @@
     <string name="settings_palette_style_summary">Zmień sposób łączenia wygenerowanych kolorów motywu</string>
     <string name="settings_library_density_summary">Liczba kolumn w siatce biblioteki</string>
     <string name="settings_library_grid_columns">Liczba kolumn siatki w bibliotece</string>
+    <string name="accessibility_title">Ułatwienia dostępu</string>
+    <string name="accessibility_overview">Kontrast, rozmiar tekstu, animacje i rozmycie</string>
+    <string name="accessibility_set_by_system">Włączono w ustawieniach systemowych</string>
+    <string name="accessibility_follow_system">Zgodnie z systemem</string>
+    <string name="accessibility_readability">Czytelność</string>
+    <string name="accessibility_high_contrast">Wysoki kontrast</string>
+    <string name="accessibility_high_contrast_description">Używa wyraźniejszych kolorów i jednolitych teł odtwarzacza</string>
+    <string name="accessibility_text_size">Minimalny rozmiar tekstu</string>
+    <string name="accessibility_text_size_description">Powiększa tekst bez zmiany rozmiaru ikon i elementów sterujących. Większy rozmiar tekstu ustawiony w systemie ma pierwszeństwo.</string>
+    <string name="accessibility_text_size_percent">%1$d%2$s</string>
+    <string name="accessibility_motion">Ruch i efekty</string>
+    <string name="accessibility_animations">Animacje</string>
+    <string name="accessibility_animations_description">Zmienia intensywność animacji w aplikacji</string>
+    <string name="accessibility_animations_faster">Szybsze</string>
+    <string name="accessibility_animations_reduced">Ograniczone</string>
+    <string name="accessibility_animations_off">Wyłączone</string>
+    <string name="accessibility_animations_faster_description">Animacje trwają o połowę krócej</string>
+    <string name="accessibility_animations_reduced_description">Zachowuje zanikanie, ale wyłącza ruch, przewijane tytuły i animowane okładki</string>
+    <string name="accessibility_animations_off_description">Zmiany pojawiają się natychmiast, a tekst utworu jest podświetlany wiersz po wierszu</string>
+    <string name="accessibility_animations_system_reduced">Twoje ustawienia systemowe ograniczają ruch</string>
+    <string name="accessibility_animations_system_off">Twoje ustawienia systemowe wyłączają animacje</string>
+    <string name="accessibility_disable_blur">Wyłącz rozmycie</string>
+    <string name="accessibility_disable_blur_description">Zastępuje rozmyte tła jednolitymi kolorami i gradientami</string>
     <string name="settings_interface_density_summary">Rozmiar tekstu, ikon i elementów sterowania w całej aplikacji</string>
     <string name="settings_initial_tab_summary">Wybierz kartę otwieraną przy uruchomieniu aplikacji</string>
     <string name="settings_bottom_navigation_summary">Zachowaj nawigację na dole na szerokich ekranach</string>
     <string name="settings_app_layout_summary">Wybierz podział okna między treść a odtwarzacz</string>
     <string name="settings_swipe_sensitivity_summary">Dostosuj łatwość zmiany utworu gestem przesunięcia</string>
     <string name="settings_player_control_summary">Pokaż ten element sterowania w rozwiniętym odtwarzaczu</string>
-    <string name="settings_mini_player_control_summary">Pokaż ten element sterowania w miniodtwarzaczu</string>
     <string name="settings_mini_player_progress_summary">Pokaż postęp odtwarzania wokół okładki w miniodtwarzaczu</string>
     <string name="settings_normalization_summary">Wyrównaj głośność utworów, aby uniknąć dużych różnic</string>
     <string name="settings_loudness_target_summary">Ustaw docelową głośność przy włączonej normalizacji dźwięku</string>
@@ -3172,6 +3280,7 @@
     <string name="discord_time_left">Pozostało: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">W trasie</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Zaczęło się od „Odtwórz”.</string>

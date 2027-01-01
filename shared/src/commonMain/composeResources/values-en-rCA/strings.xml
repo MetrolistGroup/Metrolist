@@ -2734,7 +2734,6 @@
     <string name="mini_player_shape_motion">Rotate cookie shape while playing</string>
     <string name="mini_player_progress_overlay">Artwork progress circle</string>
     <string name="mini_player_artwork_playback">Tap artwork to play or pause</string>
-    <string name="mini_player_play_pause_button">Play/pause Button</string>
     <string name="statistics_continuous_mode">Continuous</string>
     <string name="statistics_calendar_mode">Calendar</string>
     <string name="lyrics_provider_user">User</string>
@@ -2752,8 +2751,6 @@
     <string name="lyrics_editor_revert">Revert to provider lyrics</string>
     <string name="lyrics_editor_revert_message">Delete your lyrics and draft for this song? The provider lyrics will return.</string>
     <string name="lyrics_editor_export">Export/Copy as MLX JSON</string>
-    <string name="lyrics_editor_import">Import/Paste JSON or LRC</string>
-    <string name="lyrics_editor_import_error">Could not import these lyrics. Use MLX v2 JSON or LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Invalid timestamp on line %1$d. Use [mm:ss.cc]. Your draft is kept until you correct it.</string>
     <string name="lyrics_editor_save_error">Could not save your lyrics. Retry before leaving the editor.</string>
     <string name="lyrics_editor_limit_error">These lyrics exceed the supported size. Your draft is kept. Shorten it before exporting or syncing.</string>
@@ -2792,7 +2789,6 @@
     <string name="settings_app_layout_summary">Choose how content and the player share the window</string>
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swipe changes tracks</string>
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
-    <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>

@@ -378,7 +378,6 @@
     <string name="settings_app_layout_summary">Vælg, hvordan indhold og afspiller deler vinduet</string>
     <string name="settings_swipe_sensitivity_summary">Justér, hvor let et strøg skifter nummer</string>
     <string name="settings_player_control_summary">Vis dette kontrolelement i den udvidede afspiller</string>
-    <string name="settings_mini_player_control_summary">Vis dette kontrolelement i miniafspilleren</string>
     <string name="settings_mini_player_progress_summary">Vis afspilningsforløbet rundt om miniafspillerens omslag</string>
     <string name="settings_normalization_summary">Udjævn lydstyrken mellem sange for at undgå store forskelle</string>
     <string name="settings_loudness_target_summary">Indstil mållydstyrken, når lydnormalisering er slået til</string>

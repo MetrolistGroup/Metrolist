@@ -1859,7 +1859,6 @@
     <string name="settings_app_layout_summary">Välj hur innehållet och spelaren delar fönstret</string>
     <string name="settings_swipe_sensitivity_summary">Justera hur lätt en svepning byter låt</string>
     <string name="settings_player_control_summary">Visa den här kontrollen i den utökade spelaren</string>
-    <string name="settings_mini_player_control_summary">Visa den här kontrollen i minispelaren</string>
     <string name="settings_mini_player_progress_summary">Visa uppspelningsförloppet runt minispelarens omslag</string>
     <string name="settings_normalization_summary">Jämna ut volymen mellan låtar för att undvika stora skillnader</string>
     <string name="settings_loudness_target_summary">Ange målvolymen när ljudnormalisering är på</string>

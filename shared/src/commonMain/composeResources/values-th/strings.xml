@@ -557,7 +557,6 @@
     <string name="settings_app_layout_summary">เลือกการแบ่งพื้นที่หน้าต่างระหว่างเนื้อหาและเครื่องเล่น</string>
     <string name="settings_swipe_sensitivity_summary">ปรับความไวในการปัดเพื่อเปลี่ยนเพลง</string>
     <string name="settings_player_control_summary">แสดงส่วนควบคุมนี้ในเครื่องเล่นที่ขยายแล้ว</string>
-    <string name="settings_mini_player_control_summary">แสดงส่วนควบคุมนี้ในเครื่องเล่นขนาดเล็ก</string>
     <string name="settings_mini_player_progress_summary">แสดงความคืบหน้าการเล่นรอบปกในเครื่องเล่นขนาดเล็ก</string>
     <string name="settings_normalization_summary">ปรับระดับเสียงระหว่างเพลงให้ใกล้เคียงกันเพื่อเลี่ยงความต่างมาก</string>
     <string name="settings_loudness_target_summary">ตั้งระดับเสียงเป้าหมายเมื่อเปิดการปรับระดับเสียงให้เท่ากัน</string>

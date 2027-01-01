@@ -7,6 +7,14 @@
     <!-- Bottom navigation -->
     <string name="home">Αρχική</string>
     <string name="offline_mode">Λειτουργία εκτός σύνδεσης</string>
+    <string name="offline_mode_off">Ανενεργό</string>
+    <string name="offline_mode_wifi_only">Μόνο μέσω Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Το Metrolist μεταβαίνει εκτός σύνδεσης όσο η συσκευή σας χρησιμοποιεί δεδομένα κινητής τηλεφωνίας.</string>
+    <string name="offline_mode_no_internet">Χωρίς σύνδεση στο διαδίκτυο</string>
+    <string name="offline_mode_no_internet_desc">Αναπαραγωγή μόνο των ληφθέντων τραγουδιών και όσων βρίσκονται στην προσωρινή μνήμη. Οι συσκευές στο τοπικό σας δίκτυο παραμένουν διαθέσιμες.</string>
+    <string name="offline_mode_sign_in">Η σύνδεση απαιτεί σύνδεση στο διαδίκτυο. Απενεργοποιήστε τη λειτουργία εκτός σύνδεσης για να συνεχίσετε.</string>
+    <string name="playback_error_offline_mode">Αυτό το τραγούδι δεν είναι αποθηκευμένο στη συσκευή σας. Απενεργοποιήστε τη λειτουργία εκτός σύνδεσης για να το αναπαραγάγετε.</string>
+    <string name="offline_mode_turn_off">Απενεργοποίηση</string>
     <string name="songs">Τραγούδια</string>
     <string name="artists">Καλλιτέχνες</string>
     <string name="verified_artists">Επαληθευμένοι καλλιτέχνες</string>
@@ -19,6 +27,7 @@
     </plurals>
     <!-- Home -->
     <string name="history">Ιστορικό</string>
+    <string name="recently_played">Αναπαράχθηκαν πρόσφατα</string>
     <string name="mood_and_genres">Διάθεση και είδη</string>
     <string name="account">Λογαριασμός</string>
     <string name="quick_picks">Γρήγορες επιλογές</string>
@@ -34,8 +43,12 @@
     <string name="yesterday">Εχθές</string>
     <string name="this_week">Αυτήν την εβδομάδα</string>
     <string name="last_week">Τελευταία εβδομάδα</string>
+    <string name="edit_history_entry">Επεξεργασία καταχώρησης ιστορικού</string>
+    <string name="remove_from_history">Αφαίρεση από το ιστορικό</string>
+    <string name="most_viewed_videos">Κορυφαία μουσικά βίντεο</string>
     <!-- Search -->
     <string name="search">Αναζήτηση</string>
+    <string name="search_library">Αναζήτηση στη Βιβλιοθήκη</string>
     <string name="filter_library">Βιβλιοθήκη</string>
     <string name="filter_downloaded">Κατεβασμένα</string>
     <string name="filter_all">Όλα</string>
@@ -49,26 +62,61 @@
     <string name="downloaded_songs">Κατεβασμένα τραγούδια</string>
     <!-- Button -->
     <string name="retry">Επανάληψη</string>
+    <string name="retry_all">Επανάληψη όλων</string>
     <string name="shuffle">Ανακάτεμα</string>
     <string name="reset">Επαναφορά</string>
+    <string name="settings_reset_to_default">Επαναφορά στις προεπιλογές</string>
+    <string name="mix">Μίξη</string>
     <!-- Menu -->
     <string name="details">Λεπτομέρειες</string>
     <string name="edit">Επεξεργασία</string>
     <string name="start_radio">Έναρξη ραδιοφώνου</string>
     <string name="play">Αναπαραγωγή</string>
+    <string name="pause">Παύση</string>
     <string name="play_next">Αναπαραγωγή επόμενου</string>
     <string name="add_to_queue">Προσθήκη στην ουρά</string>
+    <string name="add_to_library">Προσθήκη στη Βιβλιοθήκη</string>
     <string name="remove_from_library">Αφαίρεση από τη βιβλιοθήκη</string>
     <string name="action_download">Λήψη</string>
+    <string name="download_notification_title">Λήψη τραγουδιών</string>
+    <string name="download_notification_paused">Οι λήψεις τέθηκαν σε παύση</string>
+    <string name="downloads_completed">Οι λήψεις ολοκληρώθηκαν</string>
+    <string name="downloads_finished">Οι λήψεις ολοκληρώθηκαν</string>
+    <string name="completed_downloads">Ολοκληρωμένες λήψεις</string>
+    <string name="download_completion_summary">%1$d λήφθηκαν, %2$d απέτυχαν</string>
+    <plurals name="download_notification_progress">
+        <item quantity="one">Λήφθηκε %1$d από %2$d τραγούδι, %3$d απέτυχαν</item>
+        <item quantity="other">Λήφθηκαν %1$d από %2$d τραγούδια, %3$d απέτυχαν</item>
+    </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d λήψη απέτυχε</item>
+        <item quantity="other">%1$d λήψεις απέτυχαν</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">%1$d τραγούδι στην ουρά λήψης</item>
+        <item quantity="other">%1$d τραγούδια στην ουρά λήψης</item>
+    </plurals>
+    <string name="download_paused">Σε παύση</string>
+    <string name="download_pause_all">Παύση όλων</string>
+    <string name="download_resume_all">Συνέχιση όλων</string>
+    <string name="download_cancel_all">Ακύρωση όλων</string>
+    <string name="download_cancel_all_confirmation">Ακύρωση όλων των λήψεων στην ουρά; Οι ολοκληρωμένες λήψεις θα διατηρηθούν.</string>
+    <string name="downloads_empty">Δεν υπάρχουν λήψεις σε εξέλιξη</string>
+    <string name="downloads_empty_hint">Τα τραγούδια που αποθηκεύετε για ακρόαση εκτός σύνδεσης θα εμφανίζονται εδώ όσο γίνεται η λήψη τους.</string>
     <string name="remove_download">Αφαίρεση λήψης</string>
+    <string name="remove_all_downloads">Αφαίρεση όλων των λήψεων</string>
     <string name="add_to_playlist">Προσθήκη σε λίστα</string>
+    <string name="artist_list_separator">,</string>
     <string name="view_artist">Προβολή καλλιτέχνη</string>
+    <string name="view_artists">Προβολή καλλιτεχνών</string>
+    <string name="view_song_info">Προβολή πληροφοριών τραγουδιού</string>
     <string name="view_album">Προβολή άλμπουμ</string>
     <string name="refetch">Ανάκτηση</string>
     <string name="share">Κοινή χρήση</string>
     <string name="delete">Διαγραφή</string>
     <string name="remove_from_queue">Αφαίρεση από την ουρά</string>
     <string name="search_online">Αναζήτηση στο διαδίκτυο</string>
+    <string name="search_online_short">Σε σύνδεση</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Ημερομηνία προσθήκης</string>
     <string name="sort_by_name">Όνομα</string>
@@ -84,12 +132,30 @@
     <string name="file_size">Μέγεθος αρχείου</string>
     <string name="unknown">Άγνωστο</string>
     <string name="copied">Αντιγράφηκε στο πρόχειρο</string>
+    <string name="clipboard_copy_failed">Δεν ήταν δυνατή η αντιγραφή στο πρόχειρο</string>
     <string name="edit_lyrics">Επεξεργασία στίχων</string>
+    <string name="lyrics_song_artist">Καλλιτέχνης τραγουδιού</string>
+    <string name="lyrics_capability_line_syllable">Ανά στίχο και συλλαβή</string>
+    <string name="lyrics_capability_line_syllable_unsynced">Ανά στίχο, συλλαβή και μη συγχρονισμένοι</string>
+    <string name="lyrics_capability_line_unsynced">Ανά στίχο και μη συγχρονισμένοι</string>
+    <string name="lyrics_capability_line">Ανά στίχο</string>
+    <string name="lyrics_capability_unsynced">Μη συγχρονισμένοι</string>
+    <string name="lyrics_youtube_captions">Υπότιτλοι YouTube</string>
     <string name="search_lyrics">Αναζήτηση στίχων</string>
+    <string name="lyrics_search_online_query">Στίχοι %1$s %2$s</string>
+    <string name="select_songs">Επιλογή τραγουδιών</string>
     <string name="edit_song">Επεξεργασία τραγουδιού</string>
     <string name="song_title">Τίτλος τραγουδιού</string>
     <string name="save">Αποθήκευση</string>
     <string name="edit_playlist">Επεξεργασία λίστας</string>
+    <string name="edit_playlist_cover">Επεξεργασία εξωφύλλου λίστας αναπαραγωγής</string>
+    <string name="playlist_cover_local">Μόνο στο Metrolist</string>
+    <string name="playlist_cover_local_description">Αλλάξτε το εξώφυλλο σε αυτή τη συσκευή χωρίς να αλλάξει στο YouTube Music.</string>
+    <string name="playlist_cover_youtube">Συγχρονισμός με YouTube Music</string>
+    <string name="edit_playlist_cover_note">Ο συγχρονισμός εξωφύλλου λίστας αναπαραγωγής με το YouTube Music απαιτεί λογαριασμό Google επαληθευμένο με αριθμό τηλεφώνου.</string>
+    <string name="choose_from_library">Επιλογή από τη βιβλιοθήκη</string>
+    <string name="remove_custom_image">Αφαίρεση προσαρμοσμένης εικόνας</string>
+    <string name="playlist_cover_update_failed">Δεν ήταν δυνατή η ενημέρωση του εξωφύλλου της λίστας αναπαραγωγής</string>
     <string name="create_playlist">Δημιουργία λίστας</string>
     <string name="error_playlist_name_empty">Το όνομα της λίστας αναπαραγωγής δεν μπορεί να είναι κενό.</string>
     <string name="duplicates">Διπλότυπα</string>
@@ -120,14 +186,37 @@
     <!-- Player -->
     <string name="lyrics_not_found">Δεν βρέθηκαν στίχοι</string>
     <string name="sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <string name="sleep_timer_end_current_song">Τέλος τρέχοντος τραγουδιού</string>
+    <string name="sleep_timer_fade_out_enabled">Η ένταση του ήχου θα μειωθεί σταδιακά κατά το τελευταίο λεπτό</string>
+    <string name="sleep_timer_remaining">Απομένουν: %1$s</string>
+    <string name="sleep_timer_cancel">Ακύρωση χρονοδιακόπτη</string>
+    <string name="sleep_timer_hour">Ώρα</string>
+    <string name="sleep_timer_minute">Λεπτό</string>
+    <string name="sleep_timer_end_of_playlist">Τέλος λίστας αναπαραγωγής</string>
+    <string name="sleep_timer_finish_song">Ολοκλήρωση τρέχοντος τραγουδιού</string>
+    <string name="sleep_timer_finish_song_description">Συνέχιση αναπαραγωγής μέχρι να ολοκληρωθεί το τελευταίο τραγούδι</string>
+    <string name="sleep_timer_fade">Σταδιακή μείωση έντασης</string>
+    <string name="sleep_timer_fade_description">Σταδιακή μείωση της έντασης κατά το τελευταίο λεπτό</string>
+    <string name="sleep_timer_end_of_playlist_description">Χρονοδιακόπτης ύπνου: τέλος λίστας αναπαραγωγής</string>
+    <string name="stopping_at_end_of_playlist">Διακοπή στο τέλος της λίστας αναπαραγωγής</string>
     <string name="error_unknown">Άγνωστο σφάλμα</string>
+    <string name="external_activity_unavailable">Καμία διαθέσιμη εφαρμογή δεν μπορεί να εκτελέσει αυτή την ενέργεια ή δεν επιτράπηκε η πρόσβαση.</string>
     <!-- Player action -->
     <string name="action_like">Αγαπημένο</string>
     <string name="repeat_mode_off">Λειτουργία επανάληψης ανενεργό</string>
     <string name="repeat_mode_one">Επανάληψη τρέχοντος τραγουδιού</string>
     <string name="repeat_mode_all">Επανάληψη ουράς</string>
     <!-- Queue Title -->
+    <string name="up_next">Επόμενα</string>
+    <string name="queue_loading">Φόρτωση ουράς…</string>
+    <string name="calculating">Υπολογισμός…</string>
+    <plurals name="queue_track_count_duration">
+        <item quantity="one">%1$d κομμάτι · %2$s</item>
+        <item quantity="other">%1$d κομμάτια · %2$s</item>
+    </plurals>
+    <string name="suggested_tracks">Προτεινόμενα</string>
     <!-- Notification name -->
+    <string name="playback_notification_channel_name">Αναπαραγωγή</string>
     <!-- Settings -->
     <string name="settings">Ρυθμίσεις</string>
     <string name="pure_black">Καθαρό μαύρο</string>
@@ -548,7 +637,6 @@
     <string name="settings_app_layout_summary">Επιλέξτε πώς μοιράζονται το παράθυρο το περιεχόμενο και ο αναπαραγωγέας</string>
     <string name="settings_swipe_sensitivity_summary">Ρυθμίστε πόσο εύκολα αλλάζει τραγούδι μια σάρωση</string>
     <string name="settings_player_control_summary">Εμφάνιση αυτού του χειριστηρίου στον ανεπτυγμένο αναπαραγωγέα</string>
-    <string name="settings_mini_player_control_summary">Εμφάνιση αυτού του χειριστηρίου στον μικρό αναπαραγωγέα</string>
     <string name="settings_mini_player_progress_summary">Εμφάνιση της προόδου αναπαραγωγής γύρω από το εξώφυλλο του μικρού αναπαραγωγέα</string>
     <string name="settings_normalization_summary">Εξισορρόπηση της έντασης μεταξύ τραγουδιών για αποφυγή μεγάλων διαφορών</string>
     <string name="settings_loudness_target_summary">Ορίστε την επιθυμητή ένταση όταν είναι ενεργή η κανονικοποίηση ήχου</string>

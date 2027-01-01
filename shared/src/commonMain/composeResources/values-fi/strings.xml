@@ -2318,7 +2318,6 @@
     <string name="settings_app_layout_summary">Valitse sisällön ja soittimen sijoittelu ikkunassa</string>
     <string name="settings_swipe_sensitivity_summary">Säädä, kuinka herkästi pyyhkäisy vaihtaa kappaletta</string>
     <string name="settings_player_control_summary">Näytä tämä säädin laajennetussa soittimessa</string>
-    <string name="settings_mini_player_control_summary">Näytä tämä säädin minisoittimessa</string>
     <string name="settings_mini_player_progress_summary">Näytä toiston eteneminen minisoittimen kansikuvan ympärillä</string>
     <string name="settings_normalization_summary">Tasaa kappaleiden äänenvoimakkuutta suurten erojen välttämiseksi</string>
     <string name="settings_loudness_target_summary">Aseta tavoitevoimakkuus, kun äänen normalisointi on käytössä</string>

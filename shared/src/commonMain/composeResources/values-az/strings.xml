@@ -5,26 +5,256 @@
 <!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
+    <string name="home">Ana səhifə</string>
+    <string name="offline_mode">Oflayn rejim</string>
+    <string name="offline_mode_desc">Metrolist-i mobil datadan və ya internetdən kənarda saxla.</string>
+    <string name="offline_mode_off">Sönülü</string>
+    <string name="offline_mode_wifi_only">Sadəcə Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Cihazınız mobil dataya keçdikdə Metrolist oflayn olacaq.</string>
+    <string name="offline_mode_no_internet">İnternetsiz</string>
+    <string name="offline_mode_no_internet_desc">Sadəcə endirilmiş və keşlənmiş mahnıları oxut. Yerli şəbəkənizdəki cihazlar əlçatan qalacaq.</string>
+    <string name="offline_mode_sign_in">Daxil olmaq üçün internetə qoşulmalısınız. Davam etmək üçün oflayn rejimi söndürün.</string>
+    <string name="playback_error_offline_mode">Bu mahnı cihazınızda saxlanmayıb. Oxutmaq üçün oflayn rejimi söndürün.</string>
+    <string name="offline_mode_turn_off">Söndür</string>
+    <string name="songs">Mahnılar</string>
+    <string name="artists">Sənətkarlar</string>
+    <string name="verified_artists">Təsdiqlənmiş sənətkarlar</string>
+    <string name="albums">Albomlar</string>
+    <string name="playlists">Oxutma siyahıları</string>
     <!-- Top bar -->
+    <plurals name="n_selected">
+        <item quantity="one">%1$d seçilib</item>
+        <item quantity="other">%1$d seçilib</item>
+    </plurals>
     <!-- Home -->
+    <string name="history">Dinləmə tarixçəsi</string>
+    <string name="recently_played">Ən son oxudulanlar</string>
+    <string name="mood_and_genres">Əhval-ruhiyyələr və janrlar</string>
+    <string name="account">Hesab</string>
+    <string name="quick_picks">Cəld seçimlər</string>
+    <string name="forgotten_favorites">Unudulmuş sevimlilər</string>
+    <string name="keep_listening">Dinləməyə davam et</string>
+    <string name="similar_to">Oxşar</string>
+    <string name="new_releases">Yeni buraxılışlar</string>
+    <string name="podcasts_for_you">Sənin üçün podkastlar</string>
+    <string name="recap">Xülasə</string>
+    <string name="home_unavailable">Ana səhifə əlçatan deyil</string>
     <!-- History -->
+    <string name="today">Bu gün</string>
+    <string name="yesterday">Dünən</string>
+    <string name="this_week">Bu həftə</string>
+    <string name="last_week">Keçən həftə</string>
+    <string name="edit_history_entry">Tarixçə elementini redaktə et</string>
+    <string name="remove_from_history">Tarixçədən sil</string>
+    <string name="most_viewed_videos">Ən çox izlənilən musiqi videoları</string>
     <!-- Search -->
+    <string name="search">Axtar</string>
+    <string name="search_library">Kitabxananda axtar</string>
+    <string name="filter_library">Kitabxana</string>
+    <string name="filter_downloaded">Endirilən</string>
+    <string name="filter_all">Hamısı</string>
+    <string name="filter_videos">Videolar</string>
+    <string name="filter_community_playlists">İcma oxutma siyahıları</string>
+    <string name="filter_featured_playlists">Seçilmiş oxutma siyahıları</string>
     <!-- Album screen -->
+    <string name="other_versions">Digər versiyalar</string>
     <!-- Playlist -->
+    <string name="liked_songs">Bəyənilmiş mahnılar</string>
+    <string name="import_opus_downloads">Opus endirmələrini idxal et</string>
+    <string name="import_opus_downloads_desc">Seçilmiş Metrolist .opus fayllarını "Endirilənlər" qovluğunuza köçürün. Orijinalları öz yerində qalır.</string>
+    <string name="import_opus_downloads_result">%2$d fayldan %1$d ədədi idxal edildi. Mövcud endirmələr öz yerində qalır.</string>
+    <string name="downloaded_songs">Endirilmiş mahnılar</string>
     <!-- Button -->
+    <string name="retry">Yenidən cəhd et</string>
+    <string name="retry_all">Hamısını yenidən cəhd et</string>
+    <string name="shuffle">Qarışdır</string>
+    <string name="reset">Sıfırla</string>
+    <string name="settings_reset_to_default">Defolta sıfırla</string>
+    <string name="mix">Miks</string>
     <!-- Menu -->
     <string name="details">Ayrıntılar</string>
+    <string name="edit">Redaktə</string>
+    <string name="start_radio">Radionu başlat</string>
+    <string name="play">Oxut</string>
+    <string name="pause">Dayandır</string>
+    <string name="play_next">Növbətini oxut</string>
+    <string name="add_to_queue">Növbəyə əlavə et</string>
+    <string name="add_to_library">Kitabxanaya əlavə et</string>
+    <string name="remove_from_library">Kitabxanadan sil</string>
+    <string name="action_download">Endir</string>
+    <string name="download_notification_title">Mahnılar endirilir</string>
+    <string name="download_notification_paused">Endirmələr dayandırıldı</string>
+    <string name="downloads_completed">Endirmələr tamamlandı</string>
+    <string name="downloads_finished">Endirmələr tamamlandı</string>
+    <string name="completed_downloads">Tamamlanmış endirmələr</string>
+    <string name="download_completion_summary">%1$d endirildi, %2$d uğursuz oldu</string>
+    <plurals name="download_notification_progress">
+        <item quantity="one">%2$d mahnıdan %1$d endirildi, %3$d uğursuz oldu</item>
+        <item quantity="other">%2$d mahnıdan %1$d endirilib, %3$d uğursuz olub</item>
+    </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d endirmə uğursuz oldu</item>
+        <item quantity="other">%1$d endirmə uğursuz oldu</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">Endirmə növbəsində %1$d mahnı</item>
+        <item quantity="other">Endirmə növbəsində %1$d mahnı</item>
+    </plurals>
+    <string name="download_paused">Dayandırılıb</string>
+    <string name="download_pause_all">Hamısını dayandır</string>
+    <string name="download_resume_all">Hamısını davam etdir</string>
+    <string name="download_cancel_all">Hamısını ləğv et</string>
+    <string name="download_cancel_all_confirmation">Növbədəki bütün endirmələr ləğv edilsin? Tamamlanmış endirmələr saxlanılacaq.</string>
+    <string name="downloads_empty">Davam edən endirmə yoxdur</string>
+    <string name="downloads_empty_hint">Oflayn dinləmək üçün yadda saxladığınız mahnılar yüklənərkən burada görünəcək.</string>
+    <string name="remove_download">Endirməni sil</string>
+    <string name="remove_all_downloads">Bütün endirmələri sil</string>
+    <string name="add_to_playlist">Siyahıya əlavə et</string>
+    <string name="artist_list_separator">, </string>
+    <string name="view_artist">Sənətkara bax</string>
+    <string name="view_artists">Sənətkarlara bax</string>
+    <string name="view_song_info">Mahnı haqqında məlumata bax</string>
+    <string name="view_album">Alboma bax</string>
+    <string name="refetch">Yenidən əldə et</string>
+    <string name="share">Paylaş</string>
+    <string name="delete">Sil</string>
+    <string name="remove_from_queue">Növbədən sil</string>
+    <string name="search_online">Onlayn axtar</string>
+    <string name="search_online_short">Onlayn</string>
     <!-- Sort menu -->
+    <string name="sort_by_create_date">Əlavə olunma tarixi</string>
+    <string name="sort_by_name">Adı</string>
+    <string name="sort_by_year">İl</string>
     <!-- Dialog -->
+    <string name="media_id">Media ID</string>
+    <string name="mime_type">MIME tipi</string>
+    <string name="codecs">Kodeksləri</string>
+    <string name="bitrate">Bit sürəti</string>
     <string name="sample_rate">Örnək sürət</string>
+    <string name="loudness">Səs ucalığı</string>
+    <string name="loudness_value">%1$s dB</string>
+    <string name="volume">Səs səviyyəsi</string>
+    <string name="file_size">Fayl ölçüsü</string>
+    <string name="unknown">Naməlum</string>
+    <string name="copied">Kopyalandı</string>
+    <string name="clipboard_copy_failed">Kopyalana bilmədi</string>
+    <string name="edit_lyrics">Mahnı sözlərini redaktə et</string>
+    <string name="lyrics_song_artist">Mahnı ifaçısı</string>
+    <string name="lyrics_capability_line_syllable">Sətir və heca</string>
+    <string name="lyrics_capability_line_syllable_unsynced">Sətir, heca və sinxronlaşdırılmamış</string>
+    <string name="lyrics_capability_line_unsynced">Sətir və sinxronlaşdırılmamış</string>
+    <string name="lyrics_capability_line">Sətir</string>
+    <string name="lyrics_capability_unsynced">Sinxronlaşdırılmamış</string>
+    <string name="lyrics_youtube_captions">YouTube subtitləri</string>
+    <string name="search_lyrics">Mahnı sözlərində axtar</string>
+    <string name="lyrics_search_online_query">%1$s %2$s mahnı sözləri</string>
+    <string name="select_songs">Mahnılarda axtar</string>
+    <string name="edit_song">Mahnını redaktə et</string>
+    <string name="song_title">Mahnı başlığı</string>
+    <string name="save">Yadda saxla</string>
+    <string name="edit_playlist">Siyahını redaktə et</string>
+    <string name="edit_playlist_cover">Siyahı şəklini redaktə et</string>
+    <string name="playlist_cover_local">Sadəcə Metrolist-də</string>
+    <string name="playlist_cover_local_description">YouTube Music-i dəyişmədən bu cihazdakı örtüyü dəyişin.</string>
+    <string name="playlist_cover_youtube">YouTube Music ilə sinxronlaşdır</string>
+    <string name="edit_playlist_cover_note">YouTube Music-də pleylist üz qabığını sinxronlaşdırmaq üçün telefon nömrəsi ilə təsdiqlənmiş Google hesabı tələb olunur.</string>
+    <string name="choose_from_library">Kitabxanadan seç</string>
+    <string name="remove_custom_image">Fərdiləşdirilmiş şəkli sil</string>
+    <string name="playlist_cover_update_failed">Siyahı üz qabığını yeniləmək mümkün olmadı</string>
+    <string name="create_playlist">Siyahı yarat</string>
+    <string name="error_playlist_name_empty">Siyahı adı boş ola bilməz.</string>
+    <string name="duplicates">Dublikatlar</string>
+    <string name="add_anyway">Yenə də əlavə et</string>
     <!-- Noun -->
+    <plurals name="n_artist">
+        <item quantity="one">%1$d sənətkar</item>
+        <item quantity="other">%1$d sənətkar</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%1$d albom</item>
+        <item quantity="other">%1$d albom</item>
+    </plurals>
+    <plurals name="n_week">
+        <item quantity="one">%1$d həftə</item>
+        <item quantity="other">%1$d həftə</item>
+    </plurals>
+    <plurals name="n_month">
+        <item quantity="one">%1$d ay</item>
+        <item quantity="other">%1$d ay</item>
+    </plurals>
+    <plurals name="n_year">
+        <item quantity="one">%1$d il</item>
+        <item quantity="other">%1$d il</item>
+    </plurals>
     <!-- Snackbar -->
+    <string name="undo">Geri qaytar</string>
     <!-- Player -->
+    <string name="lyrics_not_found">Mahnı sözləri tapılmadı</string>
+    <string name="sleep_timer">Yuxu taymeri</string>
+    <string name="sleep_timer_end_current_song">Cari mahnının sonu</string>
+    <string name="sleep_timer_fade_out_enabled">Son dəqiqə ərzində səs tədricən azalacaq</string>
+    <string name="sleep_timer_remaining">%1$s qalıb</string>
+    <string name="sleep_timer_cancel">Taymeri ləğv et</string>
+    <string name="sleep_timer_hour">Saat</string>
+    <string name="sleep_timer_minute">Dəqiqə</string>
+    <string name="sleep_timer_end_of_playlist">Pleylistin sonu</string>
+    <string name="sleep_timer_finish_song">Cari mahnını bitirsin</string>
+    <string name="sleep_timer_finish_song_description">Son mahnı bitənə qədər oxutmağa davam et</string>
+    <string name="sleep_timer_fade">Səsi tədricən azalt</string>
+    <string name="sleep_timer_fade_description">Son bir dəqiqə ərzində səsi azalt</string>
+    <string name="sleep_timer_end_of_playlist_description">Yuxu taymeri: pleylistin sonu</string>
+    <string name="stopping_at_end_of_playlist">Pleylistin sonunda dayandırmaq</string>
+    <string name="error_unknown">Bilinməyən xəta</string>
+    <string name="external_activity_unavailable">Bu əməliyyatı yerinə yetirə bilən tətbiq yoxdur və ya girişə icazə verilməyib.</string>
     <!-- Player action -->
+    <string name="action_like">Bəyən</string>
+    <string name="repeat_mode_off">Təkrar oxutma söndürülüb</string>
+    <string name="repeat_mode_one">Cari mahnını təkrarla</string>
+    <string name="repeat_mode_all">Oxutma növbəsini təkrarla</string>
     <!-- Queue Title -->
+    <string name="up_next">Növbəti</string>
+    <string name="queue_loading">Növbə yüklənir…</string>
+    <string name="calculating">Hesablanır…</string>
+    <plurals name="queue_track_count_duration">
+        <item quantity="one">%1$d mahnı · %2$s</item>
+        <item quantity="other">%1$d mahnı · %2$s</item>
+    </plurals>
+    <string name="suggested_tracks">Təklif olunan</string>
     <!-- Notification name -->
+    <string name="playback_notification_channel_name">Oxutma</string>
     <!-- Settings -->
     <string name="settings">Ayarlar</string>
+    <string name="theme_mode">Tema rejimi</string>
+    <string name="pure_black">Tam qara</string>
+    <string name="lyrics_provided_by">Sözlər %1$s tərəfindən təmin olunur</string>
+    <string name="lyrics_curated_by">(%1$s tərəfindən əlavə olunub)</string>
+    <string name="lyrics_written_by">%1$s tərəfindən yazılıb</string>
+    <string name="lyrics_auto_scroll_btn">Avtomatik sürüşdürmə</string>
+    <string name="squiggly">Dalğavari</string>
+    <string name="action_logout">Çıxış et</string>
+    <string name="action_login">Daxil ol</string>
+    <string name="action_not_now">İndi yox</string>
+    <string name="youtube_session_expired_title">Hesabdan çıxış etmiş ola bilərsiniz</string>
+    <string name="youtube_session_expired_message">YouTube hesabınızın funksiyalarını bərpa etmək üçün yenidən daxil olun. Endirilmiş və keşlənmiş məzmundan oflayn istifadə etməyə davam edə bilərsiniz.</string>
+    <string name="audio_quality">Audio keyfiyyəti</string>
+    <string name="audio_quality_auto">Avtomatik</string>
+    <string name="audio_quality_high">Yüksək</string>
+    <string name="audio_quality_low">Aşağı</string>
+    <string name="queue">Növbə</string>
+    <string name="now_playing">İndi oxudulur</string>
+    <string name="persistent_queue">Başlanğıcda oxutma növbəsini bərpa et</string>
+    <string name="persistent_queue_desc">Tətbiqə girdikdə son növbəni bərpa et</string>
+    <string name="auto_load_more">Oxşar mahnıları avtomatik əlavə et</string>
+    <string name="auto_load_more_desc">Radio və miks növbələrindəki mahnıların sonuna yaxınlaşdıqda oxşar mahnıları avtomatik əlavə et</string>
+    <string name="classic_recommendations">Klassik təkliflər</string>
+    <string name="classic_recommendations_desc">Dinləmə tarixçənizə əsasən sürətli seçimlər yaradın və Metrolist 13-də olduğu kimi, şəxsi YouTube növbənizdəki mahnıları ardıcıllıqla oxudun</string>
+    <string name="classic_recommendations_desc_desktop">Metrolist 13-də olduğu kimi, şəxsi YouTube növbənizdəki mahnıları ardıcıllıqla oxudun</string>
+    <string name="audio_output_device">Səs çıxış cihazi</string>
+    <string name="audio_output_system_default">Sistem defoltu</string>
+    <string name="audio_output_disconnected">%1$s (qoşulu deyil)</string>
+    <string name="skip_silence">Səssizliyi ötür</string>
+    <string name="audio_normalization">Audio normallaşdırması</string>
+    <string name="auto_skip_next_on_error">Xəta baş verdikdə növbəti mahnıya keç</string>
     <string name="storage">Depo</string>
     <string name="song_cache_location_internal">Daxili tətbiq deposu</string>
     <string name="song_cache_location_internal_desc">Tətbiq deposunda gizlət</string>

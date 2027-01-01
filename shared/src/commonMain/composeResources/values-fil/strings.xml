@@ -1770,7 +1770,6 @@
     <string name="settings_app_layout_summary">Piliin kung paano paghahatian ng content at player ang window</string>
     <string name="settings_swipe_sensitivity_summary">Ayusin kung gaano kadaling magpalit ng kanta sa pag-swipe</string>
     <string name="settings_player_control_summary">Ipakita ang kontrol na ito sa pinalaking player</string>
-    <string name="settings_mini_player_control_summary">Ipakita ang kontrol na ito sa mini player</string>
     <string name="settings_mini_player_progress_summary">Ipakita ang progreso ng playback sa paligid ng cover ng mini player</string>
     <string name="settings_normalization_summary">Pantayin ang lakas ng tunog ng mga kanta para maiwasan ang malaking pagkakaiba</string>
     <string name="settings_loudness_target_summary">Itakda ang target na lakas ng tunog kapag naka-on ang audio normalization</string>

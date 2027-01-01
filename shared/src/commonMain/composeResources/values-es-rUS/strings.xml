@@ -2713,7 +2713,6 @@
     <string name="mini_player_shape_motion">Girar la forma de la galleta mientras se reproduce</string>
     <string name="mini_player_progress_overlay">Círculo de progreso de la ilustración</string>
     <string name="mini_player_artwork_playback">Toca la ilustración para reproducir o pausar</string>
-    <string name="mini_player_play_pause_button">Botón de reproducción/pausa</string>
     <string name="statistics_continuous_mode">Continuo</string>
     <string name="statistics_calendar_mode">Calendario</string>
     <string name="lyrics_provider_user">Usuario</string>
@@ -2729,8 +2728,6 @@
     <string name="lyrics_editor_revert">Volver a la letra del proveedor</string>
     <string name="lyrics_editor_revert_message">¿Quieres borrar la letra y el borrador de esta canción? Volverán a aparecer las letras proporcionadas por el proveedor.</string>
     <string name="lyrics_editor_export">Exportar/Copiar como MLX JSON</string>
-    <string name="lyrics_editor_import">Importar/Pegar JSON o LRC</string>
-    <string name="lyrics_editor_import_error">No se han podido importar estas letras. Utiliza MLX v2 JSON o LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Marca de tiempo no válida en la línea %1$d. Utiliza el formato [mm:ss.cc]. Tu borrador se conservará hasta que lo corrijas.</string>
     <string name="lyrics_editor_save_error">No se han podido guardar las letras de la canción. Inténtalo de nuevo antes de salir del editor.</string>
     <string name="lyrics_editor_limit_error">La letra supera el tamaño permitido. Se ha guardado tu borrador. Acórtala antes de exportarla o sincronizarla.</string>
@@ -2769,7 +2766,6 @@
     <string name="settings_app_layout_summary">Elige cómo comparten la ventana el contenido y el reproductor</string>
     <string name="settings_swipe_sensitivity_summary">Ajusta la facilidad para cambiar de canción al deslizar</string>
     <string name="settings_player_control_summary">Muestra este control en el reproductor expandido</string>
-    <string name="settings_mini_player_control_summary">Muestra este control en el minirreproductor</string>
     <string name="settings_mini_player_progress_summary">Muestra el progreso de reproducción alrededor de la imagen del minirreproductor</string>
     <string name="settings_normalization_summary">Equilibra el volumen entre canciones para evitar grandes cambios</string>
     <string name="settings_loudness_target_summary">Establece el volumen objetivo cuando la normalización de audio está activada</string>

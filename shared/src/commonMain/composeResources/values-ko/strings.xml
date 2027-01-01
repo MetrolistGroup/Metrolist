@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">홈</string>
     <string name="offline_mode">오프라인 모드</string>
+    <string name="offline_mode_desc">Metrolist가 모바일 데이터나 인터넷을 사용하지 않게 합니다.</string>
     <string name="offline_mode_off">꺼짐</string>
     <string name="offline_mode_wifi_only">Wi-Fi만 사용</string>
     <string name="offline_mode_wifi_only_desc">기기가 모바일 데이터를 사용하는 동안에는 Metrolist가 오프라인으로 전환됩니다.</string>
@@ -15,13 +16,6 @@
     <string name="offline_mode_sign_in">로그인하려면 인터넷이 필요합니다. 계속하려면 오프라인 모드를 끄세요.</string>
     <string name="playback_error_offline_mode">이 노래는 기기에 저장되어 있지 않습니다. 재생하려면 오프라인 모드를 끄세요.</string>
     <string name="offline_mode_turn_off">끄기</string>
-    <string name="offline_lyrics_download">가사 다운로드</string>
-    <string name="offline_lyrics_desc">오프라인으로 전환하기 전에, 다운로드했거나 캐시된 노래의 가사를 저장해 두세요.</string>
-    <string name="offline_lyrics_progress">%2$d곡 중 %1$d곡 확인됨</string>
-    <plurals name="offline_lyrics_saved">
-        <item quantity="other">%1$d곡의 가사를 저장했습니다</item>
-    </plurals>
-    <string name="offline_lyrics_failed">가사를 다운로드하지 못했습니다. 다시 시도하세요.</string>
     <string name="songs">노래</string>
     <string name="artists">아티스트</string>
     <string name="verified_artists">인증된 아티스트</string>
@@ -65,9 +59,13 @@
     <string name="other_versions">다른 버전</string>
     <!-- Playlist -->
     <string name="liked_songs">좋아요 표시한 노래</string>
+    <string name="import_opus_downloads">Opus 다운로드 가져오기</string>
+    <string name="import_opus_downloads_desc">선택한 Metrolist .opus 파일을 앱의 “다운로드한 노래”에 복사합니다. 원본 파일은 그대로 유지됩니다.</string>
+    <string name="import_opus_downloads_result">파일 %2$d개 중 %1$d개를 가져왔습니다. 기존 다운로드는 그대로 유지됩니다.</string>
     <string name="downloaded_songs">다운로드한 노래</string>
     <!-- Button -->
     <string name="retry">다시 시도</string>
+    <string name="retry_all">모두 다시 시도</string>
     <string name="shuffle">셔플</string>
     <string name="reset">초기화</string>
     <string name="settings_reset_to_default">기본값으로 초기화</string>
@@ -241,6 +239,9 @@
     <string name="classic_recommendations">이전 방식 추천</string>
     <string name="classic_recommendations_desc">내 재생 기록으로 빠른 선곡을 만들고, YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
     <string name="classic_recommendations_desc_desktop">YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
+    <string name="audio_output_device">오디오 출력 기기</string>
+    <string name="audio_output_system_default">시스템 기본값</string>
+    <string name="audio_output_disconnected">%1$s (연결 안 됨)</string>
     <string name="skip_silence">무음 건너뛰기</string>
     <string name="audio_normalization">오디오 음량 평준화</string>
     <string name="auto_skip_next_on_error">오류 발생 시 다음 곡으로 자동 건너뛰기</string>
@@ -345,6 +346,7 @@
     <string name="backup_create_success">백업을 생성했습니다</string>
     <string name="backup_create_failed">백업을 생성하지 못했습니다</string>
     <string name="restore_failed">백업을 복원하지 못했습니다</string>
+    <string name="restore_credentials_recovering">Metrolist가 저장된 로그인 정보를 복구할 때까지 기다린 뒤 다른 백업을 복원하세요.</string>
     <string name="dismiss">닫기</string>
     <string name="bottom_sheet_pane_title">하단 시트</string>
     <string name="preview">미리보기</string>
@@ -410,18 +412,24 @@
     <string name="discord_integration_description">재생 중인 음악을 Discord 프로필에 표시</string>
     <string name="integrations">연동</string>
     <!-- Settings Screen -->
+    <string name="settings_appearance_interface">모양 및 인터페이스</string>
     <string name="settings_interface">인터페이스</string>
     <string name="settings_playback">재생</string>
     <string name="settings_player_audio_description">오디오, 전환, 대기열</string>
     <string name="settings_sound">사운드</string>
     <string name="track_transition_fade_desc">현재 곡에서 다음 곡으로 부드럽게 페이드 전환</string>
+    <string name="settings_content_discovery">콘텐츠 및 탐색</string>
     <string name="settings_content_title">콘텐츠</string>
     <string name="settings_content_description">언어, 피드, 탐색</string>
+    <string name="settings_network">네트워크</string>
     <string name="settings_lyrics_description">가사 불러오기 및 번역</string>
+    <string name="settings_data_privacy">데이터 및 개인정보 보호</string>
     <string name="settings_privacy_security">개인정보 보호 및 보안</string>
     <string name="settings_privacy_description">기록, 스크린샷 제한</string>
     <string name="settings_storage_data">저장공간 및 데이터</string>
     <string name="settings_backup_restore_description">보관함을 백업하거나 다른 앱에서 가져오기</string>
+    <string name="settings_devices_links">기기 및 링크</string>
+    <string name="settings_application">앱</string>
     <string name="settings_application_about">앱 및 정보</string>
     <string name="settings_open_supported_links_title">지원되는 링크 열기</string>
     <string name="settings_updates_title">업데이트</string>
@@ -687,6 +695,15 @@
     <string name="metrolist_merge_desc">다른 기기의 좋아요, 재생목록, 구독한 아티스트, 저장한 앨범, 재생 기록을 추가합니다. 현재 보관함과 설정은 그대로 유지됩니다.</string>
     <string name="foreign_import_title">다른 앱에서 가져오기</string>
     <string name="foreign_import_desc">ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism 및 호환 앱의 좋아요, 재생목록, 재생 기록을 현재 보관함에 합칩니다. BitChord 및 호환 Replay JSON 백업에서는 재생 기록을 가져옵니다.</string>
+    <string name="recover_artists_title">아티스트 편집 내용 복구</string>
+    <string name="recover_artists_desc">이 계정의 Metrolist 13.7 원본 백업을 선택하여 아티스트 편집 내용을 검토하세요. 제목이나 아티스트를 직접 설정한 노래는 변경되지 않습니다.</string>
+    <string name="recover_artists_review">적용할 편집 내용을 선택하세요. 일부러 초기화한 항목은 선택하지 마세요.</string>
+    <string name="recover_artists_comparison">현재: %1$s\n백업: %2$s</string>
+    <string name="recover_artists_apply">적용 (%1$d)</string>
+    <string name="recover_artists_result">아티스트 편집 내용 %2$d개 중 %1$d개를 적용했습니다. 검토하는 동안 변경된 노래는 건너뛰었습니다.</string>
+    <string name="recover_artists_empty">복구할 수 있는 아티스트 편집 내용이 없습니다</string>
+    <string name="recover_artists_account">이 백업을 만들 때 사용한 것과 같은 YouTube 계정과 채널로 로그인하세요.</string>
+    <string name="recover_artists_failed">아티스트 편집 내용을 복구하지 못했습니다. Metrolist 13.7 원본 백업을 선택하세요.</string>
     <string name="legacy_recovery_export_title">예전 보관함 내보내기</string>
     <string name="legacy_recovery_export_desc">버전 13에서 이전하지 못한 보관함을 백업 파일로 저장합니다. 이 파일을 복원하면 이전을 다시 시도할 수 있습니다.</string>
     <string name="legacy_recovery_export_success">예전 보관함을 내보냈습니다</string>
@@ -777,6 +794,8 @@
     <string name="hide_podcasts_desc">탐색, 검색 및 재생에서 팟캐스트와 에피소드 숨기기</string>
     <string name="hide_playlist_recommendations">재생목록 추천 노래 숨기기</string>
     <string name="hide_playlist_recommendations_desc">재생목록 아래에 표시되는 추천 노래 숨기기</string>
+    <string name="hide_home_genre_chips">홈에서 장르 칩 숨기기</string>
+    <string name="hide_home_genre_chips_desc">홈 상단의 장르 및 분위기 칩 줄 숨기기</string>
     <string name="hide_short_songs">짧은 노래 숨기기</string>
     <string name="hide_short_songs_desc">미리 듣기, Shorts 오디오 등 설정한 길이보다 짧은 곡 숨기기</string>
     <string name="minimum_song_duration">최소 노래 길이</string>
@@ -1248,6 +1267,8 @@
     <string name="skip">건너뛰기</string>
     <string name="skipped_duplicate">중복 항목 건너뜀</string>
     <string name="small_album_art">작은 앨범 아트워크</string>
+    <string name="show_album_art">앨범 아트 표시</string>
+    <string name="show_canvas">Canvas 표시</string>
     <string name="solid_black">단색 검정</string>
     <string name="song_already_in_playlist">%1$s 노래는 이미 이 재생목록에 있습니다.</string>
     <string name="song_already_in_named_playlist">%1$s 노래는 이미 %2$s에 있습니다.</string>
@@ -1296,6 +1317,7 @@
     <string name="theme_mode_light">밝게</string>
     <string name="tv_sign_in_warning">리모컨으로는 Google 로그인 페이지를 사용하기 어려울 수 있습니다. 방향 패드로 입력란에 이동할 수 없으면 키보드나 마우스를 연결하세요.</string>
     <string name="unable_to_load_podcast">팟캐스트를 불러올 수 없습니다</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music에서 이 팟캐스트를 받지 못했습니다. 일부 팟캐스트는 로그인해야만 불러올 수 있습니다.</string>
     <string name="unable_to_update_podcast">팟캐스트를 업데이트할 수 없습니다</string>
     <string name="unavailable">사용할 수 없음</string>
     <string name="unknown_artist">알 수 없는 아티스트</string>
@@ -1314,6 +1336,7 @@
     <string name="library_sort_updated">업데이트 날짜</string>
     <string name="library_empty">보관함이 비어 있습니다</string>
     <string name="library_albums_liked_empty">좋아요 표시한 앨범이 없습니다. 보관함 노래의 앨범을 보려면 보관함을 선택하세요.</string>
+    <string name="library_artists_subscribed_empty">구독한 아티스트가 없습니다. 보관함 노래의 아티스트를 보려면 보관함을 선택하세요.</string>
     <string name="new_playlist">새 재생목록</string>
     <string name="new_label">신규</string>
     <string name="sort_options">정렬 옵션</string>
@@ -1493,6 +1516,15 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[베타]</string>
     <string name="crossfade">크로스페이드</string>
+    <string name="settings_mix_description">믹스 기능 소개, 켜는 방법, 전환 편집 방법</string>
+    <string name="settings_mix_about">믹스 기능 소개</string>
+    <string name="settings_mix_about_desc">믹스는 DJ처럼 노래의 끝부분을 다음 노래의 시작 부분과 섞어 자연스럽게 이어 줍니다. 비트를 맞출 수 있으면 맞추고, 맞출 수 없으면 짧은 크로스페이드로 재생합니다.</string>
+    <string name="settings_mix_turn_on">켜는 방법</string>
+    <string name="settings_mix_turn_on_desc">재생목록을 열고 상단이나 메뉴에서 믹스를 선택한 다음, 그 페이지에서 재생목록을 재생하세요. 믹스는 재생목록마다 따로 켜고 끌 수 있습니다.</string>
+    <string name="settings_mix_edit">전환 편집</string>
+    <string name="settings_mix_edit_desc">믹스가 켜져 있으면 재생목록의 노래 사이에 버튼이 표시됩니다. 버튼 이름은 “%1$s”이며, 전환을 변경하면 “%2$s”으로 바뀝니다. 버튼을 선택하면 전환 편집기가 열립니다.</string>
+    <string name="settings_mix_skipped">믹스가 적용되지 않는 경우</string>
+    <string name="settings_mix_skipped_desc">믹스는 재생목록을 원래 순서대로 재생할 때만 작동합니다. 셔플하거나, 다른 방식으로 정렬하거나, 검색 결과를 재생할 때는 작동하지 않습니다. 동영상 재생, 라이브 스트림, 대기열에 추가한 노래, 추천 노래, 같이 듣기에도 적용되지 않습니다.</string>
     <string name="automix_mobile_data">믹스에 모바일 데이터 사용</string>
     <string name="automix_mobile_data_confirm">캐시되지 않은 노래는 모바일 데이터로 한 번 더 다운로드됩니다.</string>
     <string name="mixing_enable">믹스</string>
@@ -1665,7 +1697,34 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">%1$s 재생</string>
+    <string name="widget_mini_player_description">앱의 미니 플레이어와 재생 버튼</string>
     <string name="widget_turntable">턴테이블</string>
+    <string name="settings_widgets">위젯</string>
+    <string name="settings_widgets_description">홈 화면 위젯에 표시할 버튼과 세부 정보 선택</string>
+    <string name="widget_settings_buttons">버튼</string>
+    <string name="widget_settings_buttons_description">드래그하여 순서를 변경하세요. 버튼을 바로 앞 버튼과 묶으면 배경을 함께 사용합니다.</string>
+    <string name="widget_settings_corners_description">드래그하여 순서를 변경하세요. 묶음마다 모서리 한 곳에 놓이며, 버튼을 최대 2개까지 묶을 수 있습니다.</string>
+    <string name="widget_settings_expressive_description">아트워크를 누르면 재생하거나 일시중지합니다. 아트워크 아래에 버튼을 최대 4개까지 두고 드래그하여 순서를 변경하세요.</string>
+    <string name="widget_settings_buttons_footer">위젯이 작아서 버튼을 모두 표시할 수 없으면 반복, 셔플, 좋아요, 이전, 다음 순으로 숨깁니다.</string>
+    <string name="widget_settings_corners_footer">버튼의 모서리 위치는 바뀌지 않습니다. 위쪽이나 아래쪽 줄의 공간이 부족하면 그 줄의 버튼을 반복, 셔플, 좋아요, 이전, 다음 순으로 숨깁니다.</string>
+    <string name="widget_settings_content">표시 항목</string>
+    <string name="widget_settings_link">“%1$s” 버튼을 앞 버튼과 묶기</string>
+    <string name="widget_settings_linked">앞 버튼과 묶임</string>
+    <string name="widget_corner_top_left">왼쪽 위 모서리</string>
+    <string name="widget_corner_top_right">오른쪽 위 모서리</string>
+    <string name="widget_corner_bottom_left">왼쪽 아래 모서리</string>
+    <string name="widget_corner_bottom_right">오른쪽 아래 모서리</string>
+    <string name="widget_content_progress">진행 표시줄</string>
+    <string name="widget_content_times">경과 시간 및 전체 시간</string>
+    <string name="widget_settings_reset">기본값으로 초기화</string>
+    <string name="widget_size_cells">%1$d × %2$d</string>
+    <string name="widget_size_placed">홈 화면의 위젯 크기</string>
+    <string name="widget_size_small">작게</string>
+    <string name="widget_size_medium">중간</string>
+    <string name="widget_size_large">크게</string>
+    <string name="widget_preview_description">%1$s 위젯 미리보기</string>
+    <string name="widget_shuffle_enable">셔플 켜기</string>
+    <string name="widget_shuffle_disable">셔플 끄기</string>
     <string name="widget_recognizer_name">음악 인식</string>
     <string name="widget_recognizer_description">주변에서 들리는 노래를 홈 화면에서 인식</string>
     <string name="widget_recognizer_tap_to_search">탭하여 노래 인식</string>
@@ -1758,6 +1817,9 @@
     <!-- Upload songs -->
     <string name="uploading">업로드 중…</string>
     <string name="upload_failed">업로드 실패</string>
+    <string name="upload_progress">%2$d개 중 %1$d개 업로드됨</string>
+    <string name="upload_failures">%1$d개를 업로드하지 못했습니다. %2$s</string>
+    <string name="upload_channel_unavailable">선택한 YouTube 채널을 확인하지 못했습니다. 다시 시도하세요.</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">첫 재생 전에 개인정보 보호 및 시스템 권한을 설정하세요.</string>
     <string name="onboarding_welcome_privacy_description">첫 재생 전에 개인정보 보호 설정을 선택하세요.</string>
@@ -1807,6 +1869,7 @@
     <string name="account_logout_confirm">로그아웃할까요?</string>
     <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_sign_in">로그인</string>
+    <string name="account_windows_restore_pending">Metrolist가 저장된 로그인 정보를 다시 불러오는 중입니다. 다시 로그인할 때도 Windows에서 복호화하지 못하면 Metrolist가 기존 로그인 정보를 백업하고 새 파일을 만듭니다.</string>
     <string name="account_keyring_required">계정을 복원하려면 시스템 키링의 잠금을 해제하세요.</string>
     <string name="account_linux_keyring_required">계정을 복원하려면 secret-tool(libsecret)을 설치하고 키링의 잠금을 해제하세요.</string>
     <string name="account_keyring_save_required">계정 정보를 안전하게 저장하려면 시스템 키링의 잠금을 해제하거나 키링을 새로 만드세요.</string>
@@ -1984,6 +2047,7 @@
     <string name="start_login_process">로그인 시작</string>
     <string name="complete_sign_in">로그인 완료</string>
     <string name="login_webview_unavailable">로그인 페이지를 열지 못했습니다. Android System WebView 또는 Chrome을 사용 설정하거나 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="login_webview_unsupported">이 기기는 Android WebView를 지원하지 않아 로그인 페이지를 열 수 없습니다.</string>
     <string name="youtube_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 YouTube 로그인을 시작할 수 없습니다.</string>
     <string name="discord_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 Discord 로그인을 시작할 수 없습니다.</string>
     <string name="confirm_delete_stored_audio">선택한 오디오 파일을 기기에서 삭제합니다.</string>
@@ -2069,6 +2133,7 @@
     <string name="more_options_for">%1$s 추가 옵션</string>
     <string name="keyboard_shortcuts_sheet">키보드 단축키 창</string>
     <string name="keyboard_shortcuts">키보드 단축키</string>
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">%1$s ` 또는 Esc 키를 눌러 닫기</string>
     <string name="search_shortcuts">단축키 검색…</string>
     <string name="no_shortcuts_matching">“%1$s”에 해당하는 단축키 없음</string>
@@ -2287,6 +2352,7 @@
     <string name="playback_error_unable_to_play_link">요청한 링크를 재생할 수 없습니다.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">업데이트 관리자를 다운로드하지 못했습니다</string>
+    <string name="could_not_update_appimage">AppImage를 업데이트하지 못했습니다</string>
     <string name="update_not_published_stable">선택한 업데이트는 게시된 안정 버전이 아닙니다</string>
     <string name="error_with_message">오류: %1$s</string>
     <string name="failed_to_load_logs">로그를 불러오지 못했습니다: %1$s</string>
@@ -2340,6 +2406,12 @@
     <string name="import_status_fetching_tracks">곡 불러오는 중: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">곡 매칭 중 (%1$d/%2$d)…</string>
     <string name="import_status_search_paused">YouTube Music에서 검색을 제한하고 있습니다. %2$d곡 중 %1$d곡 확인, 검색 재개 대기 중…</string>
+    <string name="import_keep_running">이 화면에서 나가도 됩니다. 가져오기가 끝날 때까지 Metrolist를 계속 실행해 두세요. 앱을 종료하면 가져오기가 중단됩니다.</string>
+    <string name="import_keep_running_ios">가져오기가 끝날 때까지 Metrolist를 열어 두세요. 백그라운드에서는 iOS가 가져오기를 일시중지할 수 있습니다. 앱을 종료하면 가져오기가 중단됩니다.</string>
+    <string name="import_queue_progress">%2$d곡 중 %1$d곡을 확인하고 %3$d곡을 저장했습니다.</string>
+    <string name="import_queue_waiting">다시 시도 대기 중입니다. %2$d곡 중 %1$d곡을 확인하고 %3$d곡을 저장했습니다.</string>
+    <string name="import_queue_count">%1$d / %2$d</string>
+    <string name="import_queue_paused">다시 시도 대기 중</string>
     <string name="import_status_saving_tracks">보관함에 저장 중: %1$d / %2$d…</string>
     <string name="import_status_completed">가져오기 완료</string>
     <plurals name="import_unresolved_songs">
@@ -2361,6 +2433,7 @@
     <string name="import_duplicate_playlist_title">재생목록이 이미 있습니다</string>
     <string name="import_duplicate_playlist_message">이름이 “%1$s”인 재생목록(%2$d곡)이 이미 있습니다. 그래도 가져올까요?</string>
     <string name="import_duplicate_playlist_import_anyway">그래도 가져오기</string>
+    <string name="import_duplicate_playlist_add_missing">빠진 노래만 추가</string>
     <string name="import_duplicate_playlist_skip">건너뛰기</string>
     <string name="import_action_start">가져오기 시작</string>
     <string name="import_action_choose_file">파일 선택</string>
@@ -2732,6 +2805,7 @@
     <string name="listen_together_suggestion_rejected">노래 제안이 거절되었습니다</string>
     <string name="listen_together_queue_too_large">방의 대기열이 너무 큽니다. 일부 곡을 제거하고 다시 시도하세요.</string>
     <string name="listen_together_track_load_failed">방에서 재생할 곡을 불러오지 못했습니다</string>
+    <string name="listen_together_session_ended">방이 종료되었거나 참가 상태가 만료되었습니다</string>
     <string name="listen_together_became_host">이제 호스트가 되어 방의 재생을 제어합니다</string>
     <string name="listen_together_participants">참가자</string>
     <string name="listen_together_submitting_join">참가 요청을 보내는 중…</string>
@@ -2856,7 +2930,18 @@
     <string name="mini_player_shape_motion">재생 중 쿠키 모양 회전</string>
     <string name="mini_player_progress_overlay">아트워크 원형 진행 표시</string>
     <string name="mini_player_artwork_playback">아트워크를 탭하여 재생/일시중지</string>
-    <string name="mini_player_play_pause_button">재생/일시중지 버튼</string>
+    <string name="mini_player_buttons">버튼</string>
+    <string name="mini_player_buttons_description">버튼을 최대 %1$d개까지 켤 수 있습니다. 드래그하여 순서를 변경하세요.</string>
+    <string name="mini_player_buttons_modern_description">아트워크를 누르면 재생하거나 일시중지합니다. 제목 옆에 표시할 버튼을 최대 %1$d개까지 켜고 드래그하여 순서를 변경하세요.</string>
+    <string name="mini_player_buttons_wide_description">넓은 플레이어에는 재생 컨트롤이 항상 표시됩니다. 제목 옆에 표시할 버튼을 최대 %1$d개까지 켜고 드래그하여 순서를 변경하세요.</string>
+    <string name="mini_player_buttons_reset">버튼을 기본값으로 초기화</string>
+    <string name="mini_player_content_blur">플레이어 뒤 콘텐츠 흐리게 표시</string>
+    <string name="mini_player_content_blur_description">스크롤할 때 플레이어 뒤로 페이지가 비쳐 보입니다. 배경을 “흐린 아트워크”로 설정하면 페이지 대신 노래 커버가 흐리게 표시됩니다.</string>
+    <string name="mini_player_content_blur_accessibility">접근성 설정에 따라 일시중지됨</string>
+    <string name="mini_player_content_blur_battery_saver">절전 모드가 켜져 있는 동안 일시중지됨</string>
+    <string name="mini_player_content_blur_reduce_transparency">“투명도 줄이기”가 켜져 있는 동안 일시중지됨</string>
+    <string name="mini_player_content_blur_unsupported">Android 12L 이상 필요</string>
+    <string name="mini_player_preview">미니 플레이어 미리보기</string>
     <string name="statistics_continuous_mode">최근 기간</string>
     <string name="statistics_calendar_mode">달력 기준</string>
     <string name="lyrics_provider_user">사용자</string>
@@ -2874,8 +2959,9 @@
     <string name="lyrics_editor_revert">제공업체 가사로 되돌리기</string>
     <string name="lyrics_editor_revert_message">이 노래에 대해 편집한 가사와 임시 저장본을 삭제할까요? 제공업체 가사로 돌아갑니다.</string>
     <string name="lyrics_editor_export">MLX JSON으로 내보내기/복사</string>
-    <string name="lyrics_editor_import">JSON 또는 LRC 가져오기/붙여넣기</string>
-    <string name="lyrics_editor_import_error">이 가사를 가져오지 못했습니다. MLX v2 JSON 또는 LRC를 사용하세요.</string>
+    <string name="lyrics_editor_import">TTML, LRC 또는 JSON 가져오기</string>
+    <string name="lyrics_editor_import_error">이 가사를 가져오지 못했습니다. TTML, LRC 또는 MLX v2 JSON을 사용하세요.</string>
+    <string name="lyrics_editor_import_paste">또는 가사 붙여넣기</string>
     <string name="lyrics_editor_invalid_timestamp">%1$d번째 줄의 타임스탬프가 올바르지 않습니다. [mm:ss.cc] 형식을 사용하세요. 수정할 때까지 임시 저장본은 유지됩니다.</string>
     <string name="lyrics_editor_save_error">가사를 저장하지 못했습니다. 편집기를 나가기 전에 다시 시도하세요.</string>
     <string name="lyrics_editor_limit_error">가사가 지원 크기를 초과합니다. 임시 저장본은 유지됩니다. 내보내거나 동기화하기 전에 줄이세요.</string>
@@ -2908,13 +2994,35 @@
     <string name="settings_palette_style_summary">앱에서 생성된 테마 색상을 조합하는 방식 변경</string>
     <string name="settings_library_density_summary">보관함 격자의 열 수</string>
     <string name="settings_library_grid_columns">보관함 격자 열 수</string>
+    <string name="accessibility_title">접근성</string>
+    <string name="accessibility_overview">대비, 글자 크기, 애니메이션 및 흐림 효과</string>
+    <string name="accessibility_set_by_system">시스템 설정에서 켜져 있음</string>
+    <string name="accessibility_follow_system">시스템 설정 따르기</string>
+    <string name="accessibility_readability">가독성</string>
+    <string name="accessibility_high_contrast">고대비</string>
+    <string name="accessibility_high_contrast_description">더 뚜렷한 색상과 단색 플레이어 배경 사용</string>
+    <string name="accessibility_text_size">최소 글자 크기</string>
+    <string name="accessibility_text_size_description">아이콘과 컨트롤은 그대로 두고 글자만 키웁니다. 시스템 글자 크기가 더 크면 시스템 크기를 유지합니다.</string>
+    <string name="accessibility_text_size_percent">%1$d%2$s</string>
+    <string name="accessibility_motion">움직임 및 효과</string>
+    <string name="accessibility_animations">애니메이션</string>
+    <string name="accessibility_animations_description">앱의 움직임 정도 변경</string>
+    <string name="accessibility_animations_faster">더 빠르게</string>
+    <string name="accessibility_animations_reduced">줄임</string>
+    <string name="accessibility_animations_off">꺼짐</string>
+    <string name="accessibility_animations_faster_description">애니메이션 시간을 절반으로 단축</string>
+    <string name="accessibility_animations_reduced_description">페이드는 유지하고 이동 효과, 스크롤되는 제목, 움직이는 커버는 중지</string>
+    <string name="accessibility_animations_off_description">화면이 애니메이션 없이 바로 바뀌고 가사는 줄 단위로 강조됨</string>
+    <string name="accessibility_animations_system_reduced">시스템 설정에 따라 움직임 줄임</string>
+    <string name="accessibility_animations_system_off">시스템 설정에 따라 애니메이션 꺼짐</string>
+    <string name="accessibility_disable_blur">흐림 효과 끄기</string>
+    <string name="accessibility_disable_blur_description">흐린 배경을 단색과 그라데이션으로 대체</string>
     <string name="settings_interface_density_summary">앱 전체의 글자, 아이콘 및 컨트롤 크기</string>
     <string name="settings_initial_tab_summary">앱을 시작할 때 열 탭 선택</string>
     <string name="settings_bottom_navigation_summary">넓은 화면에서도 탐색 바를 아래쪽에 유지</string>
     <string name="settings_app_layout_summary">창에서 콘텐츠와 플레이어를 배치하는 방식 선택</string>
     <string name="settings_swipe_sensitivity_summary">밀어서 곡을 바꾸는 민감도 조절</string>
     <string name="settings_player_control_summary">확장된 플레이어에 이 컨트롤 표시</string>
-    <string name="settings_mini_player_control_summary">미니 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_progress_summary">미니 플레이어 아트워크 둘레에 재생 진행 상황 표시</string>
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
     <string name="settings_loudness_target_summary">오디오 음량 평준화가 켜져 있을 때 목표 음량 설정</string>
@@ -2999,6 +3107,7 @@
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">로드트립</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>

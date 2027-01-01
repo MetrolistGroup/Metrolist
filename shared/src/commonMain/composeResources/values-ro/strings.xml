@@ -2814,7 +2814,6 @@
     <string name="mini_player_shape_motion">Rotește forma de biscuit în timpul redării</string>
     <string name="mini_player_progress_overlay">Cerc de progres peste copertă</string>
     <string name="mini_player_artwork_playback">Atinge coperta pentru a reda sau a întrerupe redarea</string>
-    <string name="mini_player_play_pause_button">Buton redare/pauză</string>
     <string name="statistics_continuous_mode">Continuu</string>
     <string name="statistics_calendar_mode">Calendar</string>
     <string name="lyrics_provider_user">Utilizator</string>
@@ -2832,8 +2831,6 @@
     <string name="lyrics_editor_revert">Revino la versurile furnizorului</string>
     <string name="lyrics_editor_revert_message">Ștergi versurile și ciorna ta pentru această melodie? Vor fi restaurate versurile furnizorului.</string>
     <string name="lyrics_editor_export">Exportă/Copiază ca JSON MLX</string>
-    <string name="lyrics_editor_import">Importă/Lipește JSON sau LRC</string>
-    <string name="lyrics_editor_import_error">Nu s-au putut importa aceste versuri. Folosește formatul JSON MLX v2 sau LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Marcaj temporal nevalid la linia %1$d. Folosește formatul [mm:ss.cc]. Ciorna este păstrată până când corectezi valoarea.</string>
     <string name="lyrics_editor_save_error">Nu s-au putut salva versurile. Încearcă din nou înainte de a părăsi editorul.</string>
     <string name="lyrics_editor_limit_error">Aceste versuri depășesc dimensiunea acceptată. Ciorna este păstrată. Scurteaz-o înainte de export sau sincronizare.</string>
@@ -2872,7 +2869,6 @@
     <string name="settings_app_layout_summary">Alege cum împart conținutul și playerul fereastra</string>
     <string name="settings_swipe_sensitivity_summary">Ajustează cât de ușor poate o glisare să schimbe piesa</string>
     <string name="settings_player_control_summary">Afișează această comandă în playerul extins</string>
-    <string name="settings_mini_player_control_summary">Afișează această comandă în mini player</string>
     <string name="settings_mini_player_progress_summary">Afișează progresul redării în jurul copertei din mini player</string>
     <string name="settings_normalization_summary">Echilibrează volumul între melodii pentru a evita diferențele mari</string>
     <string name="settings_loudness_target_summary">Setează nivelul de zgomot țintă atunci când normalizarea audio este activată</string>

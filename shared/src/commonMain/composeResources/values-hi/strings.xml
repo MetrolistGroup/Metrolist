@@ -1266,7 +1266,6 @@
     <string name="settings_app_layout_summary">चुनें कि विंडो में सामग्री और प्लेयर की जगह कैसे बँटेगी</string>
     <string name="settings_swipe_sensitivity_summary">स्वाइप करके गाना बदलने की संवेदनशीलता तय करें</string>
     <string name="settings_player_control_summary">यह कंट्रोल बड़े प्लेयर में दिखाएँ</string>
-    <string name="settings_mini_player_control_summary">यह कंट्रोल मिनी प्लेयर में दिखाएँ</string>
     <string name="settings_mini_player_progress_summary">मिनी प्लेयर के कवर के चारों ओर गाने की प्रगति दिखाएँ</string>
     <string name="settings_normalization_summary">गानों की आवाज़ का स्तर बराबर रखें ताकि बड़ा फ़र्क न हो</string>
     <string name="settings_loudness_target_summary">ऑडियो नॉर्मलाइज़ेशन चालू होने पर आवाज़ का लक्ष्य स्तर तय करें</string>

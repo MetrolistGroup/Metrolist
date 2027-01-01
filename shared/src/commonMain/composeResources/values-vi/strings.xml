@@ -2514,7 +2514,6 @@
     <string name="mini_player_shape_motion">Xoay hình bánh quy khi đang phát</string>
     <string name="mini_player_progress_overlay">Vòng tiến trình trên ảnh bìa</string>
     <string name="mini_player_artwork_playback">Chạm ảnh bìa để phát hoặc tạm dừng</string>
-    <string name="mini_player_play_pause_button">Nút phát/tạm dừng</string>
     <string name="statistics_continuous_mode">Liên tục</string>
     <string name="statistics_calendar_mode">Lịch</string>
     <string name="lyrics_provider_user">Người dùng</string>
@@ -2530,8 +2529,6 @@
     <string name="lyrics_editor_revert">Hoàn nguyên về lời từ nhà cung cấp</string>
     <string name="lyrics_editor_revert_message">Xóa lời và bản nháp của bạn cho bài hát này? Lời từ nhà cung cấp sẽ trở lại.</string>
     <string name="lyrics_editor_export">Xuất/Sao chép dạng MLX JSON</string>
-    <string name="lyrics_editor_import">Nhập/Dán JSON hoặc LRC</string>
-    <string name="lyrics_editor_import_error">Không thể nhập lời này. Hãy dùng MLX v2 JSON hoặc LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Mốc thời gian không hợp lệ ở dòng %1$d. Hãy dùng [mm:ss.cc]. Bản nháp của bạn được giữ lại cho đến khi bạn sửa.</string>
     <string name="lyrics_editor_save_error">Không thể lưu lời của bạn. Hãy thử lại trước khi rời khỏi trình chỉnh sửa.</string>
     <string name="lyrics_editor_limit_error">Lời bài hát này vượt quá kích thước được hỗ trợ. Bản nháp của bạn được giữ lại. Hãy rút gọn trước khi xuất hoặc đồng bộ.</string>
@@ -2570,7 +2567,6 @@
     <string name="settings_app_layout_summary">Chọn cách nội dung và trình phát chia sẻ cửa sổ</string>
     <string name="settings_swipe_sensitivity_summary">Điều chỉnh độ nhạy của thao tác vuốt để đổi bài</string>
     <string name="settings_player_control_summary">Hiện nút điều khiển này trong trình phát mở rộng</string>
-    <string name="settings_mini_player_control_summary">Hiện nút điều khiển này trong trình phát thu nhỏ</string>
     <string name="settings_mini_player_progress_summary">Hiện tiến trình phát quanh ảnh bìa của trình phát thu nhỏ</string>
     <string name="settings_normalization_summary">Cân bằng âm lượng giữa các bài để tránh chênh lệch lớn</string>
     <string name="settings_loudness_target_summary">Đặt âm lượng mục tiêu khi bật chuẩn hóa âm thanh</string>

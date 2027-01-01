@@ -7,6 +7,10 @@
     <!-- Bottom navigation -->
     <string name="home">Início</string>
     <string name="offline_mode">Modo offline</string>
+    <string name="offline_mode_wifi_only_desc">O Metrolist fica offline enquanto seu dispositivo usa os dados móveis.</string>
+    <string name="offline_mode_no_internet">Sem internet</string>
+    <string name="offline_mode_sign_in">O login requer internet. Desligue o modo offline para continuar.</string>
+    <string name="playback_error_offline_mode">Essa música não está salva no seu dispositivo. Desligue o modo offline para continuar.</string>
     <string name="songs">Músicas</string>
     <string name="artists">Artistas</string>
     <string name="verified_artists">Artistas verificados</string>
@@ -244,8 +248,8 @@
     <string name="auto_load_more">Adicionar músicas similares automaticamente</string>
     <string name="auto_load_more_desc">Automaticamente adiciona músicas similares a fila do Rádio e Mix quando estiverem próximas de acabar</string>
     <string name="classic_recommendations">Recomendações clássicas</string>
-    <string name="classic_recommendations_desc">Monte as Seleções rápidas a partir do seu próprio histórico de reprodução e reproduza o seu YouTube pessoal em sequência, como no Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Reproduza seu YouTube pessoal em sequência, como no Metrolist 13</string>
+    <string name="classic_recommendations_desc">Monte as Escolhas rápidas a partir do seu próprio histórico de reprodução e reproduza o seu YouTube pessoal em sequência, como no Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Reproduza em ordem o seu 'A seguir' pessoal do YouTube, como no Metrolist 13</string>
     <string name="skip_silence">Pular silêncio</string>
     <string name="audio_normalization">Normalização do áudio</string>
     <string name="auto_skip_next_on_error">Pulare para a próxima música quando haver um erro</string>
@@ -300,7 +304,7 @@
     <string name="youtube_canvas_quality_desc">Resolução dos vídeos musicais do YouTube exibidos como fundos do Canvas</string>
     <string name="youtube_video_canvas">Canvas de vídeo do YouTube</string>
     <string name="play_music_videos">Reproduzir videoclipes</string>
-    <string name="player_canvas_desc">Reproduzir vídeos Canvas do Spotify e do YouTube atrás do player expandido quando disponíveis. Usa mais armazenamento e dados móveis.</string>
+    <string name="player_canvas_desc">Reproduzir vídeos Canvas do Spotify e do YouTube atrás do reprodutor expandido quando disponíveis. Usa mais armazenamento e dados móveis.</string>
     <string name="enable_animated_covers">Capas animadas</string>
     <string name="disable_animated_artwork_on_mobile_data">Desativar artes animadas nos dados móveis</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Mostra arte estática nos dados móveis, mesmo quando as animações estiverem no cache</string>
@@ -527,7 +531,7 @@
     <string name="appearance_mini_player">Mini reprodutor</string>
     <string name="appearance_mini_player_type">Tipo do mini reprodutor</string>
     <string name="appearance_player">Reprodutor</string>
-    <string name="appearance_player_style">Tipo do Player</string>
+    <string name="appearance_player_style">Tipo do Reprodutor</string>
     <string name="appearance_player_style_description">Reprodutor, capa, imagens de fundo, slider, cores dos botões</string>
     <string name="layout">Layout</string>
     <string name="background">Fundo</string>
@@ -720,6 +724,7 @@
     <string name="automatic_backup_restore">Restaurar um backup automático</string>
     <string name="automatic_backup_restore_empty">Nenhum backup automático disponível.</string>
     <string name="automatic_backup_restore_desc">Escolha um backup automático salvo para restaurar.</string>
+    <string name="metrolist_merge_desc">Adiciona músicas curtidas, playlists, artistas que você segue, álbuns salvos e histórico de músicas de outro dispositivo. Sua biblioteca e configurações atuais ficam nesse dispositivo.</string>
     <string name="foreign_import_title">Importe de um outro aplicativo</string>
     <string name="foreign_import_desc">Adicione curtidas, playlists e histórico de reprodução de um backup do InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic ou Prisma. Sua biblioteca atual é mantida.</string>
     <string name="legacy_recovery_export_title">Exportar biblioteca antiga</string>
@@ -799,7 +804,7 @@
     <string name="restore_stage_verifying_database">Abrindo o banco de dados restaurado</string>
     <string name="restore_stage_applying_settings">Aplicando configurações restauradas</string>
     <string name="restore_stage_restarting_app">Reiniciando o aplicativo</string>
-    <string name="widget_playlists_description">Atalhos de playlist com controles do mini-player</string>
+    <string name="widget_playlists_description">Atalhos de playlist com controles do mini-reprodutor</string>
     <string name="choose_something_below">Escolha algo abaixo</string>
     <!-- Settings: Content Filters -->
     <string name="content_filters_filtering">Filtragem</string>
@@ -889,9 +894,9 @@
     <string name="lyrics_timing_word_synced">Letra sincronizada por palavra</string>
     <string name="lyrics_providers_loading">Buscando por provedores de letras…</string>
     <string name="use_rounded_rect_play_button">Botão de reprodução retangular arredondado</string>
-    <string name="monochrome_player_controls">Controles do player monocromáticos</string>
+    <string name="monochrome_player_controls">Controles do reprodutor monocromáticos</string>
     <string name="monochrome_player_controls_description">Usar botões brancos no modo escuro e botões pretos no modo claro em vez das cores do tema</string>
-    <string name="player_actions_at_bottom">Ações do player na parte inferior</string>
+    <string name="player_actions_at_bottom">Ações do reprodutor na parte inferior</string>
     <string name="player_actions_at_bottom_description">Mover recolher, transmitir e vídeo para os controles inferiores, ao alcance do seu polegar</string>
     <string name="artwork">Arte</string>
     <!-- Settings: Updates -->
@@ -1349,6 +1354,7 @@
     <string name="library_sort_updated">Atualizado</string>
     <string name="library_empty">Sua biblioteca está vazia</string>
     <string name="library_albums_liked_empty">Nenhum álbum curtido. Vá para Biblioteca para ver álbuns das músicas na sua biblioteca.</string>
+    <string name="library_artists_subscribed_empty">Você não é inscrito a nenhum artista. Selecione Biblioteca para ver os artistas das músicas na sua biblioteca.</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="new_label">Novo</string>
     <string name="sort_options">Ordem de opções</string>
@@ -1492,13 +1498,31 @@
     <string name="statistics">Estatísticas</string>
     <string name="save_changes">Salvar mudanças</string>
     <string name="general">Geral</string>
+    <string name="legacy_shuffle">Shuffle original</string>
+    <string name="legacy_shuffle_desc">O shuffle original move a música atual ao começo da fila e também altera a ordem das músicas já tocadas. Desligue essa opção para apenas alterar a ordem das próximas músicas da fila. Filas do auto-mix ou das recomendações mantém-se na mesma ordem independentemente do modo selecionado.</string>
     <string name="persistent_shuffle_title">Aleatório persistente</string>
     <string name="persistent_shuffle_desc">Mantém o aleatório ativo ao iniciar novas músicas ou playlists</string>
     <string name="remember_shuffle_and_repeat">Lembre o aleatório e repita</string>
     <string name="remember_shuffle_and_repeat_desc">Lembra o modo aleatório e repetir ao reiniciar o app</string>
     <string name="export_playlist">Exportar playlist</string>
+    <string name="sync_playlist">Sincronizar playlist</string>
+    <string name="collaborate">Colaborar</string>
+    <string name="collaboration_description">Qualquer pessoa que entrar por meio do seu link pode adicionar e remover músicas.</string>
+    <string name="collaboration_private">Essa playlist é privada. Para convidar outros, coloque a como "não listada". Assim, qualquer um com o link poderá acessar a playlist.</string>
+    <string name="collaboration_people">Colaboradores: %1$s</string>
+    <string name="collaboration_unlisted_without_link">A playlist agora conta como "não-listado", mas o link de convite não pode ser criado. Qualquer um com o link da playlist poderá abri-la. Tente de novo, ou mude a playlist para "privado" de novo no YouTube Music.</string>
+    <string name="collaboration_stop">Parar de colaborar</string>
+    <string name="collaboration_stop_description">Seus colaboradores não podem mais editar essa playlist, e o link convite para de funcionar.</string>
+    <string name="collaboration_channel_required">O YouTube apenas permite playlists não listadas em contas com um canal. Crie um canal no YouTube e tente de novo.</string>
+    <string name="collaboration_join_title">Participar dessa playlist?</string>
+    <string name="collaboration_join_description">Você pode adicionar ou remover músicas. Os outros colaboradores podem ver o nome e foto da sua conta do YouTube.</string>
+    <string name="collaboration_join_sign_in">Você recebeu um convite para editar essa playlist. Entre com uma conta do Youtube Music e abra o link de novo para participar.</string>
+    <string name="collaboration_join">Participar</string>
+    <string name="collaboration_join_failed">Não foi possível participar da playlist. Talvez o link de convite não funcione mais.</string>
+    <string name="collaboration_join_not_saved">Você entrou na playlist, mas ela não foi salva na sua biblioteca. Tente entrar na playlist de novo.</string>
     <string name="export_failed">A playlist falhou em exportar</string>
     <string name="auto_download_on_like">Baixar automaticamente na Curtida</string>
+    <string name="auto_download_playlist_additions">Manter playlists baixadas</string>
     <string name="clear_song_cache_dialog">Limpar todas as músicas em cache?</string>
     <string name="clear_image_cache_dialog">Deseja limpar todas as imagens em cache?</string>
     <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Limpar todas as resoluções de vídeo musical em cache?</string>
@@ -1941,7 +1965,7 @@
     <string name="thumbnail">Miniatura</string>
     <string name="no_track_playing">Não reproduzindo</string>
     <string name="enter_focus_mode">Entrar no modo de foco</string>
-    <string name="close_miniplayer">Fechar o miniplayer</string>
+    <string name="close_miniplayer">Fechar o mini-reprodutor</string>
     <string name="exit_focus_mode">Sair do modo de foco</string>
     <string name="more_options_for">Mais opções para %1$s</string>
     <string name="keyboard_shortcuts_sheet">Atalhos do teclado</string>
@@ -2093,7 +2117,7 @@
     <string name="tray_previous_track">Faixa anterior</string>
     <string name="tray_hide_window">Esconder janela</string>
     <string name="tray_show_window">Mostrar janela</string>
-    <string name="tray_show_miniplayer">Mostrar o miniplayer</string>
+    <string name="tray_show_miniplayer">Mostrar o mini-reprodutor</string>
     <string name="tray_settings">Configurações</string>
     <string name="tray_quit_metrolist">Sair do Metrolist</string>
     <!-- Desktop: Discord login -->
@@ -2225,7 +2249,7 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Visualizador de vídeo</string>
     <string name="subtitles">Legendas</string>
-    <string name="open_miniplayer">Abrir miniplayer</string>
+    <string name="open_miniplayer">Abrir mini-reprodutor</string>
     <string name="active">Ativo</string>
     <!-- Video stats for nerds labels -->
     <string name="video_stats_video_id_cpn">ID do vídeo / CPN</string>
@@ -2436,7 +2460,7 @@
     <string name="widget_recognizer_open_result">Abrir música identificada</string>
     <string name="statistics_load_failed">Não foi possível atualizar as estatísticas. Tente novamente.</string>
     <string name="desktop_platform_unsupported">Este sistema operacional não é compatível com o Metrolist. Use Windows 10 ou posterior, macOS ou uma distribuição Linux que não seja Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Expandir ou recolher o player</string>
+    <string name="shortcut_toggle_expanded">Expandir ou recolher o reprodutor</string>
     <string name="desktop_display_unavailable">O Metrolist não conseguiu se conectar à tela X desta sessão. Inicie-o pela sua sessão de desktop com a variável DISPLAY definida.</string>
     <string name="webkit_install_hint">O login integrado requer WebKitGTK 4.1 (%1$s). Instale-o usando o gerenciador de pacotes do sistema.</string>
     <string name="webkit_install_command">Instale com:\n%1$s</string>
@@ -2543,7 +2567,6 @@
     <string name="settings_app_layout_summary">Escolha como o conteúdo e o reprodutor dividem a janela</string>
     <string name="settings_swipe_sensitivity_summary">Ajuste a facilidade de trocar de música ao deslizar</string>
     <string name="settings_player_control_summary">Mostre este controle no reprodutor expandido</string>
-    <string name="settings_mini_player_control_summary">Mostre este controle no minirreprodutor</string>
     <string name="settings_mini_player_progress_summary">Mostre o progresso da reprodução ao redor da capa do minirreprodutor</string>
     <string name="settings_normalization_summary">Equilibre o volume entre as músicas para evitar grandes mudanças</string>
     <string name="settings_loudness_target_summary">Defina o volume desejado quando a normalização de áudio estiver ativada</string>

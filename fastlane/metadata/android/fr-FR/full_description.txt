@@ -1,18 +1,18 @@
 <ul>
-<li>Lecture ultra-rapide et sans interruption de YouTube Music</li>
-<li>Prise en charge de la connexion à YouTube Music ; les utilisateurs non connectés peuvent également profiter de l’application</li>
-<li>Matériel 3 : Conception expressive</li>
-<li>Présence enrichie sur Discord, scrobbling via Last.fm et Listenbrainz</li>
-<li>Pas de publicité</li>
-<li>Écoutez en direct avec d'autres personnes en ligne</li>
-<li>Diffusion sur Google Cast, F-Cast, des enceintes SONOS et via DLNA</li>
-<li>Importation de sauvegardes/listes de lecture provenant de plus de 30 autres clients et 6 services différents</li>
-<li>Reconnaissance musicale via Shazam</li>
-<li>Fournisseur rapide de paroles personnalisées, traductions et romanisation des paroles</li>
-<li>Traductions dans plus de 15 langues</li>
+<li>Lecture ultra-rapide et sans interruption depuis YouTube Music</li>
+<li>Prise en charge de la connexion à YouTube Music, l'application fonctionne aussi sans compte</li>
+<li>Material 3 Expressive design</li>
+<li>Partagez votre activité sur Discord et scrobblez vos écoutes avec Last.fm ou Listenbrainz</li>
+<li>Aucune publicité</li>
+<li>Écoutez de la musique avec d'autres personnes en ligne en temps réel grâce à Listen Together</li>
+<li>Diffusez votre musique via Google Cast, F-Cast, DLNA et sur les enceintes SONOS</li>
+<li>Importez vos sauvegardes et playlists depuis plus de 30 autres lecteurs et 6 services de streaming différents</li>
+<li>Reconnaissance musicale intégrée via Shazam</li>
+<li>Fournisseur de paroles personnalisé rapide, prise en charge de la traduction et de la transcription des paroles</li>
+<li>Application traduite dans plus de 15 langues</li>
 <li>Prise en charge de la lecture vidéo</li>
-<li>Options étendues de filtrage de contenu</li>
-<li>Canvas provenant d’Apple Music, Spotify et YouTube Music</li>
-<li>Plusieurs types de lecteurs, de vignettes, de mini-lecteurs et d'arrière-plans au choix</li>
+<li>Paramètres avancés de filtrage de contenu</li>
+<li>Visuels animés et Canvas issus d'Apple Music, Spotify et YouTube Music</li>
+<li>Personnalisez le lecteur, l'arrière-plan, les pochettes et le mini-lecteurs</li>
 <li>... et bien plus encore !</li>
 </ul>

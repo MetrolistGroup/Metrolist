@@ -1243,7 +1243,6 @@
     <string name="settings_app_layout_summary">Pilih pembahagian tetingkap antara kandungan dan pemain</string>
     <string name="settings_swipe_sensitivity_summary">Laraskan kepekaan leretan untuk menukar lagu</string>
     <string name="settings_player_control_summary">Paparkan kawalan ini dalam pemain yang dikembangkan</string>
-    <string name="settings_mini_player_control_summary">Paparkan kawalan ini dalam pemain mini</string>
     <string name="settings_mini_player_progress_summary">Paparkan kemajuan main balik di sekeliling kulit pemain mini</string>
     <string name="settings_normalization_summary">Seimbangkan kelantangan antara lagu untuk mengelakkan perbezaan besar</string>
     <string name="settings_loudness_target_summary">Tetapkan kelantangan sasaran apabila penormalan audio dihidupkan</string>

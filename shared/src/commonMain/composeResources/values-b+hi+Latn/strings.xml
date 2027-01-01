@@ -948,7 +948,6 @@
     <string name="settings_app_layout_summary">Chune ki window me content aur player ki jagah kaise bategi</string>
     <string name="settings_swipe_sensitivity_summary">Swipe se gaana badalne ki sanvedansheelta tay kare</string>
     <string name="settings_player_control_summary">Yeh control bade player me dikhaye</string>
-    <string name="settings_mini_player_control_summary">Yeh control mini player me dikhaye</string>
     <string name="settings_mini_player_progress_summary">Mini player ke cover ke charo taraf playback ki pragati dikhaye</string>
     <string name="settings_normalization_summary">Gaano ki aawaz barabar kare taaki bada antar na ho</string>
     <string name="settings_loudness_target_summary">Audio normalization chalu hone par aawaz ka lakshya star tay kare</string>
