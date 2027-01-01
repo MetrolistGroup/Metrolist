@@ -330,8 +330,8 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
             target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size); target.sin_family = sa_family_t(AF_INET)
             target.sin_port = UInt16(1900).bigEndian
             inet_pton(AF_INET, "239.255.255.250", &target.sin_addr)
-            for type in ["urn:schemas-upnp-org:device:MediaRenderer:1", "urn:schemas-upnp-org:device:ZonePlayer:1"] {
-                let data = Data("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: \(type)\r\n\r\n".utf8)
+            for request in IosCastNetwork.shared.ssdpRequests {
+                let data = Data(request.utf8)
                 let result = data.withUnsafeBytes { bytes in withUnsafePointer(to: &target) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { sendto(fd, bytes.baseAddress, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } } }
                 if result < 0 { self.stopFailedSsdp(); return }
             }
