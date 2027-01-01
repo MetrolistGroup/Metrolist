@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.storage
 
+import com.metrolist.shared.playback.BRIDGE_FREE_SPACE_RESERVE_BYTES
 import com.metrolist.shared.playback.IOS_OPUS_MAX_INPUT_BYTES
 import com.metrolist.shared.playback.canRetireIosCaptureFor
 import com.metrolist.shared.playback.canReuseCachedAudio
@@ -47,6 +48,7 @@ import platform.Foundation.NSFileSize
 import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLErrorCannotLoadFromNetwork
 import platform.Foundation.NSURLErrorDomain
@@ -78,6 +80,7 @@ internal class IosPlaybackCache(
     },
 ) {
     private val captures = mutableListOf<IosPlaybackCapture>()
+    private var pendingMixBytes = 0L
     private val files = NSFileManager.defaultManager
     val directory: String by lazy {
         val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
@@ -94,7 +97,10 @@ internal class IosPlaybackCache(
 
     suspend fun initialize() = withContext(Dispatchers.IO) { runCatching { initializedDirectory } }
 
-    fun acquire(resource: PlaybackResource): IosPlaybackCapture? {
+    fun acquire(
+        resource: PlaybackResource,
+        forMix: Boolean = false,
+    ): IosPlaybackCapture? {
         val remuxOpus = resource.isWebmOpus()
         // Googlevideo throttles ranges above about 10 MiB to near real time, and AVPlayer asks for the whole file,
         // so long direct files never become ready. Captures fetch 1 MiB ranges, so every direct file streams
@@ -105,6 +111,7 @@ internal class IosPlaybackCache(
             return null
         }
         val knownLength = (resource.sabrBootstrap?.contentLengthBytes ?: resource.contentLengthBytes)?.takeIf { it > 0L }
+        if (forMix && knownLength != null && knownLength > MAX_MIX_SOURCE_BYTES) return null
         val cacheBudget = publicationLimit()
         val publish =
             Settings.shared.songCacheEnabled && Settings.shared.maxSongCacheSize != 0 && !resource.isSabr &&
@@ -130,13 +137,14 @@ internal class IosPlaybackCache(
                 publish && knownLength != null -> cacheBudget
 
                 else -> MAX_CAPTURE_BYTES
-            }
+            }.coerceAtMost(if (forMix) MAX_MIX_SOURCE_BYTES else MAX_CAPTURE_BYTES)
         val captureDirectory = runCatching { initializedDirectory }.getOrNull() ?: return null
         if (knownLength != null && knownLength !in MINIMUM_AUDIO_BYTES..fileLimit) return null
+        val reserve = if (forMix) BRIDGE_FREE_SPACE_RESERVE_BYTES else DISK_RESERVE_BYTES
         var reservation: Long
         while (true) {
             val pending = captures.sumOf { it.pendingBytes }
-            val available = availableSpace(captureDirectory) - DISK_RESERVE_BYTES - pending
+            val available = availableSpace(captureDirectory) - reserve - pending - pendingMixBytes
             // The per-file limit must not cap other captures, or one long track would lock out the next song.
             val reserved = captures.sumOf { it.reservation }
             reservation = knownLength ?: minOf(fileLimit, MAX_CAPTURE_BYTES - reserved, available)
@@ -169,7 +177,24 @@ internal class IosPlaybackCache(
         captures.lastOrNull { !it.failed && it.owns(resource) }?.also {
             it.resumeRequests()
             it.retainOwner()
-        } ?: acquire(resource)
+        } ?: acquire(resource, forMix = true)
+
+    // Reserve on Main before dispatching a copy or WAV write. Completed files already count against free space.
+    internal suspend fun <T> withMixSpace(
+        bytes: Long,
+        write: suspend () -> T?,
+    ): T? {
+        val available =
+            availableSpace(NSTemporaryDirectory()) - BRIDGE_FREE_SPACE_RESERVE_BYTES -
+                captures.sumOf { it.pendingBytes } - pendingMixBytes
+        if (bytes !in 1L..available) return null
+        pendingMixBytes += bytes
+        return try {
+            write()
+        } finally {
+            pendingMixBytes -= bytes
+        }
+    }
 
     fun publicationLimit(): Long {
         val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES
@@ -214,6 +239,9 @@ internal class IosPlaybackCache(
 
     companion object {
         private const val MAX_CAPTURE_BYTES = 512L * 1024 * 1024
+
+        // At most the playing pair and the editor pair need separate decoder files.
+        internal const val MAX_MIX_SOURCE_BYTES = MAX_CAPTURE_BYTES / 4
         internal const val DISK_RESERVE_BYTES = 16L * 1024 * 1024
     }
 }
@@ -534,6 +562,7 @@ internal class IosPlaybackCapture(
         // Opus captures publish the MP4 that AVPlayer played, since iOS cannot play the WebM source.
         remuxed()?.let { pending ->
             val bytes = pending.await().getOrThrow()
+            check(bytes.size.toLong() <= maximumBytes) { "Remuxed audio exceeds the requested limit" }
             val data = bytes.usePinned { NSData.create(it.addressOf(0), bytes.size.toULong()) }
             check(data.writeToFile(destination, atomically = false)) { "Could not copy remuxed audio" }
             return "audio/mp4" to bytes.size.toLong()

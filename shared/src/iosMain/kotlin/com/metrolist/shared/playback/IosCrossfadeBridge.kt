@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback
 
 import com.metrolist.shared.playback.automix.AutomixTransition
+import com.metrolist.shared.storage.IosPlaybackCache
 import com.metrolist.shared.storage.IosPlaybackCapture
 import com.metrolist.shared.storage.iosAudioFileExtension
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -53,7 +54,7 @@ private const val BRIDGE_BYTES_PER_FRAME = BRIDGE_CHANNELS * Float.SIZE_BYTES
 // WAVE_FORMAT_IEEE_FLOAT: the mix can exceed full scale, and the audio tap's preamp may still bring it back down.
 private const val BRIDGE_WAV_FORMAT_FLOAT = 3L
 private const val BRIDGE_FILE_PREFIX = "crossfade-"
-private const val BRIDGE_FREE_SPACE_RESERVE_BYTES = 512L * 1024L * 1024L
+internal const val BRIDGE_FREE_SPACE_RESERVE_BYTES = 512L * 1024L * 1024L
 
 // The gain curve is evaluated once per block and interpolated inside it.
 private const val BRIDGE_GAIN_BLOCK_FRAMES = 480
@@ -239,8 +240,21 @@ internal suspend fun writeIosMixBridge(
     destination: String,
     mix: AutomixTransition,
     incomingGain: Float,
+    incomingSeconds: Double,
+    cache: IosPlaybackCache,
 ): IosMixBridge? {
-    val frames = writeBridge(NSURL.fileURLWithPath(source), destination, mix = mix, tailGain = mix.headroom / incomingGain) ?: return null
+    // Include the blend and allow one second for rounding in the asset duration.
+    val maxFrames = mix.endFrame - mix.startFrame + ((incomingSeconds + 1) * mix.sampleRate).toLong()
+    val frames =
+        cache.withMixSpace(44L + maxFrames * BRIDGE_BYTES_PER_FRAME) {
+            writeBridge(
+                NSURL.fileURLWithPath(source),
+                destination,
+                mix = mix,
+                tailGain = mix.headroom / incomingGain,
+                maxFrames = maxFrames,
+            )
+        } ?: return null
     val offset = mix.nextStartMs - (mix.endFrame - mix.startFrame) * 1000 / mix.sampleRate
     return IosMixBridge(mix.startFrame, mix.fadeStartMs, mix.nextStartMs, offset, frames * 1000 / mix.sampleRate + offset)
 }
@@ -254,6 +268,7 @@ private suspend fun writeBridge(
     fadeSeconds: Double = 0.0,
     tailGain: Float,
     mix: AutomixTransition? = null,
+    maxFrames: Long = Long.MAX_VALUE,
 ): Long? =
     withContext(Dispatchers.IO) {
         val file = fopen(destination, "wb") ?: return@withContext null
@@ -269,6 +284,7 @@ private suspend fun writeBridge(
                 count: Int,
             ): Boolean {
                 frame += count / BRIDGE_CHANNELS
+                if (frame > maxFrames) return false
                 return samples.usePinned { fwrite(it.addressOf(0), Float.SIZE_BYTES.toULong(), count.toULong(), file) } == count.toULong()
             }
 

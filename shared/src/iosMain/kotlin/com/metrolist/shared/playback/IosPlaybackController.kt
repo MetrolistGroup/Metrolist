@@ -1045,8 +1045,8 @@ internal class IosPlaybackController(
             }
         }
 
-    override fun transitionPreview() =
-        mix.preview {
+    override fun transitionPreview(editor: Job) =
+        mix.preview(editor) {
             if (inListenTogether || !isLocalPlaybackOwner() || !deviceAudioOutputEnabled) {
                 false
             } else {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
@@ -18,9 +19,11 @@ import com.metrolist.shared.ui.mixing.TransitionEditor
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.mixing.TransitionPreviewHost
 import com.metrolist.shared.ui.playback.PlaybackController
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 
 internal interface MobileMixHost {
-    fun transitionPreview(): TransitionPreviewHost
+    fun transitionPreview(editor: Job): TransitionPreviewHost
 }
 
 internal fun List<SongItem>.fromOrderedPlaylist(
@@ -35,7 +38,8 @@ internal fun PlaybackController.mobileMixEditor(origin: String?): ((SongItem, So
     var target by remember(origin) { mutableStateOf<TransitionEditorTarget?>(null) }
     target?.let { pair ->
         val guard = remember(pair) { TransitionDiscardGuard() }
-        val host = remember(pair, this) { transitionPreview() }
+        val editor = rememberCoroutineScope().coroutineContext.job
+        val host = remember(pair, this) { transitionPreview(editor) }
         val close = { target = null }
         Dialog(onDismissRequest = { guard.request(close) }) {
             Surface(Modifier.safeDrawingPadding().fillMaxWidth()) {
