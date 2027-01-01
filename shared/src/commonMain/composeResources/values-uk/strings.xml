@@ -2902,6 +2902,7 @@
     <string name="listen_together_suggestion_rejected">Вашу пропозицію треку відхилено</string>
     <string name="listen_together_queue_too_large">Черга кімнати завелика. Видаліть кілька треків і повторіть спробу.</string>
     <string name="listen_together_track_load_failed">Не вдалося завантажити трек кімнати</string>
+    <string name="listen_together_session_ended">Кімнату закрито або час вашого перебування в ній вичерпано</string>
     <string name="listen_together_became_host">Тепер ви ведучий і керуєте відтворенням у кімнаті</string>
     <string name="listen_together_participants">Учасники</string>
     <string name="listen_together_submitting_join">Надсилання запиту на приєднання…</string>
@@ -3202,6 +3203,8 @@
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="discord_example_playlist_name">Подорож</string>
+    <string name="wrapped">Підсумки Metrolist</string>
+    <string name="wrapped_short">Підсумки</string>
     <string name="wrapped_cover_heading">Ви натиснули «Відтворити».</string>
     <string name="wrapped_time_heading">Час витрачено не дарма</string>
     <string name="wrapped_year">Ваш Wrapped за %1$s</string>
