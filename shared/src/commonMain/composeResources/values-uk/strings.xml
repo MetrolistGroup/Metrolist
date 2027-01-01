@@ -2990,7 +2990,7 @@
     <string name="settings_navigation_gestures_description">Стартова сторінка, вкладки навігації та жести свайпу</string>
     <string name="settings_queue_description">Відновлення черги, перемішування та автоматичні завантаження</string>
     <string name="settings_home_library">Головна й бібліотека</string>
-    <string name="settings_home_library_description">Розділи головної та ярлики автоматичних плейлистів</string>
+    <string name="settings_home_library_description">Розділи головної та ярлики автоматичних списків відтворення</string>
     <string name="could_not_load_info">Не вдалося завантажити відомості про виконавця</string>
     <string name="lastfm_profile_hint">Ви можете допомогти, додавши інформацію до їхнього профілю Last.fm.</string>
     <string name="lastfm_link_text">Профіль Last.fm</string>
@@ -3006,8 +3006,8 @@
     <string name="artist_photo_uploaded">Завантажено %1$s</string>
     <string name="artist_photo_view_author">Переглянути профіль автора в Last.fm</string>
     <string name="artist_photo_details_unavailable">Відомості про зображення недоступні</string>
-    <string name="android_auto_quick_add_playlist">Плейлист для швидкого додавання</string>
-    <string name="android_auto_quick_add_playlist_not_set">Виберіть плейлист для швидкого додавання в налаштуваннях Android Auto.</string>
+    <string name="android_auto_quick_add_playlist">Список відтворення для швидкого додавання</string>
+    <string name="android_auto_quick_add_playlist_not_set">Виберіть список відтворення для швидкого додавання в налаштуваннях Android Auto.</string>
     <string name="artist_lastfm_listeners">Слухачі в Last.fm</string>
     <string name="artist_lastfm_scrobbles">Скробблінги в Last.fm</string>
     <string name="artist_lastfm_biography">Біографія в Last.fm</string>
@@ -3022,7 +3022,7 @@
     <string name="play_alongside_other_apps">Відтворювати разом з іншими застосунками</string>
     <string name="play_alongside_other_apps_description">Продовжувати відтворення, коли інші застосунки відтворюють звук або використовують мікрофон. Metrolist не запитуватиме аудіофокус, крім автомобілів, яким він потрібен для звуку.</string>
     <string name="error_audio_output_unavailable">Аудіовихід недоступний. Перевірте системні параметри звуку й спробуйте відтворити ще раз.</string>
-    <string name="playlist_removed_from_youtube">Цей плейлист більше недоступний в YouTube Music, його вилучено з вашої бібліотеки. Завантажені пісні залишаються доступними.</string>
+    <string name="playlist_removed_from_youtube">Цей список відтворення більше недоступний в YouTube Music, його вилучено з вашої бібліотеки. Завантажені пісні залишаються доступними.</string>
     <string name="mini_player_cookie_artwork">Обкладинка у формі печива</string>
     <string name="mini_player_shape_motion">Обертати форму печива під час відтворення</string>
     <string name="mini_player_progress_overlay">Коло перебігу на обкладинці</string>
@@ -3059,7 +3059,7 @@
     <string name="lyrics_editor_import">Імпортувати TTML, LRC або JSON</string>
     <string name="lyrics_editor_import_error">Не вдалося імпортувати ці тексти. Використовуйте TTML, LRC або JSON MLX v2.</string>
     <string name="lyrics_editor_import_paste">Або вставте текст</string>
-    <string name="lyrics_editor_invalid_timestamp">Недійсна мітка часу в рядку %1$d. Використовуйте [хх:сс.сс]. Чернетку збережено, доки ви її не виправите.</string>
+    <string name="lyrics_editor_invalid_timestamp">Недійсна мітка часу в рядку %1$d. Використовуйте [mm:ss.cc]. Чернетку збережено, доки ви її не виправите.</string>
     <string name="lyrics_editor_save_error">Не вдалося зберегти ваш текст. Повторіть спробу, перш ніж вийти з редактора.</string>
     <string name="lyrics_editor_limit_error">Ці тексти перевищують допустимий розмір. Чернетку збережено. Скоротіть її перед експортом або синхронізацією.</string>
     <!-- Settings page contents and explanations for controls. -->
