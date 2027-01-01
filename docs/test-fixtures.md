@@ -86,11 +86,11 @@ The file names identify the request pairs. They cover en/US, de/DE, fr/FR, es/ES
 
 ## Glyphmind dictionary downloads
 
-`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by glyphmind 0.3.0:
+`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by Glyphmind 0.4.0:
 
 | Fixture | Release | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
-| `core.gmd` | [dict-v2](https://github.com/nyxiereal/glyphmind/releases/download/dict-v2/core.gmd) | 706,349 | `0829fe3116cf0b04f490fc249ba552c54b4b203f40cb06aad5280d6264d7adfd` |
+| `core.gmd` | [dict-v3](https://github.com/nyxiereal/glyphmind/releases/download/dict-v3/core.gmd) | 1,028,898 | `36e87b112f2c7d0d5749044b6017f9d5628fd33b258594c0d28699efea9271e4` |
 | `mandarin.bin` | [dict-v1](https://github.com/nyxiereal/glyphmind/releases/download/dict-v1/mandarin.bin) | 264,352 | `ed3f75c21aadf72819f226ab47d17ccc35166c1acc2e2d0ae1d0801ea77f4fa0` |
 
 The backend wiring tests serve them through Ktor MockEngine and install them in temporary storage. Only test runtimes include these fixtures; production still downloads them on demand.
