@@ -17,6 +17,12 @@ internal data class PlaylistMembership(
     val ids get() = counts.keys
 }
 
+/** Whether a playlist holds every given song, and whether that answer came from an offline copy instead of YouTube Music. */
+data class PlaylistMembershipCheck(
+    val contains: Boolean,
+    val offline: Boolean,
+)
+
 internal fun List<SongItem>.toPlaylistMembership(
     complete: Boolean,
     online: Boolean,

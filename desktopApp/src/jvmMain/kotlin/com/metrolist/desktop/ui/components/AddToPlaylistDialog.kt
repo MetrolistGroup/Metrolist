@@ -196,6 +196,7 @@ fun AddToPlaylistDialog() {
                         )
                     },
                 membership = membership,
+                syncStates = PlayerState.userPlaylistSyncStates,
                 readOnlyIds = readOnlyIds,
                 removableIds = removableIds,
                 onDismiss = ::dismiss,

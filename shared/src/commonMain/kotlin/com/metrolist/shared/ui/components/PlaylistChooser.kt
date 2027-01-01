@@ -7,11 +7,22 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,9 +38,16 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +59,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,6 +73,12 @@ import com.metrolist.shared.generated.resources.already_in_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.create_playlist
+import com.metrolist.shared.generated.resources.playlist_membership_all_synced
+import com.metrolist.shared.generated.resources.playlist_membership_sync_failed
+import com.metrolist.shared.generated.resources.playlist_membership_sync_failed_count
+import com.metrolist.shared.generated.resources.playlist_membership_sync_progress
+import com.metrolist.shared.generated.resources.playlist_membership_synced
+import com.metrolist.shared.generated.resources.playlist_membership_syncing
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
@@ -66,13 +93,21 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
+import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -92,6 +127,7 @@ internal fun PlaylistChooser(
     sheet: Boolean = false,
     readOnlyPlaylists: List<Playlist> = emptyList(),
     removableIds: Set<String> = emptySet(),
+    syncStates: Map<String, PlaylistSyncState> = emptyMap(),
 ) {
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
@@ -146,6 +182,7 @@ internal fun PlaylistChooser(
         sheet = sheet,
         readOnlyIds = remember(readOnlyPlaylists) { readOnlyPlaylists.mapTo(mutableSetOf()) { it.id } },
         removableIds = removableIds,
+        syncStates = syncStates,
     )
 }
 
@@ -175,6 +212,8 @@ fun PlaylistChooserContent(
     readOnlyIds: Set<String> = emptySet(),
     // Already contain the song and start checked; confirming with one unchecked removes the song from it.
     removableIds: Set<String> = emptySet(),
+    // How far each YouTube Music playlist's membership lookup has got. Local playlists have no entry.
+    syncStates: Map<String, PlaylistSyncState> = emptyMap(),
     onCancel: (() -> Unit)? = null,
     statusContent: @Composable () -> Unit = {},
     // A bottom sheet dismisses by drag, back or scrim, so it drops the close button and fills its full height.
@@ -193,6 +232,17 @@ fun PlaylistChooserContent(
             val term = query.trim().normalizeForSearch()
             if (term.isEmpty()) orderedPlaylists else orderedPlaylists.filter { it.title.containsNormalized(term) }
         }
+    // Only rows the chooser shows count toward the bar, so hidden playlists never hold it open.
+    val shownSyncStates =
+        remember(syncStates, playlists) {
+            val shownIds = playlists.mapTo(mutableSetOf()) { it.id }
+            syncStates.filterKeys { it in shownIds }
+        }
+    val syncTotal = shownSyncStates.size
+    val syncAnswered = shownSyncStates.values.count { it != PlaylistSyncState.SYNCING }
+    val syncFailed = shownSyncStates.values.count { it == PlaylistSyncState.FAILED }
+    val syncPhase = rememberSyncingPhase(running = syncAnswered < syncTotal)
+    val syncBar = rememberSyncBarVisibility(syncAnswered, syncTotal)
     val isTv = LocalIsTv.current
     val chooserModifier =
         if (isTv) {
@@ -283,6 +333,10 @@ fun PlaylistChooserContent(
                 }
             }
 
+            if (syncBar.currentState || syncBar.targetState) {
+                item(key = SYNC_BAR_KEY) { PlaylistSyncBar(syncBar, syncAnswered, syncFailed, syncTotal, syncPhase) }
+            }
+
             if (query.isNotBlank() && playlists.isNotEmpty() && visiblePlaylists.isEmpty()) {
                 item {
                     Text(
@@ -296,6 +350,7 @@ fun PlaylistChooserContent(
             itemsIndexed(visiblePlaylists, key = { _, playlist -> playlist.id }) { index, playlist ->
                 val containsSongs = playlist.id in membership
                 val readOnly = playlist.id in readOnlyIds
+                val syncState = syncStates[playlist.id]
                 val contentModifier = if (readOnly) Modifier.alpha(READ_ONLY_CONTENT_ALPHA) else Modifier
                 Material3MenuGroupItem(
                     item =
@@ -341,15 +396,18 @@ fun PlaylistChooserContent(
                                     { onChoosePlaylist(playlist.id) }
                                 },
                             trailingContent = {
-                                Checkbox(
-                                    checked = playlist.id in selectedIds,
-                                    enabled = !busy && !readOnly,
-                                    onCheckedChange = { onChoosePlaylist(playlist.id) },
-                                    modifier =
-                                        Modifier
-                                            .focusProperties { if (isTv) canFocus = false }
-                                            .semantics { contentDescription = playlist.title },
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    if (syncState != null) PlaylistSyncIcon(syncState, syncPhase, contentModifier)
+                                    Checkbox(
+                                        checked = playlist.id in selectedIds,
+                                        enabled = !busy && !readOnly,
+                                        onCheckedChange = { onChoosePlaylist(playlist.id) },
+                                        modifier =
+                                            Modifier
+                                                .focusProperties { if (isTv) canFocus = false }
+                                                .semantics { contentDescription = playlist.title },
+                                    )
+                                }
                             },
                         ),
                     index = index,
@@ -384,3 +442,216 @@ fun PlaylistChooserContent(
 
 // Material's opacity for disabled content.
 private const val READ_ONLY_CONTENT_ALPHA = 0.38f
+
+/** How far a YouTube Music playlist's membership lookup has got. */
+enum class PlaylistSyncState { SYNCING, SYNCED, FAILED }
+
+private const val SYNC_BAR_KEY = "playlist-sync-status"
+private const val SYNCING_CYCLE_MILLIS = 1_200
+private const val SYNCING_DOT_STAGGER = 0.15f
+private const val SYNCING_LABEL_MIN_ALPHA = 0.55f
+private const val SYNCING_ICON_MIN_ALPHA = 0.4f
+private const val SYNC_BAR_SHOW_DELAY_MILLIS = 300L
+private const val SYNC_BAR_EXPAND_MILLIS = 250
+private const val SYNC_DONE_SHOWN_MILLIS = 1_400L
+private const val SYNC_BAR_COLLAPSE_MILLIS = 350
+private const val SYNC_SCALE_IN_MILLIS = 300
+private val SyncIconSize = 18.dp
+private val SyncBarIconSize = 20.dp
+
+// Null keeps the indicators still when motion is reduced or turned off, or when nothing is syncing.
+@Composable
+private fun rememberSyncingPhase(running: Boolean): State<Float>? {
+    val phase = rememberDecorativeAnimationPhase(SYNCING_CYCLE_MILLIS, running = running)
+    val still = rememberReducedMotion() || rememberMotionDurationScale() <= 0f
+    return phase.takeIf { running && !still }
+}
+
+// Between minAlpha and fully opaque, once per cycle.
+private fun pulseAlpha(
+    phase: Float,
+    minAlpha: Float,
+): Float = minAlpha + (1f - minAlpha) * (0.5f + 0.5f * cos(2f * PI.toFloat() * phase))
+
+// The bar appears only once a lookup has kept the user waiting, so answers that are already cached never flash it.
+@Composable
+private fun rememberSyncBarVisibility(
+    answered: Int,
+    total: Int,
+): MutableTransitionState<Boolean> {
+    val visibility = remember { MutableTransitionState(false) }
+    val syncing = answered < total
+    LaunchedEffect(syncing, total == 0) {
+        when {
+            total == 0 -> {
+                visibility.targetState = false
+            }
+
+            syncing -> {
+                if (!visibility.targetState) delay(SYNC_BAR_SHOW_DELAY_MILLIS)
+                visibility.targetState = true
+            }
+
+            visibility.targetState -> {
+                delay(SYNC_DONE_SHOWN_MILLIS)
+                visibility.targetState = false
+            }
+        }
+    }
+    return visibility
+}
+
+@Composable
+private fun PlaylistSyncBar(
+    visibility: MutableTransitionState<Boolean>,
+    answered: Int,
+    failed: Int,
+    total: Int,
+    phase: State<Float>?,
+) {
+    AnimatedVisibility(
+        visibleState = visibility,
+        enter = expandVertically(spatialMotion(tween(SYNC_BAR_EXPAND_MILLIS))) + fadeIn(),
+        exit = shrinkVertically(spatialMotion(tween(SYNC_BAR_COLLAPSE_MILLIS))) + fadeOut(),
+    ) {
+        val done = answered >= total
+        // A finish with failures must not look like success.
+        val label =
+            if (done && failed > 0) {
+                pluralStringResource(Res.plurals.playlist_membership_sync_failed_count, failed, failed)
+            } else if (done) {
+                stringResource(Res.string.playlist_membership_all_synced)
+            } else {
+                pluralStringResource(Res.plurals.playlist_membership_sync_progress, total, answered, total)
+            }
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (done && failed > 0) {
+                    ScaleInIcon(
+                        imageVector = MetrolistIcons.Outlined.CloudOff,
+                        contentDescription = null,
+                        animate = true,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(SyncBarIconSize),
+                    )
+                } else if (done) {
+                    ScaleInIcon(
+                        imageVector = MetrolistIcons.Outlined.CloudDone,
+                        contentDescription = null,
+                        animate = true,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(SyncBarIconSize),
+                    )
+                } else {
+                    MembershipSyncingDots(phase)
+                }
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier.graphicsLayer {
+                        alpha = if (done) 1f else phase?.let { pulseAlpha(it.value, SYNCING_LABEL_MIN_ALPHA) } ?: 1f
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MembershipSyncingDots(phase: State<Float>?) {
+    val color = MaterialTheme.colorScheme.primary
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(3) { index ->
+            Box(
+                Modifier
+                    .graphicsLayer {
+                        if (phase != null) {
+                            // Each dot rises for half its cycle and rests for the other half, a little after the one before.
+                            val t = (phase.value - index * SYNCING_DOT_STAGGER).mod(1f)
+                            translationY = -max(0f, sin(2f * PI.toFloat() * t)) * 4.dp.toPx()
+                        }
+                    }.size(6.dp)
+                    .background(color, CircleShape),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlaylistSyncIcon(
+    state: PlaylistSyncState,
+    phase: State<Float>?,
+    modifier: Modifier = Modifier,
+) {
+    val label =
+        stringResource(
+            when (state) {
+                PlaylistSyncState.SYNCING -> Res.string.playlist_membership_syncing
+                PlaylistSyncState.SYNCED -> Res.string.playlist_membership_synced
+                PlaylistSyncState.FAILED -> Res.string.playlist_membership_sync_failed
+            },
+        )
+    // A row that comes into view already synced shows its icon without the scale-in.
+    var sawSyncing by remember { mutableStateOf(state == PlaylistSyncState.SYNCING) }
+    LaunchedEffect(state) { if (state == PlaylistSyncState.SYNCING) sawSyncing = true }
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+        modifier = modifier,
+    ) {
+        val iconModifier = Modifier.size(SyncIconSize)
+        when (state) {
+            PlaylistSyncState.SYNCING -> {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Cloud,
+                    contentDescription = label,
+                    tint = tint,
+                    modifier = iconModifier.graphicsLayer { alpha = phase?.let { pulseAlpha(it.value, SYNCING_ICON_MIN_ALPHA) } ?: 1f },
+                )
+            }
+
+            PlaylistSyncState.SYNCED -> {
+                ScaleInIcon(MetrolistIcons.Outlined.CloudDone, label, animate = sawSyncing, tint = tint, modifier = iconModifier)
+            }
+
+            PlaylistSyncState.FAILED -> {
+                Icon(MetrolistIcons.Outlined.CloudOff, label, iconModifier, tint)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScaleInIcon(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    animate: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val scale = remember { Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(Unit) { scale.animateTo(1f, spatialMotion(tween(SYNC_SCALE_IN_MILLIS, easing = FastOutSlowInEasing))) }
+    Icon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        tint = tint,
+        modifier =
+            modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+    )
+}
