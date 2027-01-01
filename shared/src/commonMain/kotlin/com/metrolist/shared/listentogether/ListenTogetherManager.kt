@@ -1745,6 +1745,7 @@ class ListenTogetherManager(
     private fun handleRoomCreated(payload: RoomCreatedPayload) {
         if (!claimRoomRequest()) return
         sessionToken = payload.sessionToken
+        firstSessionRejectionAt = null
         _persistedRoomSession.value = !sessionToken.isNullOrBlank()
         restoredRoomCode = payload.roomCode
         sessionStartedAt = wallClockMs()
@@ -1789,6 +1790,7 @@ class ListenTogetherManager(
         if (!claimRoomRequest()) return
         cancelRemotePlayback()
         sessionToken = payload.sessionToken
+        firstSessionRejectionAt = null
         _persistedRoomSession.value = !sessionToken.isNullOrBlank()
         restoredRoomCode = payload.roomCode
         sessionStartedAt = wallClockMs()

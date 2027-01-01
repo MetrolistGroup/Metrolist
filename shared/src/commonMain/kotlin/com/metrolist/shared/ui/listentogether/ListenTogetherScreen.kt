@@ -957,8 +957,10 @@ private fun ListenTogetherCreateJoinScreen(
 ) {
     val isConnecting =
         connectionState == ListenTogetherConnectionState.CONNECTING ||
-            connectionState == ListenTogetherConnectionState.RECONNECTING
-    val enabled = !isConnecting && !joinRequestPending
+            connectionState == ListenTogetherConnectionState.RECONNECTING ||
+            // A connection without a request is still waiting for the server to restore the saved room.
+            (connectionState == ListenTogetherConnectionState.CONNECTED && !roomRequestPending)
+    val enabled = !isConnecting && !roomRequestPending
     var joinMode by remember(initialJoinMode) { mutableStateOf(initialJoinMode) }
     var showUsernameDialog by remember { mutableStateOf(false) }
 
