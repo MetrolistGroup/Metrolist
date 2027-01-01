@@ -113,6 +113,7 @@ enum class ListenTogetherText {
     QUEUE_TOO_LARGE,
     TRACK_LOAD_FAILED,
     BECAME_HOST,
+    SESSION_ENDED,
 }
 
 enum class ListenTogetherLogLevel { INFO, WARNING, ERROR, DEBUG }
