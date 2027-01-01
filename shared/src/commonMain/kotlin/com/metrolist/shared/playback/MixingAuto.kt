@@ -3,6 +3,7 @@ package com.metrolist.shared.playback
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.ui.components.camelotKey
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -158,6 +159,14 @@ private fun MixingTransitionSpec.refineCues(
                 if (!incoming.steadyWindow(entryBar, incomingLength)) continue
                 val cost = seconds * overlapCost(outgoing, startBar, length, incoming, entryBar, incomingLength)
                 if (cost >= leastOverlap) continue
+                // Bar averages hide short breaks. Check both envelopes at the same point in the fade.
+                val samples = ceil(seconds * MIXING_WAVEFORM_PER_SECOND).toInt()
+                val gap =
+                    (0 until samples).any { sample ->
+                        val fraction = (sample + 0.5) / samples
+                        outgoing.quietAt(startBar, length, fraction) && incoming.quietAt(entryBar, incomingLength, fraction)
+                    }
+                if (gap) continue
                 leastOverlap = cost
                 best =
                     copy(
@@ -256,7 +265,18 @@ private class SongBars(
     private val barSeconds: Double,
     val full: BooleanArray,
     val quiet: BooleanArray,
+    private val quietLevel: Float,
 ) {
+    fun quietAt(
+        start: Int,
+        count: Int,
+        fraction: Double,
+    ): Boolean {
+        val time = starts[start] + (starts[start + count] - starts[start]) * fraction
+        val index = ((time - song.envelopeStartSeconds) * MIXING_WAVEFORM_PER_SECOND).toInt()
+        return (song.envelope?.loudnessAt(index) ?: 0f) < quietLevel
+    }
+
     /** Only compare whole, measured bars on the beat grid the renderer will use. */
     fun steadyWindow(
         start: Int,
@@ -332,5 +352,6 @@ private fun MixSong.bars(): SongBars? {
         barSeconds,
         full = BooleanArray(starts.size) { loudness[it] >= typical * FULL_ENERGY_SHARE },
         quiet = BooleanArray(starts.size) { loudness[it] < typical * QUIET_SHARE },
+        quietLevel = typical * QUIET_SHARE,
     )
 }
