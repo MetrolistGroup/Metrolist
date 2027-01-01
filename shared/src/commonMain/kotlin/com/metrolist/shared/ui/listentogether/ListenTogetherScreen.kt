@@ -208,6 +208,7 @@ import com.metrolist.shared.generated.resources.listen_together_server_maintaine
 import com.metrolist.shared.generated.resources.listen_together_server_name
 import com.metrolist.shared.generated.resources.listen_together_server_url
 import com.metrolist.shared.generated.resources.listen_together_servers
+import com.metrolist.shared.generated.resources.listen_together_session_ended
 import com.metrolist.shared.generated.resources.listen_together_settings_description
 import com.metrolist.shared.generated.resources.listen_together_share_logs
 import com.metrolist.shared.generated.resources.listen_together_submitting_join
@@ -325,6 +326,7 @@ fun ListenTogetherScreen(
     val username by manager.username.collectAsState()
     val serverUrl by manager.serverUrl.collectAsState()
     val connectionState by manager.connectionState.collectAsState()
+    val roomRequestPending by manager.roomRequestPending.collectAsState()
     val joinRequestPending by manager.joinRequestPending.collectAsState()
     val joinRequestSubmitted by manager.joinRequestSubmitted.collectAsState()
     val pendingJoinRequests by manager.pendingJoinRequests.collectAsState()
@@ -358,9 +360,11 @@ fun ListenTogetherScreen(
             roomCode = roomCode,
             initialJoinMode = !initialRoomCode.isNullOrBlank(),
             connectionState = connectionState,
+            roomRequestPending = roomRequestPending,
             joinRequestPending = joinRequestPending,
             joinRequestSubmitted = joinRequestSubmitted,
-            onCancelJoin = manager::cancelJoinRequest,
+            onCancelRequest = manager::cancelRoomRequest,
+            onLeaveSavedRoom = manager::leaveRoom,
             usernameError = usernameError,
             roomCodeError = roomCodeError,
             onUsernameChange = {
@@ -935,9 +939,11 @@ private fun ListenTogetherCreateJoinScreen(
     roomCode: String,
     initialJoinMode: Boolean,
     connectionState: ListenTogetherConnectionState,
+    roomRequestPending: Boolean,
     joinRequestPending: Boolean,
     joinRequestSubmitted: Boolean,
-    onCancelJoin: () -> Unit,
+    onCancelRequest: () -> Unit,
+    onLeaveSavedRoom: () -> Unit,
     usernameError: String?,
     roomCodeError: String?,
     onUsernameChange: (String) -> Unit,
@@ -951,8 +957,10 @@ private fun ListenTogetherCreateJoinScreen(
 ) {
     val isConnecting =
         connectionState == ListenTogetherConnectionState.CONNECTING ||
-            connectionState == ListenTogetherConnectionState.RECONNECTING
-    val enabled = !isConnecting && !joinRequestPending
+            connectionState == ListenTogetherConnectionState.RECONNECTING ||
+            // A connection without a request is still waiting for the server to restore the saved room.
+            (connectionState == ListenTogetherConnectionState.CONNECTED && !roomRequestPending)
+    val enabled = !isConnecting && !roomRequestPending
     var joinMode by remember(initialJoinMode) { mutableStateOf(initialJoinMode) }
     var showUsernameDialog by remember { mutableStateOf(false) }
 
@@ -1065,10 +1073,15 @@ private fun ListenTogetherCreateJoinScreen(
                 item {
                     JoinStatusText(connectionState, joinRequestPending, joinRequestSubmitted)
                 }
-                if (joinRequestPending) {
+                if (roomRequestPending || isConnecting) {
                     item {
-                        TextButton(onClick = onCancelJoin, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.cancel))
+                        // Without a request, the connection is restoring the room from the last session.
+                        TextButton(
+                            onClick = if (roomRequestPending) onCancelRequest else onLeaveSavedRoom,
+                            modifier = Modifier.fillMaxWidth(),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(if (roomRequestPending) Res.string.cancel else Res.string.listen_together_leave))
                         }
                     }
                 }
@@ -2534,6 +2547,7 @@ internal fun listenTogetherPresentationMessages(): Map<ListenTogetherText, Strin
         ListenTogetherText.SUGGESTION_REJECTED to stringResource(Res.string.listen_together_suggestion_rejected),
         ListenTogetherText.QUEUE_TOO_LARGE to stringResource(Res.string.listen_together_queue_too_large),
         ListenTogetherText.TRACK_LOAD_FAILED to stringResource(Res.string.listen_together_track_load_failed),
+        ListenTogetherText.SESSION_ENDED to stringResource(Res.string.listen_together_session_ended),
         ListenTogetherText.BECAME_HOST to stringResource(Res.string.listen_together_became_host),
         ListenTogetherText.SUGGESTION_RECEIVED to stringResource(Res.string.listen_together_log_suggestion_received),
     )

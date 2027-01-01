@@ -796,7 +796,7 @@ class ListenTogetherManagerLifecycleTest {
                     manager.joinRequestSubmitted.first { it }
                 }
                 assertTrue(manager.joinRequestPending.value)
-                manager.cancelJoinRequest()
+                manager.cancelRoomRequest()
                 assertFalse(manager.joinRequestPending.value)
                 assertFalse(manager.hasPendingRoomRequest)
                 assertTrue(manager.joinRoom("OTHER123"))
@@ -1463,46 +1463,55 @@ class ListenTogetherManagerLifecycleTest {
         }
 
     @Test
-    fun `restored session retries rate limits and clears persisted state after repeated rejections`() =
-        runBlocking {
-            val server = HandoffTestServer(rateLimitFirstReconnect = true)
-            val client = loopbackClient(server.port())
-            val callerScope = CoroutineScope(coroutineContext + SupervisorJob())
-            val oldManager = handoffManager(callerScope, client, sessionPersistenceEnabled = true)
-            var restoredManager: ListenTogetherManager? = null
-            try {
-                oldManager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
-                oldManager.createRoom("Listener")
-                withTimeout(8_000L.milliseconds) { oldManager.isInRoom.first { it } }
-                withTimeout(1_000L.milliseconds) {
-                    snapshotFlow { Settings.shared.listenTogetherDesktopSession }.first { it.isNotBlank() }
-                }
+    fun `restored session retries rate limits and clears after repeated rejections by an older server`() =
+        verifyRejectedSessionClears(HandoffTestServer(rateLimitFirstReconnect = true), expectedReconnects = 8)
 
-                val restored =
-                    handoffManager(
-                        callerScope,
-                        client,
-                        sessionPersistenceEnabled = true,
-                        reconnectDelayMillis = 10L,
-                    )
-                restoredManager = restored
-                withTimeout(10_000L.milliseconds) { server.reconnectRequests.first { it >= 15 } }
-                withTimeout(5_000L.milliseconds) {
-                    restored.connectionState.first { it == ListenTogetherConnectionState.ERROR }
-                }
+    @Test
+    fun `restored session clears after one rejection by a server that replaces live seats`() =
+        verifyRejectedSessionClears(HandoffTestServer(features = ProtocolFeatures.supported), expectedReconnects = 1)
 
-                assertTrue(oldManager.isInRoom.value)
-                assertFalse(restored.isInRoom.value)
-                assertEquals(ListenTogetherConnectionState.ERROR, restored.connectionState.value)
-                assertEquals("", Settings.shared.listenTogetherDesktopSession)
-            } finally {
-                oldManager.close()
-                restoredManager?.close()
-                client.close()
-                callerScope.cancel()
-                server.stop()
+    private fun verifyRejectedSessionClears(
+        server: HandoffTestServer,
+        expectedReconnects: Int,
+    ) = runBlocking {
+        val client = loopbackClient(server.port())
+        val callerScope = CoroutineScope(coroutineContext + SupervisorJob())
+        val oldManager = handoffManager(callerScope, client, sessionPersistenceEnabled = true)
+        var restoredManager: ListenTogetherManager? = null
+        try {
+            oldManager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
+            oldManager.createRoom("Listener")
+            withTimeout(8_000L.milliseconds) { oldManager.isInRoom.first { it } }
+            withTimeout(1_000L.milliseconds) {
+                snapshotFlow { Settings.shared.listenTogetherDesktopSession }.first { it.isNotBlank() }
             }
+
+            val restored =
+                handoffManager(
+                    callerScope,
+                    client,
+                    sessionPersistenceEnabled = true,
+                    reconnectDelayMillis = 10L,
+                    // Ten seconds pass per attempt, so an older server gets a minute after its first rejection.
+                    monotonicClockMs = { server.reconnectRequests.value * 10_000L },
+                )
+            restoredManager = restored
+            withTimeout(10_000L.milliseconds) { restored.persistedRoomSession.first { !it } }
+
+            assertEquals(expectedReconnects, server.reconnectRequests.value)
+            assertTrue(oldManager.isInRoom.value)
+            assertFalse(restored.isInRoom.value)
+            assertFalse(restored.hasActiveOrPendingRoom)
+            assertEquals(ListenTogetherConnectionState.DISCONNECTED, restored.connectionState.value)
+            assertEquals("", Settings.shared.listenTogetherDesktopSession)
+        } finally {
+            oldManager.close()
+            restoredManager?.close()
+            client.close()
+            callerScope.cancel()
+            server.stop()
         }
+    }
 
     @Test
     fun `restored session keeps persisted state after transport retry exhaustion`() =
@@ -1551,7 +1560,7 @@ class ListenTogetherManagerLifecycleTest {
                 offline.set(false)
                 assertTrue(restored.joinRoom("OTHER123", "Listener"))
                 withTimeout(5_000L.milliseconds) { restored.joinRequestSubmitted.first { it } }
-                restored.cancelJoinRequest()
+                restored.cancelRoomRequest()
                 withTimeout(5_000L.milliseconds) { server.transportDisconnects.first { it == 2 } }
                 assertEquals(persistedSession, Settings.shared.listenTogetherDesktopSession)
             } finally {
@@ -1876,6 +1885,7 @@ class ListenTogetherManagerLifecycleTest {
         private val rateLimitFirstReconnect: Boolean = false,
         private val receiveSuggestion: (suspend (SuggestionReceivedPayload) -> Unit)? = null,
         private val dropFirstSuggestionAck: Boolean = false,
+        private val features: List<String> = if (receiveSuggestion == null) emptyList() else ProtocolFeatures.supported,
     ) {
         val suggestedTracks = MutableStateFlow<List<TrackInfo>>(emptyList())
 
@@ -1935,7 +1945,7 @@ class ListenTogetherManagerLifecycleTest {
                                     supportsProtobuf = true,
                                     supportsCompression = false,
                                     serverVersion = "test",
-                                    features = if (receiveSuggestion == null) emptyList() else ProtocolFeatures.supported,
+                                    features = features,
                                 ),
                             )
                         }

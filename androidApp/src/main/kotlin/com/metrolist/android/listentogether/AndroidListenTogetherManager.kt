@@ -396,6 +396,7 @@ internal fun Context.listenTogetherText(key: ListenTogetherText): String =
             ListenTogetherText.SUGGESTION_REJECTED -> R.string.listen_together_suggestion_rejected
             ListenTogetherText.QUEUE_TOO_LARGE -> R.string.listen_together_queue_too_large
             ListenTogetherText.TRACK_LOAD_FAILED -> R.string.listen_together_track_load_failed
+            ListenTogetherText.SESSION_ENDED -> R.string.listen_together_session_ended
             ListenTogetherText.BECAME_HOST -> R.string.listen_together_became_host
             ListenTogetherText.SUGGESTION_RECEIVED -> R.string.listen_together_log_suggestion_received
         },

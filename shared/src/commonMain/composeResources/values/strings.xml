@@ -5943,6 +5943,7 @@
     <string name="listen_together_suggestion_rejected">Your song suggestion was rejected</string>
     <string name="listen_together_queue_too_large">The room queue is too large. Remove some tracks and try again.</string>
     <string name="listen_together_track_load_failed">Could not load the room track</string>
+    <string name="listen_together_session_ended">The room has ended or your place in it has expired</string>
     <string name="listen_together_became_host">You are now the host and control room playback</string>
     <string name="listen_together_participants">Participants</string>
     <string name="listen_together_submitting_join">Sending your join request…</string>

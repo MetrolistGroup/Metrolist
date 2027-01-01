@@ -26,6 +26,7 @@ import com.metrolist.shared.generated.resources.listen_together_log_user_joined
 import com.metrolist.shared.generated.resources.listen_together_log_user_left
 import com.metrolist.shared.generated.resources.listen_together_log_waiting_for_buffers
 import com.metrolist.shared.generated.resources.listen_together_queue_too_large
+import com.metrolist.shared.generated.resources.listen_together_session_ended
 import com.metrolist.shared.generated.resources.listen_together_suggestion_approved
 import com.metrolist.shared.generated.resources.listen_together_suggestion_rejected
 import com.metrolist.shared.generated.resources.listen_together_suggestion_submitted
@@ -90,6 +91,7 @@ object ListenTogetherState {
             ListenTogetherText.SUGGESTION_REJECTED -> Res.string.listen_together_suggestion_rejected
             ListenTogetherText.QUEUE_TOO_LARGE -> Res.string.listen_together_queue_too_large
             ListenTogetherText.TRACK_LOAD_FAILED -> Res.string.listen_together_track_load_failed
+            ListenTogetherText.SESSION_ENDED -> Res.string.listen_together_session_ended
             ListenTogetherText.BECAME_HOST -> Res.string.listen_together_became_host
             ListenTogetherText.SUGGESTION_RECEIVED -> Res.string.listen_together_log_suggestion_received
         }

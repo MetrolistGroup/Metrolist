@@ -53,6 +53,10 @@ Notify hosts of automatic approvals only after confirmation. Rejection, manual d
 
 Leaving unlocks local playback. Retry after connection exhaustion resumes transport; Leave Room exits it. Reconcile disconnected queue/volume edits before republishing. Changing servers cancels pending requests and clears the old room/session rather than transferring it.
 
+A saved room session ends when the server rejects it. Servers that advertise `track_revision` hand a live seat to the newest connection, so their first `session_not_found` is final. Older servers also send it while they still hold the previous connection, so the client clears the session only when they still reject it a minute after the first rejection. Any final rejection clears the session, tells the user that the room has ended and allows creating or joining another room. While a saved room is being restored, **Leave** stops the attempt.
+
+The WebSocket handshake, the capability reply and the reconnect reply have time limits. Passing one spends a retry instead of ending the room. When the network returns, a waiting or failed room session reconnects at once. When the network changes under an open connection, the client sends a ping and reconnects if no pong arrives within 10 seconds. An error while applying a server message is logged and keeps the connection. Connection logs name the reason for every dropped connection and the delay before each retry.
+
 If the server does not answer a tracked ping for 45 seconds, reconnect through the normal retry path and retain the room session. A matching pong confirms transport liveness even when its timing sample is unsuitable for clock calibration.
 
 ## Integration setting
