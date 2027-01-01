@@ -7,7 +7,7 @@ private const val WIDTH = 64
 internal const val VOCAL_POOL = 5
 private const val STEPS = CHUNK / VOCAL_POOL
 
-/** The two spectrogram convolutions and the temporal network in files/mix/vocals.mbm. */
+/** The two spectrogram convolutions and the temporal network in the Downbeat vocals.mbm file. */
 internal class MixVocalModel(
     file: ByteArray,
 ) {

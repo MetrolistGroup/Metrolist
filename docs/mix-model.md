@@ -32,7 +32,7 @@ A song with a wrong downbeat still blends on the beat, but the bars of the two s
 
 The model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
 
-The scripts and the steps to train it again are in [mix-model](https://github.com/MetrolistGroup/mix-model).
+The training scripts are in [Downbeat](https://github.com/MetrolistGroup/Downbeat).
 
 ## Replacing the model
 
@@ -46,7 +46,7 @@ Three layers are plain floats without a row scale or bias. The scale and then th
 
 ## Vocal detection
 
-Auto checks for competing voices near the start and end of a song. The 129 KB model in `files/mix/vocals.mbm` reads the outer 30-second spectrograms that the beat detector already computed. Two convolutions extract frequency patterns. Eight temporal convolutions look across neighboring frames. Each output covers 100 ms.
+Auto checks for competing voices near the start and end of a song. Mix downloads the 129 KB `vocals.mbm` file from [Downbeat v2](https://github.com/MetrolistGroup/Downbeat/releases/tag/v2) on first use and keeps it for offline analysis. The model reads the outer 30-second spectrograms that the beat detector already computed. Two convolutions extract frequency patterns. Eight temporal convolutions look across neighboring frames. Each output covers 100 ms.
 
 Training used vocal estimates from [Open-Unmix HQ](https://zenodo.org/records/3370489) on 284 tracks. The model learned to predict the average vocal mask in the 200 Hz to 4 kHz range. Sustained instruments can also score highly. These scores describe likely vocal activity and do not identify singers.
 

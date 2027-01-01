@@ -1,11 +1,18 @@
 package com.metrolist.shared.playback.automix
 
-import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import org.metrolist.beatweave.learned.BeatThisBackend
 import org.metrolist.beatweave.learned.BeatThisFrontend
 import org.metrolist.beatweave.learned.BeatThisLogits
 import kotlin.math.roundToInt
+
+private val vocalModel =
+    DownbeatModel(
+        "metrolist-vocals-1",
+        "vocals.mbm",
+        129_360,
+        "78f21fdbf68fcfd2cb20c4a5b9a9d19b3b222b08d77dedf13b704824bafd6832",
+    )
 
 /** Keep only the outer spectrograms. */
 internal class VocalWindows(
@@ -34,7 +41,7 @@ internal class VocalWindows(
         val frames = 1 + samples / BeatThisFrontend.HOP
         val block = AUTOMIX_ANALYSIS_SAMPLE_RATE / MIXING_WAVEFORM_PER_SECOND
         val result = ByteArray((samples + block - 1) / block)
-        val model = MixVocalModel(Res.readBytes("files/mix/vocals.mbm"))
+        val model = MixVocalModel(vocalModel.bytes())
 
         fun record(
             input: FloatArray,
