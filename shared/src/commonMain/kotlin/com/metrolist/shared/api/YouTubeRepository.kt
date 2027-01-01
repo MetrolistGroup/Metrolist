@@ -1348,6 +1348,19 @@ class YouTubeRepository(
         allowOfflineFallback: Boolean = true,
     ): Boolean = videoId in loadPlaylistMembership(playlistId, videoId, allowOfflineFallback).ids
 
+    /**
+     * Whether the playlist holds every song, from a fresh online read. Null when it doesn't and the read had no playlist
+     * header, since such a page (an alert, say) proves nothing.
+     */
+    suspend fun confirmedPlaylistMembership(
+        playlistId: String,
+        videoIds: Collection<String>,
+    ): Boolean? {
+        playlistMembership.invalidate(innerTube.sessionSnapshot(), playlistId)
+        val membership = loadPlaylistMembership(playlistId, videoIds.singleOrNull(), allowOfflineFallback = false)
+        return if (membership.ids.containsAll(videoIds)) true else false.takeIf { membership.online }
+    }
+
     private fun rememberPlaylistMembership(
         page: PlaylistPage,
         applyContentFilters: Boolean,

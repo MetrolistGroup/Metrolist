@@ -56,14 +56,17 @@ internal fun storedPlaylistMembership(
                                 playlist.id in localMembership
                             }
 
+                            // Only a fresh online answer may take back a source playlist; anything less keeps it.
+                            playlist.id in knownIds -> {
+                                permits.withPermit { repository.confirmedPlaylistMembership(remoteId, songIds) }
+                            }
+
                             else -> {
-                                // Only YouTube Music itself may take back a source playlist; an offline copy could be stale.
-                                val allowOffline = playlist.id !in knownIds
                                 permits.withPermit {
                                     if (songIds.size == 1) {
-                                        repository.playlistContainsSong(remoteId, songIds.single(), allowOffline)
+                                        repository.playlistContainsSong(remoteId, songIds.single())
                                     } else {
-                                        repository.playlistSongIds(remoteId, allowOffline).containsAll(songIds)
+                                        repository.playlistSongIds(remoteId).containsAll(songIds)
                                     }
                                 }
                             }

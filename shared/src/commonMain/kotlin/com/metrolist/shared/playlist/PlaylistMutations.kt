@@ -199,11 +199,9 @@ suspend fun removeSongFromStoredPlaylist(
             val queuedItemId = song.playlistSetVideoId?.takeIf { song.sourcePlaylistId?.removePrefix("VL") == remoteId }
             var usedQueuedItemId = false
             val result =
-                removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
-                    (
-                        cachedRemoteOccurrences(database, repository, remoteId, entity, song.id, queuedItemId)
-                            ?: loadRemoteOccurrences(repository, remoteId, song.id)
-                    ).also { usedQueuedItemId = it.queued }
+                removeRemoteOccurrences(database, repository, remoteId, entity, song.id, used = { usedQueuedItemId = it.queued }) {
+                    cachedRemoteOccurrences(database, repository, remoteId, entity, song.id, queuedItemId)
+                        ?: loadRemoteOccurrences(repository, remoteId, song.id)
                 }
             // Any IDs can be stale by the time YouTube applies them, so a rejected removal is retried once with IDs read now.
             if (result.isFailure) {
@@ -298,6 +296,8 @@ private suspend fun removeRemoteOccurrences(
     remoteId: String,
     entity: PlaylistEntity?,
     songId: String,
+    // Told which occurrences were removed, which may be a full scan instead of the first read.
+    used: (RemoteOccurrences) -> Unit = {},
     read: suspend () -> RemoteOccurrences,
 ): Result<Unit> {
     // Taken before YouTube is read: a row a save commits later may be missing from the read, yet it exists on YouTube.
@@ -311,6 +311,7 @@ private suspend fun removeRemoteOccurrences(
             val missing = known.count { it.pendingAccountKey == null } > partial.itemIds.size
             if (missing && !partial.complete) remotePlaylistItemIds(repository, remoteId, songId) else partial
         }
+    used(occurrences)
     return playlistAddMutex.withLock {
         // Re-read, since an add or resend may have committed rows while YouTube was read.
         val stored = storedOccurrences(database, entity, songId)

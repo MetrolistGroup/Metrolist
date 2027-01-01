@@ -244,7 +244,10 @@ fun AddToPlaylistDialog() {
                                     addSelected()
                                 } else {
                                     addInProgress = false
-                                    if (id != null) failedIds = failedIds + id
+                                    // A playlist confirmed missing during its removal had nothing to remove, so it keeps no error.
+                                    if (id != null && id.removePrefix("VL") !in PlayerState.userPlaylistMembershipMissing) {
+                                        failedIds = failedIds + id
+                                    }
                                 }
                             },
                         )

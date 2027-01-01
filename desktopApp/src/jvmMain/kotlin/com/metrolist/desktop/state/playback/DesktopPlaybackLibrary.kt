@@ -70,7 +70,7 @@ internal class DesktopPlaybackLibrary(
     private val readRecentHistory: suspend () -> List<HistoryEntry> = { HistoryRepository.getRecentHistory(50) },
     private val readTopSongs: suspend () -> List<HistoryStat> = { HistoryRepository.getMostPlayed(100) },
     private val syncHistory: suspend () -> Boolean = { HistoryRepository.syncFromYouTubeHistory() },
-    private val playlistSongIds: suspend (String, Boolean) -> Set<String> = { playlistId, allowOffline ->
+    private val playlistSongIds: suspend (String) -> Set<String> = { playlistId ->
         if (playlistId.startsWith("LP")) {
             database()
                 .dao()
@@ -78,15 +78,19 @@ internal class DesktopPlaybackLibrary(
                 .first()
                 .mapTo(mutableSetOf()) { it.song.id }
         } else {
-            repository().playlistSongIds(playlistId, allowOffline)
+            repository().playlistSongIds(playlistId)
         }
     },
-    private val playlistContainsSong: suspend (String, String, Boolean) -> Boolean = { playlistId, songId, allowOffline ->
+    private val playlistContainsSong: suspend (String, String) -> Boolean = { playlistId, songId ->
         if (playlistId.startsWith("LP")) {
             database().dao().checkInPlaylist(playlistId, songId) > 0
         } else {
-            repository().playlistContainsSong(playlistId, songId, allowOffline)
+            repository().playlistContainsSong(playlistId, songId)
         }
+    },
+    // Source playlists are never local, so only YouTube Music answers, fresh and online.
+    private val confirmedPlaylistMembership: suspend (String, Set<String>) -> Boolean? = { playlistId, songIds ->
+        repository().confirmedPlaylistMembership(playlistId, songIds)
     },
     private val removeSong: suspend (String, SongItem) -> Result<Unit> = { playlistId, song ->
         removeSongFromStoredPlaylist(database(), repository(), playlistId, song)
@@ -188,17 +192,24 @@ internal class DesktopPlaybackLibrary(
                         userPlaylists
                             .map { playlist ->
                                 async {
-                                    // Only YouTube Music itself may take back a source playlist; an offline copy could be stale.
-                                    val allowOffline = playlist.id.removePrefix("VL") !in knownIds
                                     val contains: Boolean? =
                                         try {
                                             permits.withPermit {
                                                 // A single song needs no full membership list; remote lookups stop at the first match.
                                                 val single = selectedIds.singleOrNull()
-                                                if (single != null) {
-                                                    playlistContainsSong(playlist.id, single, allowOffline)
-                                                } else {
-                                                    playlistSongIds(playlist.id, allowOffline).containsAll(selectedIds)
+                                                when {
+                                                    // Only a fresh online answer may take back a source playlist; anything less keeps it.
+                                                    playlist.id.removePrefix("VL") in knownIds -> {
+                                                        confirmedPlaylistMembership(playlist.id, selectedIds)
+                                                    }
+
+                                                    single != null -> {
+                                                        playlistContainsSong(playlist.id, single)
+                                                    }
+
+                                                    else -> {
+                                                        playlistSongIds(playlist.id).containsAll(selectedIds)
+                                                    }
                                                 }
                                             }
                                         } catch (e: CancellationException) {
