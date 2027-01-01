@@ -138,7 +138,7 @@ open class SleepTimerController(
                     _state.value = _state.value.copy(remainingMs = remainingMs)
                     if (!finishCurrentSong) updateFade(remainingMs)
                     if (remainingMs == 0L) {
-                        if (finishCurrentSong && !player.isLiveStream) {
+                        if (finishCurrentSong && !player.isLiveStream && player.isAvailable) {
                             armStopAfterCurrentSong(
                                 fadeOut = _state.value.fadeOut,
                                 stopAtEndOfPlaylist = false,
