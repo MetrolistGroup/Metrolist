@@ -1222,6 +1222,7 @@ internal suspend fun loadLikedSongPages(
 ): List<SongItem>? {
     val songs = linkedMapOf<String, SongItem>()
     var last: PlaylistPage? = null
+    var firstVisitor: String? = null
     var hasSections = false
     repository
         .getPlaylistPages("VLLM", applyContentFilters = false)
@@ -1239,13 +1240,15 @@ internal suspend fun loadLikedSongPages(
                 "SongLikeState",
                 "Retrying Liked songs after ${songs.size} songs type=${error::class.simpleName} " +
                     "pagesRead=${cursor.seen.size + 1} pendingTracks=${cursor.pending.count { !it.fromSectionList }} " +
-                    "pendingSections=${cursor.pending.count { it.fromSectionList }}",
+                    "pendingSections=${cursor.pending.count { it.fromSectionList }} " +
+                    "visitorChanged=${cursor.pending.first().visitorData != firstVisitor}",
             )
             delay(1_000)
             // playlistPages emits its starting page. Resume once without replaying those likes.
             emitAll(repository.playlistPages(cursor, applyContentFilters = false).drop(1))
         }.collect { page ->
             check(!page.isOffline) { "Liked songs are only available offline" }
+            if (last == null) firstVisitor = page.pending.firstOrNull()?.visitorData
             hasSections = hasSections || page.sections.isNotEmpty()
             page.songs.forEach { val _ = songs.getOrPut(it.id) { it } }
             last = page

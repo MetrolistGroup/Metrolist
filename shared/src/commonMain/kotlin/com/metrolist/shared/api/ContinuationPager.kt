@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
 import com.metrolist.shared.api.YouTubeResponseParser.continuationActionItems
+import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -35,7 +36,10 @@ internal data class ContinuationBranch(
     val token: String,
     val sectionTitle: String? = null,
     val fromSectionList: Boolean = false,
-)
+    val visitorData: String? = null,
+) {
+    override fun toString(): String = "ContinuationBranch(token=<redacted>, visitorData=<redacted>, fromSectionList=$fromSectionList)"
+}
 
 internal fun String?.normalizedContinuation(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -43,7 +47,8 @@ internal class MissingBrowseContinuationException : IllegalStateException("Missi
 
 // YouTube sometimes returns only metadata for a valid cursor. An explicit empty shelf is a real last page.
 internal suspend fun readBrowseContinuation(load: suspend () -> BrowseResponse): BrowseResponse {
-    repeat(3) { attempt ->
+    val attempts = 3
+    repeat(attempts) { attempt ->
         if (attempt > 0) delay(250L * attempt)
         val page = load()
         val continuation = page.continuationContents
@@ -51,11 +56,18 @@ internal suspend fun readBrowseContinuation(load: suspend () -> BrowseResponse):
             continuation?.musicShelfContinuation != null ||
             continuation?.musicPlaylistShelfContinuation != null ||
             continuation?.gridContinuation != null ||
-            continuation?.sectionListContinuation != null ||
-            listOfNotNull(page.onResponseReceivedActions, page.onResponseReceivedCommands, page.onResponseReceivedEndpoints)
-                .any { actions -> actions.any { it.asObject()?.continuationActionItems() != null } }
+            continuation?.sectionListContinuation != null
         ) {
             return page
+        }
+        val actions = listOfNotNull(page.onResponseReceivedActions, page.onResponseReceivedCommands, page.onResponseReceivedEndpoints)
+        if (actions.any { group -> group.any { it.asObject()?.continuationActionItems() != null } }) return page
+        if (attempt == attempts - 1) {
+            YtLogger.w(
+                "ContinuationPager",
+                "Missing browse page hasContinuationContents=${continuation != null} actions=${actions.sumOf { it.size }} " +
+                    "hasMicroformat=${page.microformat != null} hasVisitorData=${page.responseContext?.containsKey("visitorData") == true}",
+            )
         }
     }
     throw MissingBrowseContinuationException()

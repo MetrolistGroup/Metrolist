@@ -1038,7 +1038,6 @@ class YouTubeRepository(
                 parsed.continuationBranches.toList(),
                 emptySet(),
                 requestSession,
-                continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                 membershipSnapshot = membershipSnapshot,
                 hasPlaylistHeader = hasHeader,
             )
@@ -1255,7 +1254,7 @@ class YouTubeRepository(
                     YouTubeClient.WEB_REMIX,
                     continuation = branch.token,
                     setLogin = true,
-                    requestVisitorData = page.continuation.visitorData,
+                    requestVisitorData = branch.visitorData,
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -1298,6 +1297,7 @@ class YouTubeRepository(
                         it.copy(
                             sectionTitle = it.sectionTitle ?: branch.sectionTitle,
                             fromSectionList = it.fromSectionList || branch.fromSectionList,
+                            visitorData = it.visitorData ?: branch.visitorData,
                         )
                     }
             ).distinctBy { it.token }.filterNot { it.token in seen }
@@ -1306,7 +1306,7 @@ class YouTubeRepository(
             sections = sections,
             pending = pending,
             seen = seen,
-            continuation = PlaylistContinuation(page.continuation.visitorData),
+            continuation = PlaylistContinuation(),
         )
     }
 
@@ -1811,7 +1811,6 @@ class YouTubeRepository(
                         seen = emptySet(),
                         session = requestSession,
                         album = albumItem,
-                        continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                     )
                 } else {
                     try {
