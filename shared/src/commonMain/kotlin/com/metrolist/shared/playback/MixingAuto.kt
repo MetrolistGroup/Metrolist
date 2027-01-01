@@ -22,6 +22,9 @@ private const val QUIET_SHARE = 0.3f
 /** Minimum sustained change in bar loudness, relative to the song's typical level. */
 private const val PHRASE_CHANGE_SHARE = 0.15f
 
+/** A vocal activity score of 0.31 on the model's 1..255 scale. Zero means unknown. */
+private const val VOCAL_THRESHOLD = 80
+
 /** The most an Auto blend may cut from the outgoing song's end, and skip of the incoming song's start. */
 private const val MAX_CUT_SECONDS = 45.0
 private const val MAX_SKIP_SECONDS = 30.0
@@ -145,7 +148,7 @@ private fun MixingTransitionSpec.refineCues(
     val lastBeat = outgoing.song.beats.getOrNull(firstBeat + bars * BEATS_PER_BAR) ?: return this
     if (outgoing.starts.getOrNull(end) != lastBeat) return this
 
-    // Every candidate starts later in the outro and finishes earlier in the intro than these limits.
+    // Keep loudness-only selection when the original beat windows lack vocal predictions.
     val furthest = entry + bars * pulse.second / pulse.first
     val scoreVocals = outgoing.hasVocals(exit) && incoming.hasVocals(furthest)
     var best = this
@@ -165,7 +168,7 @@ private fun MixingTransitionSpec.refineCues(
             if (start !in bounds.outgoing || start < earliestEnd - seconds) continue
             if (outgoing.starts[finish] !in earliestEnd..bounds.outgoing.endInclusive + seconds) continue
             if (!outgoing.steadyWindow(startBar, length)) continue
-            for (entryBar in entry downTo maxOf(0, entry - incomingLength / 2)) {
+            entries@ for (entryBar in entry downTo maxOf(0, entry - incomingLength / 2)) {
                 if (!incoming.steadyWindow(entryBar, incomingLength)) continue
                 val loud = seconds * overlapCost(outgoing, startBar, length, incoming, entryBar, incomingLength)
                 if (!loud.isFinite() || loud > leastOverlap) continue
@@ -180,18 +183,19 @@ private fun MixingTransitionSpec.refineCues(
                 val duration = timing.fadeEnd - timing.fadeStart
                 val samples = ceil(duration * MIXING_WAVEFORM_PER_SECOND).toInt()
                 var clashes = 0
-                var gap = false
                 for (sample in 0 until samples) {
                     val time = timing.fadeStart + duration * (sample + 0.5) / samples
                     val a = outgoing.sample(time)
                     val b = incoming.sample(timing.incomingSeconds(time))
-                    if (outgoing.quietAt(a) && incoming.quietAt(b)) {
-                        gap = true
-                        break
+                    if (outgoing.quietAt(a) && incoming.quietAt(b)) continue@entries
+                    if (scoreVocals) {
+                        val first = outgoing.vocalAt(a)
+                        val second = incoming.vocalAt(b)
+                        // A timed fallback can run past the incoming beat window.
+                        if (first == 0 || second == 0) continue@entries
+                        if (first >= VOCAL_THRESHOLD && second >= VOCAL_THRESHOLD) clashes++
                     }
-                    if (scoreVocals && outgoing.singingAt(a) && incoming.singingAt(b)) clashes++
                 }
-                if (gap) continue
                 val cost = loud + duration * clashes / samples
                 val boundaries = outgoing.phraseBoundaries(startBar, length) + incoming.phraseBoundaries(entryBar, incomingLength)
                 if (cost > leastOverlap || (cost == leastOverlap && boundaries <= mostBoundaries)) continue
@@ -314,11 +318,10 @@ private class SongBars(
 
     fun hasVocals(bar: Int): Boolean {
         val time = starts.getOrNull(bar) ?: return false
-        return (song.vocals?.getOrNull(sample(time))?.toInt() ?: 0) != 0
+        return vocalAt(sample(time)) != 0
     }
 
-    // The vocal model reserves zero for unknown frames. The activity cutoff is 0.31 on its 0..1 scale.
-    fun singingAt(index: Int) = ((song.vocals?.getOrNull(index)?.toInt() ?: 0) and 255) >= 80
+    fun vocalAt(index: Int) = (song.vocals?.getOrNull(index)?.toInt() ?: 0) and 255
 
     /** Only compare whole, measured bars on the beat grid the renderer will use. */
     fun steadyWindow(
