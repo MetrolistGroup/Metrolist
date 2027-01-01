@@ -2190,6 +2190,7 @@
     <string name="start_login_process">Rozpocznij proces logowania</string>
     <string name="complete_sign_in">Zakończ logowanie</string>
     <string name="login_webview_unavailable">Nie udało się otworzyć strony logowania. Włącz lub zaktualizuj Android System WebView albo Chrome, a następnie spróbuj ponownie.</string>
+    <string name="login_webview_unsupported">To urządzenie nie obsługuje Android WebView, więc nie można otworzyć strony logowania.</string>
     <string name="youtube_login_webview_unwritable">Nie można rozpocząć logowania do YouTube, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
     <string name="discord_login_webview_unwritable">Nie można rozpocząć logowania do Discorda, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
     <string name="confirm_delete_stored_audio">Wybrane zapisane pliki audio zostaną usunięte.</string>
@@ -2977,6 +2978,7 @@
     <string name="listen_together_suggestion_rejected">Twoja propozycja utworu została odrzucona</string>
     <string name="listen_together_queue_too_large">Kolejka pokoju jest zbyt duża. Usuń część utworów i spróbuj ponownie.</string>
     <string name="listen_together_track_load_failed">Nie udało się wczytać utworu z pokoju</string>
+    <string name="listen_together_session_ended">Pokój został zamknięty lub Twoje miejsce w nim wygasło</string>
     <string name="listen_together_became_host">Jesteś teraz hostem i sterujesz odtwarzaniem w pokoju</string>
     <string name="listen_together_participants">Uczestnicy</string>
     <string name="listen_together_submitting_join">Wysyłanie prośby o dołączenie…</string>
