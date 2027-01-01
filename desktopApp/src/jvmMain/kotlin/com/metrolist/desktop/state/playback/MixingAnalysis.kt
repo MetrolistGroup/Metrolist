@@ -4,6 +4,7 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.MixingScope
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixSources
 import com.metrolist.shared.playback.automix.MixPreviewSource
@@ -30,10 +31,10 @@ object MixingAnalysis {
     }
 
     suspend fun awaitPair(
-        playlistId: String,
+        mixScope: MixingScope,
         from: SongItem,
         to: SongItem,
-    ) = queue.enqueueAndAwait(playlistId, listOf(from, to))
+    ) = queue.enqueueAndAwait(mixScope, listOf(from, to))
 
     fun enqueue(
         playlistId: String,
