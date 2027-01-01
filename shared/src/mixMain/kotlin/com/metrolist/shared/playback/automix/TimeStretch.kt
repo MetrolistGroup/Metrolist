@@ -12,7 +12,7 @@ private const val GRAIN_SECONDS = 0.04
 
 // The full search spans a cycle down to 40 Hz.
 private const val SEEK_SECONDS = 0.013
-private const val LAG_STEP = 4
+private const val LAG_STEP = 8
 private const val COMPARE_STEP = 8
 
 /**
@@ -28,6 +28,7 @@ internal class TimeStretch(
     private val source: (Long, Int) -> FloatArray,
 ) {
     private val hop = (sampleRate * GRAIN_SECONDS / 2).toInt()
+    private val freeRun = (sampleRate * 0.006).toInt()
     private val seek = (sampleRate * SEEK_SECONDS).toInt()
 
     // Reserve twice the handoff length for the player's sub-millisecond seek correction.
@@ -111,9 +112,9 @@ internal class TimeStretch(
 
     /** The grain start near [ideal] whose audio best matches what would follow the previous grain. */
     private fun continuation(ideal: Long): Long {
-        // The exact continuation already has perfect correlation when it is in range.
+        // Correct small drift before a sharp attack can force us to defer the next jump.
         val distance = abs(cursor - ideal)
-        if (distance <= seek) return cursor
+        if (distance <= freeRun) return cursor
         val around = source(ideal - seek, hop + seek * 2)
         // Defer a jump across a sharp attack, but keep the timing error within one hop.
         if (distance <= hop && hasAttack(around)) return cursor
@@ -131,13 +132,18 @@ internal class TimeStretch(
                 product += wanted[2 * i] * left + wanted[2 * i + 1] * right
                 energy += left * left + right * right
             }
-            val score = product / sqrt(energy)
+            // Prefer a closer grain when its correlation is within one percent of continuing.
+            val correlation = product / sqrt(energy)
+            val score = correlation - abs(correlation) * 0.01f * abs(lag - seek) / seek
             if (score > bestScore || (score == bestScore && abs(lag - seek) < abs(best - seek))) {
                 bestScore = score
                 best = lag
             }
         }
-        for (lag in 0..seek * 2 step LAG_STEP) consider(lag)
+        // The coarse search can skip the exact continuation, especially on high frequencies.
+        if (distance <= seek) consider(seek + (cursor - ideal).toInt())
+        val radius = minOf(seek.toLong(), distance).toInt()
+        for (lag in seek - radius..seek + radius step LAG_STEP) consider(lag)
         for (lag in maxOf(0, best - LAG_STEP + 1)..minOf(seek * 2, best + LAG_STEP - 1)) consider(lag)
         return ideal - seek + best
     }
