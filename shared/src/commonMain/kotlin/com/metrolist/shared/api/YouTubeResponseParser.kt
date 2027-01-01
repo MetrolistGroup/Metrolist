@@ -742,6 +742,11 @@ internal object YouTubeResponseParser {
         val sections = mutableMapOf<String, List<YTItem>>()
         val continuationTokens = mutableSetOf<String>()
         val continuationBranches = linkedMapOf<String, ContinuationBranch>()
+        val visitorData =
+            (response.responseContext?.get("visitorData") as? JsonPrimitive)
+                ?.takeIf { it.isString }
+                ?.content
+                ?.takeIf(String::isNotBlank)
 
         fun includeShelf(element: JsonElement): Boolean {
             if (includeRecommendations) return true
@@ -777,19 +782,7 @@ internal object YouTubeResponseParser {
             sources.flatMap { it.findContinuationTokens() }.forEach { token ->
                 continuationTokens += token
                 if (token !in continuationBranches) {
-                    continuationBranches[token] = ContinuationBranch(token, sectionTitle, fromSectionList)
-                }
-            }
-        }
-
-        fun recordContinuation(
-            token: String?,
-            sectionTitle: String? = null,
-        ) {
-            token?.takeIf(String::isNotBlank)?.let { normalizedToken ->
-                continuationTokens += normalizedToken
-                if (normalizedToken !in continuationBranches) {
-                    continuationBranches[normalizedToken] = ContinuationBranch(normalizedToken, sectionTitle)
+                    continuationBranches[token] = ContinuationBranch(token, sectionTitle, fromSectionList, visitorData)
                 }
             }
         }

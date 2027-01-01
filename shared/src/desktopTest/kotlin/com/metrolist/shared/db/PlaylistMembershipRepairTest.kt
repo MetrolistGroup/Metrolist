@@ -77,8 +77,10 @@ class PlaylistMembershipRepairTest {
                     val key = continuation ?: payload["browseId"]!!.jsonPrimitive.content
                     requests += key
                     beforeResponse(key)
+                    val visitor = request.headers["X-Goog-Visitor-Id"]
                     val body =
                         if (continuation == "related") {
+                            if (inlineCursors) assertEquals("first-visitor", visitor)
                             """{"responseContext":{},"trackingParams":"fixture"}"""
                         } else if (continuation != null && missingPages > 0) {
                             missingPages--
@@ -86,16 +88,22 @@ class PlaylistMembershipRepairTest {
                         } else if (key in missingHeaders) {
                             """{"microformat":{"microformatDataRenderer":{"title":"Playlist"}}}"""
                         } else if (inlineCursors && key == "VLLM") {
-                            """{"contents":{"sectionListRenderer":{"contents":[
+                            """{"responseContext":{"visitorData":"first-visitor"},"contents":{"sectionListRenderer":{"contents":[
                                 {"musicPlaylistShelfRenderer":{"contents":[${row("first")},${cursor("next")}]}},
                                 ${cursor("related")}
                             ]}}}"""
                         } else if (inlineCursors && continuation == "next") {
-                            """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[
+                            """{"responseContext":{"visitorData":"next-visitor"},"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[
                                 ${row("second", "other")},${cursor("last")}
                             ]}}}"""
+                        } else if ((continuation == "last" || continuation == "end") && visitor != "next-visitor") {
+                            """{"responseContext":{},"trackingParams":"fixture"}"""
                         } else if (continuation == "last") {
-                            """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[${row("third", "last")}]}}}"""
+                            """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[
+                                ${row("third", "last")},${cursor("end")}
+                            ]}}}"""
+                        } else if (continuation == "end") {
+                            """{"continuationContents":{"musicPlaylistShelfContinuation":{"contents":[]}}}"""
                         } else if (continuation == null) {
                             """{"header":{"musicDetailHeaderRenderer":{"title":{"simpleText":"Playlist"}}},"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[${row(
                                 "first",
@@ -343,7 +351,7 @@ class PlaylistMembershipRepairTest {
         }
 
     @Test
-    fun likedSongsContinuePastAnEmptyInlineRelatedSection() =
+    fun likedSongsKeepSeparateVisitorsForTracksAndAnEmptyRelatedSection() =
         runBlocking<Unit> {
             inlineCursors = true
             assertEquals(listOf("song", "other", "last"), loadLikedSongPages(repository) {}?.map(SongItem::id))
