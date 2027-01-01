@@ -2047,6 +2047,7 @@
     <string name="start_login_process">로그인 시작</string>
     <string name="complete_sign_in">로그인 완료</string>
     <string name="login_webview_unavailable">로그인 페이지를 열지 못했습니다. Android System WebView 또는 Chrome을 사용 설정하거나 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="login_webview_unsupported">이 기기는 Android WebView를 지원하지 않아 로그인 페이지를 열 수 없습니다.</string>
     <string name="youtube_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 YouTube 로그인을 시작할 수 없습니다.</string>
     <string name="discord_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 Discord 로그인을 시작할 수 없습니다.</string>
     <string name="confirm_delete_stored_audio">선택한 오디오 파일을 기기에서 삭제합니다.</string>
@@ -2351,6 +2352,7 @@
     <string name="playback_error_unable_to_play_link">요청한 링크를 재생할 수 없습니다.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="could_not_download_update_manager">업데이트 관리자를 다운로드하지 못했습니다</string>
+    <string name="could_not_update_appimage">AppImage를 업데이트하지 못했습니다</string>
     <string name="update_not_published_stable">선택한 업데이트는 게시된 안정 버전이 아닙니다</string>
     <string name="error_with_message">오류: %1$s</string>
     <string name="failed_to_load_logs">로그를 불러오지 못했습니다: %1$s</string>
@@ -2803,6 +2805,7 @@
     <string name="listen_together_suggestion_rejected">노래 제안이 거절되었습니다</string>
     <string name="listen_together_queue_too_large">방의 대기열이 너무 큽니다. 일부 곡을 제거하고 다시 시도하세요.</string>
     <string name="listen_together_track_load_failed">방에서 재생할 곡을 불러오지 못했습니다</string>
+    <string name="listen_together_session_ended">방이 종료되었거나 참가 상태가 만료되었습니다</string>
     <string name="listen_together_became_host">이제 호스트가 되어 방의 재생을 제어합니다</string>
     <string name="listen_together_participants">참가자</string>
     <string name="listen_together_submitting_join">참가 요청을 보내는 중…</string>
