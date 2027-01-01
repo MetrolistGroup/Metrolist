@@ -889,7 +889,7 @@
     <!-- Settings: Player Style -->
     <string name="player_type">Tipo de reproductor</string>
     <string name="player_type_modern">Moderno</string>
-    <string name="player_type_vintage">Clásico</string>
+    <string name="player_type_vintage">Antiguo</string>
     <string name="player_type_expressive">Expresivo</string>
     <string name="player_type_classic">Clásico</string>
     <string name="player_thumbnail_style">Miniatura</string>
