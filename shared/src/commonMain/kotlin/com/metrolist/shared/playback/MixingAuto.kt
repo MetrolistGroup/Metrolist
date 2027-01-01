@@ -156,7 +156,7 @@ private fun MixingTransitionSpec.refineCues(
             if (!outgoing.steadyWindow(startBar, length)) continue
             for (entryBar in entry downTo maxOf(0, entry - incomingLength / 2)) {
                 if (!incoming.steadyWindow(entryBar, incomingLength)) continue
-                val cost = overlapCost(outgoing, startBar, length, incoming, entryBar, incomingLength)
+                val cost = seconds * overlapCost(outgoing, startBar, length, incoming, entryBar, incomingLength)
                 if (cost >= leastOverlap) continue
                 leastOverlap = cost
                 best =
