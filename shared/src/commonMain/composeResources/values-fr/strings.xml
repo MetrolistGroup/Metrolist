@@ -1043,7 +1043,7 @@
     <string name="ai_model_others">Autres modèles, non testés pour les paroles</string>
     <string name="ai_model_show_all">Afficher tous les modèles</string>
     <string name="ai_model_custom_id">Utiliser un identifiant de modèle personnalisé</string>
-    <string name="ai_model_price">%1$s input / %2$s output par 1M de tokens</string>
+    <string name="ai_model_price">%1$s entrants / %2$s sortants par million de jetons</string>
     <string name="ai_model_free">Gratuit</string>
     <string name="ai_model_speed">~%1$s tokens/s</string>
     <string name="ai_model_load_failed">Impossible de charger les modèles</string>
@@ -1143,7 +1143,7 @@
     <string name="export_collection">Exporter %1$s</string>
     <string name="export_format_csv_description">Liste des titres dans une feuille de calcul</string>
     <string name="export_format_m3u_description">Fichier de playlist contenant des liens vers YouTube Music</string>
-    <string name="export_as_format">Exporter au format .%1$s</string>
+    <string name="export_as_format">Exporter sous le nom « %1$s »</string>
     <string name="exporting_collection">Exportation de %1$s</string>
     <string name="export_saved">Exportation terminée</string>
     <string name="full_screen">Plein écran</string>
@@ -2917,6 +2917,7 @@
     <string name="listen_together_suggestion_rejected">Votre suggestion de titre a été refusée</string>
     <string name="listen_together_queue_too_large">La file d'attente du salon est trop longue. Supprimez des titres et réessayez.</string>
     <string name="listen_together_track_load_failed">Impossible de charger le titre en cours de lecture dans le salon</string>
+    <string name="listen_together_session_ended">La session est terminée ou votre accès à celle-ci a expiré</string>
     <string name="listen_together_became_host">Vous êtes désormais l'hôte et contrôlez la lecture du salon</string>
     <string name="listen_together_participants">Participant·e·s</string>
     <string name="listen_together_submitting_join">Envoi de votre demande de connexion…</string>
