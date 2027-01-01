@@ -2,16 +2,14 @@ package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
-import org.metrolist.beatweave.MixCancelledException
 import org.metrolist.beatweave.learned.BeatThisBackend
 import org.metrolist.beatweave.learned.BeatThisFrontend
 import org.metrolist.beatweave.learned.BeatThisLogits
 import kotlin.math.roundToInt
 
-/** Keep only the outer spectrograms. The fast pass reads both ends before trying inner windows. */
+/** Keep only the outer spectrograms. */
 internal class VocalWindows(
     private val beats: BeatThisBackend,
-    private val edgesOnly: Boolean,
 ) : BeatThisBackend by beats {
     private var first: FloatArray? = null
     private var last: FloatArray? = null
@@ -22,7 +20,7 @@ internal class VocalWindows(
     ): BeatThisLogits {
         if (first == null) {
             first = logMel
-        } else if (!edgesOnly || last == null) {
+        } else {
             last = logMel
         }
         return beats.infer(logMel, frames)
@@ -30,7 +28,7 @@ internal class VocalWindows(
 
     suspend fun envelope(
         samples: Int,
-        isCancelled: () -> Boolean,
+        checkCancelled: () -> Unit,
     ): ByteArray? {
         val head = first ?: return null
         val frames = 1 + samples / BeatThisFrontend.HOP
@@ -42,7 +40,7 @@ internal class VocalWindows(
             input: FloatArray,
             start: Int,
         ) {
-            val scores = model.infer(input) { if (isCancelled()) throw MixCancelledException() }
+            val scores = model.infer(input, checkCancelled)
             // Sample at the center of each 100 ms waveform bin. Zero means no model coverage.
             val left = maxOf(0, start / VOCAL_POOL)
             val right = minOf(result.size, left + scores.size + 1)

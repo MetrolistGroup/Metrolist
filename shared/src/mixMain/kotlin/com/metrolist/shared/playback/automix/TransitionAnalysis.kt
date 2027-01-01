@@ -28,7 +28,7 @@ internal data class TransitionPulse(
 internal const val CHUNK = 1500
 internal const val BORDER = 6
 
-internal fun BeatThisBackend.transitionPulse(
+internal suspend fun BeatThisBackend.transitionPulse(
     mono: MonoPcm,
     checkCancelled: () -> Unit,
 ): TransitionPulse? {
@@ -39,6 +39,8 @@ internal fun BeatThisBackend.transitionPulse(
     val hop = BeatThisFrontend.HOP
     val frames = 1 + mono.size / hop
     val step = hop.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
+
+    val windows = VocalWindows(this)
 
     fun edge(
         tail: Boolean,
@@ -55,14 +57,16 @@ internal fun BeatThisBackend.transitionPulse(
         val count = minOf(frames, start + CHUNK) - start.coerceAtLeast(0)
         mel.values.copyInto(input, offset, skip, skip + count * BINS)
         checkCancelled()
-        val (beats, bars) = BeatThisAnalyzer.postprocess(infer(input, CHUNK))
+        val backend = if (inner) this else windows
+        val (beats, bars) = BeatThisAnalyzer.postprocess(backend.infer(input, CHUNK))
         checkCancelled()
         val origin = start * step
         val range = origin + 0.5..origin + 29.5
         return beats.map { origin + it.seconds }.filter { it in range } to bars.map { origin + it }.filter { it in range }
     }
 
-    return transitionPulse(duration, edge(false), edge(true), modelId) { edge(it, inner = true) }
+    val pulse = transitionPulse(duration, edge(false), edge(true), modelId) { edge(it, inner = true) } ?: return null
+    return pulse.copy(vocals = windows.envelope(mono.size, checkCancelled))
 }
 
 internal fun transitionPulse(
