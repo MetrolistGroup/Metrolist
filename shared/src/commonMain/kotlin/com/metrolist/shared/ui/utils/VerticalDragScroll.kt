@@ -96,6 +96,7 @@ fun DragScrollableColumn(
             modifier =
                 listModifier
                     .tvFocusRestorer()
+                    .trackDragPointers(smoother)
                     .nestedScroll(smoother)
                     .verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,
@@ -130,6 +131,7 @@ fun DragScrollableGrid(
             modifier =
                 listModifier
                     .tvFocusRestorer()
+                    .trackDragPointers(smoother)
                     .nestedScroll(smoother)
                     .verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,

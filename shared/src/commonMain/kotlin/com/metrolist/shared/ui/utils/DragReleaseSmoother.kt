@@ -2,9 +2,14 @@ package com.metrolist.shared.ui.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -26,6 +31,10 @@ fun rememberDragReleaseSmoother(): DragReleaseSmoother {
  * quarter plus a small margin over the one before, pays the held-back distance back on later steps
  * while the finger is down, and remembers when the last drag frame ran so the fling carries on from
  * that frame.
+ *
+ * Only steps made while a finger or stylus is down are limited. Wheel and touchpad scrolls pass
+ * through untouched, because their steps are not drags and nothing would pay back what was held.
+ * [trackDragPointers] tells the smoother when such a pointer is down.
  */
 class DragReleaseSmoother internal constructor(
     private val marginPx: Float,
@@ -33,13 +42,24 @@ class DragReleaseSmoother internal constructor(
     private var lastDragNanos: Long? = null
     private var lastStep = 0f
     private var heldBack = 0f
+    private var dragPointerDown = false
+
+    internal fun onPointerEvent(event: PointerEvent) {
+        // The release event still counts, in case it carries the drag's last step.
+        dragPointerDown = event.changes.any { it.type.isDragPointer() && (it.pressed || it.previousPressed) }
+    }
 
     override fun onPreScroll(
         available: Offset,
         source: NestedScrollSource,
     ): Offset {
         if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
-        // Without frame times, separate wheel and touchpad scrolls can't be told apart, so leave them as they are.
+        if (!dragPointerDown) {
+            reset()
+            lastDragNanos = null
+            return Offset.Zero
+        }
+        // Without frame times the fling can't carry on from the last drag frame, so leave the steps as they are.
         val now = frameClockNowNanos() ?: return Offset.Zero
         val previous = lastDragNanos
         if (previous != null && now - previous > NEW_GESTURE_GAP_NANOS) reset()
@@ -55,6 +75,7 @@ class DragReleaseSmoother internal constructor(
     }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
+        dragPointerDown = false
         reset()
         return Velocity.Zero
     }
@@ -75,3 +96,15 @@ class DragReleaseSmoother internal constructor(
         const val MAX_HANDOFF_NANOS = 34_000_000L
     }
 }
+
+private fun PointerType.isDragPointer(): Boolean = this == PointerType.Touch || this == PointerType.Stylus || this == PointerType.Eraser
+
+/** Lets [smoother] see which pointers are down, before the list's own gesture handling runs. */
+internal fun Modifier.trackDragPointers(smoother: DragReleaseSmoother): Modifier =
+    pointerInput(smoother) {
+        awaitPointerEventScope {
+            while (true) {
+                smoother.onPointerEvent(awaitPointerEvent(PointerEventPass.Initial))
+            }
+        }
+    }
