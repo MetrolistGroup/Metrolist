@@ -19,15 +19,15 @@ internal actual fun rememberLyricsPresentationLeadProvider(
         if (!active) {
             ZeroLyricsPresentationLeadProvider
         } else {
-            IosLyricsPresentationLeadProvider
+            IosLyricsPresentationLeadProvider()
         }
     }
 
-private object IosLyricsPresentationLeadProvider : LyricsPresentationLeadProvider {
-    override fun leadMs(frameTimeNanos: Long): Long {
-        val fps = UIScreen.mainScreen.maximumFramesPerSecond.takeIf { it > 0L } ?: 60L
-        val refreshPeriodMs = 1_000.0 / fps.toDouble()
-        // CoreAnimation frame commit plus mid-screen scanout.
-        return (refreshPeriodMs * 1.5).roundToLong().coerceIn(0L, MAX_DISPLAY_PRESENTATION_LEAD_MS)
-    }
+private class IosLyricsPresentationLeadProvider : LyricsPresentationLeadProvider {
+    private val fps = UIScreen.mainScreen.maximumFramesPerSecond.takeIf { it > 0L } ?: 60L
+
+    // CoreAnimation frame commit plus mid-screen scanout.
+    private val lead = (1_000.0 / fps * 1.5).roundToLong().coerceIn(0L, MAX_DISPLAY_PRESENTATION_LEAD_MS)
+
+    override fun leadMs(frameTimeNanos: Long): Long = lead
 }

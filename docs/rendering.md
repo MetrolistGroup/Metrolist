@@ -42,7 +42,7 @@ Dimension-based recovery requires positive image dimensions. Prefetch requests k
 
 Desktop and iOS decode covers with `FilteredSkiaImageDecoder`, because Coil's own Skia decoder resizes with nearest-neighbor sampling. Artwork composables pass `FilterQuality.Medium`, which adds mipmaps on Skia, so a large cached cover stays smooth in a small slot. Android draws `Medium` the same way as `Low`.
 
-Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
+Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. It checks consecutive missing cover sizes on the IO dispatcher and returns to the request context for each cache hit. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
 
@@ -137,6 +137,8 @@ The portrait player's canvas controls fade and expand or shrink. Its queue toolb
 
 Player expansion clips both content layers to the moving container. Check reversing expansion and collapse, short drags and navigation insets. DEFAULT seek sliders must follow the [agent rule](../AGENTS.md#implementation-rules).
 
+On iOS, the navigation scaffold stays in layout behind the player. It skips drawing only when the opaque player has settled at full height. Dragging the player restores drawing.
+
 Animated artwork and lyrics run only while their content is visible. Hidden players must release frame work while keeping playback. Check resumption at the current position after backgrounding, minimizing or switching workspaces. Hyprland window handling is in [desktop rendering](desktop.md#implementation-notes).
 
 Desktop seek bars update their progress value once per pixel of travel, based on duration, measured width and playback speed, within 16 to 250 ms. Time labels read the same clock as the seek bar and update when the displayed second changes, so a label change shares a repaint with a progress step. WAVY and SQUIGGLY tracks keep their playing animation; lyrics have their own frame rate. Bottom-bar titles and artists scroll once per track, like the mobile mini-players; the expanded player title scrolls continuously. Android and desktop marquees move in whole pixels at most 30 times a second on the playback animation clock, and stop while the window is hidden. Each step records the text into one layer, draws it twice and repaints the whole window.
@@ -154,6 +156,8 @@ Scrolling Add buttons keep trailing padding outside the animated label so expans
 Expressive and Braccato active lines request wall-clock frames only while playing. Their positions are snapshot state, so a paused line still redraws after a seek. Animation visibility is separate from playback ownership. Pausing or hiding a view must not alter the queue or playback clock. Test line changes, word timing, scrolling, selection and returning from a covered player with the affected style.
 
 Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On Linux and macOS desktop builds, it also paces animations on displays above about 83 Hz: each step waits for the next 16 ms grid tick after the last frame, the same grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Each animation starts unpaced and measures its first three frames to recognize a fast display. Slower displays stay on vsync, because a wait for the grid ends too late for some vsyncs and the scroll then skips frames, most of all when the UI thread is busy. Windows skips the pacing because Swing timer delays round up to the system's ~15.6 ms tick, which makes frames miss vsync. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
+
+The lyrics list uses one frame callback for all moving rows. Each shift keeps its own start time, delay and spring curve so a second scroll can start before the first settles. The clock stops when the last shift ends.
 
 Progressive lyrics blur creates its boundary animations only while blur is supported, enabled and visible, outside manual scrolling and selection. Its 350 ms transitions use `withLyricsMotion`, and the platform modifiers read the boundaries during layer updates instead of composition.
 

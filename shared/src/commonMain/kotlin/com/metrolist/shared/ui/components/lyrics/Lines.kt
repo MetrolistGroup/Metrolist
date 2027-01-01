@@ -1042,9 +1042,6 @@ internal fun InlineLyricsLine(
             else -> 0f
         }
 
-    val innerFlipEnabled = !isSelectionMode
-    val innerFlip = if (flipShifter != null) remember(flipShifter, flipIndex) { LyricsItemFlip() } else null
-
     Box(
         modifier =
             Modifier
@@ -1229,6 +1226,9 @@ internal fun InlineLyricsLine(
                 }
             }
 
+            // Only a preceding backing vocal can move the main text within this column.
+            val innerFlipEnabled = !isSelectionMode
+            val innerFlip = if (bgBeforeMain && flipShifter != null) remember(flipShifter, flipIndex) { LyricsItemFlip() } else null
             val bgContent: @Composable () -> Unit = {
                 if ((hasBg && bgText.isNotBlank()) || showRomanBg) {
                     LyricsBgReveal(
