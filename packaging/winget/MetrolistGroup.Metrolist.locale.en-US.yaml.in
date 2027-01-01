@@ -11,6 +11,9 @@ PackageUrl: https://github.com/MetrolistGroup/Metrolist
 License: GPL-3.0
 LicenseUrl: https://github.com/MetrolistGroup/Metrolist/blob/v@VERSION@/LICENSE
 ShortDescription: YouTube Music desktop client
+Agreements:
+  - AgreementLabel: "Unofficial YouTube Music client: possible Terms of Service violations and account restrictions"
+    AgreementUrl: https://github.com/MetrolistGroup/Metrolist/blob/main/docs/install/windows.md#youtube-music-notice
 ReleaseNotesUrl: https://github.com/MetrolistGroup/Metrolist/releases/tag/v@VERSION@
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0

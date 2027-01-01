@@ -28,7 +28,9 @@ The workflow keeps `distribution-recipes` for 30 days. Cleanup removes only inte
 
 `packaging/winget/` defines version, locale and installer manifests under `manifests/m/MetrolistGroup/Metrolist/VERSION/`. WinGet uses the release-bound MetrolistManager executables for x64 and ARM64, not the portable ZIPs. Their silent options and per-user uninstall identity must match that pinned manager. The generator drops the ARM64 entry for older releases that have no ARM64 installer.
 
-Run `winget validate --manifest PATH` on Windows, then test clean install, upgrade and uninstall before submission. Do not request elevation or purge user data.
+The default locale's `Agreements` entry links to the [YouTube Music notice](install/windows.md#youtube-music-notice). Use only the title and URL because [WinGet policy](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md#manifest-agreements) reserves inline text for verified developers.
+
+Run `winget validate --manifest PATH` on Windows, then check that WinGet shows the title and link and asks for acceptance before a clean install. Test upgrade and uninstall before submission. Do not request elevation or purge user data.
 
 After each stable release, the `winget` job in `release.yml` runs [winget-releaser](https://github.com/vedantmgoyal9/winget-releaser), which copies the previous version's manifests from `microsoft/winget-pkgs`, points them at the new x64 and ARM64 installers and opens the upstream PR from the `MetrolistGroup/winget-pkgs` fork. It needs the `WINGET_TOKEN` secret, a classic token with `public_repo` and `workflow` scopes, and skips without it. `fork-user: MetrolistGroup` points it at the org fork. Keep these templates in step with the published manifests, because the generator still renders them for review.
 

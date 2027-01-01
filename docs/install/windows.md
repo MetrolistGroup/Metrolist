@@ -1,5 +1,9 @@
 # Install on Windows
 
+## YouTube Music notice
+
+Metrolist is an unofficial YouTube Music client. Neither YouTube nor Google has authorized or endorsed it. Using Metrolist to access YouTube Music may violate YouTube's Terms of Service and could put your account at risk of restrictions or suspension.
+
 ## Requirements and download
 
 Use Windows 10 or later on x64 or ARM64. Choose the stable installer for your architecture when available, or the portable ZIP, through [the download channels](README.md#get-the-package). The x64 package is a native executable that needs no Java; the ARM64 package includes Java. Login requires Microsoft Edge WebView2 Runtime.
