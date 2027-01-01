@@ -25,9 +25,11 @@ import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
 private const val MODEL_FILE = "files/mix/beats.mbm"
+private const val EDGE_MODEL_FILE = "files/mix/edges.mbm"
 
 // Stored with every analysis. Change it with the file.
 private const val MODEL_ID = "metrolist-beats-1"
+private const val EDGE_MODEL_ID = "metrolist-edges-1"
 
 /**
  * A rendered transition on the outgoing track's own timeline: the outgoing player plays [pcm]
@@ -55,13 +57,15 @@ data class AutomixTransition(
 }
 
 class AutomixEngine {
-    private suspend fun loadModel() = MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID)
-
     /** The beats around both ends of a song, or null when they don't settle its tempo. Called by the single analysis worker. */
     internal suspend fun analyzeEdges(
         mono: MonoPcm,
         isCancelled: () -> Boolean,
-    ): TransitionPulse? = loadModel().transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() }
+    ): TransitionPulse? {
+        if (mono.size <= 60 * AUTOMIX_ANALYSIS_SAMPLE_RATE) return null
+        val model = MixBeatModel(Res.readBytes(EDGE_MODEL_FILE), EDGE_MODEL_ID)
+        return model.transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() }
+    }
 
     /** The beats of a whole song. Called by the single analysis worker. */
     internal suspend fun analyzeWhole(
@@ -69,7 +73,7 @@ class AutomixEngine {
         isCancelled: () -> Boolean,
     ): TransitionPulse {
         val audio =
-            LocalSongAnalyzer(loadModel())
+            LocalSongAnalyzer(MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID))
                 .analyze(mono, cancellationCheck = { if (isCancelled()) throw MixCancelledException() })
                 .audio
         val beats = audio.beats.map { it.seconds }
