@@ -13,7 +13,6 @@ private const val GRAIN_SECONDS = 0.04
 // The full search spans a cycle down to 40 Hz.
 private const val SEEK_SECONDS = 0.013
 private const val LAG_STEP = 8
-private const val COMPARE_STEP = 8
 
 /**
  * Plays stereo audio along the mapping given by [sourceFrame] without changing its pitch (WSOLA).
@@ -125,12 +124,15 @@ internal class TimeStretch(
         fun consider(lag: Int) {
             var product = 0f
             var energy = 1e-9f
-            for (i in 0 until hop step COMPARE_STEP) {
+            var i = 0
+            while (i < hop) {
                 val j = 2 * (lag + i)
                 val left = around[j]
                 val right = around[j + 1]
                 product += wanted[2 * i] * left + wanted[2 * i + 1] * right
                 energy += left * left + right * right
+                // A single stride can sample only zero crossings of a sustained tone.
+                i += if (i < hop / 2) 7 else 9
             }
             // Prefer a closer grain when its correlation is within one percent of continuing.
             val correlation = product / sqrt(energy)
