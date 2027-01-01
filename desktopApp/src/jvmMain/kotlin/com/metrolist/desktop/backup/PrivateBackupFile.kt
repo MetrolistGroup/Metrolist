@@ -11,6 +11,7 @@ import java.nio.file.attribute.AclEntryPermission
 import java.nio.file.attribute.AclEntryType
 import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFilePermissions
+import java.nio.file.attribute.UserPrincipalNotFoundException
 import java.util.EnumSet
 
 internal fun createPrivateBackupFile(
@@ -25,7 +26,17 @@ internal fun createPrivateBackupFile(
             }
 
             store.supportsFileAttributeView("acl") -> {
-                val owner = directory.fileSystem.userPrincipalLookupService.lookupPrincipalByName(System.getProperty("user.name"))
+                val lookup = directory.fileSystem.userPrincipalLookupService
+                val userName = System.getProperty("user.name")
+                val qualified = System.getenv("USERDOMAIN")?.takeIf(String::isNotBlank)?.let { "$it\\$userName" }
+                val owner =
+                    qualified?.let {
+                        try {
+                            lookup.lookupPrincipalByName(it)
+                        } catch (_: UserPrincipalNotFoundException) {
+                            null
+                        }
+                    } ?: lookup.lookupPrincipalByName(userName)
                 val acl =
                     listOf(
                         AclEntry
