@@ -166,6 +166,10 @@ class MediaArtworkProvider : ContentProvider() {
                             file.delete()
                         }
                     }
+                    // Coil never copies local files to its disk cache, so open custom covers directly.
+                    customCoverFile(appContext, url)?.let {
+                        return@withTimeout ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY)
+                    }
                     val retained = DownloadedArtwork(appContext).file(url)
                     if (currentUrl != null) {
                         openCurrentMediaArtwork(appContext, url, canonicalArtworkUrl(url), retained)?.let { return@withTimeout it }
@@ -278,6 +282,16 @@ class MediaArtworkProvider : ContentProvider() {
         selection: String?,
         selectionArgs: Array<out String>?,
     ): Int = 0
+}
+
+// The provider is exported, so it opens only files that the app saved as covers.
+private fun customCoverFile(
+    context: Context,
+    path: String,
+): File? {
+    if (!path.startsWith("/")) return null
+    val file = File(path).canonicalFile
+    return file.takeIf { it.parentFile == File(context.filesDir, "playlist_covers").canonicalFile && it.length() > 0 }
 }
 
 internal fun openMediaArtwork(
