@@ -61,15 +61,20 @@ class AutomixEngine {
     internal suspend fun analyzeEdges(
         mono: MonoPcm,
         isCancelled: () -> Boolean,
-    ): TransitionPulse? = loadModel().transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() }
+    ): TransitionPulse? {
+        val windows = VocalWindows(loadModel(), edgesOnly = true)
+        val pulse = windows.transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() } ?: return null
+        return pulse.copy(vocals = windows.envelope(mono.size, isCancelled))
+    }
 
     /** The beats of a whole song. Called by the single analysis worker. */
     internal suspend fun analyzeWhole(
         mono: FloatArray,
         isCancelled: () -> Boolean,
     ): TransitionPulse {
+        val windows = VocalWindows(loadModel(), edgesOnly = false)
         val audio =
-            LocalSongAnalyzer(loadModel())
+            LocalSongAnalyzer(windows)
                 .analyze(mono, cancellationCheck = { if (isCancelled()) throw MixCancelledException() })
                 .audio
         val beats = audio.beats.map { it.seconds }
@@ -79,6 +84,7 @@ class AutomixEngine {
             beats,
             audio.downbeatSeconds,
             audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
+            windows.envelope(mono.size, isCancelled),
         )
     }
 

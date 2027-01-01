@@ -20,6 +20,12 @@ class MixingMigrationTest {
                         "INSERT INTO mixing_transition (playlistId, fromSongId, toSongId, outgoingStartMs, incomingStartMs, bars, " +
                             "presetId, updatedAt) VALUES ('p', 's', 'n', 1, 2, 8, 'smooth', 3)",
                     ).use { it.step() }
+                MIGRATION_73_74.migrate(connection)
+                connection.prepare("SELECT bpm, vocals FROM song_analysis WHERE songId = 's'").use {
+                    assertTrue(it.step())
+                    assertEquals(120.0, it.getDouble(0))
+                    assertTrue(it.isNull(1))
+                }
                 connection.prepare("SELECT beatMatch, volumeStyle, customCurves FROM mixing_transition").use {
                     assertTrue(it.step())
                     assertEquals(1L, it.getLong(0))

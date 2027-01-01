@@ -363,6 +363,7 @@ actual object Automix {
                         detectorId = pulse.detectorId,
                         analyzedAt = Clock.System.now().toEpochMilliseconds(),
                         waveform = waveform,
+                        vocals = pulse.vocals,
                     )
                 val edges = if (full) null else engine.analyzeEdges(mono, ::cancelled)?.let(::rowOf)
                 if (edges?.isPartial == true) publish(edges)

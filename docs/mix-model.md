@@ -43,3 +43,11 @@ Replace `beats.mbm` with the file `export.py` writes and change `MODEL_ID` in `A
 All numbers are little endian. The file starts with eight 32-bit integers: `0x4d424d31`, the three channel counts, the features per frame, the token width, the number of heads and the width of the hidden layer. The weights follow in the order of the layers above, and the number of transformer blocks comes right before the blocks. Each weight matrix has one float scale per row, then int8 values row by row, then one float bias per row where the layer has biases. The reader multiplies the scales in once when it loads the file.
 
 Three layers are plain floats without a row scale or bias. The scale and then the shift for the 128 input bands come right after the header. Each transformer block starts with a gain for each number of the token before the attention, then another set before the dense layers. One more such set follows the last block. Inside a block the order is query, key, value, merge, expand and contract, and only the last two have biases.
+
+## Vocal detection
+
+Auto checks for competing voices near the start and end of a song. The 129 KB model in `files/mix/vocals.mbm` reads the outer 30-second spectrograms that the beat detector already computed. Two convolutions extract frequency patterns. Eight temporal convolutions look across neighboring frames. Each output covers 100 ms.
+
+Training used vocal estimates from [Open-Unmix HQ](https://zenodo.org/records/3370489) on 284 tracks. The model learned to predict the average vocal mask in the 200 Hz to 4 kHz range. Sustained instruments can also score highly. These scores describe likely vocal activity and do not identify singers.
+
+The `vocals` column in `song_analysis` stores one byte per waveform sample. Values 1 through 255 encode scores between zero and one. A zero byte marks missing coverage. Auto adds a penalty of one second for each second where both scores reach 0.31. Older rows have a null column, so Auto uses loudness and phrase boundaries alone until the app analyzes the songs again.

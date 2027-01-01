@@ -13,18 +13,20 @@ import org.metrolist.beatweave.learned.BeatThisFrontend.Companion.BINS
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-internal class TransitionPulse(
+@Suppress("ArrayInDataClass")
+internal data class TransitionPulse(
     val bpm: Double?,
     val confidence: Double,
     val beats: List<Double>,
     val downbeats: List<Double>,
     val detectorId: String,
+    val vocals: ByteArray? = null,
 )
 
 // Match BeatThisAnalyzer's first and last inputs exactly, including the six context frames.
 // The full pass can then reuse both inferences. The FFT needs two extra hops at the cut.
-private const val CHUNK = 1500
-private const val BORDER = 6
+internal const val CHUNK = 1500
+internal const val BORDER = 6
 
 internal fun BeatThisBackend.transitionPulse(
     mono: MonoPcm,

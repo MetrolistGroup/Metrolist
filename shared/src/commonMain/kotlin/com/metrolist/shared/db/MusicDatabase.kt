@@ -48,7 +48,10 @@ import com.metrolist.shared.scrobble.PendingScrobble
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
-const val DATABASE_VERSION = 73
+const val DATABASE_VERSION = 74
+
+internal val MIGRATION_73_74_SQL =
+    listOf("ALTER TABLE song_analysis ADD COLUMN vocals BLOB")
 
 internal val MIGRATION_72_73_SQL =
     listOf(
