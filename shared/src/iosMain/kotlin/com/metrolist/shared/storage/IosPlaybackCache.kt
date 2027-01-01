@@ -124,12 +124,15 @@ internal class IosPlaybackCache(
                 discard(expired)
             }
         if (captures.any { it.failedFor(resource) }) return null
-        captures.lastOrNull { it.matches(resource) && (it.mayPublish || (!publish && it.users > 0)) }?.let {
-            it.bind(resource)
-            it.renewAsset()
-            it.retainOwner()
-            return it
-        }
+        captures
+            .lastOrNull {
+                (forMix || it.canUseForPlayback) && it.matches(resource) && (it.mayPublish || (!publish && it.users > 0))
+            }?.let {
+                it.bind(resource)
+                it.renewAsset()
+                it.retainOwner()
+                return it
+            }
         val fileLimit =
             when {
                 remuxOpus -> IOS_OPUS_MAX_INPUT_BYTES
@@ -165,7 +168,7 @@ internal class IosPlaybackCache(
                     files.removeItemAtPath(path, error = null)
                     return null
                 }
-            IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus).also {
+            IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus, forMix).also {
                 it.mayPublish = publish
                 it.retainOwner()
                 captures.add(it)
@@ -204,14 +207,14 @@ internal class IosPlaybackCache(
 
     fun release(capture: IosPlaybackCapture?) {
         if (capture == null) return
-        if (capture.releaseOwner() && !capture.mayPublish) {
+        if (capture.releaseOwner() && (!capture.mayPublish || !capture.canUseForPlayback)) {
             discard(capture)
         }
     }
 
     suspend fun acquireForPublication(resource: PlaybackResource): IosPlaybackCapture? =
         withContext(Dispatchers.Main) {
-            captures.lastOrNull { it.owns(resource) }?.takeIf { it.mayPublish && !it.failed }?.also {
+            captures.lastOrNull { it.canUseForPlayback && it.owns(resource) }?.takeIf { it.mayPublish && !it.failed }?.also {
                 it.resumeRequests()
                 it.retainOwner()
             }
@@ -253,10 +256,14 @@ internal class IosPlaybackCapture(
     client: HttpClient,
     private val scope: CoroutineScope,
     private val onFilesChanged: () -> Unit,
-    private val remuxOpus: Boolean = false,
+    private val remuxOpus: Boolean,
+    private val forMix: Boolean,
 ) : NSObject(),
     AVAssetResourceLoaderDelegateProtocol {
     @Volatile var users = 0
+
+    // Only share a Mix capture once we know the full song fits its smaller reservation.
+    val canUseForPlayback: Boolean get() = !forMix || source.fitsReservation
     val reservation: Long get() = source.reservation
     val pendingBytes: Long get() = source.pendingBytes
     private val publicationAllowed = MutableStateFlow(true)
