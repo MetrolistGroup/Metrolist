@@ -18,6 +18,9 @@ private const val FULL_ENERGY_SHARE = 0.75f
 /** Auto's entry skips bars under this share of the song's typical loudness. */
 private const val QUIET_SHARE = 0.3f
 
+/** Minimum sustained change in bar loudness, relative to the song's typical level. */
+private const val PHRASE_CHANGE_SHARE = 0.15f
+
 /** The most an Auto blend may cut from the outgoing song's end, and skip of the incoming song's start. */
 private const val MAX_CUT_SECONDS = 45.0
 private const val MAX_SKIP_SECONDS = 30.0
@@ -141,6 +144,7 @@ private fun MixingTransitionSpec.refineCues(
 
     var best = this
     var leastOverlap = Double.POSITIVE_INFINITY
+    var mostBoundaries = 0
     for (length in MIXING_BAR_COUNTS.asReversed()) {
         if (length > bars) continue
         val incomingLength = length * pulse.second / pulse.first
@@ -158,7 +162,9 @@ private fun MixingTransitionSpec.refineCues(
             for (entryBar in entry downTo maxOf(0, entry - incomingLength / 2)) {
                 if (!incoming.steadyWindow(entryBar, incomingLength)) continue
                 val cost = seconds * overlapCost(outgoing, startBar, length, incoming, entryBar, incomingLength)
-                if (cost >= leastOverlap) continue
+                if (!cost.isFinite() || cost > leastOverlap) continue
+                val boundaries = outgoing.phraseBoundaries(startBar, length) + incoming.phraseBoundaries(entryBar, incomingLength)
+                if (cost == leastOverlap && boundaries <= mostBoundaries) continue
                 // Bar averages hide short breaks. Check both envelopes at the same point in the fade.
                 val samples = ceil(seconds * MIXING_WAVEFORM_PER_SECOND).toInt()
                 val gap =
@@ -168,6 +174,7 @@ private fun MixingTransitionSpec.refineCues(
                     }
                 if (gap) continue
                 leastOverlap = cost
+                mostBoundaries = boundaries
                 best =
                     copy(
                         outgoingStartMs = (start * 1000).roundToLong(),
@@ -263,10 +270,27 @@ private class SongBars(
     val song: MixSong,
     val starts: DoubleArray,
     private val barSeconds: Double,
-    val full: BooleanArray,
-    val quiet: BooleanArray,
-    private val quietLevel: Float,
+    private val loudness: FloatArray,
+    typical: Float,
 ) {
+    private val quietLevel = typical * QUIET_SHARE
+    private val phraseChange = typical * PHRASE_CHANGE_SHARE
+    val full = BooleanArray(starts.size) { loudness[it] >= typical * FULL_ENERGY_SHARE }
+    val quiet = BooleanArray(starts.size) { loudness[it] < quietLevel }
+
+    fun phraseBoundaries(
+        start: Int,
+        count: Int,
+    ): Int = boundaryAt(start) + boundaryAt(start + count)
+
+    // Both bars on one side must be louder than both on the other, so a lone hit or dip cannot mark a phrase.
+    private fun boundaryAt(bar: Int): Int {
+        if (bar < 2 || bar + 2 > starts.lastIndex) return 0
+        val rise = min(loudness[bar], loudness[bar + 1]) - max(loudness[bar - 2], loudness[bar - 1])
+        val drop = min(loudness[bar - 2], loudness[bar - 1]) - max(loudness[bar], loudness[bar + 1])
+        return if (max(rise, drop) >= phraseChange && steadyWindow(bar - 2, 4)) 1 else 0
+    }
+
     fun quietAt(
         start: Int,
         count: Int,
@@ -346,12 +370,5 @@ private fun MixSong.bars(): SongBars? {
     val middle = loudness.filterIndexed { bar, _ -> starts[bar] in durationSeconds * 0.25..durationSeconds * 0.75 }
     val typical = middle.ifEmpty { loudness.toList() }.sorted().let { it[it.size / 2] }
     if (typical < SILENCE_LEVEL) return null
-    return SongBars(
-        this,
-        starts.toDoubleArray(),
-        barSeconds,
-        full = BooleanArray(starts.size) { loudness[it] >= typical * FULL_ENERGY_SHARE },
-        quiet = BooleanArray(starts.size) { loudness[it] < typical * QUIET_SHARE },
-        quietLevel = typical * QUIET_SHARE,
-    )
+    return SongBars(this, starts.toDoubleArray(), barSeconds, loudness, typical)
 }
