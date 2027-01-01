@@ -132,8 +132,8 @@ private fun MixingTransitionSpec.refineCues(
     incomingStart: Double,
     pulse: Pair<Int, Int>,
 ): MixingTransitionSpec {
-    val exit = outgoing.starts.binarySearch(outgoingStart)
-    val entry = incoming.starts.binarySearch(incomingStart)
+    val exit = outgoing.starts.asList().binarySearch(outgoingStart)
+    val entry = incoming.starts.asList().binarySearch(incomingStart)
     if (exit < 0 || entry < 0) return this
 
     // Keep at least as much of each song as the original cues, even when shortening the blend.
