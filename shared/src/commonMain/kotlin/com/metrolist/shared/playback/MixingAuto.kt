@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback
 
 import com.metrolist.shared.db.entities.SongAnalysisEntity
+import com.metrolist.shared.playback.automix.timingOf
 import com.metrolist.shared.ui.components.camelotKey
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -165,22 +166,25 @@ private fun MixingTransitionSpec.refineCues(
                 if (!cost.isFinite() || cost > leastOverlap) continue
                 val boundaries = outgoing.phraseBoundaries(startBar, length) + incoming.phraseBoundaries(entryBar, incomingLength)
                 if (cost == leastOverlap && boundaries <= mostBoundaries) continue
-                // Bar averages hide short breaks. Check both envelopes at the same point in the fade.
-                val samples = ceil(seconds * MIXING_WAVEFORM_PER_SECOND).toInt()
-                val gap =
-                    (0 until samples).any { sample ->
-                        val fraction = (sample + 0.5) / samples
-                        outgoing.quietAt(startBar, length, fraction) && incoming.quietAt(entryBar, incomingLength, fraction)
-                    }
-                if (gap) continue
-                leastOverlap = cost
-                mostBoundaries = boundaries
-                best =
+                val candidate =
                     copy(
                         outgoingStartMs = (start * 1000).roundToLong(),
                         incomingStartMs = (incoming.starts[entryBar] * 1000).roundToLong(),
                         bars = length,
                     )
+                // A short break can move to a different waveform sample as playback follows each beat.
+                val timing = timingOf(candidate, outgoing.song.tempo, incoming.song.tempo)
+                val duration = timing.fadeEnd - timing.fadeStart
+                val samples = ceil(duration * MIXING_WAVEFORM_PER_SECOND).toInt()
+                val gap =
+                    (0 until samples).any { sample ->
+                        val time = timing.fadeStart + duration * (sample + 0.5) / samples
+                        outgoing.quietAt(time) && incoming.quietAt(timing.incomingSeconds(time))
+                    }
+                if (gap) continue
+                leastOverlap = cost
+                mostBoundaries = boundaries
+                best = candidate
             }
         }
     }
@@ -291,12 +295,7 @@ private class SongBars(
         return if (max(rise, drop) >= phraseChange && steadyWindow(bar - 2, 4)) 1 else 0
     }
 
-    fun quietAt(
-        start: Int,
-        count: Int,
-        fraction: Double,
-    ): Boolean {
-        val time = starts[start] + (starts[start + count] - starts[start]) * fraction
+    fun quietAt(time: Double): Boolean {
         val index = ((time - song.envelopeStartSeconds) * MIXING_WAVEFORM_PER_SECOND).toInt()
         return (song.envelope?.loudnessAt(index) ?: 0f) < quietLevel
     }
