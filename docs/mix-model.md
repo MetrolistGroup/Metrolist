@@ -1,8 +1,12 @@
 # Mix model
 
-Mix uses two sets of weights for the same beat detector. For songs longer than a minute, the fast pass uses `edges.mbm` to find beats and bars near the start and end. For songs up to a minute long, inconclusive results and full scans, Mix uses `beats.mbm` for the whole song. Both files live in `shared/src/commonMain/composeResources/files/mix/`. The analysis worker loads one model at a time and runs it in Kotlin on one CPU thread.
+Mix uses two sets of weights for the same beat detector. For songs longer than a minute, the fast pass uses `edges.mbm` to find beats and bars near the start and end. For songs up to a minute long, inconclusive results and full scans, Mix uses `beats.mbm` for the whole song. The analysis worker loads one model at a time and runs it in Kotlin on one CPU thread.
 
 [BeatWeave](https://github.com/adrielGGmotion/BeatWeave) turns the decoded song into a spectrogram, passes it to the model in blocks of 30 seconds, and turns the answers into beats, bars and a tempo. The input is 1,500 frames of 20 ms with 128 mel bands. The output is two numbers per frame, one for a beat and one for a downbeat, and a positive number means yes.
+
+## Downloads
+
+Mix fetches each model on first use from [Downbeat v2](https://github.com/MetrolistGroup/Downbeat/releases/tag/v2). The [Glyphmind installer](romanization.md#downloads-and-storage) resumes interrupted transfers, verifies the size and SHA-256 digest and keeps the model outside the playback cache. Mix checks installed files before using the network. Missing models wait for a permitted connection under the Mix mobile data setting. Playback can use saved analyses or a timed crossfade while it waits.
 
 ## Layers
 
@@ -39,17 +43,19 @@ The edge model lost 0.40 beat F1 points on whole songs in its own evaluation. Th
 
 ## Training
 
-The original model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
-
-The original training scripts are in [mix-model](https://github.com/MetrolistGroup/mix-model).
-
 Both models started with the original weights. The full-song model trained for 4,200 steps on 6,618 excerpts from 3,366 tracks across 14 collections. It learned from human annotations and Beat This! `single_final0`. Training simulated the rounding used in the exported weights and taught the model to rank the first beat above the other beats of each bar.
 
 The edge model trained on 2,312 tracks from Ballroom, JAAH, Hainsworth, GuitarSet, Groove MIDI, Filosax, RWC and Harmonix. It learned beat and downbeat times from the annotations and compared its predictions with the original detector on overlapping sections. A training-only output predicted the beat number within a bar. A separate set of 409 tracks informed selection of the 5,000-step checkpoint. Both models use the same file format. The extra weights take 1,403,140 bytes before compression.
 
+### Original detector
+
+The model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
+
+The training scripts are in [Downbeat](https://github.com/MetrolistGroup/Downbeat).
+
 ## Replacing the model
 
-When replacing `beats.mbm` or `edges.mbm`, update the corresponding `MODEL_ID` or `EDGE_MODEL_ID` in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
+Publish new weights in a new Downbeat release. Update the release URL in `DownbeatModel.kt` and the file size, SHA-256 and model ID in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
 
 ## File format
 

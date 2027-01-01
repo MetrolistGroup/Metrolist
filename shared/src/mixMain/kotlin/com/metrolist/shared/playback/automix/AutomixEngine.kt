@@ -1,7 +1,6 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
-import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MAX_BEATMATCH_STRETCH
 import com.metrolist.shared.playback.MixTempo
@@ -24,12 +23,21 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
-private const val MODEL_FILE = "files/mix/beats.mbm"
-private const val EDGE_MODEL_FILE = "files/mix/edges.mbm"
-
-// Stored with every analysis. Change it with the file.
-private const val MODEL_ID = "metrolist-beats-2"
-private const val EDGE_MODEL_ID = "metrolist-edges-1"
+// The IDs are also stored with the analysis.
+private val wholeModel =
+    DownbeatModel(
+        "metrolist-beats-2",
+        "beats.mbm",
+        1_403_140,
+        "88d9fa88c87f5b9c2e0b23c2eec2a4632fcda4525dac05678acb30baeabc54f8",
+    )
+private val edgeModel =
+    DownbeatModel(
+        "metrolist-edges-1",
+        "edges.mbm",
+        1_403_140,
+        "c7c636a87767d020d3c6bb02f07f7afc38292d0bd045ae827c0d6b1ed275f678",
+    )
 
 /**
  * A rendered transition on the outgoing track's own timeline: the outgoing player plays [pcm]
@@ -57,7 +65,7 @@ data class AutomixTransition(
 }
 
 class AutomixEngine {
-    private suspend fun loadModel() = MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID)
+    private suspend fun loadModel() = MixBeatModel(wholeModel.bytes(), wholeModel.id)
 
     /** The beats around both ends of a song, or null when they don't settle its tempo. Called by the single analysis worker. */
     internal suspend fun analyzeEdges(
@@ -65,7 +73,7 @@ class AutomixEngine {
         isCancelled: () -> Boolean,
     ): TransitionPulse? {
         if (mono.size <= 60 * AUTOMIX_ANALYSIS_SAMPLE_RATE) return null
-        val model = MixBeatModel(Res.readBytes(EDGE_MODEL_FILE), EDGE_MODEL_ID)
+        val model = MixBeatModel(edgeModel.bytes(), edgeModel.id)
         return model.transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() }
     }
 
