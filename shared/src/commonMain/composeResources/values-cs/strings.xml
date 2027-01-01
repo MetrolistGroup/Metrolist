@@ -2972,6 +2972,7 @@
     <string name="listen_together_suggestion_rejected">Váš návrh skladby byl zamítnut</string>
     <string name="listen_together_queue_too_large">Fronta místnosti je příliš velká. Odeberte některé skladby a zkuste to znovu.</string>
     <string name="listen_together_track_load_failed">Nepodařilo se načíst skladbu místnosti</string>
+    <string name="listen_together_session_ended">Tato místnost byla uzavřena nebo vypršela platnost vašeho připojení</string>
     <string name="listen_together_became_host">Nyní jste hostitelem a ovládáte přehrávání v místnosti</string>
     <string name="listen_together_participants">Účastníci</string>
     <string name="listen_together_submitting_join">Odesílání vaší žádosti o připojení…</string>
