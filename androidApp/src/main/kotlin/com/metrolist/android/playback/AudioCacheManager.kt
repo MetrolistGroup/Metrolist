@@ -65,9 +65,12 @@ import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
@@ -75,7 +78,13 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -311,6 +320,14 @@ class AudioCacheManager(
     private val storageLock = AudioStorageLock()
     private val automixLock = AudioStorageLock()
     private val cacheGeneration = AtomicLong()
+    private val migrationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val activeMigrations = MutableStateFlow(0)
+    val downloadMigrationInProgress: StateFlow<Boolean> =
+        activeMigrations.map { it > 0 }.stateIn(migrationScope, SharingStarted.Eagerly, false)
+    private val _downloadMigrationFailed = MutableStateFlow(false)
+    val downloadMigrationFailed: StateFlow<Boolean> = _downloadMigrationFailed.asStateFlow()
+    private val _downloadMigrationCompletionCount = MutableStateFlow(0L)
+    val downloadMigrationCompletionCount: StateFlow<Long> = _downloadMigrationCompletionCount.asStateFlow()
     internal val sabrPlaybackCache = SabrPlaybackCache()
 
     suspend fun isDownloaded(
@@ -1029,6 +1046,28 @@ class AudioCacheManager(
                 database.dao().updateDownloadedInfo(songId, true, Instant.fromEpochMilliseconds(cachedAt).toLocalDateTime(TimeZone.UTC))
             }
             database.dao().updateCachedInfo(songId, kind == KIND_CACHE)
+        }
+    }
+
+    fun clearDownloadMigrationError() {
+        _downloadMigrationFailed.value = false
+    }
+
+    fun startDownloadLocationMigration(): Deferred<Result<Unit>> {
+        _downloadMigrationFailed.value = false
+        activeMigrations.update { it + 1 }
+        return migrationScope.async {
+            try {
+                runCatching { migrateDownloadsToConfiguredLocation() }
+                    .onFailure {
+                        if (it is CancellationException) throw it
+                        _downloadMigrationFailed.value = true
+                        Timber.w(it, "Failed to migrate downloads")
+                    }
+            } finally {
+                activeMigrations.update { (it - 1).coerceAtLeast(0) }
+                _downloadMigrationCompletionCount.update { it + 1 }
+            }
         }
     }
 

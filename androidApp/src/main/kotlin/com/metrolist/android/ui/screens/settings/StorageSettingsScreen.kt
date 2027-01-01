@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -176,9 +178,10 @@ fun StorageSettingsScreen(
     var cacheWarningType by remember { mutableStateOf("") }
     var cacheWarningUsage by remember { mutableLongStateOf(0L) }
     var onCacheWarningConfirm by remember { mutableStateOf<suspend () -> Unit>({}) }
-    var migrationFailed by remember { mutableStateOf(false) }
+    val migrationFailed by audioCacheManager.downloadMigrationFailed.collectAsState()
     var folderAccessFailed by remember { mutableStateOf(false) }
-    var migrationInProgress by remember { mutableStateOf(false) }
+    val migrationInProgress by audioCacheManager.downloadMigrationInProgress.collectAsState()
+    val migrationCompletionCount by audioCacheManager.downloadMigrationCompletionCount.collectAsState()
     var storageOperationFailed by remember { mutableStateOf(false) }
     var activeStorageOperations by remember { mutableIntStateOf(0) }
 
@@ -216,18 +219,7 @@ fun StorageSettingsScreen(
     val selectDownloadLocation: (String) -> Unit = { location ->
         Settings.shared.downloadLocation = location
         downloadLocation = location
-        migrationFailed = false
-        migrationInProgress = true
-        coroutineScope.launch {
-            runCatching { audioCacheManager.migrateDownloadsToConfiguredLocation() }
-                .onFailure {
-                    if (it is CancellationException) throw it
-                    migrationFailed = true
-                    Timber.w(it, "Failed to migrate downloads")
-                }
-            migrationInProgress = false
-            downloadSize = audioCacheManager.getDownloadSizeBytes()
-        }
+        audioCacheManager.startDownloadLocationMigration()
     }
     val importPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files ->
@@ -397,6 +389,14 @@ fun StorageSettingsScreen(
             } finally {
                 if (requestId == cacheLimitRequestId) isCalculatingSizes = false
             }
+        }
+    }
+
+    var lastObservedMigrationCompletion by remember { mutableLongStateOf(migrationCompletionCount) }
+    LaunchedEffect(migrationCompletionCount) {
+        if (migrationCompletionCount != lastObservedMigrationCompletion) {
+            lastObservedMigrationCompletion = migrationCompletionCount
+            refreshStorageSizes()
         }
     }
 
@@ -592,7 +592,7 @@ fun StorageSettingsScreen(
                     if (folderAccessFailed) Res.string.download_folder_access_failed else Res.string.download_migration_failed,
                 ),
             onDismiss = {
-                migrationFailed = false
+                audioCacheManager.clearDownloadMigrationError()
                 folderAccessFailed = false
             },
             onConfirm = {
