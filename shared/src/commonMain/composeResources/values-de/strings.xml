@@ -12,9 +12,9 @@
     <string name="offline_mode_wifi_only">Nur WLAN</string>
     <string name="offline_mode_wifi_only_desc">Metrolist geht offline, während dein Gerät mobile Daten nutzt.</string>
     <string name="offline_mode_no_internet">Kein Internet</string>
-    <string name="offline_mode_no_internet_desc">Spiele nur heruntergeladene und gecachte Songs ab. Geräte in deinem lokalen Netzwerk bleiben verfügbar.</string>
-    <string name="offline_mode_sign_in">Anmelden benötigt das Internet. Schalte Offline-Modus aus, um fortzufahren.</string>
-    <string name="playback_error_offline_mode">Dieser Song ist nicht auf deinem Gerät gespeichert. Schalte Offline-Modus auf, um ihn abzuspielen.</string>
+    <string name="offline_mode_no_internet_desc">Nur heruntergeladene und gecachte Songs abspielen. Geräte in deinem lokalen Netzwerk bleiben verfügbar.</string>
+    <string name="offline_mode_sign_in">Anmelden benötigt das Internet. Offline-Modus ausschalten, um fortzufahren.</string>
+    <string name="playback_error_offline_mode">Dieser Song ist nicht auf deinem Gerät gespeichert. Offline-Modus ausschalten, um ihn abzuspielen.</string>
     <string name="offline_mode_turn_off">Ausschalten</string>
     <string name="songs">Songs</string>
     <string name="artists">Künstler</string>
