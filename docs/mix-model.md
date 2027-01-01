@@ -53,9 +53,29 @@ The model learned from human annotations and from the answers of the Beat This! 
 
 The training scripts are in [Downbeat](https://github.com/MetrolistGroup/Downbeat).
 
+## Bar starts at song edges
+
+For songs longer than a minute, Mix first analyzes 30-second windows near the start and end. Before fitting the grid, `MixBarModel` checks which detected beats start a bar. It leaves the beat times alone. Whole-song analysis uses BeatWeave's own bar tracker.
+
+The classifier sees the current beat and up to eight neighbors on either side. Each beat contributes five values in this order.
+
+1. The highest downbeat logit within three frames, clipped to ±8 and divided by four.
+2. The beat logit clipped to 0 through 8 and divided by four.
+3. Whether BeatWeave marked the beat as a downbeat.
+4. The preceding beat interval divided by the median interval in the window, minus one and clipped to ±1.
+5. The same value for the following interval.
+
+Missing neighbors and intervals contribute zeros. One dense layer with 32 ReLU units and a linear output scores each beat. Positive scores mark bar starts. Mix keeps the original bars for windows with fewer than eight beats or when the F1 agreement between the two sets of bar starts falls below 90%. This limits how much a mistaken meter can change a transition.
+
+Mix fetches the optional [bar classifier](https://github.com/MetrolistGroup/Downbeat/releases/tag/bars-v1) separately. If it is unavailable, the edge detector supplies the bar starts.
+
+The file `bars.mbm` starts with ASCII `MBR1`, then 32 × 85 row-major weights, 32 biases, 32 output weights and one output bias, all little-endian float32. The output bias includes the decision threshold. Change the `+bars1` part of the edge detector ID when replacing this file. Existing cached analyses remain usable.
+
+We froze the original beat model, `baseline.mbm`, and trained on human downbeat labels from the GuitarSet, Ballroom, JAAH and Hainsworth training splits of the same Beat This! collection. We used the original features, tempo changes of ±8% and pitch shifts of ±2 semitones. A detected beat within 70 ms of a labeled downbeat was a positive example. We added noise to the two scaled logits during training and selected the threshold on the validation splits. No user audio went into training.
+
 ## Replacing the model
 
-Publish `beats.mbm`, `edges.mbm` and `vocals.mbm` together in every Downbeat release. All downloads share one release URL, so include unchanged files too. Verify each download against `SHA256SUMS` before updating the URL in `DownbeatModel.kt`.
+Publish `beats.mbm`, `edges.mbm` and `vocals.mbm` together in every stable Downbeat release. These three models share one release URL, so include unchanged files too. Verify each download against `SHA256SUMS` before updating the URL in `DownbeatModel.kt`.
 
 For each beat model that changed, update its file size, SHA-256 and model ID in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
 

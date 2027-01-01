@@ -8,4 +8,6 @@ Metrolist trained the original beat detector, `baseline.mbm`. It learned from th
 
 Metrolist fine-tuned that checkpoint for two tasks and publishes the models in [Downbeat](https://github.com/MetrolistGroup/Downbeat). The full-song model in `beats.mbm` learned from human annotations and Beat This! `single_final0`. The edge model in `edges.mbm` learned from the annotations and the original detector.
 
+Metrolist trained `bars.mbm` on predictions from `baseline.mbm` and human annotations for GuitarSet, Ballroom, JAAH and Hainsworth.
+
 The training features came from the [Beat This! Spectrograms for Beat and Downbeat Tracking](https://zenodo.org/records/13922116) by Jan Schlüter and Francesco Foscarin, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Metrolist reduced them to 8 bits, cropped excerpts and varied speed, gain and frequency balance. The app contains no training spectrograms.
