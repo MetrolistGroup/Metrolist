@@ -6,11 +6,7 @@ import org.metrolist.beatweave.MixCancelledException
 import java.io.File
 import java.nio.FloatBuffer
 
-internal actual fun automixPlatform(): AutomixPlatform? {
-    // Nobody has tested the transitions on the other desktop systems yet.
-    if (!System.getProperty("os.name").lowercase().contains("linux")) return null
-    return AutomixPlatform()
-}
+internal actual fun automixPlatform(): AutomixPlatform? = AutomixPlatform()
 
 internal actual fun decodeAutomixTrack(
     source: File,

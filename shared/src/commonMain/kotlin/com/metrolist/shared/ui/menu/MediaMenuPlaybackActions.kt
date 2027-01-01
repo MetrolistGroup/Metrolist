@@ -7,6 +7,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.queuePlaylist
+import com.metrolist.shared.ui.mobile.MobileMixHost
+import com.metrolist.shared.ui.mobile.fromOrderedPlaylist
 import com.metrolist.shared.ui.playback.PlaybackController
 import kotlinx.coroutines.CancellationException
 
@@ -39,6 +41,9 @@ class MediaMenuPlaybackActions(
         if (!shuffle && songsOnly && resetArtistShuffle && playback.state.value.isShuffled) playback.toggleShuffle()
         if (shuffle) {
             playback.shuffleQueue(songs, songsOnly = songsOnly)
+        } else if (item is PlaylistItem && playback is MobileMixHost) {
+            val ordered = songs.fromOrderedPlaylist(item.id, item.title, item.id)
+            playback.play(ordered.first(), ordered)
         } else if (item is AlbumItem) {
             playback.playQueue(songs)
         } else {

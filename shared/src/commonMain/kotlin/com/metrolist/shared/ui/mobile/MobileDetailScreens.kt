@@ -71,6 +71,7 @@ import com.metrolist.shared.model.withPlayedUpdate
 import com.metrolist.shared.model.withSavedUpdate
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.fullArtistShelfQueue
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
@@ -764,7 +765,10 @@ internal fun MobilePlaylistScreen(
                     }
                 }
             }
+            val mixOrigin = mixingQueueOrigin(playlistId, sorting.sort, sorting.direction, selectionQuery.isNotBlank(), shuffled = false)
             PlaylistContent(
+                mixingPlaylistId = playlistId.takeIf { playbackController is MobileMixHost },
+                onEditTransition = playbackController.mobileMixEditor(mixOrigin.takeUnless { selection.active }),
                 isTrackSelected = { selection.isSelected(key(it)) },
                 trackContainer = {
                     song,
@@ -875,7 +879,8 @@ internal fun MobilePlaylistScreen(
                 text = playlistContentText(),
                 onPlayAll = {
                     withPlaybackSongs { ordered ->
-                        val queue = ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId, playlist.title)
+                        val queue =
+                            ordered.filterForPlaylistSearch(selectionQuery).fromOrderedPlaylist(playlistId, playlist.title, mixOrigin)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
                 },
@@ -893,7 +898,9 @@ internal fun MobilePlaylistScreen(
                     } else {
                         withPlaybackSongs { queue ->
                             val target = queue.indexOfPlaylistOccurrence(song)
-                            if (target >= 0) playbackController.playQueue(queue.fromPlaylist(playlistId, playlist.title), target)
+                            if (target >= 0) {
+                                playbackController.playQueue(queue.fromOrderedPlaylist(playlistId, playlist.title, mixOrigin), target)
+                            }
                         }
                     }
                 },

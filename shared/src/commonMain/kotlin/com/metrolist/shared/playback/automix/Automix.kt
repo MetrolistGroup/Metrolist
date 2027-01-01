@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -16,6 +18,8 @@ import kotlinx.coroutines.flow.filter
 expect object Automix {
     val isSupported: Boolean
 }
+
+internal val mixIoDispatcher get() = Dispatchers.IO
 
 internal enum class AnalysisWait { WIFI, HEAT, FAILED }
 

@@ -4,10 +4,6 @@ import com.metrolist.shared.playback.normalizationBoostPcm16
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-private const val ENTRY_BLEND_MS = 10
-
-internal fun entryBlendFrames(sampleRate: Int) = sampleRate * ENTRY_BLEND_MS / 1000
-
 private fun normalized(
     sample: Short,
     gain: Float,
