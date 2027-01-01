@@ -867,16 +867,7 @@ class JvmCastManager(
     }
 
     private fun searchSsdp(localAddress: Inet4Address): List<String> {
-        val requests =
-            SSDP_SEARCH_TARGETS.map { searchTarget ->
-                (
-                    "M-SEARCH * HTTP/1.1\r\n" +
-                        "HOST: 239.255.255.250:1900\r\n" +
-                        "MAN: \"ssdp:discover\"\r\n" +
-                        "MX: 2\r\n" +
-                        "ST: $searchTarget\r\n\r\n"
-                ).toByteArray(Charsets.US_ASCII)
-            }
+        val requests = ssdpSearchRequests.map { it.encodeToByteArray() }
         val target = InetSocketAddress("239.255.255.250", 1900)
         val locations = linkedSetOf<String>()
         MulticastSocket(null).use { socket ->
@@ -911,13 +902,6 @@ class JvmCastManager(
         const val SSDP_TIMEOUT_MS = 3_000
         const val MAX_DLNA_DEVICES = 32
         const val REPLACE_RETRY_DELAY_MS = 1_000L
-
-        // Sonos players answer ZonePlayer searches reliably; generic renderers answer MediaRenderer.
-        val SSDP_SEARCH_TARGETS =
-            listOf(
-                "urn:schemas-upnp-org:device:MediaRenderer:1",
-                "urn:schemas-upnp-org:device:ZonePlayer:1",
-            )
     }
 }
 

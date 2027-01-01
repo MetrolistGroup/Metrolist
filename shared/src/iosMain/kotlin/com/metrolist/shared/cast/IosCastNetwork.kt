@@ -52,6 +52,8 @@ interface IosCastNetworkProvider {
 }
 
 object IosCastNetwork {
+    val ssdpRequests: List<String> get() = ssdpSearchRequests
+
     internal var provider: IosCastNetworkProvider? = null
         private set
 
