@@ -57,7 +57,7 @@ internal fun decodeAutomixMono(
         decodePcm(NSURL.fileURLWithPath(source.path), 0.0, null, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1) { _, samples, count ->
             if (isCancelled()) throw MixCancelledException()
             for (i in 0 until count) mono.add(s16(samples[i]))
-            mono.size <= 601 * AUTOMIX_ANALYSIS_SAMPLE_RATE
+            true
         }
     check(decoded)
     return mono

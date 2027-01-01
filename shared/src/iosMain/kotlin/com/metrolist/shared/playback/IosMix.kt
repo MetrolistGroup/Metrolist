@@ -5,11 +5,11 @@ package com.metrolist.shared.playback
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.automix.MAX_MIX_SOURCE_BYTES
 import com.metrolist.shared.playback.automix.MixFile
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.automixCanDownload
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.storage.IosPlaybackCache
 import com.metrolist.shared.storage.iosAudioFileExtension
 import com.metrolist.shared.ui.mixing.TransitionPreviewHost
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -157,7 +157,7 @@ internal class IosMix(
                 val path = newIosCrossfadeBridgePath(iosAudioFileExtension(if (capture.isRemuxed) "audio/mp4" else resource.mimeType))
                 try {
                     val bytes = withContext(Dispatchers.IO) { capture.playbackInformation().second }
-                    if (bytes > IosPlaybackCache.MAX_MIX_SOURCE_BYTES) return@withLock null
+                    if (bytes > MAX_MIX_SOURCE_BYTES) return@withLock null
                     cache.withMixSpace(bytes) {
                         withContext(Dispatchers.IO) {
                             capture.copyCompleted(path, maximumBytes = bytes, mayContinue = ::automixCanDownload)

@@ -4,6 +4,7 @@ package com.metrolist.shared.storage
 
 import com.metrolist.shared.playback.BRIDGE_FREE_SPACE_RESERVE_BYTES
 import com.metrolist.shared.playback.IOS_OPUS_MAX_INPUT_BYTES
+import com.metrolist.shared.playback.automix.MAX_MIX_SOURCE_BYTES
 import com.metrolist.shared.playback.canRetireIosCaptureFor
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.isWebmOpus
@@ -240,8 +241,6 @@ internal class IosPlaybackCache(
     companion object {
         private const val MAX_CAPTURE_BYTES = 512L * 1024 * 1024
 
-        // At most the playing pair and the editor pair need separate decoder files.
-        internal const val MAX_MIX_SOURCE_BYTES = MAX_CAPTURE_BYTES / 4
         internal const val DISK_RESERVE_BYTES = 16L * 1024 * 1024
     }
 }

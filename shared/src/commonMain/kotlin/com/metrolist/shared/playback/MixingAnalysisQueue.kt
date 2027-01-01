@@ -29,7 +29,7 @@ import kotlinx.coroutines.selects.select
 import kotlin.concurrent.Volatile
 
 // Whole-song analysis holds the decoded audio in memory. Skip longer or unknown-length songs.
-private const val MAX_ANALYZED_SECONDS = 10 * 60L
+internal const val MAX_ANALYZED_SECONDS = 10 * 60L
 
 /** Long enough to fade in and out, analyzed or not. */
 internal val SongItem.canMix get() = (duration ?: 0L) >= 3L

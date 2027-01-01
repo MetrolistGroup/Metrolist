@@ -1,5 +1,7 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.playback.MAX_ANALYZED_SECONDS
+import com.metrolist.shared.playback.UnsupportedMixSongException
 import com.metrolist.shared.playback.loudnessEnvelope
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -42,6 +44,10 @@ internal class SongPcm(
     fun loudness() = loudnessEnvelope(size / 2, sampleRate) { (samples[2 * it] + samples[2 * it + 1]) / 65536f }
 }
 
+// Durations in the playlist are rounded to whole seconds. Bound actual output even if the metadata is wrong.
+internal const val MAX_DECODED_SECONDS = MAX_ANALYZED_SECONDS + 1
+private const val MAX_MONO_SAMPLES = MAX_DECODED_SECONDS * AUTOMIX_ANALYSIS_SAMPLE_RATE
+
 private const val MONO_BLOCK_BITS = 18
 private const val MONO_BLOCK = 1 shl MONO_BLOCK_BITS
 
@@ -56,6 +62,7 @@ internal class MonoPcm {
         private set
 
     fun add(sample: Short) {
+        if (size >= MAX_MONO_SAMPLES) throw UnsupportedMixSongException()
         val index = size and (MONO_BLOCK - 1)
         if (index == 0) last = ShortArray(MONO_BLOCK).also(blocks::add)
         last[index] = sample

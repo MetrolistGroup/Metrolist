@@ -19,6 +19,9 @@ expect object Automix {
     val isSupported: Boolean
 }
 
+// Temporary audio for the playing pair and the editor pair can take up to 512 MiB.
+internal const val MAX_MIX_SOURCE_BYTES = 128L * 1024 * 1024
+
 internal val mixIoDispatcher get() = Dispatchers.IO
 
 internal enum class AnalysisWait { WIFI, HEAT, FAILED }
