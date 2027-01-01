@@ -1492,6 +1492,8 @@ class ListenTogetherManagerLifecycleTest {
                     client,
                     sessionPersistenceEnabled = true,
                     reconnectDelayMillis = 10L,
+                    // Ten seconds pass per attempt, so an older server gets a minute after its first rejection.
+                    monotonicClockMs = { server.reconnectRequests.value * 10_000L },
                 )
             restoredManager = restored
             withTimeout(10_000L.milliseconds) { restored.persistedRoomSession.first { !it } }

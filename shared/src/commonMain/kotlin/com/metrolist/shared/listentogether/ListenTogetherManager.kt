@@ -179,8 +179,8 @@ class ListenTogetherManager(
         const val NETWORK_SETTLE_MS = 500L
         const val NETWORK_PROBE_TIMEOUT_MS = 10_000L
 
-        // With the default backoff this outlasts the 60 s read timeout of servers that reject a live session.
-        const val MAX_LEGACY_SESSION_REJECTIONS = 7
+        // Older servers reject a live session until their 60 s read timeout ends its previous connection.
+        const val LEGACY_SESSION_GRACE_MS = 60_000L
         const val CLOSE_REASON_TIMEOUT_MS = 1_000L
         const val SEND_TIMEOUT_MS = 5_000L
         const val ROOM_REQUEST_TIMEOUT_MS = 5 * 60_000L
@@ -363,7 +363,7 @@ class ListenTogetherManager(
     private var sessionStartedAt = 0L
 
     private var reconnectAttempts = 0
-    private var sessionRejections = 0
+    private var firstSessionRejectionAt: Long? = null
     private var sessionClearedWhileLocked = false
     private var pingSequence = 0L
     private var lastPongSequence = 0L
@@ -551,7 +551,7 @@ class ListenTogetherManager(
                     reconnectJob = null
                     if (sessionToken == null) {
                         reconnectAttempts = 0
-                        sessionRejections = 0
+                        firstSessionRejectionAt = null
                     }
                     _connectionState.value = ListenTogetherConnectionState.CONNECTED
                     serverClock.reset()
@@ -1677,8 +1677,11 @@ class ListenTogetherManager(
                 val reconnecting = sessionToken != null && !_roomAuthenticated.value && !hasPendingRoomRequest
                 // Servers with track_revision hand a live seat to the newest connection, so their rejection is final.
                 // Older ones also reject while they still hold the previous connection.
-                if (reconnecting && error.code == "session_not_found" && ProtocolFeatures.TRACK_REVISION !in serverFeatures &&
-                    ++sessionRejections < MAX_LEGACY_SESSION_REJECTIONS
+                val mayStillBeLive =
+                    reconnecting && error.code == "session_not_found" && ProtocolFeatures.TRACK_REVISION !in serverFeatures
+                val now = monotonicClockMs()
+                if (mayStillBeLive &&
+                    now - (firstSessionRejectionAt ?: now.also { firstSessionRejectionAt = it }) < LEGACY_SESSION_GRACE_MS
                 ) {
                     socket?.let { dropTransport(it, "the server rejected the room session") }
                 } else {
@@ -2075,7 +2078,7 @@ class ListenTogetherManager(
             persistSession()
             markRoomActive()
             reconnectAttempts = 0
-            sessionRejections = 0
+            firstSessionRejectionAt = null
         }
         emitNotice(ListenTogetherText.RECONNECTED)
         if (hostPlaybackReady) {
@@ -2692,7 +2695,7 @@ class ListenTogetherManager(
         _failedRoomTrack.value = null
         _pendingQueueImport.value = null
         reconnectAttempts = 0
-        sessionRejections = 0
+        firstSessionRejectionAt = null
         resetHostObservation()
         revisionFilter.reset()
         serverClock.reset()
