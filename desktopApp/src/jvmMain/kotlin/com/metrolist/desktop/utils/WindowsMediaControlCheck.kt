@@ -26,14 +26,36 @@ private const val INTEROP_GET_FOR_WINDOW = 6
 private const val CONTROLS_GET_IS_ENABLED = 10
 
 private const val APTTYPE_MTA = 1
+private const val RO_INIT_MULTITHREADED = 1
+
+// Join the MTA before Nucleus configures SMTC. Even a fresh worker can enter an STA
+// during setup, and callbacks bound to that apartment stop working when it exits.
+internal fun registerMediaControls(register: () -> Unit): Boolean {
+    if (!OsUtil.isWindows) {
+        register()
+        return true
+    }
+    val combase = NativeLibrary.getInstance("combase")
+    val result = combase.getFunction("RoInitialize").invokeInt(arrayOf(RO_INIT_MULTITHREADED))
+    if (result < 0) {
+        AppLogger.warning("SystemMediaManager", "Windows media controls failed to start: ${hresult("RoInitialize", result)}")
+        return false
+    }
+    try {
+        register()
+        logWindowsMediaControlStatus(combase)
+        return true
+    } finally {
+        combase.getFunction("RoUninitialize").invokeVoid(emptyArray())
+    }
+}
 
 /**
  * Nucleus discards every Windows media control error, so repeat its setup calls and log the one that fails.
  * Call this on the thread that registered the media command callback, because it also checks that thread's COM apartment.
  */
-internal fun logWindowsMediaControlStatus() {
-    if (!OsUtil.isWindows) return
-    runCatching { windowsMediaControlFailure() }
+private fun logWindowsMediaControlStatus(combase: NativeLibrary) {
+    runCatching { windowsMediaControlFailure(combase) }
         .onSuccess { failure ->
             if (failure == null) {
                 AppLogger.info("SystemMediaManager", "Windows media controls started")
@@ -43,9 +65,8 @@ internal fun logWindowsMediaControlStatus() {
         }.onFailure { AppLogger.warning("SystemMediaManager", "Unable to check the Windows media controls", it) }
 }
 
-private fun windowsMediaControlFailure(): String? {
+private fun windowsMediaControlFailure(combase: NativeLibrary): String? {
     val window = findBridgeWindow() ?: return "the media control window is missing"
-    val combase = NativeLibrary.getInstance("combase")
     val apartment = IntByReference()
     combase
         .getFunction("CoGetApartmentType")

@@ -53,21 +53,20 @@ object SystemMediaManager {
                                 AppLogger.warning("SystemMediaManager", "The media control library is unavailable")
                                 return@withLock false
                             }
-                            // Windows delivers media commands to the COM apartment that registered the callback. A pooled thread
-                            // left in a single-threaded apartment pumps no messages, so commands sent to it are lost.
+                            val displayName = getString(Res.string.app_name)
                             Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { newThread ->
                                 withContext(newThread) {
-                                    MediaControlService.configure(
-                                        dbusName = "org.mpris.MediaPlayer2.metrolist",
-                                        displayName = getString(Res.string.app_name),
-                                    )
-                                    MediaControlService.attach { event ->
-                                        scope.launch(Dispatchers.Main) { handle(event) }
+                                    registerMediaControls {
+                                        MediaControlService.configure(
+                                            dbusName = "org.mpris.MediaPlayer2.metrolist",
+                                            displayName = displayName,
+                                        )
+                                        MediaControlService.attach { event ->
+                                            scope.launch(Dispatchers.Main) { handle(event) }
+                                        }
                                     }
-                                    logWindowsMediaControlStatus()
                                 }
                             }
-                            true
                         }
                     }
                 if (!available) {
