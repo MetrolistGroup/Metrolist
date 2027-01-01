@@ -37,6 +37,7 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.utils.MacMenuBarTemplateHelper
 import com.metrolist.desktop.utils.ThemeUtils
+import com.metrolist.desktop.utils.minimizeMacWindow
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.home
@@ -689,7 +690,13 @@ fun FrameWindowScope.DesktopMenuBar(
         Menu(stringResource(Res.string.menu_window)) {
             Item(
                 text = stringResource(Res.string.menu_minimize),
-                onClick = { windowState.isMinimized = true },
+                onClick = {
+                    if (isMac) {
+                        minimizeMacWindow(window, windowState)
+                    } else {
+                        windowState.isMinimized = true
+                    }
+                },
                 shortcut = KeyShortcut(Key.M, meta = true),
             )
             Item(
