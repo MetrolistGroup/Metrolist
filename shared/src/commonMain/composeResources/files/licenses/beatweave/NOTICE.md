@@ -4,6 +4,6 @@
 
 Metrolist trained its own model, `files/mix/beats.mbm`. It learned from the answers of the `final0` model of [Beat This!](https://github.com/CPJKU/beat_this/tree/b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c) by Francesco Foscarin, Jan Schlüter and Gerhard Widmer, and from their [beat annotations](https://github.com/CPJKU/beat_this_annotations/tree/v1.0). The MIT license in `licenses/beat-this-MIT.txt` covers both.
 
-Metrolist fine-tuned the same network for `files/mix/edges.mbm` with the human annotations and predictions from `beats.mbm`.
+Metrolist fine-tuned that original checkpoint for two tasks. The full-song model in `files/mix/beats.mbm` learned from human annotations and Beat This! `single_final0`. The edge model in `files/mix/edges.mbm` learned from the annotations and the original detector.
 
-The training features came from the [Beat This! Spectrograms for Beat and Downbeat Tracking](https://zenodo.org/records/13922116) by Jan Schlüter and Francesco Foscarin, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Metrolist reduced them to 8 bits and used only some of their pitch and tempo variants. The app contains no training spectrograms.
+The training features came from the [Beat This! Spectrograms for Beat and Downbeat Tracking](https://zenodo.org/records/13922116) by Jan Schlüter and Francesco Foscarin, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Metrolist reduced them to 8 bits, cropped excerpts and varied speed, gain and frequency balance. The app contains no training spectrograms.

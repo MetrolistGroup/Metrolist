@@ -28,7 +28,7 @@ private const val MODEL_FILE = "files/mix/beats.mbm"
 private const val EDGE_MODEL_FILE = "files/mix/edges.mbm"
 
 // Stored with every analysis. Change it with the file.
-private const val MODEL_ID = "metrolist-beats-1"
+private const val MODEL_ID = "metrolist-beats-2"
 private const val EDGE_MODEL_ID = "metrolist-edges-1"
 
 /**

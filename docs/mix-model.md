@@ -18,13 +18,14 @@ The model has 1,355,682 parameters and needs about 870 million multiplications f
 
 ## Accuracy
 
-GTZAN has 999 clips that none of these models saw in training. A beat counts when it is within 70 ms, and the first five seconds are skipped.
+The full-song comparison used the same 913 GTZAN clips for both models. Screening for possible duplicates and overlaps removed 86 clips before training. Six more clips lacked downbeat labels. The scorer skips the first five seconds for beat and downbeat F1 and allows a timing error of 70 ms. Tempo accuracy uses the median beat interval.
 
-| Model | Parameters | Beats (F-measure) | Downbeats (F-measure) | Tempo within 4% |
-| --- | --- | --- | --- | --- |
-| Metrolist | 1.4 million | 88.6 | 73.0 | 81.3 |
-| Beat This! `small0` | 2.1 million | 88.4 | 77.2 | 81.0 |
-| Beat This! `final0` | 20 million | 88.9 | 78.8 | 81.8 |
+| Full-song model | Beat F1 | Downbeat F1 | Tempo within 4% |
+| --- | ---: | ---: | ---: |
+| Original | 88.75 | 72.82 | 80.72% |
+| Retrained | 89.13 | 73.18 | 81.71% |
+
+The paired 95% interval for the beat F1 gain was 0.04 to 0.74 points. The intervals for downbeat F1 and tempo accuracy included zero. The table uses the Python scorer. Running the Kotlin detector and BeatWeave peak picker on the same features changed each average by less than 0.01 points. Both comparisons measure predictions before the app fits a tempo grid.
 
 A song with a wrong downbeat still blends on the beat, but the bars of the two songs may not line up. The transition editor can correct that.
 
@@ -32,17 +33,19 @@ A song with a wrong downbeat still blends on the beat, but the bars of the two s
 
 A separate comparison used the same window positions and peak rules as the app. It measured beat predictions before tempo fitting. The first and last 30 seconds of each song contributed seconds 3 through 29, limited to regions with annotations and at least three labeled downbeats. The comparison averaged the ends of each song before averaging songs.
 
-On 85 eligible songs from HJDB, Candombe, TapCorrect and Beatles, beat F1 rose from 72.68 to 73.40. A paired bootstrap over songs gave a 95% interval of +0.08 to +1.38 points for the change. Downbeat F1 rose from 59.68 to 59.93, with an interval of -0.84 to +1.25 points. That change is inconclusive.
+On 85 eligible songs from HJDB, Candombe, TapCorrect and Beatles, the edge model improved beat F1 from 72.68 to 73.40 over the original detector. A paired bootstrap over songs gave a 95% interval of +0.08 to +1.38 points for the change. Downbeat F1 rose from 59.68 to 59.93, with an interval of -0.84 to +1.25 points. That change is inconclusive.
 
-Whole-song beat F1 fell from 87.71 to 87.31 across 1,111 tracks including GTZAN, so full scans keep the original model. This comparison uses different window and downbeat rules than the original training script used for the table above.
+The edge model lost 0.40 beat F1 points on whole songs in its own evaluation. The new full-song model trained on a different split. On 45 eligible validation songs, it lost 1.41 downbeat F1 points at song edges against the edge model. Mix keeps the two passes separate.
 
 ## Training
 
-The model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
+The original model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
 
 The original training scripts are in [mix-model](https://github.com/MetrolistGroup/mix-model).
 
-The edge model started with the original weights. It trained on 2,312 tracks from Ballroom, JAAH, Hainsworth, GuitarSet, Groove MIDI, Filosax, RWC and Harmonix. It learned beat and downbeat times from the annotations and compared its predictions with the original detector on overlapping sections. A training-only output predicted the beat number within a bar. A separate set of 409 tracks informed selection of the 5,000-step checkpoint. Both models use the same file format. The extra weights take 1,403,140 bytes before compression.
+Both models started with the original weights. The full-song model trained for 4,200 steps on 6,618 excerpts from 3,366 tracks across 14 collections. It learned from human annotations and Beat This! `single_final0`. Training simulated the rounding used in the exported weights and taught the model to rank the first beat above the other beats of each bar.
+
+The edge model trained on 2,312 tracks from Ballroom, JAAH, Hainsworth, GuitarSet, Groove MIDI, Filosax, RWC and Harmonix. It learned beat and downbeat times from the annotations and compared its predictions with the original detector on overlapping sections. A training-only output predicted the beat number within a bar. A separate set of 409 tracks informed selection of the 5,000-step checkpoint. Both models use the same file format. The extra weights take 1,403,140 bytes before compression.
 
 ## Replacing the model
 
