@@ -43,6 +43,7 @@ internal class ReadThroughAudio(
     private var closed = false
     private var acceptingRequests = true
 
+    val fitsReservation: Boolean get() = synchronized(lock) { total?.let { it <= maxBytes } == true }
     val reservation: Long get() = synchronized(lock) { if (closed) 0L else total ?: maxBytes }
 
     val pendingBytes: Long

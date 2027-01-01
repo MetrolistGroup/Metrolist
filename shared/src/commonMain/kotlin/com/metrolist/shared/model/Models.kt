@@ -25,6 +25,7 @@ sealed class YTItem {
 data class QueuePlaylist(
     val id: String?,
     val title: String?,
+    val mixingOrigin: String? = null,
 )
 
 @Immutable

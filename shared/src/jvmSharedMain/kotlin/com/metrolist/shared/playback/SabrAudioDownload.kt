@@ -19,6 +19,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
+internal const val AUDIO_DOWNLOAD_RESERVE_BYTES = 16L * 1024 * 1024
+
 @OptIn(ExperimentalSabrApi::class)
 suspend fun downloadSabrAudio(
     resource: PlaybackResource,
@@ -111,7 +113,7 @@ internal suspend fun writeSabrAudio(
                     awaitReady = awaitReady,
                     onProgress = onProgress,
                 ) { _, bytes, length ->
-                    if (destination.absoluteFile.parentFile!!.usableSpace <= length + 16L * 1024 * 1024) {
+                    if (destination.absoluteFile.parentFile!!.usableSpace <= length + AUDIO_DOWNLOAD_RESERVE_BYTES) {
                         throw IOException("Insufficient space for audio download")
                     }
                     output.write(bytes, 0, length)

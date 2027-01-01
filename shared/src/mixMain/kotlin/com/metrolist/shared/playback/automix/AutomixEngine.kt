@@ -45,6 +45,7 @@ data class AutomixTransition(
     val fadeEndMs: Long,
     /** Original stereo PCM centred on the resume frame, for packet rounding at a gapless join. */
     val resumePcm: FloatArray,
+    val entryPcm: FloatArray,
     /** The player restores this factor with its own normalization, after the PCM16 splice. */
     val headroom: Float,
 ) {
@@ -120,6 +121,7 @@ class AutomixEngine {
             nextStartMs = blend.nextStartMs,
             fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
             fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
+            entryPcm = outgoing.read(blend.start, entryBlendFrames(rate)),
             resumePcm = incoming.read(blend.resumeFrame - rate / 10, rate / 5),
             headroom = incomingGain.coerceAtLeast(1f),
         )

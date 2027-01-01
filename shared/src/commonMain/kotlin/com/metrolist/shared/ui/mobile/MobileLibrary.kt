@@ -58,6 +58,7 @@ import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.mostPlayedHistorySongs
 import com.metrolist.shared.db.refreshHistoryPlaylist
 import com.metrolist.shared.db.refreshUploadedSongs
@@ -94,6 +95,7 @@ import com.metrolist.shared.model.sortedForLikedPlaylist
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.model.sortedForTopPlaylist
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
 import com.metrolist.shared.playlist.moveSongInLocalPlaylist
@@ -824,6 +826,11 @@ internal fun MobileSongCollectionScreen(
                 }
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
 
+            val mixId = localPlaylistId?.takeUnless(::isHistoryPlaylistId) ?: BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection }
+
+            fun mixOriginFor(queue: List<SongItem>) = mixingQueueOrigin(mixId?.takeIf { selectionQuery.isBlank() }, queue, baseSongs)
+            val mixOrigin = remember(mixId, displayedSongs, baseSongs, selectionQuery) { mixOriginFor(displayedSongs) }
+
             fun playSongs(
                 shuffle: Boolean,
                 selected: List<SongItem>? = null,
@@ -834,7 +841,11 @@ internal fun MobileSongCollectionScreen(
                             selected == null -> queue
                             queue === songs -> selected
                             else -> queue.filter(selected.toSet()::contains)
-                        }.fromPlaylist(localPlaylistId, playlist.title)
+                        }.fromOrderedPlaylist(
+                            localPlaylistId,
+                            playlist.title,
+                            if (selected == null && !shuffle) mixOriginFor(queue) else null,
+                        )
                     if (tracks.isNotEmpty()) {
                         if (shuffle) playbackController.shuffleQueue(tracks) else playbackController.play(tracks.first(), tracks)
                     }
@@ -854,6 +865,8 @@ internal fun MobileSongCollectionScreen(
                 )
             }
             PlaylistContent(
+                mixingPlaylistId = mixId.takeIf { playbackController is MobileMixHost },
+                onEditTransition = playbackController.mobileMixEditor(mixOrigin.takeUnless { selection.active }),
                 isTrackSelected = { selection.isSelected(key(it)) },
                 trackContainer = { song, isSuggestion, content ->
                     val mapping = playlistEntries.firstOrNull { it.second.id == song.playlistLocalMappingId }?.second
@@ -898,7 +911,8 @@ internal fun MobileSongCollectionScreen(
                         selection.toggle(displayedRows[index].second)
                     } else {
                         order.clickTrack(displayedSongs, index, selecting = false) { _, queue, target ->
-                            playbackController.playQueue(queue.fromPlaylist(localPlaylistId, playlist.title), target)
+                            playbackController
+                                .playQueue(queue.fromOrderedPlaylist(localPlaylistId, playlist.title, mixOriginFor(queue)), target)
                         }
                     }
                 },

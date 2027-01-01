@@ -1,16 +1,16 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.playback.UnsupportedMixSongException
 import com.metrolist.shared.playback.ffmpeg.FFmpegFrameGrabber
 import org.bytedeco.ffmpeg.global.avutil.AV_SAMPLE_FMT_FLT
 import org.metrolist.beatweave.MixCancelledException
 import java.io.File
 import java.nio.FloatBuffer
 
-internal actual fun automixPlatform(): AutomixPlatform? {
-    // Nobody has tested the transitions on the other desktop systems yet.
-    if (!System.getProperty("os.name").lowercase().contains("linux")) return null
-    return AutomixPlatform()
-}
+// The longest automatic window is 100 seconds. Leave room for preview loops and high-rate output.
+private const val MAX_WINDOW_FRAMES = 120L * 192_000
+
+internal actual fun automixPlatform(): AutomixPlatform? = AutomixPlatform()
 
 internal actual fun decodeAutomixTrack(
     source: File,
@@ -20,10 +20,13 @@ internal actual fun decodeAutomixTrack(
 ): SongPcm {
     val start = window.startSeconds ?: (songSeconds(source) - window.seconds).coerceAtLeast(0.0)
     val startUs = (start * 1_000_000).toLong()
-    val endUs = if (window.fromEnd) Long.MAX_VALUE else startUs + (window.seconds * 1_000_000).toLong()
+    val endUs = startUs + (window.seconds * 1_000_000).toLong()
     var pcm: SongPcm? = null
     decodeFloat(source, sampleRate, channels = 2, startUs, endUs, isCancelled) { samples, rate ->
+        val limit = (window.seconds + 1) * rate
+        if (limit !in 1.0..MAX_WINDOW_FRAMES.toDouble()) throw UnsupportedMixSongException()
         val target = pcm ?: SongPcm(rate, start, window.seconds).also { pcm = it }
+        if (target.endFrame - target.startFrame + samples.remaining() / 2 > limit) throw UnsupportedMixSongException()
         target.add(ShortArray(samples.remaining()) { s16(samples.get()) })
     }
     return checkNotNull(pcm) { "No decoded audio" }
@@ -35,7 +38,10 @@ internal actual fun decodeAutomixMono(
     isCancelled: () -> Boolean,
 ): MonoPcm {
     val mono = MonoPcm()
-    decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, 0L, Long.MAX_VALUE, isCancelled) { samples, _ ->
+    decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, 0L, MAX_DECODED_SECONDS * 1_000_000L, isCancelled, wholeTrack = true) {
+        samples,
+        _,
+        ->
         while (samples.hasRemaining()) mono.add(s16(samples.get()))
     }
     return mono
@@ -63,6 +69,7 @@ private fun decodeFloat(
     startUs: Long,
     endUs: Long,
     isCancelled: () -> Boolean,
+    wholeTrack: Boolean = false,
     onSamples: (FloatBuffer, rate: Int) -> Unit,
 ) {
     val grabber = FFmpegFrameGrabber(source.absolutePath)
@@ -72,6 +79,7 @@ private fun decodeFloat(
         grabber.audioChannels = channels
         if (sampleRate != null) grabber.sampleRate = sampleRate
         grabber.start()
+        if (wholeTrack && grabber.getLengthInTime() > endUs) throw UnsupportedMixSongException()
         if (startUs > 0) grabber.setTimestamp(startUs, true)
         while (true) {
             if (isCancelled()) throw MixCancelledException()
@@ -81,12 +89,9 @@ private fun decodeFloat(
             val allFrames = samples.remaining() / channels
             // Seeking lands on an earlier packet; trim to the exact window.
             val first = ((startUs - frame.timestamp) * rate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
-            val last =
-                if (endUs == Long.MAX_VALUE) {
-                    allFrames
-                } else {
-                    ((endUs - frame.timestamp) * rate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
-                }
+            val last = ((endUs - frame.timestamp) * rate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
+            // Never publish a partial beat grid as a whole song.
+            if (wholeTrack && last < allFrames) throw UnsupportedMixSongException()
             if (last > first) {
                 samples.position(samples.position() + first * channels)
                 samples.limit(samples.position() + (last - first) * channels)

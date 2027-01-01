@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.network.sharedHttpEngine
+import com.metrolist.shared.playback.AUDIO_DOWNLOAD_RESERVE_BYTES
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.storage.MINIMUM_AUDIO_BYTES
@@ -53,23 +54,38 @@ object AutomixSources {
                 }
                 if (!automixCanDownload() && !DirectPlaybackCache.hasComplete(resource)) return@withContext null
                 directory.mkdirs()
+                val budget = minOf(MAX_MIX_SOURCE_BYTES, directory.usableSpace - AUDIO_DOWNLOAD_RESERVE_BYTES)
+                if (budget < MINIMUM_AUDIO_BYTES) return@withContext null
                 // A cancelled download of the same song may still be writing, so each gets its own file.
                 val temp = File.createTempFile("${target.name}.".padEnd(3, '_'), ".tmp", directory)
                 allocated = temp
                 val capture = DirectPlaybackCache.openComplete(resource)
                 if (capture != null) {
-                    capture.use { input -> temp.outputStream().use { input.copyTo(it) } }
-                    if (temp.length() != capture.mediaSize) return@withContext null
+                    capture.use { input ->
+                        if (input.mediaSize !in MINIMUM_AUDIO_BYTES..budget) return@withContext null
+                        temp.outputStream().use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                coroutineContext.ensureActive()
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                if (directory.usableSpace <= AUDIO_DOWNLOAD_RESERVE_BYTES + count) return@withContext null
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                        if (temp.length() != input.mediaSize) return@withContext null
+                    }
                 } else if (!automixCanDownload()) {
                     return@withContext null
                 } else if (resource.isSabr) {
-                    downloadSabrAudio(resource, temp)
+                    downloadSabrAudio(resource, temp, maxBytes = budget)
                 } else if (resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url)) {
                     RandomAccessFile(temp, "rw").use { file ->
                         // A crashed run's longer file would otherwise keep its tail.
                         file.setLength(0L)
                         // Ranges arrive out of order, each with its offset.
-                        downloadAudioWithRanges(client, resource, maxBytes = directory.usableSpace) { offset, bytes, length ->
+                        downloadAudioWithRanges(client, resource, maxBytes = budget) { offset, bytes, length ->
+                            check(directory.usableSpace > AUDIO_DOWNLOAD_RESERVE_BYTES + length)
                             file.seek(offset)
                             file.write(bytes, 0, length)
                         }
@@ -78,7 +94,7 @@ object AutomixSources {
                     return@withContext null
                 }
                 coroutineContext.ensureActive()
-                if (temp.length() < MINIMUM_AUDIO_BYTES || !temp.renameTo(target)) return@withContext null
+                if (temp.length() !in MINIMUM_AUDIO_BYTES..budget || !temp.renameTo(target)) return@withContext null
                 AutomixCache.trim(root)
                 target
             } catch (error: CancellationException) {

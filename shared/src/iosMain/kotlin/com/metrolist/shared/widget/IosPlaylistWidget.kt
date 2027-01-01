@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.downloaded_songs
 import com.metrolist.shared.generated.resources.error_unknown
@@ -15,10 +16,10 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
-import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.mobile.fromOrderedPlaylist
 import com.metrolist.shared.ui.settings.iosAppResourceEnvironment
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
@@ -90,7 +91,6 @@ object IosPlaylistWidget {
                                 GlobalYouTubeRepository.instance.run {
                                     completePlaylistPage(getPlaylistPlaybackPage(id), applyContentFilters = false)
                                         .songs
-                                        .fromPlaylist(id, title)
                                 }
                             } else {
                                 database.widgetTargetSongs(type, id, title) { database.cachedSongs() }
@@ -107,7 +107,15 @@ object IosPlaylistWidget {
                 if (playable.isEmpty()) {
                     PlaybackSnackbarEvents.emit(Res.string.playlist_unavailable)
                 } else {
-                    controller.playQueueAtGeneration(generation, playable, startIndex = 0, queueTitle = title)
+                    val builtin = widgetBuiltinPlaylist(type, id)
+                    val origin =
+                        when (builtin) {
+                            BuiltinPlaylist.LIKED -> builtin.id
+                            null -> id.takeUnless(::isHistoryPlaylistId)
+                            else -> null
+                        }
+                    val ordered = playable.fromOrderedPlaylist(id.takeIf { builtin == null }, title, origin)
+                    controller.playQueueAtGeneration(generation, ordered, startIndex = 0, queueTitle = title)
                 }
             }
     }

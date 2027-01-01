@@ -5,8 +5,6 @@ import com.metrolist.shared.playback.mix.Curve
 import com.metrolist.shared.playback.mix.MixAutomation
 import com.metrolist.shared.playback.mix.smoothStep
 import org.metrolist.beatweave.MixCancelledException
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -499,16 +497,21 @@ internal fun renderMix(
     incomingGain: Float,
     isCancelled: () -> Boolean,
 ): ByteArray {
-    val pcm = ByteBuffer.allocate(((blend.end - blend.start) * 4).toInt()).order(ByteOrder.LITTLE_ENDIAN)
+    val pcm = ByteArray(((blend.end - blend.start) * 4).toInt())
+    var offset = 0
     val mixed = FloatArray(BLOCK_FRAMES * 2)
     for (frame in blend.start until blend.end step BLOCK_FRAMES.toLong()) {
         if (isCancelled()) throw MixCancelledException()
         val count = minOf(BLOCK_FRAMES.toLong(), blend.end - frame).toInt()
         mix.process(frame, readOutgoing(frame, count), blend.readIncoming(frame, count), count, mixed)
         blend.handoff(frame, count, mixed, incomingGain)
-        for (i in 0 until count * 2) pcm.putShort(s16(mixed[i]))
+        for (i in 0 until count * 2) {
+            val sample = s16(mixed[i]).toInt()
+            pcm[offset++] = sample.toByte()
+            pcm[offset++] = (sample shr 8).toByte()
+        }
     }
-    return pcm.array()
+    return pcm
 }
 
 private const val NOISE_LEVEL = 0.12

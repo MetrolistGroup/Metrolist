@@ -50,6 +50,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
+import com.metrolist.shared.playback.automix.automixCanDownload
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -58,6 +59,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.storage.IosAudioDownloadManager
+import com.metrolist.shared.ui.mobile.MobileMixHost
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackError
 import com.metrolist.shared.ui.playback.PlaybackUiState
@@ -168,7 +170,8 @@ internal class IosPlaybackController(
     private val videoSongLookup: (suspend (String) -> SongItem?)? = null,
     private val videoPlaybackDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val repository: () -> YouTubeRepository = { GlobalYouTubeRepository.instance },
-) : PlaybackController {
+) : PlaybackController,
+    MobileMixHost {
     override val supportsVideoPlayback = true
     private val castManager = IosCastManager(scope)
     internal val castOwnsPlayback: Boolean get() = castManager.state.value.status != CastConnectionStatus.DISCONNECTED
@@ -1033,7 +1036,27 @@ internal class IosPlaybackController(
     private var queuedContinuePlayback: Job? = null
     internal var isLocalPlaybackOwner: () -> Boolean = { !castOwnsPlayback && !deviceConnectOwnsPlayback }
 
+    private val mix =
+        IosMix(scope, player, database.dao()) { song ->
+            if (automixCanDownload()) {
+                resolveAudioResource(song)
+            } else {
+                audioStorage?.getCachedPlaybackResource(song, allowOpusRemux = iosOpusRemuxSupported)
+            }
+        }
+
+    override fun transitionPreview(editor: Job) =
+        mix.preview(editor) {
+            if (inListenTogether || !isLocalPlaybackOwner() || !deviceAudioOutputEnabled) {
+                false
+            } else {
+                pausePlayback()
+                !wantsPlayback
+            }
+        }
+
     init {
+        player.mix = mix
         player.playbackCache = audioStorage?.playbackCache
         player.canResumeOnBluetoothConnect = {
             scope.isActive && !guestLocked && isLocalPlaybackOwner() &&
@@ -2727,19 +2750,28 @@ internal class IosPlaybackController(
         editQueue { restore(removals) }
     }
 
+    private fun MusicQueue.clearMixOrigin() {
+        val updates = mutableMapOf<Int, SongItem>()
+        songs.value.forEachIndexed { index, song ->
+            val playlist = song.queuePlaylist
+            if (playlist?.mixingOrigin != null) updates[index] = song.copy(queuePlaylist = playlist.copy(mixingOrigin = null))
+        }
+        updateItems(updates)
+    }
+
     override fun moveQueueItem(
         from: Int,
         to: Int,
     ) {
         if (!guestLocked && !interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.MOVE, index = from, toIndex = to))) {
-            editQueue { move(from, to) }
+            editQueue<Unit> { if (move(from, to)) clearMixOrigin() }
         }
     }
 
     override fun reorderQueue(order: List<Int>): Boolean {
         if (guestLocked) return false
         if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.REORDER, order = order))) return true
-        editQueue { reorder(order) }
+        editQueue<Unit> { if (reorder(order)) clearMixOrigin() }
         return true
     }
 
@@ -2747,7 +2779,14 @@ internal class IosPlaybackController(
         if (!guestLocked &&
             !interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.SHUFFLE, enabled = !presentationState.value.isShuffled))
         ) {
-            editQueue { toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle) }
+            editQueue {
+                val legacy = Settings.shared.useLegacyShuffle
+                if (isShuffled && !legacy) {
+                    val snapshot = snapshots.value
+                    if ((0..snapshot.currentIndex).any { snapshot.originalIndices[it] != it }) clearMixOrigin()
+                }
+                toggleShuffle(legacyShuffle = legacy)
+            }
         }
     }
 
