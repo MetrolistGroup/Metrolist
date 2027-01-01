@@ -7,5 +7,7 @@ internal actual fun frameClockNowNanos(): Long? = System.nanoTime()
 
 // Steps run on Compose's own frame clock, so each scroll lands before that frame's layout and draw.
 internal actual suspend fun awaitEachFrame(onFrame: (frameTimeNanos: Long) -> Boolean) {
-    while (withFrameNanos(onFrame)) Unit
+    do {
+        val more = withFrameNanos(onFrame)
+    } while (more)
 }

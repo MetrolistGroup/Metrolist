@@ -5,5 +5,7 @@ import androidx.compose.runtime.withFrameNanos
 internal actual fun frameClockNowNanos(): Long? = null
 
 internal actual suspend fun awaitEachFrame(onFrame: (frameTimeNanos: Long) -> Boolean) {
-    while (withFrameNanos(onFrame)) Unit
+    do {
+        val more = withFrameNanos(onFrame)
+    } while (more)
 }

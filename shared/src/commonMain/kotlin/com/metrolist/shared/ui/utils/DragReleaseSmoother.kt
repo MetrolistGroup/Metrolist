@@ -39,9 +39,10 @@ class DragReleaseSmoother internal constructor(
         source: NestedScrollSource,
     ): Offset {
         if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
-        val now = frameClockNowNanos()
+        // Without frame times, separate wheel and touchpad scrolls can't be told apart, so leave them as they are.
+        val now = frameClockNowNanos() ?: return Offset.Zero
         val previous = lastDragNanos
-        if (now != null && previous != null && now - previous > NEW_GESTURE_GAP_NANOS) reset()
+        if (previous != null && now - previous > NEW_GESTURE_GAP_NANOS) reset()
         lastDragNanos = now
         val step = available.y
         if (lastStep != 0f && sign(step) != sign(lastStep)) reset()

@@ -93,7 +93,11 @@ fun DragScrollableColumn(
     val flingBehavior = rememberReleaseTimedFlingBehavior(smoother)
     WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
         LazyColumn(
-            modifier = listModifier.tvFocusRestorer().nestedScroll(smoother).verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+            modifier =
+                listModifier
+                    .tvFocusRestorer()
+                    .nestedScroll(smoother)
+                    .verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,
             flingBehavior = flingBehavior,
             contentPadding = contentPadding,
@@ -123,7 +127,11 @@ fun DragScrollableGrid(
     WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
         LazyVerticalGrid(
             columns = columns,
-            modifier = listModifier.tvFocusRestorer().nestedScroll(smoother).verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+            modifier =
+                listModifier
+                    .tvFocusRestorer()
+                    .nestedScroll(smoother)
+                    .verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,
             flingBehavior = flingBehavior,
             contentPadding = contentPadding,

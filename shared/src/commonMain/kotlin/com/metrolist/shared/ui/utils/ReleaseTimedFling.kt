@@ -6,8 +6,10 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.metrolist.shared.utils.isDesktop
 import kotlin.math.abs
 
 /** Now on the frame clock's time base, or null where that base is not known. */
@@ -25,6 +27,8 @@ internal expect suspend fun awaitEachFrame(onFrame: (frameTimeNanos: Long) -> Bo
  */
 @Composable
 fun rememberReleaseTimedFlingBehavior(smoother: DragReleaseSmoother? = null): FlingBehavior {
+    // Foundation skips the fling after a wheel or touchpad scroll only for its own default behavior.
+    if (isDesktop) return ScrollableDefaults.flingBehavior()
     val decay = rememberSplineBasedDecay<Float>()
     return remember(decay, smoother) { ReleaseTimedFlingBehavior(decay, smoother) }
 }
@@ -52,7 +56,10 @@ private class ReleaseTimedFlingBehavior(
                     velocityLeft = animation.getVelocityVectorFromNanos(playNanos).value
                     false
                 }
-                else -> playNanos < durationNanos
+
+                else -> {
+                    playNanos < durationNanos
+                }
             }
         }
         return velocityLeft
