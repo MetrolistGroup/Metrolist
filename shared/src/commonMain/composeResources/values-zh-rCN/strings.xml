@@ -918,7 +918,6 @@
     <string name="device_connect_beta">测试版</string>
     <string name="device_connect_enable">启用</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">您已退出登录。请在批准之前比较两台设备上的配对码。</string>
     <string name="copy_logs">复制日志</string>
     <string name="device_connect_name_label">设备名称</string>
     <string name="device_connect_name_hint">该设备在您网络中对其他用户显示的名称</string>
@@ -1684,6 +1683,12 @@
     <string name="widget_content_times">已播放时间和总时长</string>
     <string name="widget_settings_reset">重置为默认设置</string>
     <string name="widget_size_placed">在您的主屏幕上</string>
+    <string name="widget_size_small">小</string>
+    <string name="widget_size_medium">中</string>
+    <string name="widget_size_large">大</string>
+    <string name="widget_preview_description">%1$s 微件的预览</string>
+    <string name="widget_shuffle_enable">开启随机播放</string>
+    <string name="widget_shuffle_disable">关闭随机播放</string>
     <string name="widget_recognizer_name">音乐识别器</string>
     <string name="widget_recognizer_description">直接从主屏幕识别周围播放的歌曲</string>
     <string name="widget_recognizer_tap_to_search">点击识别歌曲</string>
@@ -1714,9 +1719,14 @@
     <string name="mute">静音</string>
     <string name="unmute">取消静音</string>
     <string name="listen_together_logs">连接日志</string>
+    <string name="listen_together_no_logs">暂无日志</string>
     <string name="listen_together_auto_approval_joins">自动批准加入请求</string>
     <string name="listen_together_auto_approval_suggestions">自动批准歌曲建议</string>
     <string name="listen_together_auto_approval_suggestions_desc">自动批准访客建议的歌曲并加入队列</string>
+    <string name="listen_together_sync_volume">同步房主音量</string>
+    <string name="listen_together_sync_volume_desc">访客音量与房主同步</string>
+    <string name="listen_together_not_configured">一起听未配置。请在设置中打开集成，然后打开一起听，设置服务器 URL。</string>
+    <string name="listen_together_room_created">房间已创建：%1$s</string>
     <string name="invalid_room_code">房间邀请码无效</string>
     <string name="connect">连接</string>
     <string name="approve">批准</string>
@@ -1726,25 +1736,54 @@
     <string name="not_set">未设置</string>
     <string name="suggest_to_host">向房主建议</string>
     <string name="kick_user">踢出</string>
+    <string name="listen_together_blocked_users">已屏蔽用户</string>
+    <plurals name="listen_together_blocked_users_count">
+        <item quantity="other">%1$d 位用户已屏蔽</item>
+    </plurals>
+    <string name="listen_together_no_blocked_users">没有屏蔽的用户</string>
     <string name="unblock">取消屏蔽</string>
     <!-- AI Lyrics Translation -->
     <string name="ai_provider">提供商</string>
+    <string name="ai_base_url">基础 URL</string>
     <string name="ai_translation_model">翻译模型</string>
     <string name="ai_target_language">目标语言</string>
+    <string name="ai_deepl_formality">正式程度</string>
     <string name="ai_deepl_formality_default">默认</string>
+    <string name="ai_deepl_formality_more">更正式</string>
+    <string name="ai_deepl_formality_less">更不正式</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
+    <string name="recognize_music">识别音乐</string>
+    <string name="listening">正在聆听…</string>
+    <string name="recognition_history">识别历史</string>
+    <string name="recognition_notification_no_match">未找到匹配项</string>
     <string name="continue_action">继续</string>
     <!-- Discord Integration Redesign -->
     <string name="discord_button_1">按钮 1</string>
     <string name="discord_button_2">按钮 2</string>
     <string name="discord_activity_type">活动类型</string>
+    <string name="discord_activity_playing">正在播放</string>
+    <string name="discord_activity_listening">正在收听</string>
+    <string name="discord_activity_watching">正在观看</string>
+    <string name="discord_activity_competing">正在竞赛</string>
     <string name="discord_activity_name">活动名称</string>
     <string name="discord_advanced_mode">高级模式</string>
+    <string name="speed_dial">快速拨号</string>
+    <string name="pin_to_speed_dial">固定到快速拨号</string>
+    <string name="unpin_from_speed_dial">从快速拨号取消固定</string>
+    <string name="speed_dial_move_earlier">在快速拨号中提前</string>
+    <string name="speed_dial_move_later">在快速拨号中延后</string>
+    <string name="view_podcast">查看播客</string>
+    <string name="auto_playlist">自动播放列表</string>
     <!-- Restore confirmation dialog -->
+    <string name="restore_confirm_title">恢复备份？</string>
+    <string name="restore_confirm_message">此操作将从备份恢复您的应用数据。</string>
     <!-- Upload songs -->
     <string name="uploading">正在上传…</string>
     <string name="upload_failed">上传失败</string>
+    <string name="upload_progress">已上传 %1$d / %2$d</string>
+    <string name="upload_failures">%1$d 首失败。%2$s</string>
+    <string name="upload_channel_unavailable">无法验证所选 YouTube 频道。请重试。</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">首次收听前，请设置隐私和系统权限。</string>
     <string name="onboarding_welcome_privacy_description">开始收听前，请先设置您的隐私偏好。</string>
@@ -1778,6 +1817,11 @@
     <string name="discord_logout">退出登录</string>
     <string name="discord_logout_message">您将退出登录 Discord，Rich Presence 将停止更新。</string>
     <!-- Last.fm Activity -->
+    <string name="new_episodes">新分集</string>
+    <string name="episodes_for_later">稍后播放的分集</string>
+    <string name="downloaded_episodes">已下载的分集</string>
+    <string name="no_subscribed_channels">没有订阅的频道</string>
+    <string name="no_downloaded_episodes">没有下载的分集</string>
     <string name="filter_episodes">分集</string>
     <string name="filter_channels">频道</string>
     <!-- Shared desktop strings -->
@@ -1789,6 +1833,11 @@
     <string name="account_logout_confirm">要退出登录吗？</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
     <string name="account_sign_in">登录</string>
+    <string name="account_windows_restore_pending">Metrolist 正在重试您保存的登录凭据。如果 Windows 在您重新登录时仍无法解密，Metrolist 将备份它们并新建一个文件。</string>
+    <string name="account_keyring_required">解锁系统密钥环以恢复您的账号。</string>
+    <string name="account_linux_keyring_required">要恢复您的账号，请安装 secret-tool（libsecret）并解锁密钥环。</string>
+    <string name="account_keyring_save_required">解锁或创建系统密钥环以安全存储您的账号详情。</string>
+    <string name="account_unlock_keyring">解锁密钥环</string>
     <string name="account_logout_webview_failed">已退出登录，但无法移除 WebView 登录配置文件。</string>
     <string name="account_webview_remove_failed">无法移除 WebView 登录配置文件。</string>
     <string name="account_retry_cleanup">重试清理</string>
@@ -1800,8 +1849,30 @@
     <string name="account_nightly_update_available">新 Nightly 可用</string>
     <string name="cd_playback_position">播放位置</string>
     <string name="cd_account_menu">账号菜单</string>
+    <string name="playback_error">播放错误</string>
     <string name="spotify_login_title">登录 Spotify</string>
+    <string name="spotify_login_unavailable">Spotify 登录不可用</string>
+    <string name="webview_runtime_unavailable">内嵌浏览器无法启动。安装或修复 Microsoft Edge WebView2 Runtime，然后重启 Metrolist。</string>
+    <string name="spotify_session_read_failed">无法读取 Spotify 会话。</string>
+    <string name="spotify_session_sign_in">登录 Spotify 以继续</string>
+    <string name="spotify_login_sign_in">Spotify 登录</string>
+    <string name="spotify_login_ready">准备打开 Spotify 登录。</string>
+    <string name="spotify_login_waiting">正在等待 Spotify 登录…</string>
+    <string name="spotify_login_open">登录已打开</string>
+    <string name="spotify_login_button">打开 Spotify 登录</string>
+    <string name="spotify_import_picker_title">选择 Spotify 播放列表</string>
+    <string name="spotify_import_picker_description">选择一个播放列表，可将其添加到现有目标位置；选择多个则分别创建。</string>
     <string name="spotify_import_selected_count">已选择 %1$d 项</string>
+    <string name="spotify_import_playlist_label">Spotify 播放列表</string>
+    <string name="spotify_import_review">查看（%1$d）</string>
+    <string name="spotify_import_limit_warning">Spotify 导入仅限于每个播放列表中的前 5000 首曲目。</string>
+    <string name="spotify_import_choose_destination">选择目标位置</string>
+    <string name="spotify_import_destination_description">创建同步的 YouTube Music 播放列表，或将这些歌曲添加到您可编辑的播放列表。</string>
+    <string name="spotify_import_create_new_playlist">新建 YouTube Music 播放列表</string>
+    <string name="spotify_import_create_new_local_playlist">新建本地播放列表</string>
+    <string name="spotify_import_existing_playlists">现有播放列表</string>
+    <string name="spotify_import_loading_library">正在加载您的 Spotify 库</string>
+    <string name="spotify_import_loading_playlists">正在加载 Spotify 播放列表</string>
     <string name="spotify_import_all_already_in_destination">所有匹配的歌曲都已在目标播放列表中。</string>
     <string name="spotify_import_alert_title">Spotify 导入</string>
     <!-- Shared settings UI -->
