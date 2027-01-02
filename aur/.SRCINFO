@@ -16,6 +16,7 @@ pkgbase = metrolist-git
 	depends = libsecret
 	depends = libxi
 	depends = libxrender
+	depends = libxss
 	depends = libxtst
 	depends = webkit2gtk-4.1
 	provides = metrolist
