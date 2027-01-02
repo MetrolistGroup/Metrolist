@@ -488,6 +488,7 @@ fun UpdateDetailsScreen(
         }
 
     fun install(downloaded: AppUpdateState.Downloaded) {
+        autoInstallHandled = true
         installerError = false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || AppUpdateManager.canInstallPackages(context, crashRecovery)) {
             scope.launch { installerError = !AppUpdateManager.install(context, downloaded, crashRecovery) }
@@ -509,7 +510,9 @@ fun UpdateDetailsScreen(
     LaunchedEffect(state) {
         val downloaded = state as? AppUpdateState.Downloaded ?: return@LaunchedEffect
         // A background download installs only once playback stops, so opening this screen must not install it.
-        if (!autoInstallHandled && !downloaded.installing && !AppUpdateManager.isBackgroundUpdate(downloaded.release)) {
+        if (!autoInstallHandled && !downloaded.installing && downloaded.installError == null &&
+            !AppUpdateManager.isBackgroundUpdate(downloaded.release)
+        ) {
             autoInstallHandled = true
             install(downloaded)
         }

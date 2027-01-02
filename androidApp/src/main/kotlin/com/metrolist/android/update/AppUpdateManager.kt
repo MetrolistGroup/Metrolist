@@ -289,8 +289,9 @@ object AppUpdateManager {
                     }
 
                     is AppUpdateState.Downloaded -> {
-                        if (!active.file.isFile) mutableState.value = AppUpdateState.Available(active.release)
-                        return@withLock active.release
+                        if (active.file.isFile && (preserveInstallError || active.installError == null)) {
+                            return@withLock active.release
+                        }
                     }
 
                     is AppUpdateState.Error -> {
@@ -302,6 +303,7 @@ object AppUpdateManager {
                     else -> {
                     }
                 }
+                val retainedDownloaded = (active as? AppUpdateState.Downloaded)?.takeIf { it.file.isFile }
                 if (preserveInstallError) {
                     if (!mutableState.compareAndSet(active, AppUpdateState.Checking)) {
                         return@withLock (mutableState.value as? AppUpdateState.Error)?.release
@@ -342,23 +344,45 @@ object AppUpdateManager {
                                 isNewNightly(nightly, confirm = !crashRecovery)
                         }
                     if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = update?.let { json.encodeToString(it) }.orEmpty()
-                    val nextState = if (update == null) AppUpdateState.UpToDate(now) else AppUpdateState.Available(update)
+                    val nextState =
+                        when {
+                            update == null -> {
+                                AppUpdateState.UpToDate(now)
+                            }
+
+                            retainedDownloaded != null &&
+                                update.updateKey == retainedDownloaded.release.updateKey &&
+                                retainedDownloaded.file.isFile -> {
+                                retainedDownloaded.copy(release = update)
+                            }
+
+                            else -> {
+                                AppUpdateState.Available(update)
+                            }
+                        }
                     if (preserveInstallError) {
                         if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock update
                     } else {
                         mutableState.value = nextState
                     }
-                    if (update != null && notify && !crashRecovery) notifyAvailable(context, update)
+                    if (update != null && nextState is AppUpdateState.Available && notify && !crashRecovery) {
+                        notifyAvailable(context, update)
+                    }
                     update
                 }.getOrElse {
                     val cached = if (crashRecovery) null else cachedAvailableRelease()
-                    val nextState = cached?.let(AppUpdateState::Available) ?: AppUpdateState.Error(UpdateFailure.CHECK)
+                    val retained = retainedDownloaded?.takeIf { it.file.isFile }
+                    val fallbackRelease = retained?.release ?: cached
+                    val nextState =
+                        retained
+                            ?: cached?.let(AppUpdateState::Available)
+                            ?: AppUpdateState.Error(UpdateFailure.CHECK)
                     if (preserveInstallError) {
-                        if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock cached
+                        if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock fallbackRelease
                     } else {
                         mutableState.value = nextState
                     }
-                    cached
+                    fallbackRelease
                 }
             }
         }
@@ -589,79 +613,81 @@ object AppUpdateManager {
         crashRecovery: Boolean = false,
     ): Boolean =
         withContext(Dispatchers.IO) {
-            if (!BuildConfig.UPDATER_ENABLED) return@withContext false
-            nextAttemptToken()
-            cancelInstallPromptNotification(context)
-            cancelInstallResultNotification(context)
-            mutableState.value = downloaded.copy(installing = true, installError = null)
-            if (!downloaded.file.isFile || (downloaded.verified && !verifyApkIdentity(context, downloaded.file))) {
-                downloaded.file.delete()
-                mutableState.value = AppUpdateState.Available(downloaded.release)
-                return@withContext false
-            }
-            val method = installMethod(crashRecovery)
-            if (method != UpdateInstallMethod.SYSTEM) {
-                // pm usually replaces this process on success before returning.
-                val installed = PrivilegedInstaller.install(method, context.packageName, downloaded.file)
-                onInstallFinished(context = context, success = installed, crashRecovery = crashRecovery)
-                return@withContext installed
-            }
-            val installer = context.packageManager.packageInstaller
-            var sessionId = -1
-            runCatching {
-                val staleIds = installer.mySessions.mapTo(mutableSetOf()) { it.sessionId }
-                ignoredSessionIds = staleIds
-                activeSessionId = -1
-                staleIds.forEach { staleId ->
-                    val _ = runCatching { installer.abandonSession(staleId) }
+            operationMutex.withLock {
+                if (!BuildConfig.UPDATER_ENABLED) return@withLock false
+                nextAttemptToken()
+                cancelInstallPromptNotification(context)
+                cancelInstallResultNotification(context)
+                mutableState.value = downloaded.copy(installing = true, installError = null)
+                if (!downloaded.file.isFile || (downloaded.verified && !verifyApkIdentity(context, downloaded.file))) {
+                    downloaded.file.delete()
+                    mutableState.value = AppUpdateState.Available(downloaded.release)
+                    return@withLock false
                 }
-                val params =
-                    PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-                        setAppPackageName(context.packageName)
-                        setSize(downloaded.file.length())
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                val method = installMethod(crashRecovery)
+                if (method != UpdateInstallMethod.SYSTEM) {
+                    // pm usually replaces this process on success before returning.
+                    val installed = PrivilegedInstaller.install(method, context.packageName, downloaded.file)
+                    onInstallFinished(context = context, success = installed, crashRecovery = crashRecovery)
+                    return@withLock installed
+                }
+                val installer = context.packageManager.packageInstaller
+                var sessionId = -1
+                runCatching {
+                    val staleIds = installer.mySessions.mapTo(mutableSetOf()) { it.sessionId }
+                    ignoredSessionIds = staleIds
+                    activeSessionId = -1
+                    staleIds.forEach { staleId ->
+                        val _ = runCatching { installer.abandonSession(staleId) }
+                    }
+                    val params =
+                        PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                            setAppPackageName(context.packageName)
+                            setSize(downloaded.file.length())
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                            }
                         }
-                    }
-                sessionId = installer.createSession(params)
-                activeSessionId = sessionId
-                installer.openSession(sessionId).use { session ->
-                    downloaded.file.inputStream().use { input ->
-                        session.openWrite("base.apk", 0, downloaded.file.length()).use { output ->
-                            input.copyTo(output)
-                            session.fsync(output)
+                    sessionId = installer.createSession(params)
+                    activeSessionId = sessionId
+                    installer.openSession(sessionId).use { session ->
+                        downloaded.file.inputStream().use { input ->
+                            session.openWrite("base.apk", 0, downloaded.file.length()).use { output ->
+                                input.copyTo(output)
+                                session.fsync(output)
+                            }
                         }
+                        val receiver = if (crashRecovery) CrashUpdateInstallReceiver::class.java else UpdateInstallReceiver::class.java
+                        // FLAG_MUTABLE: the installer fills in the status extras.
+                        val callback =
+                            PendingIntent.getBroadcast(
+                                context,
+                                sessionId,
+                                Intent(context, receiver),
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                            )
+                        session.commit(callback.intentSender)
                     }
-                    val receiver = if (crashRecovery) CrashUpdateInstallReceiver::class.java else UpdateInstallReceiver::class.java
-                    // FLAG_MUTABLE: the installer fills in the status extras.
-                    val callback =
-                        PendingIntent.getBroadcast(
-                            context,
-                            sessionId,
-                            Intent(context, receiver),
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
-                        )
-                    session.commit(callback.intentSender)
-                }
-            }.onFailure { error ->
-                activeSessionId = -1
-                if (sessionId >= 0) {
-                    val _ = runCatching { installer.abandonSession(sessionId) }
-                }
-                val status =
-                    if (error is IOException && !hasInstallSpace(context, downloaded.file.length())) {
-                        PackageInstaller.STATUS_FAILURE_STORAGE
-                    } else {
-                        PackageInstaller.STATUS_FAILURE
+                }.onFailure { error ->
+                    activeSessionId = -1
+                    if (sessionId >= 0) {
+                        val _ = runCatching { installer.abandonSession(sessionId) }
                     }
-                val message = resolveInstallErrorMessage(context, status, error.localizedMessage, crashRecovery)
-                mutableState.value =
-                    if (downloaded.file.isFile) {
-                        downloaded.copy(installing = false, installError = message)
-                    } else {
-                        AppUpdateState.Error(UpdateFailure.INSTALL, downloaded.release, message)
-                    }
-            }.isSuccess
+                    val status =
+                        if (error is IOException && !hasInstallSpace(context, downloaded.file.length())) {
+                            PackageInstaller.STATUS_FAILURE_STORAGE
+                        } else {
+                            PackageInstaller.STATUS_FAILURE
+                        }
+                    val message = resolveInstallErrorMessage(context, status, error.localizedMessage, crashRecovery)
+                    mutableState.value =
+                        if (downloaded.file.isFile) {
+                            downloaded.copy(installing = false, installError = message)
+                        } else {
+                            AppUpdateState.Error(UpdateFailure.INSTALL, downloaded.release, message)
+                        }
+                }.isSuccess
+            }
         }
 
     // Android refuses an install that would cut into its low-storage reserve, so usable space alone looks sufficient.
@@ -724,9 +750,20 @@ object AppUpdateManager {
         val current = mutableState.value as? AppUpdateState.Downloaded
         if (current != null) {
             if (!success) stopAutoInstallAfterFailure(current.release)
+            val installError =
+                if (success) {
+                    null
+                } else {
+                    resolvedMessage
+                        ?: context?.getString(
+                            if (crashRecovery) R.string.crash_updates_installer_failed else R.string.updates_installer_failed,
+                        )
+                }
             mutableState.value =
                 if (success) {
                     current.copy(installing = false)
+                } else if (current.file.isFile && installError != null) {
+                    current.copy(installing = false, installError = installError)
                 } else {
                     AppUpdateState.Error(
                         UpdateFailure.INSTALL,
