@@ -1,16 +1,29 @@
 package com.metrolist.shared.api
 
+import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.EpisodeItem
+import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EpisodeBrowseParsingTest {
@@ -65,8 +78,107 @@ class EpisodeBrowseParsingTest {
                   "secondSubtitle": {"runs": [{"text": "Show", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]}
                 }}""",
                 ).jsonObject
-        assertEquals("MPSPshow", assertIs<EpisodeItem>(YouTubeItemParser.parseItem(multiRow)).podcastId)
+        val parsedMultiRow = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(multiRow))
+        assertEquals("MPSPshow", parsedMultiRow.podcastId)
+        assertNull(parsedMultiRow.author?.id)
     }
+
+    @Test
+    fun episodeConversionClearsPodcastAuthorIdWhilePreservingPodcastId() {
+        val song =
+            EpisodeItem(
+                id = "ep-1",
+                title = "Episode",
+                thumbnail = null,
+                author = ArtistTiny("MPSPshow", "Show"),
+                podcastId = null,
+            ).toSongItem()
+
+        assertEquals("Show", song.artists.single().name)
+        assertNull(song.artists.single().id)
+        assertEquals("MPSPshow", song.podcastId)
+        assertEquals("MPSPshow", song.album?.id)
+    }
+
+    @Test
+    fun topResultPodcastCardEnrichesRelatedEpisodesWithoutExposingPodcastIdAsArtist() =
+        runTest {
+            val previousSettings = Settings.sharedOverrideForTest()
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            val client =
+                HttpClient(
+                    MockEngine {
+                        respond(
+                            """
+                            {
+                              "contents": {
+                                "sectionListRenderer": {
+                                  "contents": [
+                                    {
+                                      "musicCardShelfRenderer": {
+                                        "title": {"runs": [{"text": "Show Title", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]},
+                                        "subtitle": {"runs": [{"text": "Podcast"}]},
+                                        "contents": [
+                                          {
+                                            "musicResponsiveListItemRenderer": {
+                                              "flexColumns": [
+                                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Ep without author"}]}}}
+                                              ],
+                                              "navigationEndpoint": {"browseEndpoint": {
+                                                "browseId": "MPEDep1",
+                                                "browseEndpointContextSupportedConfigs": {
+                                                  "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                                                }
+                                              }}
+                                            }
+                                          },
+                                          {
+                                            "musicResponsiveListItemRenderer": {
+                                              "flexColumns": [
+                                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Ep with author"}]}}},
+                                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                                                  {"text": "Guest Host", "navigationEndpoint": {"browseEndpoint": {"browseId": "UCguest"}}}
+                                                ]}}}
+                                              ],
+                                              "navigationEndpoint": {"browseEndpoint": {
+                                                "browseId": "MPEDep2",
+                                                "browseEndpointContextSupportedConfigs": {
+                                                  "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                                                }
+                                              }}
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                            """.trimIndent(),
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            try {
+                val summary = YouTubeSearchOperations(tube).getSearchSummary("show", recordSearchHistory = false)
+                val topItems = summary!!.summaries.single().items
+                assertIs<PodcastItem>(topItems[0])
+                val ep1 = assertIs<EpisodeItem>(topItems[1])
+                assertEquals("Show Title", ep1.author?.name)
+                assertNull(ep1.author?.id)
+                assertEquals("MPSPshow", ep1.podcastId)
+
+                val ep2 = assertIs<EpisodeItem>(topItems[2])
+                assertEquals(ArtistTiny("UCguest", "Guest Host"), ep2.author)
+                assertEquals("MPSPshow", ep2.podcastId)
+            } finally {
+                tube.close()
+                client.close()
+                Settings.replaceSharedForTest(previousSettings)
+            }
+        }
 
     private fun parseEpisode(
         pageType: String,

@@ -635,18 +635,23 @@ internal object YouTubeItemParser {
                 it.matches(yearRegex)
             }
 
+        var artistLinkIndex: Int? = null
         if (artists.isEmpty()) {
-            val linkedCreator =
-                ambiguousLinks.firstOrNull { (id, _) ->
+            val linkedCreatorIndex =
+                ambiguousLinks.indexOfFirst { (id, _) ->
                     id.startsWith("UC") ||
                         id.startsWith("FEmusic_library_privately_owned_artist") ||
                         id.startsWith("MPSP")
                 }
-            if (linkedCreator != null) {
-                artists += ArtistTiny(linkedCreator.first, linkedCreator.second)
+            if (linkedCreatorIndex >= 0) {
+                val linkedCreator = ambiguousLinks[linkedCreatorIndex]
+                artistLinkIndex = linkedCreatorIndex
+                val artistId = linkedCreator.first.takeUnless { it.startsWith("MPSP") }
+                artists += ArtistTiny(artistId, linkedCreator.second)
             } else if (ambiguousLinks.isNotEmpty() && names.isEmpty()) {
                 val candidate = ambiguousLinks[0]
-                val artistId = candidate.first.takeUnless { it.isAlbumBrowseId() }
+                val artistId = candidate.first.takeUnless { it.isAlbumBrowseId() || it.startsWith("MPSP") }
+                artistLinkIndex = 0
                 artists += ArtistTiny(artistId, candidate.second)
             } else if (names.isNotEmpty()) {
                 artists += ArtistTiny(null, names[0])
@@ -654,7 +659,11 @@ internal object YouTubeItemParser {
         }
 
         if (album == null) {
-            val albumCandidate = ambiguousLinks.firstOrNull { (_, name) -> artists.none { it.name == name } }
+            val albumCandidate =
+                ambiguousLinks
+                    .withIndex()
+                    .firstOrNull { (index, _) -> index != artistLinkIndex }
+                    ?.value
             if (albumCandidate != null) {
                 album = AlbumTiny(albumCandidate.first, albumCandidate.second)
             } else {

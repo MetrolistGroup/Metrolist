@@ -33,6 +33,7 @@ import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
@@ -152,12 +153,14 @@ fun SongMenu(
             },
             onShare =
                 onShare ?: {
-                    context.shareText(ShareUrls.song(song.id), shareSongText)
+                    val shareUrl = if (song.isPodcast) ShareUrls.youtubeMusicSong(song.id) else ShareUrls.song(song.id)
+                    context.shareText(shareUrl, shareSongText)
                 },
             onAltShare =
                 onAltShare ?: {
+                    val shareUrl = if (song.isPodcast) ShareUrls.youtubeMusicSong(song.id) else ShareUrls.song(song.id)
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", ShareUrls.song(song.id)))
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", shareUrl))
                     Unit
                 },
             onSuggestToHost = {
@@ -170,7 +173,7 @@ fun SongMenu(
             pinMoves = speedDialToggle.moves,
             onDownload = downloadAction.invoke,
             onBlockArtist =
-                song.artists.firstOrNull { it.id != null }?.let { artist ->
+                song.artists.firstOrNull { !it.id.isNullOrBlank() && !it.id.isPodcastBrowseId() }?.let { artist ->
                     {
                         BlockedContent.blockArtist(artist)
                         Toast

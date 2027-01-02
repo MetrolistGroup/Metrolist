@@ -142,29 +142,30 @@ internal object YouTubePodcastEpisodeParser {
                         ?.get("text")
                         ?.let(::runText)
                     ?: return null
+
             fun extractArtists(runs: JsonArray?): List<ArtistTiny> =
                 runs
                     ?.mapNotNull { run ->
                         val runObject = run as? JsonObject ?: return@mapNotNull null
                         val name = runObject["text"]?.let(::stringValue)?.trim().orEmpty()
                         val lower = name.lowercase()
+                        val browseId =
+                            runObject["navigationEndpoint"]
+                                ?.jsonObject
+                                ?.get("browseEndpoint")
+                                ?.jsonObject
+                                ?.get("browseId")
+                                ?.let(::stringValue)
+                                ?.takeIf(String::isNotBlank)
                         val isDate =
                             name.matches(
                                 Regex(
                                     "(?i)^(?:today|yesterday|just now|\\d+\\s+(?:minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)\\s+ago|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,\\s*\\d{4})?|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})$",
                                 ),
                             ) || name.matches(yearRegex)
-                        val isType = lower == "episode" || lower == "podcast"
+                        val isType = browseId == null && (lower == "episode" || lower == "podcast")
                         if (name.isBlank() || name == "•" || name == "·" || name == "|" || isDate || isType) return@mapNotNull null
-                        ArtistTiny(
-                            runObject["navigationEndpoint"]
-                                ?.jsonObject
-                                ?.get("browseEndpoint")
-                                ?.jsonObject
-                                ?.get("browseId")
-                                ?.let(::stringValue),
-                            name,
-                        )
+                        ArtistTiny(browseId, name)
                     }.orEmpty()
             val subtitleRuns =
                 renderer["secondSubtitle"]?.jsonObject?.get("runs")?.jsonArray

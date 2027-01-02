@@ -236,23 +236,26 @@ fun YTItem.isAvailableOffline(cachedSongIds: Set<String>): Boolean =
 fun List<SongItem>.withDownloadsPlayable(downloadedSongIds: Set<String>): List<SongItem> =
     map { if (it.isUnavailable && it.id in downloadedSongIds) it.copy(isUnavailable = false) else it }
 
-fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
-    SongItem(
+fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem {
+    val resolvedPodcastId = podcastId ?: author?.id?.takeIf { it.isPodcastBrowseId() }
+    val resolvedAuthor = author?.let { if (it.id.isPodcastBrowseId()) it.copy(id = null) else it }
+    return SongItem(
         id = id,
         title = title,
         thumbnail = thumbnail,
-        artists = listOfNotNull(author),
-        album = podcastId?.let { AlbumTiny(it, podcastTitle ?: author?.name.orEmpty()) },
+        artists = listOfNotNull(resolvedAuthor),
+        album = resolvedPodcastId?.let { AlbumTiny(it, podcastTitle ?: resolvedAuthor?.name.orEmpty()) },
         duration = duration,
         musicVideoType = "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
         playlistSetVideoId = playlistSetVideoId,
-        podcastId = podcastId,
+        podcastId = resolvedPodcastId,
         libraryAddedAt = libraryAddedAt,
         libraryUpdatedAt = libraryUpdatedAt,
         playbackPositionMs = playbackPositionMs,
         playbackProgressPercent = playbackProgressPercent,
         isUnavailable = isUnavailable,
     )
+}
 
 /** Songs and episodes in order, as the songs the player queues. */
 internal fun List<YTItem>.playableSongs(): List<SongItem> =

@@ -699,6 +699,7 @@ fun SearchScreen(
 
     PopupContent(showEpisodeMenu) { episode ->
         val song = episode.toSongItem()
+        val episodeShareUrl = ShareUrls.youtubeMusicSong(episode.id)
         SongMenu(
             song = song,
             isLiked = SongLikeState.isLikedAsState(song.id),
@@ -708,9 +709,12 @@ fun SearchScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                context.shareText(ShareUrls.song(song.id), shareSongText)
+                context.shareText(episodeShareUrl, shareSongText)
             },
-            onGoToAlbum = episode.podcastId?.let { podcastId -> { navigator.navigate(Screen.Podcast(podcastId)) } },
+            onAltShare = {
+                context.copyToClipboard("Metrolist", episodeShareUrl)
+            },
+            onGoToAlbum = song.podcastId?.let { podcastId -> { navigator.navigate(Screen.Podcast(podcastId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
         )
     }

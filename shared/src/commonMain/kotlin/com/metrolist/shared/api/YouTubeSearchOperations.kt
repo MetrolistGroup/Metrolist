@@ -31,6 +31,7 @@ import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterEpisodeSearchResults
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -248,15 +249,18 @@ internal class YouTubeSearchOperations(
                                             ),
                                     ) to "Top result related",
                                 )
-                            } else if (ytItem is EpisodeItem && ytItem.author == null && cardItem is PodcastItem) {
+                            } else if (ytItem is EpisodeItem && cardItem is PodcastItem) {
                                 allItems.add(
                                     ytItem.copy(
                                         author =
-                                            ArtistTiny(
-                                                id = if (cardItem.author != null) cardItem.channelId else cardItem.id,
-                                                name = cardItem.author ?: cardItem.title,
-                                                thumbnail = cardItem.thumbnail,
-                                            ),
+                                            ytItem.author?.let { existing ->
+                                                if (existing.id.isPodcastBrowseId()) existing.copy(id = null) else existing
+                                            }
+                                                ?: ArtistTiny(
+                                                    id = cardItem.channelId,
+                                                    name = cardItem.author ?: cardItem.title,
+                                                    thumbnail = cardItem.thumbnail,
+                                                ),
                                         podcastId = ytItem.podcastId ?: cardItem.id,
                                     ) to "Top result related",
                                 )

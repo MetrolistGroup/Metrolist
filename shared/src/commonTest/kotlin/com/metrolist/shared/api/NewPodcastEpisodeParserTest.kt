@@ -351,4 +351,48 @@ class NewPodcastEpisodeParserTest {
             assertEquals(39, song.playbackProgressPercent)
         }
     }
+
+    @Test
+    fun fallbackEpisodeParserPreservesLinkedCreatorsNamedPodcastOrEpisode() {
+        for (creatorName in listOf("Podcast", "Episode")) {
+            val response =
+                Json
+                    .parseToJsonElement(
+                        """
+                        {
+                          "contents": {
+                            "twoColumnBrowseResultsRenderer": {
+                              "secondaryContents": {
+                                "sectionListRenderer": {
+                                  "contents": [{
+                                    "musicShelfRenderer": {
+                                      "contents": [{
+                                        "musicMultiRowListItemRenderer": {
+                                          "playlistItemData": {"videoId": "ep-fallback"},
+                                          "title": {"runs": [{"text": "Episode title"}]},
+                                          "secondSubtitle": {"runs": [
+                                            {"text": "Episode"},
+                                            {"text": " • "},
+                                            {"text": "Podcast"},
+                                            {"text": " • "},
+                                            {"text": "$creatorName", "navigationEndpoint": {"browseEndpoint": {"browseId": "UCcreator"}}}
+                                          ]}
+                                        }
+                                      }]
+                                    }
+                                  }]
+                                }
+                              }
+                            }
+                          }
+                        }
+                        """.trimIndent(),
+                    ).jsonObject
+
+            val episode = YouTubePodcastEpisodeParser.parseNewPodcastEpisodes(response).single()
+            assertEquals("ep-fallback", episode.id)
+            assertEquals(creatorName, episode.artists.single().name)
+            assertEquals("UCcreator", episode.artists.single().id)
+        }
+    }
 }

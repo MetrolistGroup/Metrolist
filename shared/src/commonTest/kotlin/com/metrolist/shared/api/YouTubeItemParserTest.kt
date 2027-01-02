@@ -770,5 +770,52 @@ class YouTubeItemParserTest {
         assertEquals("MPREb_album", song.album?.id)
     }
 
+    @Test
+    fun preservesDistinctAlbumLinkMatchingArtistDisplayName() {
+        val ambiguousSelfTitled =
+            renderer(
+                """
+                {
+                  "flexColumns": [
+                    {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Track"}]}}},
+                    {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                      {"text": "Genesis", "navigationEndpoint": {"browseEndpoint": {"browseId": "FEmusic_library_privately_owned_artist_1"}}},
+                      {"text": " • "},
+                      {"text": "Genesis", "navigationEndpoint": {"browseEndpoint": {"browseId": "FEmusic_library_privately_owned_release_1"}}}
+                    ]}}}
+                  ],
+                  "playlistItemData": {"videoId": "video"}
+                }
+                """,
+            )
+        val fromAmbiguous = assertIs<SongItem>(YouTubeItemParser.parseItem(ambiguousSelfTitled))
+        assertEquals("FEmusic_library_privately_owned_artist_1", fromAmbiguous.artists.single().id)
+        assertEquals("Genesis", fromAmbiguous.artists.single().name)
+        assertEquals("FEmusic_library_privately_owned_release_1", fromAmbiguous.album?.id)
+        assertEquals("Genesis", fromAmbiguous.album?.name)
+
+        val ucArtistSelfTitled =
+            renderer(
+                """
+                {
+                  "flexColumns": [
+                    {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Track"}]}}},
+                    {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                      {"text": "Genesis", "navigationEndpoint": {"browseEndpoint": {"browseId": "UC_artist"}}},
+                      {"text": " • "},
+                      {"text": "Genesis", "navigationEndpoint": {"browseEndpoint": {"browseId": "album-id"}}}
+                    ]}}}
+                  ],
+                  "playlistItemData": {"videoId": "video"}
+                }
+                """,
+            )
+        val fromArtist = assertIs<SongItem>(YouTubeItemParser.parseItem(ucArtistSelfTitled))
+        assertEquals("UC_artist", fromArtist.artists.single().id)
+        assertEquals("Genesis", fromArtist.artists.single().name)
+        assertEquals("album-id", fromArtist.album?.id)
+        assertEquals("Genesis", fromArtist.album?.name)
+    }
+
     private fun renderer(json: String) = Json.parseToJsonElement(json.trimIndent()).jsonObject
 }

@@ -8,6 +8,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.CollectionPreviews
 
@@ -21,7 +22,7 @@ fun artistLinksText(
         buildAnnotatedString {
             artists.forEachIndexed { index, artist ->
                 if (index > 0) append(", ")
-                val id = artist.id
+                val id = artist.id?.takeUnless { it.isPodcastBrowseId() }
                 if (id.isNullOrBlank()) {
                     append(artist.displayName)
                 } else {
