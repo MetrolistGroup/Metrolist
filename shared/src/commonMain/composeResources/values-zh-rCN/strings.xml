@@ -1162,10 +1162,8 @@
     <string name="remove_dislike">移除不喜欢</string>
     <string name="remove_from_device">从设备中移除</string>
     <string name="remove_from_favorites">从收藏中移除</string>
-    <string name="remove_from_recent_question">从最近中移除？</string>
     <string name="remove_from_saved_episodes">从已保存的分集中移除</string>
     <string name="remove_recent_search_description">要从最近搜索中移除 %1$s 吗？</string>
-    <string name="remove_recent_search_item_description">要从最近搜索中移除 %1$s 吗？</string>
     <string name="remove_recent_search_question">移除最近搜索？</string>
     <string name="remove_recent_search_action">移除最近搜索</string>
     <string name="remove_recent_search_item_action">从最近搜索中移除</string>
