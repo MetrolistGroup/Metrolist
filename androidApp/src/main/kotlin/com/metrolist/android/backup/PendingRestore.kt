@@ -49,7 +49,8 @@ internal class PendingRestore(
         }
         if (installing.exists()) {
             rollback()
-            check(installing.delete()) { "Could not complete restore rollback" }
+            clearCompletedRestore()
+            throw IllegalStateException("Rolled back interrupted restore")
         }
         rollbackDirectory.deleteRecursively()
         check(rollbackDirectory.mkdirs()) { "Could not preserve library" }
