@@ -135,6 +135,13 @@
       "allDeclaredConstructors": true
     },
     {
+      "type": "com.metrolist.desktop.utils.LinuxProcess",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
       "type": "com.metrolist.desktop.utils.NativeMemoryTrimmer$LinuxAllocator",
       "jniAccessible": true,
       "allDeclaredFields": true,
@@ -274,6 +281,13 @@
       "type": {
         "proxy": [
           "com.metrolist.desktop.utils.WaylandScale$Gtk"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.utils.LinuxProcess"
         ]
       }
     },

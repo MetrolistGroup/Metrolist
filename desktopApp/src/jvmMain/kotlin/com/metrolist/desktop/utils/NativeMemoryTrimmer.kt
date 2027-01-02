@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
 object NativeMemoryTrimmer {
@@ -32,7 +31,6 @@ object NativeMemoryTrimmer {
     private const val MIN_GC_INTERVAL_MS = 30_000L
     private const val ARENA_ENV = "MALLOC_ARENA_MAX"
     private const val LINUX_ARENA_LIMIT = "2"
-    private const val CLOSE_RANGE_CLOEXEC = 1 shl 2
 
     private val isNativeImageRuntime = System.getProperty("org.graalvm.nativeimage.imagecode") == "runtime"
     private val explicitRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -77,19 +75,7 @@ object NativeMemoryTrimmer {
 
     fun limitArenasByReexec() {
         if (!Platform.isLinux() || System.getenv(ARENA_ENV) != null) return
-        val _ =
-            runCatching {
-                fun nulSeparated(path: String) = File(path).readText().split('\u0000').filter(String::isNotEmpty)
-                val argv = nulSeparated("/proc/self/cmdline")
-                if (argv.isEmpty()) return
-                val env = nulSeparated("/proc/self/environ") + "$ARENA_ENV=$LINUX_ARENA_LIMIT"
-                val libc = Native.load(Platform.C_LIBRARY_NAME, LinuxAllocator::class.java)
-                // Descriptors the JVM already opened (jars) must not leak into the new image; stdio stays.
-                libc.close_range(3, -1, CLOSE_RANGE_CLOEXEC)
-                // Resolve the link so the process name (comm) stays the launcher's, not "exe".
-                val executable = File("/proc/self/exe").toPath().toRealPath().toString()
-                libc.execve(executable, argv.toTypedArray(), env.toTypedArray())
-            }
+        val _ = runCatching { reexecLinuxProcess(ARENA_ENV to LINUX_ARENA_LIMIT) }
     }
 
     fun initialize() {
@@ -143,18 +129,6 @@ object NativeMemoryTrimmer {
 
     private interface LinuxAllocator : Library {
         fun malloc_trim(pad: NativeLong): Int
-
-        fun close_range(
-            first: Int,
-            last: Int,
-            flags: Int,
-        ): Int
-
-        fun execve(
-            path: String,
-            argv: Array<String>,
-            envp: Array<String>,
-        ): Int
     }
 
     private interface WindowsAllocator : Library {
