@@ -54,16 +54,9 @@ fun CollectionCoverEditor(
         failed = failed,
         onChoose = {
             scope.launch {
-                val file =
-                    try {
-                        pickDesktopFile(title, playlistCoverExtensions.toList())
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        failed = true
-                        return@launch
-                    }
-                file?.let(::save)
+                pickDesktopFile(title, playlistCoverExtensions.toList())
+                    .onSuccess { it?.let(::save) }
+                    .onFailure { failed = true }
             }
         },
         onRemove = { save(null) },

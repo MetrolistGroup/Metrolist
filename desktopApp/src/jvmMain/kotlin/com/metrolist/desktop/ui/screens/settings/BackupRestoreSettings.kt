@@ -59,6 +59,7 @@ import com.metrolist.desktop.spotifyimport.DesktopTidalImportFlow
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.validatedLocalMediaUrl
+import com.metrolist.desktop.utils.filePickerError
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.utils.saveDesktopFile
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -88,7 +89,6 @@ import com.metrolist.shared.generated.resources.backup_restore_busy
 import com.metrolist.shared.generated.resources.backup_sensitive_message
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.could_not_open_file_picker
 import com.metrolist.shared.generated.resources.create_backup
 import com.metrolist.shared.generated.resources.create_backup_countdown
 import com.metrolist.shared.generated.resources.create_backup_desc
@@ -406,11 +406,10 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         scope.launch {
             try {
                 val file =
-                    runCatching {
-                        pickDesktopFile(restorePickerTitle)
-                    }.onFailure {
-                        status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
-                    }.getOrNull() ?: return@launch
+                    pickDesktopFile(restorePickerTitle)
+                        .onFailure {
+                            status = filePickerError(it)
+                        }.getOrNull() ?: return@launch
                 val result =
                     withContext(Dispatchers.IO) {
                         runCatching {
@@ -665,10 +664,9 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             description = { Text(stringResource(Res.string.restore_backup_desc)) },
                             onClick = {
                                 scope.launch {
-                                    runCatching {
-                                        pickDesktopFile(restorePickerTitle, listOf("zip", "backup"))
-                                    }.onSuccess { selected -> restoreFile = selected }
-                                        .onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
+                                    pickDesktopFile(restorePickerTitle, listOf("zip", "backup"))
+                                        .onSuccess { selected -> restoreFile = selected }
+                                        .onFailure { status = filePickerError(it) }
                                 }
                             },
                         ),
@@ -768,11 +766,11 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             enabled = canLoadPlaylist,
                             onClick = {
                                 scope.launch {
-                                    runCatching {
-                                        pickDesktopFile(
-                                            getString(Res.string.import_action_choose_file),
-                                            listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
-                                        )
+                                    pickDesktopFile(
+                                        getString(Res.string.import_action_choose_file),
+                                        listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
+                                    ).onFailure {
+                                        errorDetails = filePickerError(it) to emptyList()
                                     }.onSuccess { selected ->
                                         val file = selected ?: return@onSuccess
                                         scope.launch(Dispatchers.Default) {
@@ -832,17 +830,15 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     onClick = {
                         showBackupWarning = false
                         scope.launch {
-                            runCatching {
-                                saveDesktopFile(
-                                    title = createBackupDialogTitle,
-                                    suggestedName = defaultBackupFilename(backupFilenamePrefix),
-                                    extension = "zip",
-                                )
-                            }.onSuccess { selected ->
+                            saveDesktopFile(
+                                title = createBackupDialogTitle,
+                                suggestedName = defaultBackupFilename(backupFilenamePrefix),
+                                extension = "zip",
+                            ).onSuccess { selected ->
                                 val destination = selected ?: return@onSuccess
                                 val result = withContext(Dispatchers.IO) { DesktopBackupRestoreManager.backup(destination) }
                                 status = result.fold({ backupCreated }, { getString(Res.string.backup_failed, it.message ?: "") })
-                            }.onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
+                            }.onFailure { status = filePickerError(it) }
                         }
                     },
                     shapes = ButtonDefaults.shapes(),

@@ -428,7 +428,7 @@ fun StorageSettingsScreen(
                     enabled = !busy,
                     onClick = {
                         perform {
-                            val files = pickDesktopFiles(importTitle, listOf("opus", "ogg"))
+                            val files = pickDesktopFiles(importTitle, listOf("opus", "ogg")).getOrThrow()
                             if (files.isNotEmpty()) {
                                 val count = importDownloads(files, DownloadManager::importDownload)
                                 importResult = getString(Res.string.import_opus_downloads_result, count, files.size)
@@ -445,11 +445,7 @@ fun StorageSettingsScreen(
                     onClick = {
                         scope.launch {
                             val directory =
-                                try {
-                                    pickDesktopDirectory(selectTitle, usage?.directory?.let(::File))
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
+                                pickDesktopDirectory(selectTitle, usage?.directory?.let(::File)).getOrElse {
                                     failureMessage = Res.string.error_unknown
                                     null
                                 }
