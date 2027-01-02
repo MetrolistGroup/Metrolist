@@ -18,6 +18,17 @@ iOS publishes the same Bonjour service and TXT records with `NSNetService` and b
 
 The native P-256, HKDF and AES-GCM implementation and interoperability fixtures derive from [Alessio Attilio's PR #5317](https://github.com/MetrolistGroup/Metrolist/pull/5317) at `439c4f7f8b35f63f79c20b1e3b005881dc6a7346`, under the project's GPL-3.0 license. iOS AES-GCM currently calls CommonCrypto's one-shot SPI through `deviceCrypto.def`. Simulator tests and a signed-device build must verify that these symbols link and authenticate the shared wire format.
 
+## Pair with a phone
+
+On a computer or Android TV, open Integrations, Device Connect, then Pair with a phone. A signed-out receiver offers two choices.
+
+- **Sign in and pair** opens Google sign-in on the receiver. Select the same YouTube channel as on the phone, then show the QR code.
+- **Pair for playback only** keeps the receiver signed out. Both devices can see the shared queue and control playback. The receiver gets no Google session or library copy.
+
+On a signed-in Android phone or iPhone, open Integrations, Device Connect, then Scan QR code. Allow camera and local network access when prompted. Keep the code private. Close the dialog to cancel it. A code expires after five minutes or the first successful proof. Open a new code if the receiver changes networks.
+
+The devices look for active playback after pairing. An idle device can follow the playing device. To move audio, choose the receiver in the device picker. Forget the device to revoke the saved pairing.
+
 ## Direct connections
 
 Device Connect picks a TCP port automatically by default. To keep the same port across restarts, set Fixed server port to a value between 1024 and 65535. Clear the field or enter `0` to return to automatic selection. Changing the port disconnects peers and restarts the listener. If the port is busy, choose another port or free it and tap Retry.
@@ -28,7 +39,9 @@ The same identity handshake, pairing proofs and encryption apply. A default play
 
 ## Trust and playback ownership
 
-Pairing is mutual and non-transitive. Each new pair needs approval, even within one account. Code-capable peers compare and approve the same code on both devices within a monotonic five-minute deadline. The account fingerprint is a discovery filter, not authorization.
+Pairing is mutual and non-transitive. Pairing through discovery or direct entry requires approval on both devices, even within one account. Code-capable peers compare the same code within a monotonic five-minute deadline. The account fingerprint is a discovery filter, not authorization.
+
+For QR pairing, showing and scanning the code replace manual approval. The QR contains the receiver ID, local endpoints and a random 256-bit secret. Both peers bind the invitation to the encrypted handshake and prove possession before saving the pairing. The receiver consumes the invitation once under the state lock. Peers reconnect with the saved pair secret scoped to the local identity and the original peer fingerprint. A signed-out receiver can only reconnect to that phone under the same signed-in identity. Signing in on the receiver changes its local identity and requires a new pairing.
 
 Before transferring to a new target, release existing controllers. They retain paused queues and must connect directly to that target. Release messages apply only to their matching session. Pull-back replies must match the controller's current session in both the message and playback snapshot, so delayed replies cannot end a newer transfer to the same target.
 
@@ -94,7 +107,7 @@ Normalize personal sync IDs `||account-id` to `account-id` and channel IDs `chan
 
 Login retains a valid identity extracted from the WebView. If it is missing, account discovery may recover the identity from exactly one account; multiple accounts require selection. Cookie-only sign-in and restored sessions may also recover the API's selected account. Windows uses the helper credentials for discovery before validating and saving the selected account. An empty selectable list after helper login may reuse its validated identity.
 
-Unresolved account IDs cannot pair. Exchange the `resolved` flag without an account proof so peers can show identity recovery instead of a false account mismatch. Obtain fresh account identity by signing in and selecting the same channel. Never guess a channel or allow unresolved identities. Genuine mismatches stay blocked.
+Unresolved account IDs cannot pair. Exchange the `resolved` flag without an account proof so peers can show identity recovery instead of a false account mismatch. Obtain fresh account identity by signing in and selecting the same channel. Never guess a channel or allow unresolved identities. Two different signed-in channels cannot pair. A signed-out receiver and a signed-in phone need a QR invitation or a saved grant from that flow.
 
 ## Opt-in network tests
 

@@ -488,6 +488,7 @@ kotlin {
                         exclude(group = "com.microsoft.onnxruntime")
                     }
                     implementation(libs.okhttp)
+                    implementation(libs.zxing.core)
                 }
             }
         getByName("androidMain") {

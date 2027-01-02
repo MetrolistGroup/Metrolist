@@ -30,9 +30,14 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ConnectedDevicesContent
 import com.metrolist.shared.ui.components.animateSettledContentSize
 import com.metrolist.shared.ui.components.rememberModalSheetState
+import com.metrolist.shared.ui.navigation.LocalNavigator
+import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.settings.DeviceConnectQr
+import com.metrolist.shared.ui.settings.DeviceConnectQrCode
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
 import kotlinx.coroutines.launch
 
@@ -118,9 +123,25 @@ fun rememberDeviceConnectSettingsHost(): DeviceConnectSettingsHost {
     LaunchedEffect(Settings.shared.deviceConnectEnabled) {
         if (Settings.shared.deviceConnectEnabled) manager.refreshPairingState()
     }
+    val qr =
+        if (LocalIsTv.current) {
+            val navigator = LocalNavigator.current
+            val route = navigator.state.currentRoute
+            DeviceConnectQr.Receiver(
+                signingIn = route == Screen.Login || route == Screen.TokenLogin,
+                onSignIn = { navigator.navigate(Screen.Login) },
+                code = { DeviceConnectQrCode(it) },
+            )
+        } else {
+            DeviceConnectQr.Scanner { DeviceConnectCamera(it) }
+        }
     return DeviceConnectSettingsHost(
-        state = manager.state,
-        playbackState = manager.remote.state,
+        manager = manager,
+        qr = qr,
+        enableForPairing = {
+            permissionGranted = AndroidDeviceConnect.canUseLocalNetwork(context)
+            if (permissionGranted) manager.enable(context.applicationContext)
+        },
         permissionRequired = !permissionGranted && requiredPermission != null,
         onEnabledChange = { enabled ->
             if (!enabled) {

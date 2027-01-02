@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DeviceConnectDirectConnection(
     state: DeviceConnectManager.State,
+    showError: Boolean,
     onConnect: (String) -> Unit,
 ) {
     if (!state.serverRunning) return
@@ -64,7 +65,7 @@ fun DeviceConnectDirectConnection(
                 Text(stringResource(Res.string.connect))
             }
         }
-        if (state.directConnectionFailed) {
+        if (showError && state.directConnectionFailed) {
             Text(stringResource(Res.string.device_connect_direct_failed), color = MaterialTheme.colorScheme.error)
         }
     }

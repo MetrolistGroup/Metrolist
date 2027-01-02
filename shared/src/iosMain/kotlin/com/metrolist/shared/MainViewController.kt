@@ -113,8 +113,10 @@ import com.metrolist.shared.ui.mobile.rememberVoiceOverEnabled
 import com.metrolist.shared.ui.onboarding.IosOnboarding
 import com.metrolist.shared.ui.settings.BackupRestorePage
 import com.metrolist.shared.ui.settings.BackupRestoreStatus
+import com.metrolist.shared.ui.settings.DeviceConnectQr
 import com.metrolist.shared.ui.settings.IosAppIconSyncEffect
 import com.metrolist.shared.ui.settings.IosAppearanceProvider
+import com.metrolist.shared.ui.settings.IosDeviceConnectCamera
 import com.metrolist.shared.ui.settings.IosNativeFiles
 import com.metrolist.shared.ui.settings.IosPlaylistImportSettings
 import com.metrolist.shared.ui.settings.IosStorageSettingsPage
@@ -687,6 +689,7 @@ private fun MetrolistIOSContent() {
                     playbackController = playbackController,
                     listenTogetherManager = listenTogetherManager,
                     deviceConnectManager = deviceConnectManager,
+                    deviceConnectScanner = DeviceConnectQr.Scanner { IosDeviceConnectCamera(it) },
                     playerServices = playerServices,
                     lyricsShareAction = { iosLyricsShareAction(it, presenter) },
                     lyricsFilePicker = { onPicked -> rememberIosLyricsFilePicker(presenter, onPicked) },

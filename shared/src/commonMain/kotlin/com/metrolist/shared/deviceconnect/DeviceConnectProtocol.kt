@@ -85,6 +85,7 @@ data class IdentityPayload(
     val resolved: Boolean,
     val hasPair: Boolean,
     val supportsCodePairing: Boolean = false,
+    val pairingWithInvite: Boolean = false,
 )
 
 @Serializable

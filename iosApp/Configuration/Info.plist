@@ -47,6 +47,8 @@
         <string>_sendspin._tcp.</string>
         <string>_sendspin-server._tcp.</string>
     </array>
+    <key>NSCameraUsageDescription</key>
+    <string>Scan a QR code to pair with Metrolist on a computer or TV.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Metrolist uses the local network to find nearby devices for casting and Device Connect.</string>
 	<key>UIFileSharingEnabled</key>

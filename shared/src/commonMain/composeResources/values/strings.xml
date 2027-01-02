@@ -2053,9 +2053,23 @@
     <string name="device_connect_beta">Beta</string>
     <!-- Translators: Imperative action label for device connect enable in the Device Connect. -->
     <string name="device_connect_enable">Enable</string>
+    <string name="device_connect_qr_pair">Pair with a phone</string>
+    <string name="device_connect_qr_sign_in">Sign in and pair</string>
+    <string name="device_connect_qr_sign_in_info">Sign in to Google on this device, then pair with a phone using the same YouTube channel.</string>
+    <string name="device_connect_qr_playback">Pair for playback only</string>
+    <string name="device_connect_qr_playback_info">Stay signed out on this device and pair with a signed-in phone.</string>
+    <string name="device_connect_qr_show">Show QR code</string>
+    <string name="device_connect_qr_access">Showing a QR code turns on Device Connect. Keep the code private. Once scanned, both devices can see the queue and control playback.</string>
+    <string name="device_connect_qr_same_account">Showing a QR code turns on Device Connect. Scan it with a phone signed in to the same YouTube channel. Both devices can then see the queue and control playback.</string>
+    <string name="device_connect_qr_scan">Scan QR code</string>
+    <string name="device_connect_qr_sign_in_required">Sign in to YouTube Music on this phone to scan a pairing code.</string>
+    <string name="device_connect_qr_scan_info">Opening the scanner turns on Device Connect. Only scan codes from Metrolist on a computer or TV you trust. Both devices can immediately see the queue and control playback.</string>
+    <string name="device_connect_qr_instructions">On your phone, open Integrations, then Device Connect and choose Scan QR code.</string>
+    <string name="device_connect_qr_failed">Could not pair. Check that both devices are on the same network and try a new QR code.</string>
+    <string name="device_connect_qr_camera_failed">Could not open the camera. Check camera access in system settings and try again.</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
     <!-- Translators: Message explaining signed-out pairing in Device Connect. -->
-    <string name="device_connect_signed_out_pairing">You are signed out. Compare the pairing code on both devices before approving.</string>
+    <string name="device_connect_signed_out_pairing">You are signed out. When pairing from the device list, compare the code on both devices before approving.</string>
     <!-- Translators: Imperative action label for copy logs in the Listen Together. -->
     <string name="copy_logs">Copy logs</string>
     <!-- Translators: Confirmation message about logs copied in the Device Connect. -->

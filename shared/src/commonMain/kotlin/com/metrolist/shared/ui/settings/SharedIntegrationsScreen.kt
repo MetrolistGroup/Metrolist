@@ -701,7 +701,7 @@ private fun buildIntegrationsRegistry(
         }
     }
 
-    host.deviceConnect?.let { builder.deviceConnectPage(it) }
+    host.deviceConnect?.let { builder.deviceConnectPage(it, host.onRequestLocalNetworkAccess) }
     if (remoteApiSupported) {
         builder.remoteApiPage(host.onCopyText, host.onCopySensitiveText, host.onRequestLocalNetworkAccess, host.onMessage)
     }

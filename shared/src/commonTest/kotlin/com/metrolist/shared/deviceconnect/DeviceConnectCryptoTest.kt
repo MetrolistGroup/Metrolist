@@ -171,8 +171,31 @@ class DeviceConnectCryptoTest {
             transcript.contentEquals(deviceConnectCodePairingTranscript(ByteArray(32) { 2 }, DeviceConnectRole.INITIATOR, local, peer)),
         )
         assertFalse(transcript.contentEquals(deviceConnectCodePairingTranscript(hello, DeviceConnectRole.RESPONDER, local, peer)))
+        val invited = local.copy(pairingWithInvite = true)
+        val inviteTranscript = deviceConnectCodePairingTranscript(hello, DeviceConnectRole.INITIATOR, invited, peer)
+        assertFalse(transcript.contentEquals(inviteTranscript))
+        assertContentEquals(inviteTranscript, deviceConnectCodePairingTranscript(hello, DeviceConnectRole.RESPONDER, peer, invited))
         val legacySecret = deviceConnectPairSecret(ByteArray(32) { 3 }, hello)
         assertFalse(legacySecret.contentEquals(deviceConnectPairSecret(legacySecret, transcript)))
+    }
+
+    @Test
+    fun pairingInvitesAcceptOnlyBoundedLanAddressesAndCanonicalKeys() {
+        val secret = ByteArray(32) { it.toByte() }.toBase64()
+        val prefix = "metrolist-connect:1:receiver:4040:$secret:"
+        val payload = prefix + "192.168.3.2,fd01::1"
+        val invite = checkNotNull(DeviceConnectInvite.parse(payload))
+        assertEquals("receiver", invite.deviceId)
+        assertEquals(4040, invite.port)
+        assertEquals(listOf("192.168.3.2", "fd01::1"), invite.hosts)
+        assertEquals(payload, invite.encode())
+        for (invalid in listOf("", "127.0.0.1", "::1", "fe80::1%wlan0", "example.org", "8.8.8.8", "192.168.3.2,8.8.8.8")) {
+            assertEquals(null, DeviceConnectInvite.parse(prefix + invalid))
+        }
+        assertEquals(null, DeviceConnectInvite.parse(payload.replace(secret, "AQ==")))
+        assertEquals(null, DeviceConnectInvite.parse(payload.replace("4040", "65536")))
+        assertEquals(null, DeviceConnectInvite.parse(payload.replace("receiver", "../receiver")))
+        assertEquals(null, DeviceConnectInvite.parse(payload.replace("connect:1:", "connect:2:")))
     }
 
     @Test
