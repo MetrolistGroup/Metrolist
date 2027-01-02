@@ -22,6 +22,8 @@ Samsung's quick-panel "Play music" chooser sends `android.intent.action.MUSIC_PL
 
 Browsing creates `PlayerConnection` without `MusicService`. It restores paused metadata and a queue summary. The preview has no live occurrence keys; connect before exposing queue edits. Dismissal clears saved playback without starting the service.
 
+Binding the service must not construct the YouTube stream resolver on the main thread. The video controller asks for it during recovery. Background warm-up waits for account restoration before choosing whether to load the player script.
+
 Playback commands request one `BIND_AUTO_CREATE` connection and preserve their order until queue restoration finishes. Android Auto, Media3, room recovery and authenticated Device Connect peers can also require binding. Restoring a saved queue does not start playback by itself unless `resumeOnOpenMode` is `CONTINUE` and playback was active before the previous close (in `ASK` mode, the UI prompts before starting playback). When `MusicService` restores the queue before the activity binds, it preserves that saved resume intent until the UI consumes it or live playback changes.
 
 Keep legacy browser connection authorization immediate. Those browsers can block the main thread waiting for a result; waiting on main-thread startup deadlocks. Wait for the saved queue in the asynchronous media item selection callback so early Android Auto requests can resolve queue entries. Modern connections retain their startup gate. Preserve pending widget and notification actions.

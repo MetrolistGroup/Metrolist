@@ -104,12 +104,13 @@ fun appModule(beforeDatabaseOpen: () -> Unit) =
         }
 
         single {
-            val innerTube = get<InnerTube>()
-            val tokenProvider = get<TokenProvider>()
-            val cipherService = get<YouTubeCipherService>()
-            val musicVideoResolver = get<MusicVideoResolver>()
             PlaybackBenchmarkRunner(
                 environmentFor = { anonymousSession ->
+                    // Playback commands cancel the benchmark even when nobody has run one.
+                    val innerTube = get<InnerTube>()
+                    val tokenProvider = get<TokenProvider>()
+                    val cipherService = get<YouTubeCipherService>()
+                    val musicVideoResolver = get<MusicVideoResolver>()
                     val benchmarkHealthTracker = ClientHealthTracker(persistenceEnabled = false)
                     val benchmarkInnerTube = innerTube.createIsolatedSession(includeAccount = !anonymousSession)
                     val benchmarkExtractor =
