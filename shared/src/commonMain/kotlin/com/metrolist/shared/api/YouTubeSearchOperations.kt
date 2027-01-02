@@ -248,6 +248,18 @@ internal class YouTubeSearchOperations(
                                             ),
                                     ) to "Top result related",
                                 )
+                            } else if (ytItem is EpisodeItem && ytItem.author == null && cardItem is PodcastItem) {
+                                allItems.add(
+                                    ytItem.copy(
+                                        author =
+                                            ArtistTiny(
+                                                id = if (cardItem.author != null) cardItem.channelId else cardItem.id,
+                                                name = cardItem.author ?: cardItem.title,
+                                                thumbnail = cardItem.thumbnail,
+                                            ),
+                                        podcastId = ytItem.podcastId ?: cardItem.id,
+                                    ) to "Top result related",
+                                )
                             } else if (ytItem != null) {
                                 allItems.add(ytItem to "Top result related")
                             }

@@ -204,6 +204,7 @@ fun SearchScreen(
     var showArtistMenu by remember { mutableStateOf<ArtistItem?>(null) }
     var showPlaylistMenu by remember { mutableStateOf<PlaylistItem?>(null) }
     var showPodcastMenu by remember { mutableStateOf<PodcastItem?>(null) }
+    var showEpisodeMenu by remember { mutableStateOf<EpisodeItem?>(null) }
 
     fun withPodcastSongs(
         podcast: PodcastItem,
@@ -398,6 +399,7 @@ fun SearchScreen(
             is ArtistItem -> showArtistMenu = item
             is PlaylistItem -> showPlaylistMenu = item
             is PodcastItem -> showPodcastMenu = item
+            is EpisodeItem -> showEpisodeMenu = item
             else -> Unit
         }
     }
@@ -692,6 +694,24 @@ fun SearchScreen(
                 showArtistMenu = null
                 context.copyToClipboard(artistLinkText, ShareUrls.artist(artist.id))
             },
+        )
+    }
+
+    PopupContent(showEpisodeMenu) { episode ->
+        val song = episode.toSongItem()
+        SongMenu(
+            song = song,
+            isLiked = SongLikeState.isLikedAsState(song.id),
+            onDismiss = { showEpisodeMenu = null },
+            onStartRadio = playerConnection?.let { connection -> { connection.startRadio(song) } },
+            onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(song) },
+            onLike = { SongLikeState.toggleLike(song) },
+            onShare = {
+                context.shareText(ShareUrls.song(song.id), shareSongText)
+            },
+            onGoToAlbum = episode.podcastId?.let { podcastId -> { navigator.navigate(Screen.Podcast(podcastId)) } },
+            onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
         )
     }
 
