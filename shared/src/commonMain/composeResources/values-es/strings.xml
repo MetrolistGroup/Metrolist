@@ -889,7 +889,7 @@
     <!-- Settings: Player Style -->
     <string name="player_type">Tipo de reproductor</string>
     <string name="player_type_modern">Moderno</string>
-    <string name="player_type_vintage">Clásico</string>
+    <string name="player_type_vintage">Antiguo</string>
     <string name="player_type_expressive">Expresivo</string>
     <string name="player_type_classic">Clásico</string>
     <string name="player_thumbnail_style">Miniatura</string>
@@ -992,7 +992,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Activar</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">No has iniciado sesión. Compara el código de emparejamiento en ambos dispositivos antes de aprobarlo.</string>
     <string name="copy_logs">Copiar registros</string>
     <string name="device_connect_name_label">Nombre del dispositivo</string>
     <string name="device_connect_name_hint">Cómo ven los demás usuarios de la red este dispositivo</string>
@@ -1287,10 +1286,8 @@
     <string name="remove_dislike">Quitar «No me gusta»</string>
     <string name="remove_from_device">Eliminar del dispositivo</string>
     <string name="remove_from_favorites">Quitar de favoritos</string>
-    <string name="remove_from_recent_question">¿Quitar de recientes?</string>
     <string name="remove_from_saved_episodes">Eliminar de episodios guardados</string>
     <string name="remove_recent_search_description">¿Eliminar %1$s de búsquedas recientes?</string>
-    <string name="remove_recent_search_item_description">¿Eliminar %1$s de las búsquedas recientes?</string>
     <string name="remove_recent_search_question">¿Eliminar la búsqueda reciente?</string>
     <string name="remove_recent_search_action">Eliminar búsqueda reciente</string>
     <string name="remove_recent_search_item_action">Eliminar de búsquedas recientes</string>
@@ -2928,6 +2925,7 @@
     <string name="listen_together_suggestion_rejected">Tu sugerencia de canción ha sido rechazada</string>
     <string name="listen_together_queue_too_large">La cola de la sala es demasiado grande. Elimina algunas canciones y vuelve a intentarlo.</string>
     <string name="listen_together_track_load_failed">No se pudo cargar la canción de la sala</string>
+    <string name="listen_together_session_ended">La sala se ha cerrado o tu acceso a ella ha caducado.</string>
     <string name="listen_together_became_host">Ahora eres el anfitrión y controlas la reproducción de la sala</string>
     <string name="listen_together_participants">Participantes</string>
     <string name="listen_together_submitting_join">Enviando tu solicitud de unión…</string>

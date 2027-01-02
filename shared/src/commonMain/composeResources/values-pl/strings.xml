@@ -1008,7 +1008,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Włącz</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Wylogowano. Przed zatwierdzeniem porównaj kod parowania na obu urządzeniach.</string>
     <string name="copy_logs">Skopiuj dziennik zdarzeń</string>
     <string name="device_connect_name_label">Nazwa urządzenia</string>
     <string name="device_connect_name_hint">Nazwa, pod jaką to urządzenie jest widoczne w sieci dla innych</string>
@@ -1303,10 +1302,8 @@
     <string name="remove_dislike">Usuń z nielubianych</string>
     <string name="remove_from_device">Usuń z urządzenia</string>
     <string name="remove_from_favorites">Usuń z ulubionych</string>
-    <string name="remove_from_recent_question">Usunąć z ostatnich?</string>
     <string name="remove_from_saved_episodes">Usuń z zapisanych odcinków</string>
     <string name="remove_recent_search_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
-    <string name="remove_recent_search_item_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
     <string name="remove_recent_search_question">Usunąć z historii wyszukiwania?</string>
     <string name="remove_recent_search_action">Usuń z ostatnich wyszukiwań</string>
     <string name="remove_recent_search_item_action">Usuń z ostatnich wyszukiwań</string>

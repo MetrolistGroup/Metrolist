@@ -752,7 +752,6 @@
     <string name="device_connect_summary">Pasangkan perangkat tepercaya di jaringan lokal Anda. Koneksi terenkripsi.</string>
     <string name="device_connect_enable">Aktifkan</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Anda telah keluar. Bandingkan kode pasangan di kedua perangkat sebelum menyetujui.</string>
     <string name="copy_logs">Salin log</string>
     <string name="device_connect_name_label">Nama perangkat</string>
     <string name="device_connect_name_hint">Bagaimana perangkat ini terlihat oleh perangkat lain di jaringanmu</string>
@@ -1014,10 +1013,8 @@
     <string name="remove_dislike">Hapus yang tidak disukai</string>
     <string name="remove_from_device">Hapus dari perangkat</string>
     <string name="remove_from_favorites">Hapus dari favorit</string>
-    <string name="remove_from_recent_question">Hapus dari daftar terbaru?</string>
     <string name="remove_from_saved_episodes">Hapus dari episode tersimpan</string>
     <string name="remove_recent_search_description">Hapus %1$s dari pencarian terbaru?</string>
-    <string name="remove_recent_search_item_description">Hapus %1$s dari pencarian terbaru?</string>
     <string name="remove_recent_search_question">Hapus pencarian terbaru?</string>
     <string name="remove_recent_search_action">Hapus pencarian terbaru</string>
     <string name="remove_recent_search_item_action">Hapus dari pencarian terbaru</string>

@@ -857,7 +857,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Bật</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Bạn đã đăng xuất. Hãy so sánh mã ghép nối trên cả hai thiết bị trước khi chấp thuận.</string>
     <string name="copy_logs">Sao chép nhật ký</string>
     <string name="device_connect_name_label">Tên thiết bị</string>
     <string name="device_connect_name_hint">Cách thiết bị này hiển thị với những người khác trên mạng của bạn</string>
@@ -1146,10 +1145,8 @@
     <string name="remove_dislike">Bỏ không thích</string>
     <string name="remove_from_device">Xóa khỏi thiết bị</string>
     <string name="remove_from_favorites">Xóa khỏi mục yêu thích</string>
-    <string name="remove_from_recent_question">Xóa khỏi gần đây?</string>
     <string name="remove_from_saved_episodes">Xóa khỏi các tập đã lưu</string>
     <string name="remove_recent_search_description">Xóa “%1$s” khỏi tìm kiếm gần đây?</string>
-    <string name="remove_recent_search_item_description">Xóa “%1$s” khỏi tìm kiếm gần đây?</string>
     <string name="remove_recent_search_question">Xóa tìm kiếm gần đây?</string>
     <string name="remove_recent_search_action">Xóa tìm kiếm gần đây</string>
     <string name="remove_recent_search_item_action">Xóa khỏi tìm kiếm gần đây</string>

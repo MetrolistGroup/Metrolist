@@ -624,7 +624,6 @@
     <string name="device_connect_summary">Spárujte dôveryhodné zariadenia vo svojej lokálnej sieti. Pripojenia sú šifrované.</string>
     <string name="device_connect_enable">Zapnúť</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Odhlásené: pred schválením porovnajte párovací kód na oboch zariadeniach</string>
     <string name="copy_logs">Kopírovať záznamy</string>
     <string name="device_connect_name_label">Názov zariadenia</string>
     <string name="device_connect_name_hint">Ako sa toto zariadenie zobrazuje ostatným vo vašej sieti</string>

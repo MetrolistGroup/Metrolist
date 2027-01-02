@@ -7,6 +7,15 @@
     <!-- Bottom navigation -->
     <string name="home">Dom</string>
     <string name="offline_mode">Način brez povezave</string>
+    <string name="offline_mode_desc">Metrolist ne uporablja mobilnih podatkov ali interneta.</string>
+    <string name="offline_mode_off">OFF</string>
+    <string name="offline_mode_wifi_only">Samo Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist preklopi v način brez povezave, ko vaša naprava uporablja mobilne podatke.</string>
+    <string name="offline_mode_no_internet">Ni interneta</string>
+    <string name="offline_mode_no_internet_desc">Predvajajte samo prenesene in predpomnjene skladbe. Naprave v vašem lokalnem omrežju ostanejo na voljo.</string>
+    <string name="offline_mode_sign_in">Za prijavo potrebujete internetno povezavo. Za nadaljevanje izklopite način brez povezave.</string>
+    <string name="playback_error_offline_mode">Ta skladba ni shranjena v vaši napravi. Za predvajanje izklopite način brez povezave.</string>
+    <string name="offline_mode_turn_off">Izklopi</string>
     <string name="songs">Skladbe</string>
     <string name="artists">Izvajalci</string>
     <string name="verified_artists">Preverjeni izvajalci</string>
@@ -21,6 +30,7 @@
     </plurals>
     <!-- Home -->
     <string name="history">Zgodovina poslušanja</string>
+    <string name="recently_played">Nedavno predvajano</string>
     <string name="mood_and_genres">Razpoloženja in žanri</string>
     <string name="account">Račun</string>
     <string name="quick_picks">Hitri izbori</string>
@@ -29,12 +39,15 @@
     <string name="similar_to">Podobno kot</string>
     <string name="new_releases">Nove izdaje</string>
     <string name="podcasts_for_you">Podkasti za vas</string>
+    <string name="recap">Povzetek</string>
     <string name="home_unavailable">Domača stran je nedosegljiva</string>
     <!-- History -->
     <string name="today">Danes</string>
     <string name="yesterday">Včeraj</string>
     <string name="this_week">Ta teden</string>
     <string name="last_week">Prejšnji teden</string>
+    <string name="edit_history_entry">Uredi vnos v zgodovini</string>
+    <string name="remove_from_history">Odstrani iz zgodovine</string>
     <string name="most_viewed_videos">Najbolj ogledani glasbeni videoposnetki</string>
     <!-- Search -->
     <string name="search">Išči</string>
@@ -49,9 +62,13 @@
     <string name="other_versions">Druge različice</string>
     <!-- Playlist -->
     <string name="liked_songs">Všečkane skladbe</string>
+    <string name="import_opus_downloads">Uvozi prenose Opus</string>
+    <string name="import_opus_downloads_desc">Kopiraj izbrane datoteke Metrolist .opus v vaše prenose. Izvirniki ostanejo na mestu.</string>
+    <string name="import_opus_downloads_result">Uvoženih  %1$d od %2$d  datotek. Obstoječi prenosi ostanejo na mestu.</string>
     <string name="downloaded_songs">Prenesene skladbe</string>
     <!-- Button -->
     <string name="retry">Poskusi znova</string>
+    <string name="retry_all">Poskusi znova za vse</string>
     <string name="shuffle">Naključno predvajanje</string>
     <string name="reset">Ponastavi</string>
     <string name="settings_reset_to_default">Ponastavi na privzeto</string>
@@ -64,6 +81,8 @@
     <string name="pause">Premor</string>
     <string name="play_next">Predvajaj naslednjo</string>
     <string name="add_to_queue">Dodaj v čakalno vrsto</string>
+    <string name="add_to_library">• Dodaj v knjižnico
+</string>
     <string name="remove_from_library">Odstrani iz knjižnice</string>
     <string name="action_download">Prenesi</string>
     <string name="download_notification_title">Prenašanje skladb</string>
@@ -78,16 +97,32 @@
         <item quantity="few">Prenesene %1$d od %2$d skladb, %3$d so imele napako</item>
         <item quantity="other">Preneseno %1$d od %2$d skladb, %3$d jih je imelo napako</item>
     </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d prenos ni uspel</item>
+        <item quantity="two">%1$d prenosa nista uspela</item>
+        <item quantity="few">%1$d prenosi niso uspeli</item>
+        <item quantity="other"> %1$d prenosov ni uspelo
+</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">%1$d skladba v čakalni vrsti za prenos</item>
+        <item quantity="two">%1$d skladbi v čakalni vrsti za prenos</item>
+        <item quantity="few">%1$d skladbe v čakalni vrsti za prenos</item>
+        <item quantity="other">%1$d skladb v čakalni vrsti za prenos</item>
+    </plurals>
     <string name="download_paused">Pavzirano</string>
     <string name="download_pause_all">Zaustavi vse</string>
     <string name="download_resume_all">Nadaljuj vse</string>
     <string name="download_cancel_all">Prekliči vse</string>
+    <string name="download_cancel_all_confirmation">Prekliči vse prenose v čakalni vrsti? Dokončani prenosi bodo ohranjeni.</string>
     <string name="downloads_empty">Nobenih prenosov v teku</string>
     <string name="downloads_empty_hint">Pesmi, ki jih shranite za poslušanje brez povezave, se bodo med prenašanjem prikazale tukaj.</string>
     <string name="remove_download">Odstrani prenos</string>
     <string name="remove_all_downloads">Odstrani vse prenose</string>
     <string name="add_to_playlist">Dodaj na seznam predvajanja</string>
+    <string name="artist_list_separator">, </string>
     <string name="view_artist">Prikaži izvajalca</string>
+    <string name="view_artists"> Prikaži izvajalce</string>
     <string name="view_song_info">Ogled informacij o skladbi</string>
     <string name="view_album">Prikaži album</string>
     <string name="refetch">Ponovno pridobi</string>
@@ -95,6 +130,7 @@
     <string name="delete">Izbriši</string>
     <string name="remove_from_queue">Odstrani iz čakalne vrste</string>
     <string name="search_online">Išči na spletu</string>
+    <string name="search_online_short">Na spletu</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Datum dodajanja</string>
     <string name="sort_by_name">Ime</string>
@@ -106,10 +142,12 @@
     <string name="bitrate">Bitna hitrost</string>
     <string name="sample_rate">Vzorčna frekvenca</string>
     <string name="loudness">Glasnost</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Glasnost</string>
     <string name="file_size">Velikost datoteke</string>
     <string name="unknown">Neznano</string>
     <string name="copied">Kopirano v odložišče</string>
+    <string name="clipboard_copy_failed">Kopiranje v odložišče ni uspelo</string>
     <string name="edit_lyrics">Uredi besedilo</string>
     <string name="lyrics_song_artist">Avtor pesmi</string>
     <string name="lyrics_capability_line_syllable">Vrstica in zlog</string>
@@ -119,12 +157,20 @@
     <string name="lyrics_capability_unsynced">Nesinhroniziran</string>
     <string name="lyrics_youtube_captions">YouTube napisi</string>
     <string name="search_lyrics">Išči besedilo</string>
+    <string name="lyrics_search_online_query">%1$s %2$s besedilo</string>
     <string name="select_songs">Izberi skladbe</string>
     <string name="edit_song">Uredi skladbo</string>
     <string name="song_title">Naslov skladbe</string>
     <string name="save">Shrani</string>
     <string name="edit_playlist">Uredi seznam predvajanja</string>
     <string name="edit_playlist_cover">Uredi sliko seznama predvajanja</string>
+    <string name="playlist_cover_local">Samo v aplikaciji Metrolist</string>
+    <string name="playlist_cover_local_description">Spremenite naslovnico v tej napravi, ne da bi spremenili YouTube Music.</string>
+    <string name="playlist_cover_youtube">• Sinhroniziraj z YouTube Music</string>
+    <string name="edit_playlist_cover_note">Sinhronizacija naslovnice seznama predvajanja z YouTube Music zahteva Google Račun, potrjen s telefonsko številko.</string>
+    <string name="choose_from_library">Izberi iz knjižnice</string>
+    <string name="remove_custom_image">Odstrani sliko po meri</string>
+    <string name="playlist_cover_update_failed">Naslovnice seznama predvajanja ni bilo mogoče posodobiti</string>
     <string name="create_playlist">Ustvari seznam predvajanja</string>
     <string name="error_playlist_name_empty">Ime seznama predvajanja ne sme biti prazno.</string>
     <string name="duplicates">Dvojniki</string>
@@ -135,6 +181,12 @@
         <item quantity="two">%1$d izvajalca</item>
         <item quantity="few">%1$d izvajalci</item>
         <item quantity="other">%1$d izvajalcev</item>
+    </plurals>
+    <plurals name="n_album">
+        <item quantity="one">%1$d album</item>
+        <item quantity="two">%1$d albuma</item>
+        <item quantity="few">%1$d albumi</item>
+        <item quantity="other">%1$d albumov</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">%1$d teden</item>
@@ -163,7 +215,19 @@
     <string name="sleep_timer_fade_out_enabled">Zvok bo v zadnji minuti pojenjal.</string>
     <string name="sleep_timer_remaining">Preostanek: %1$s</string>
     <string name="sleep_timer_cancel">Prekliči časovnik</string>
+    <string name="sleep_timer_hour">Ura</string>
+    <string name="sleep_timer_minute">Minuta</string>
+    <string name="sleep_timer_end_of_playlist">Konec playlista</string>
+    <string name="sleep_timer_finish_song">Dokončaj trenutno skladbo</string>
+    <string name="sleep_timer_finish_song_description">Nadaljuj predvajanje, dokler se zadnja skladba ne konča</string>
+    <string name="sleep_timer_fade">Postopno utišanje</string>
+    <string name="sleep_timer_fade_description">Znižaj glasnost v zadnji minuti
+</string>
+    <string name="sleep_timer_end_of_playlist_description">Časovnik za spanje: konec seznama predvajanja</string>
+    <string name="stopping_at_end_of_playlist">Ustavitev na koncu seznama predvajanja</string>
     <string name="error_unknown">Neznana napaka</string>
+    <string name="external_activity_unavailable">Nobena razpoložljiva aplikacija ne more odpreti tega dejanja ali pa je bil dostop zavrnjen.
+</string>
     <!-- Player action -->
     <string name="action_like">Všečkaj</string>
     <string name="repeat_mode_off">Način ponavljanja izklopljen</string>
@@ -187,6 +251,8 @@
     <string name="theme_mode">Način teme</string>
     <string name="pure_black">Čista črna</string>
     <string name="lyrics_provided_by">Besedilo priskrbil/-a/-o %1$s</string>
+    <string name="lyrics_curated_by">(poslal/a %1$s)
+</string>
     <string name="lyrics_written_by">Napisal/-a: %1$s</string>
     <string name="lyrics_auto_scroll_btn">Samodejno pomikanje</string>
     <string name="squiggly">Vijugasto</string>
@@ -205,6 +271,17 @@
     <string name="persistent_queue_desc">Ob zagonu aplikacije obnovi zadnjo čakalno vrsto</string>
     <string name="auto_load_more">Samodejno naloži več skladb</string>
     <string name="auto_load_more_desc">Samodejno dodajanje podobnih skladb v čakalne vrste radia in miksa, ko se te bližajo koncu</string>
+    <string name="classic_recommendations">Klasična priporočila
+</string>
+    <string name="classic_recommendations_desc">Ustvarite hiter izbor iz svoje zgodovine poslušanja in predvajajte svoj osebni vrstni red naslednjih skladb iz YouTuba, kot v Metrolist 13
+</string>
+    <string name="classic_recommendations_desc_desktop">Predvajajte svoj osebni vrstni red naslednjih skladb iz YouTuba, kot v Metrolist 13
+</string>
+    <string name="audio_output_device">Izhodna zvočna naprava
+</string>
+    <string name="audio_output_system_default">Privzeto v sistemu
+</string>
+    <string name="audio_output_disconnected">%1$s</string>
     <string name="skip_silence">Preskoči tišino</string>
     <string name="audio_normalization">Audio normalizacija</string>
     <string name="auto_skip_next_on_error">Samodejno preskoči skladbo, ko se pojavi napaka pri predvajanju</string>
@@ -248,6 +325,8 @@
     <string name="animated_cover_resolution_low">Nizka (360p)</string>
     <string name="animated_cover_resolution_medium">Srednja (720p)</string>
     <string name="animated_cover_resolution_high">Visoka (1080p)</string>
+    <string name="animated_cover_resolution_original">Izvirno
+</string>
     <string name="apple_music_artist_images_title">Slike izvajalcev Apple Music</string>
     <string name="apple_music_artist_images_description">Uporabite slike profila Apple Music visoke ločljivosti na straneh izvajalcev</string>
     <string name="apple_music_artist_videos_title">Videoposnetki profila izvajalcev Apple Music</string>
@@ -258,13 +337,35 @@
     <string name="youtube_canvas_quality_desc">Ločljivost glasbenih videoposnetkov YouTube, prikazanih kot ozadja platna</string>
     <string name="youtube_video_canvas">Video platno YouTube</string>
     <string name="play_music_videos">Predvajaj glasbene videe</string>
+    <string name="player_canvas_desc">Predvajajte videoposnetke Spotify in YouTube Canvas za razširjenim predvajalnikom, ko so na voljo. Porabi več prostora za shranjevanje in mobilnih podatkov.
+</string>
     <string name="enable_animated_covers">Omogoči animirane naslovnice</string>
+    <string name="disable_animated_artwork_on_mobile_data">Onemogoči animirane naslovnice pri mobilnih podatkih
+</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">Prikaži statične naslovnice pri mobilnih podatkih, tudi če so animacije predpomnjene
+</string>
     <string name="enable_animated_covers_desc">Prikaži animirane slike albumov iz storitve Apple Music, ko so na voljo. Porabi več prostora za shranjevanje in mobilnih podatkov.</string>
     <string name="pause_listen_history">Začasno ustavi zgodovino poslušanja</string>
+    <string name="settings_history_playlists">Seznami predvajanja iz zgodovine poslušanja
+</string>
+    <string name="settings_history_playlists_desc">Ustvarite tedenske in mesečne sezname predvajanja iz svoje zgodovine poslušanja. Samodejno se osvežujejo in prikažejo v vaši knjižnici.
+</string>
+    <string name="history_playlist_weekly">Tedenske najboljše skladbe
+</string>
+    <string name="history_playlist_monthly">Mesečne najboljše skladbe
+</string>
     <string name="queue_youtube_history_when_offline">Dodaj zgodovino YouTuba v čakalno vrsto, ko ste brez povezave</string>
+    <string name="queue_youtube_history_when_offline_desc">Aplikacija shranjuje poročila o poslušanju v tej napravi in jih poskuša znova poslati po ponovni vzpostavitvi povezave med delovanjem. Ne beleži predvajanj, ko je zgodovina začasno ustavljena.
+</string>
     <string name="search_history">Zgodovina iskanja</string>
+    <string name="hide_recent_searches">Skrij »Iz nedavnih iskanj«
+</string>
     <string name="pause_search_history">Ustavi zgodovino iskanja</string>
     <string name="clear_search_history">Počisti zgodovino iskanja</string>
+    <string name="clearing_search_history">Brisanje zgodovine iskanja ...
+</string>
+    <string name="clearing_search_history_progress">Brisanje zgodovine iskanja ... %1$d poslanih v YouTube Music za odstranitev
+</string>
     <string name="settings_clear_search_history_description">Odstranite shranjena iskanja s te naprave in iz YouTuba</string>
     <string name="settings_clear_search_history_confirm_message">S tem se izbrišejo vse shranjene iskalne poizvedbe. Tega dejanja ni mogoče razveljaviti.</string>
     <string name="settings_show_secret">Pokaži skrivnost</string>
@@ -275,6 +376,11 @@
     <string name="hidden_playlists_desc">Obnovite elemente, ki ste jih skrili iz svoje knjižnice</string>
     <string name="hidden_playlists_empty">Nobenih skritih elementov knjižnice</string>
     <string name="hidden_playlists_empty_desc">Elementi, ki jih skrijete iz knjižnice, se bodo pojavili tukaj</string>
+    <string name="hide_from_home">Skrij z začetnega zaslona
+</string>
+    <string name="hidden_from_home">%1$s skrito z začetnega zaslona
+</string>
+    <string name="hidden_home_items">Skrito iz začetnega zaslona</string>
     <string name="hide_from_library">Skrij iz knjižnice</string>
     <string name="hide_from_library_local">Skrij lokalno</string>
     <string name="hide_explicit">Skrij neprimerne vsebine</string>
@@ -324,6 +430,11 @@
     <string name="discord_error_timeout">Čas za avtorizacijo je potekel. Poskusite znova.</string>
     <string name="discord_error_missing_code">V odgovoru storitve Discord manjka koda za povezavo.</string>
     <!-- Integrations Screen -->
+    <string name="advanced">Napredno</string>
+    <string name="integration_on">On</string>
+    <string name="integration_off">Off</string>
+    <string name="integration_on_account">On ·%1$s</string>
+    <string name="integration_on_signed_out">On · Nisi prijavljen</string>
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
     <!-- Player Settings -->

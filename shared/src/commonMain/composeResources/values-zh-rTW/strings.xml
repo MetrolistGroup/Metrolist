@@ -29,13 +29,13 @@
     <string name="history">歷史記錄</string>
     <string name="recently_played">最近播放</string>
     <string name="mood_and_genres">情境與類型</string>
-    <string name="account">帳戶</string>
+    <string name="account">帳號</string>
     <string name="quick_picks">歌曲快選</string>
     <string name="forgotten_favorites">重溫舊愛</string>
     <string name="keep_listening">繼續聽</string>
     <string name="similar_to">風格近似</string>
     <string name="new_releases">最新發行</string>
-    <string name="podcasts_for_you">為您挑選的播客</string>
+    <string name="podcasts_for_you">為您挑選的 Podcasts</string>
     <string name="recap">回顧</string>
     <string name="home_unavailable">無法顯示首頁</string>
     <!-- History -->
@@ -60,6 +60,8 @@
     <!-- Playlist -->
     <string name="liked_songs">喜歡的歌曲</string>
     <string name="import_opus_downloads">匯入 Opus 下載</string>
+    <string name="import_opus_downloads_desc">將所選的 Metrolist .opus 檔案複製到下載夾。原始檔案會保留在原處。</string>
+    <string name="import_opus_downloads_result">已匯入%1$d 個檔案，共 %2$d 個檔案。現有的下載會保留在原處。</string>
     <string name="downloaded_songs">已下載的歌曲</string>
     <!-- Button -->
     <string name="retry">重試</string>
@@ -152,7 +154,7 @@
     <string name="playlist_cover_local">Metrolist 獨家</string>
     <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
-    <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳戶連結電話號碼，並且在YouTube Music上完成驗證</string>
+    <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳號連結電話號碼，並且在 YouTube Music 上完成驗證。</string>
     <string name="choose_from_library">從媒體庫內選取</string>
     <string name="remove_custom_image">移除自訂封面圖片</string>
     <string name="playlist_cover_update_failed">無法更新播放清單封面</string>
@@ -224,7 +226,7 @@
     <string name="action_login">登入</string>
     <string name="action_not_now">暫時跳過</string>
     <string name="youtube_session_expired_title">您可能已登出</string>
-    <string name="youtube_session_expired_message">若要使用YouTube帳戶所提供的功能，請再次登入。離線時依然能取用已下載和快取媒體。</string>
+    <string name="youtube_session_expired_message">若要使用 YouTube 帳戶所提供的功能，請再次登入。離線時依然能取用已下載和快取媒體。</string>
     <string name="audio_quality">音質</string>
     <string name="audio_quality_auto">自動</string>
     <string name="audio_quality_high">高</string>
@@ -375,7 +377,7 @@
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">啟用 Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">用 Metrolist 收聽</string>
-    <string name="discord_login_description">連結您的 Discord 帳戶</string>
+    <string name="discord_login_description">連結您的 Discord 帳號</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">狀態</string>
     <string name="discord_button1_text_default">在YouTube Music上收聽</string>
@@ -427,6 +429,7 @@
     <string name="settings_storage_data">儲存空間與數據</string>
     <string name="settings_backup_restore_description">備份媒體庫或從其他應用程式匯入</string>
     <string name="settings_devices_links">裝置 &amp; 連結</string>
+    <string name="settings_application">應用程式</string>
     <string name="settings_application_about">應用程式與關於</string>
     <string name="settings_open_supported_links_title">開啟支援的連結</string>
     <string name="settings_updates_title">更新</string>
@@ -663,7 +666,9 @@
     <string name="updates_shizuku_unavailable">Shizuku 未啟動</string>
     <string name="updates_shizuku_denied">未授權 Shizuku</string>
     <string name="updates_auto_install">自動安裝更新</string>
+    <string name="listenbrainz_invalid_server_url">請輸入 http 或 https 的網址</string>
     <string name="scrobble_create_account">創建帳號</string>
+    <string name="scrobbling">音樂紀錄</string>
     <string name="scrobble_connected_as">已連接 %1$s</string>
     <string name="sonosphere_connect_title">連接 Sonosphere</string>
     <string name="sonosphere_token">Token</string>
@@ -672,7 +677,9 @@
     <string name="teal_app_password">密碼</string>
     <string name="teal_invalid_credentials">檢查你的帳號名稱和密碼</string>
     <string name="restore_stage_restarting_app">重啟應用程式</string>
+    <string name="choose_something_below">請從下面挑選</string>
     <!-- Settings: Content Filters -->
+    <string name="content_filters_filtering">過濾</string>
     <string name="hide_video_songs">隱藏影片歌曲</string>
     <string name="hide_video_songs_desc">在搜尋結果和播放清單中隱藏歌曲的影片版本</string>
     <string name="hide_non_musical_videos">隱藏非音樂影片</string>
@@ -895,7 +902,6 @@
     <string name="library_cached_songs">快取歌曲</string>
     <string name="remove_dislike">移除倒讚</string>
     <string name="remove_from_favorites">從收藏中移除</string>
-    <string name="remove_from_recent_question">從最近觀看移除？</string>
     <string name="song_details">歌曲詳細資訊</string>
     <string name="song_liked">你不喜歡這首歌</string>
     <string name="start_typing_to_search_music">開始輸入以搜尋 YouTube Music</string>

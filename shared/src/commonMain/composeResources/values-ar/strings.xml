@@ -1040,7 +1040,6 @@
     <string name="device_connect_beta">تجريبي</string>
     <string name="device_connect_enable">تفعيل</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">أنت مسجّل الخروج. قارن رمز الاقتران على الجهازين قبل الموافقة.</string>
     <string name="copy_logs">نسخ السجلات</string>
     <string name="device_connect_name_label">اسم الجهاز</string>
     <string name="device_connect_name_hint">كيف يظهر هذا الجهاز للآخرين على شبكتك</string>
@@ -1335,10 +1334,8 @@
     <string name="remove_dislike">إزالة عدم الإعجاب</string>
     <string name="remove_from_device">إزالة من الجهاز</string>
     <string name="remove_from_favorites">إزالة من المفضلة</string>
-    <string name="remove_from_recent_question">هل تريد الإزالة من الأخيرة؟</string>
     <string name="remove_from_saved_episodes">إزالة من الحلقات المحفوظة</string>
     <string name="remove_recent_search_description">هل تريد إزالة "%1$s" من عمليات البحث الأخيرة؟</string>
-    <string name="remove_recent_search_item_description">هل تريد إزالة "%1$s" من عمليات البحث الأخيرة؟</string>
     <string name="remove_recent_search_question">هل تريد إزالة البحث الأخير؟</string>
     <string name="remove_recent_search_action">إزالة البحث الأخير</string>
     <string name="remove_recent_search_item_action">إزالة من عمليات البحث الأخيرة</string>

@@ -951,7 +951,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Activează</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Ești neautentificat. Compară codul de asociere pe ambele dispozitive înainte de a aproba.</string>
     <string name="copy_logs">Copiază jurnalele</string>
     <string name="device_connect_name_label">Nume dispozitiv</string>
     <string name="device_connect_name_hint">Cum apare acest dispozitiv pentru ceilalți din rețeaua ta</string>
@@ -1246,10 +1245,8 @@
     <string name="remove_dislike">Elimină neaprecierea</string>
     <string name="remove_from_device">Elimină de pe dispozitiv</string>
     <string name="remove_from_favorites">Elimină din favorite</string>
-    <string name="remove_from_recent_question">Elimini din recente?</string>
     <string name="remove_from_saved_episodes">Elimină din episoadele salvate</string>
     <string name="remove_recent_search_description">Elimini %1$s din căutările recente?</string>
-    <string name="remove_recent_search_item_description">Elimini %1$s din căutările recente?</string>
     <string name="remove_recent_search_question">Elimini căutarea recentă?</string>
     <string name="remove_recent_search_action">Elimină căutarea recentă</string>
     <string name="remove_recent_search_item_action">Elimină din căutări recente</string>

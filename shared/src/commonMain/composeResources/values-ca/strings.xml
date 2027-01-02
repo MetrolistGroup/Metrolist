@@ -786,7 +786,6 @@
     <string name="device_connect_summary">Associa dispositius de confiança a la teva xarxa local. Les connexions estan xifrades.</string>
     <string name="device_connect_enable">Activa</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Sessió tancada: compara el codi d’emparellament a ambdós dispositius abans d’aprovar</string>
     <string name="copy_logs">Copia els registres</string>
     <string name="device_connect_name_label">Nom de dispositiu</string>
     <string name="device_connect_name_hint">Com apareix aquest dispositiu als altres a la teva xarxa</string>
@@ -1046,10 +1045,8 @@
     <string name="remove_dislike">Treu el «No m’agrada»</string>
     <string name="remove_from_device">Suprimeix del dispositiu</string>
     <string name="remove_from_favorites">Suprimeix dels favorits</string>
-    <string name="remove_from_recent_question">Vols treure-ho dels elements recents?</string>
     <string name="remove_from_saved_episodes">Suprimeix dels episodis guardats</string>
     <string name="remove_recent_search_description">Suprimeix %1$s de les cerques recents?</string>
-    <string name="remove_recent_search_item_description">Suprimeix %1$s de les cerques recents?</string>
     <string name="remove_recent_search_question">Suprimeix la cerca recent?</string>
     <string name="remove_recent_search_action">Suprimeix la cerca recent?</string>
     <string name="remove_recent_search_item_action">Suprimeix de les cerques recents</string>

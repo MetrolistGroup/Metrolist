@@ -71,7 +71,7 @@
     <string name="retry_all">Повторить все</string>
     <string name="shuffle">Перемешать</string>
     <string name="reset">Сбросить</string>
-    <string name="settings_reset_to_default">Сбросить по умолчанию</string>
+    <string name="settings_reset_to_default">Восстановить по умолчанию</string>
     <string name="mix">Микс</string>
     <!-- Menu -->
     <string name="details">Подробнее</string>
@@ -286,7 +286,7 @@
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Текущее разрешение</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Кэш клипов</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Очистить кэш клипов</string>
-    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Удалить кэшированные привязки клипов и их разрешений к трекам</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Удалить кэшированные соответствия треков и клипов</string>
     <string name="image_cache">Кэш изображений</string>
     <string name="song_cache">Кэш треков</string>
     <string name="unlimited">Неограниченно</string>
@@ -504,45 +504,45 @@
     <string name="theme_palette_style">Стиль палитры</string>
     <string name="theme_palette_tonal_spot">Тональное пятно</string>
     <string name="theme_palette_vibrant">Яркий</string>
-    <string name="theme_palette_rainbow">Радуга</string>
+    <string name="theme_palette_rainbow">Rainbow</string>
     <string name="theme_palette_fruit_salad">Фруктовый салат</string>
     <string name="theme_palette_monochrome">Монохромный</string>
     <string name="theme_palette_neutral">Нейтральный</string>
-    <string name="app_icon_original">Оригинал</string>
-    <string name="app_icon_aurum_dark">Аурум (тёмная)</string>
-    <string name="app_icon_aurum_light">Аурум (светлая)</string>
-    <string name="app_icon_haze_dark">Дымка (тёмная)</string>
-    <string name="app_icon_haze_light">Дымка (светлая)</string>
-    <string name="app_icon_leap_dark">Скачок (тёмная)</string>
-    <string name="app_icon_leap_light">Скачок (светлая)</string>
+    <string name="app_icon_original">Original</string>
+    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <string name="app_icon_aurum_light">Aurum Light</string>
+    <string name="app_icon_haze_dark">Haze Dark</string>
+    <string name="app_icon_haze_light">Haze Light</string>
+    <string name="app_icon_leap_dark">Leap Dark</string>
+    <string name="app_icon_leap_light">Leap Light</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_neural_aero">Нейро Аэро</string>
-    <string name="app_icon_neural_synth">Нейро Синт</string>
-    <string name="app_icon_rainbow_aurora">Радужное сияние</string>
-    <string name="app_icon_rainbow_spectrum">Радужный спектр</string>
-    <string name="app_icon_static">Шум</string>
-    <string name="app_icon_zenith_dark">Зенит (тёмная)</string>
-    <string name="app_icon_zenith_light">Зенит (светлая)</string>
-    <string name="app_icon_gradient_dark">Градиент (тёмная)</string>
-    <string name="app_icon_gradient_light">Градиент (светлая)</string>
-    <string name="app_icon_train_black">Поезд (чёрная)</string>
-    <string name="app_icon_train_white">Поезд (белая)</string>
-    <string name="app_icon_christmas">Рождество</string>
-    <string name="app_icon_palestine">Палестина</string>
-    <string name="app_icon_palestine_keffiyeh_soft">Куфия (мягкая)</string>
-    <string name="app_icon_palestine_keffiyeh_gray">Куфия (серая)</string>
-    <string name="app_icon_palestine_keffiyeh_classic">Куфия (классическая)</string>
-    <string name="app_icon_palestine_plain">Палестина (однотонная)</string>
-    <string name="app_icon_palestine_white">Палестина (белая)</string>
-    <string name="app_icon_palestine_flag">Флаг Палестины</string>
-    <string name="app_icon_plus">Плюс</string>
-    <string name="app_icon_pink_sass">Дерзкий розовый</string>
-    <string name="app_icon_midnight_blue">Полуночный синий</string>
-    <string name="app_icon_electric_lime">Неоновый лайм</string>
-    <string name="app_icon_ember">Уголёк</string>
-    <string name="app_icon_deep_teal">Глубокий бирюзовый</string>
-    <string name="app_icon_lavender">Лаванда</string>
-    <string name="app_icon_grape">Виноград</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
+    <string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
+    <string name="app_icon_static">Static</string>
+    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <string name="app_icon_zenith_light">Zenith Light</string>
+    <string name="app_icon_gradient_dark">Gradient Dark</string>
+    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_christmas">Christmas</string>
+    <string name="app_icon_palestine">Palestine</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
+    <string name="app_icon_palestine_plain">Palestine Plain</string>
+    <string name="app_icon_palestine_white">Palestine White</string>
+    <string name="app_icon_palestine_flag">Palestine Flag</string>
+    <string name="app_icon_plus">Plus</string>
+    <string name="app_icon_pink_sass">Pink Sass</string>
+    <string name="app_icon_midnight_blue">Midnight Blue</string>
+    <string name="app_icon_electric_lime">Electric Lime</string>
+    <string name="app_icon_ember">Ember</string>
+    <string name="app_icon_deep_teal">Deep Teal</string>
+    <string name="app_icon_lavender">Lavender</string>
+    <string name="app_icon_grape">Grape</string>
     <string name="app_font_choose">Выбрать файл шрифта</string>
     <string name="app_font_picker_desc">Выберите TTF или OTF файл. Metrolist копирует его в приватное хранилище приложения.</string>
     <string name="app_font_system">По умолчанию системы</string>
@@ -565,7 +565,7 @@
     <string name="appearance_player_style_description">Цвета плеера, обложки, заднего фона, слайдера и кнопок</string>
     <string name="layout">Оформление</string>
     <string name="background">Фон</string>
-    <string name="progress_bar">Полоса прогресса</string>
+    <string name="progress_bar">Шкала воспроизведения</string>
     <string name="artwork_sources">Источники обложек</string>
     <string name="immersive_player">Иммерсивный плеер</string>
     <string name="immersive_player_description">Скрывает системные панели при развёрнутом плеере</string>
@@ -601,7 +601,7 @@
     <string name="appearance_show_downloaded_playlist">Плейлист «Скачано»</string>
     <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
     <string name="appearance_show_uploaded_playlist">Плейлист «Загружено»</string>
-    <string name="appearance_show_cached_playlist">Плейлист «Кэшированно»</string>
+    <string name="appearance_show_cached_playlist">Плейлист «В кэше»</string>
     <!-- Player Settings -->
     <string name="player_settings_title">Плеер и аудио</string>
     <!-- Lyrics Settings -->
@@ -871,7 +871,7 @@
     <string name="skip_soundproof_artists">Пропускать ИИ-музыку с помощью SoundProof</string>
     <string name="skip_soundproof_artists_desc">Ежедневно загружать список SoundProof с GitHub. Metrolist проверяет имена исполнителей на этом устройстве и может пропускать исполнителей с совпадающими именами. Данные: NuclearBlox (ODbL 1.0) и Soul0verAI от xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Скрывать ИИ-музыку</string>
-    <string name="block_ai_slop_artists_desc">Проверять отображаемые треки через YouTube Music и скрывать те, что помечены как созданные ИИ. Также скрывать исполнителей из списка Override92/AiSList. Список распространяется по лицензии CC BY-NC 4.0, обновляется ежедневно и работает офлайн.</string>
+    <string name="block_ai_slop_artists_desc">Проверять отображаемые треки через YouTube Music. Треки, помеченные как созданные ИИ, скрываются на Главной, в радио и рекомендациях, а в плейлистах, библиотеке и поиске отмечаются значком ИИ. Также скрывать исполнителей из списка Override92/AiSList. Список распространяется по лицензии CC BY-NC 4.0, обновляется ежедневно и работает офлайн.</string>
     <!-- Settings: Listen Together -->
     <string name="listen_together_entry_subtitle">Слушайте музыку вместе с друзьями в реальном времени.</string>
     <string name="listen_together_description">Слушайте музыку с друзьями в реальном времени. Создайте свою комнату или присоединитесь к существующей по коду</string>
@@ -1008,7 +1008,6 @@
     <string name="device_connect_beta">Бета</string>
     <string name="device_connect_enable">Включить</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Вы вышли из аккаунта. Сравните код сопряжения на обоих устройствах перед подтверждением.</string>
     <string name="copy_logs">Скопировать логи</string>
     <string name="device_connect_name_label">Имя устройства</string>
     <string name="device_connect_name_hint">Как это устройство отображается для других в вашей сети</string>
@@ -1066,8 +1065,8 @@
     <string name="ai_openrouter_oauth_active">Вы вошли через OpenRouter. Приложение игнорирует ключ API ниже, пока вы авторизованы.</string>
     <string name="ai_model_same_as_translation">Та же, что и модель для перевода</string>
     <string name="ai_model_search">Поиск по моделям</string>
-    <string name="ai_model_recommended">Рекомендуемые для текстов песен</string>
-    <string name="ai_model_others">Другие модели, не проверенные для текстов песен</string>
+    <string name="ai_model_recommended">Рекомендуемые для текстов</string>
+    <string name="ai_model_others">Другие модели, не проверенные для текстов</string>
     <string name="ai_model_show_all">Показать все модели</string>
     <string name="ai_model_custom_id">Указать свой ID модели</string>
     <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
@@ -1097,7 +1096,7 @@
     <string name="ai_api_key_optional">Необязательно. Бесплатные модели работают без ключа</string>
     <string name="ai_system_prompt_label">Системный промпт</string>
     <string name="ai_translation_enable">Переводить тексты песен</string>
-    <string name="ai_translation_enable_online_description">Показывать перевод на ваш язык под строками оригинала. Metrolist отправляет текст песни в онлайн-сервис ИИ.</string>
+    <string name="ai_translation_enable_online_description">Показывать перевод на ваш язык под строками оригинала. Metrolist отправляет текст в онлайн-сервис ИИ.</string>
     <string name="ai_translation_mode_literal">Перевод</string>
     <string name="ai_translation_mode_transcribed">Транскрипция</string>
     <string name="device_language">Язык устройства</string>
@@ -1303,10 +1302,8 @@
     <string name="remove_dislike">Убрать отметку «Не нравится»</string>
     <string name="remove_from_device">Удалить с устройства</string>
     <string name="remove_from_favorites">Удалить из Любимых</string>
-    <string name="remove_from_recent_question">Удалить из недавних?</string>
     <string name="remove_from_saved_episodes">Удалить из сохраненных выпусков</string>
     <string name="remove_recent_search_description">Удалить «%1$s» из недавних запросов?</string>
-    <string name="remove_recent_search_item_description">Удалить «%1$s» из недавних запросов?</string>
     <string name="remove_recent_search_question">Удалить недавний запрос?</string>
     <string name="remove_recent_search_action">Удалить недавний запрос</string>
     <string name="remove_recent_search_item_action">Удалить из недавних запросов</string>
@@ -1543,7 +1540,7 @@
     <string name="fonts">Шрифты</string>
     <string name="liked">Понравившиеся</string>
     <string name="my_top">Мой топ</string>
-    <string name="cached_playlist">Кэшированно</string>
+    <string name="cached_playlist">В кэше</string>
     <string name="cancel">Отмена</string>
     <!-- Artist about section -->
     <string name="show_more">Показать ещё</string>
@@ -1619,7 +1616,7 @@
     <string name="auto_download_playlist_additions_desc">Автоматически скачивать новые и недостающие треки из скачанных вами плейлистов.</string>
     <string name="clear_song_cache_dialog">Очистить все кэшированные песни?</string>
     <string name="clear_image_cache_dialog">Очистить все кэшированные фото?</string>
-    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Удалить все кэшированные разрешения клипов?</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Удалить все кэшированные соответствия треков и клипов?</string>
     <string name="disable">Отключить</string>
     <string name="history_duration">Длительность истории</string>
     <string name="information">Информация</string>
@@ -1851,7 +1848,7 @@
     <string name="widget_corner_top_right">Верхний правый угол</string>
     <string name="widget_corner_bottom_left">Нижний левый угол</string>
     <string name="widget_corner_bottom_right">Нижний правый угол</string>
-    <string name="widget_content_progress">Полоса прогресса</string>
+    <string name="widget_content_progress">Шкала воспроизведения</string>
     <string name="widget_content_times">Прошедшее и общее время</string>
     <string name="widget_settings_reset">Восстановить по умолчанию</string>
     <string name="widget_size_cells">%1$d × %2$d</string>
@@ -2454,7 +2451,7 @@
     <string name="desktop_tray_toggle_on_click_desc">Щелчок левой кнопкой мыши по значку в трее откроет или скроет окно Metrolist</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Щелчок правой кнопкой мыши по значку в трее откроет или скроет окно Metrolist</string>
     <string name="desktop_show_taskbar_progress">Показывать прогресс воспроизведения на панели задач</string>
-    <string name="desktop_show_taskbar_progress_desc">Отображать прогресс текущего трека на значке панели задач</string>
+    <string name="desktop_show_taskbar_progress_desc">Отображать ход воспроизведения текущего трека на значке в панели задач</string>
     <string name="tray_show_miniplayer">Показать мини-плеер</string>
     <string name="tray_hide_miniplayer">Скрыть мини-плеер</string>
     <string name="tray_settings">Настройки</string>
@@ -2978,6 +2975,7 @@
     <string name="listen_together_suggestion_rejected">Ваше предложение песни отклонено</string>
     <string name="listen_together_queue_too_large">Очередь комнаты слишком велика. Удалите несколько треков и повторите попытку.</string>
     <string name="listen_together_track_load_failed">Не удалось загрузить трек комнаты</string>
+    <string name="listen_together_session_ended">Комната закрыта, или срок вашего участия истёк</string>
     <string name="listen_together_became_host">Теперь вы хост и управляете воспроизведением в комнате</string>
     <string name="listen_together_participants">Участники</string>
     <string name="listen_together_submitting_join">Отправляется запрос на вход…</string>

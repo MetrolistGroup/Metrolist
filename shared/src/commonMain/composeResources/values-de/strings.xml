@@ -213,8 +213,8 @@
     <string name="repeat_mode_all">Warteschlange wiederholen</string>
     <!-- Queue Title -->
     <string name="up_next">Als Nächstes</string>
-    <string name="queue_loading">Lade Warteschlange…</string>
-    <string name="calculating">Berechne…</string>
+    <string name="queue_loading">Lädt Warteschlange…</string>
+    <string name="calculating">Berechnet…</string>
     <plurals name="queue_track_count_duration">
         <item quantity="one">%1$d Song · %2$s</item>
         <item quantity="other">%1$d Songs · %2$s</item>
@@ -322,8 +322,8 @@
     <string name="hide_recent_searches">„Aus kürzlichen Suchanfragen“ verstecken</string>
     <string name="pause_search_history">Suchverlauf pausieren</string>
     <string name="clear_search_history">Suchverlauf löschen</string>
-    <string name="clearing_search_history">Leere Suchverlauf…</string>
-    <string name="clearing_search_history_progress">Leere Suchverlauf… %1$d Zur Entfernung bei YouTube Music eingereicht</string>
+    <string name="clearing_search_history">Leert Suchverlauf…</string>
+    <string name="clearing_search_history_progress">Leert Suchverlauf… %1$d Zur Entfernung bei YouTube Music eingereicht</string>
     <string name="settings_clear_search_history_description">Gespeicherte Sucheanfragen von diesem Gerät und von YouTube entfernen</string>
     <string name="settings_clear_search_history_confirm_message">Dies entfernt alle gespeicherten Suchanfragen. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_show_secret">Geheimnis anzeigen</string>
@@ -392,7 +392,7 @@
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Auf YouTube Music hören</string>
     <string name="discord_button2_text_default">Metrolist besuchen</string>
-    <string name="discord_status_authorizing">Autorisiere…</string>
+    <string name="discord_status_authorizing">Autorisiert…</string>
     <string name="discord_status_not_initialized">Nicht initialisiert</string>
     <string name="discord_status_authorized">Autorisiert</string>
     <string name="discord_activity_sharing_hint">Wenn andere deine Musik nicht sehen können, aktiviere in den Discord-Einstellungen dieses Kontos die Option „Meine Aktivitäten teilen“.</string>
@@ -524,15 +524,15 @@
     <string name="app_icon_lavender">Lavendel</string>
     <string name="app_icon_grape">Traube</string>
     <string name="app_font_choose">Schriftartdatei auswählen</string>
-    <string name="app_font_picker_desc">Wähle eine TTF- oder OTF-Datei aus. Metrolist kopiert sie in den privaten App-Speicher.</string>
+    <string name="app_font_picker_desc">Eine TTF- oder OTF-Datei auswählen. Metrolist kopiert sie in den privaten App-Speicher.</string>
     <string name="app_font_system">Systemstandard</string>
     <string name="app_font_applied">%1$s wird verwendet</string>
     <string name="app_font_invalid">Diese Schriftart kann nicht verwendet werden. Wähle eine gültige TTF- oder OTF-Datei, die kleiner als 20 MB ist.</string>
     <string name="app_font_downloads">Schnelle Schriftart-Downloads</string>
-    <string name="app_font_checking">Überprüfe installierte Schriftart…</string>
+    <string name="app_font_checking">Überprüft installierte Schriftart…</string>
     <string name="app_font_reset">Schriftart zurücksetzen</string>
     <string name="app_font_reset_description">Importierte Schriftart entfernen und Systemschriftart verwenden</string>
-    <string name="app_font_downloading">Lade %1$s herunter…</string>
+    <string name="app_font_downloading">Lädt %1$s herunter…</string>
     <string name="app_font_active">Aktiv</string>
     <string name="app_font_installed">Installiert · Zum Verwenden antippen</string>
     <string name="app_font_download_and_use">Zum Herunterladen und Verwenden antippen</string>
@@ -751,11 +751,11 @@
     <string name="foreign_import_error_generic">Das Backup konnte nicht importiert werden</string>
     <string name="backup_sensitive_title">Sensibles Backup</string>
     <string name="backup_sensitive_message">Backups enthalten API-Schlüssel, Anmeldedaten, Authentifizierungs-Cookies, Sitzungstokens und andere sensible Informationen. Jeder mit Zugriff auf diese Datei kann auf deine Konten zugreifen. Bewahre sie sicher auf. Teile sie mit niemandem.</string>
-    <string name="restore_in_progress">Stelle dein Backup wieder her…\nMetrolist wird automatisch neu starten.</string>
+    <string name="restore_in_progress">Stellt dein Backup wieder her…\nMetrolist wird automatisch neu starten.</string>
     <string name="scrobble_tap_to_disconnect">Tippen zum Trennen</string>
     <string name="scrobble_enable">Scrobbeln</string>
     <string name="scrobble_now_playing">"Aktuelle Wiedergabe"-Updates</string>
-    <string name="scrobble_connecting">Verbinde…</string>
+    <string name="scrobble_connecting">Verbindet…</string>
     <string name="scrobble_connection_failed">Verbindung fehlgeschlagen</string>
     <string name="scrobble_delay">Scrobble-Verzögerung</string>
     <string name="scrobble_delay_description">Prozentualer Anteil der Songlänge vor dem Scrobbeln</string>
@@ -802,12 +802,12 @@
     <string name="teal_enable_description">Speichere abgespielte Songs in deinem Atmosphere-Konto für teal.fm</string>
     <string name="teal_now_playing_description">Den aktuell abgespielten Song auf teal.fm anzeigen</string>
     <string name="teal_connect_account">Verbinden Sie Ihr Atmosphere-Konto</string>
-    <string name="teal_connect_description">Melden Sie sich mit Ihrem Benutzernamen und einem App-Passwort an</string>
+    <string name="teal_connect_description">Mit deinem Benutzernamen und einem App-Passwort anmelden</string>
     <string name="teal_connect_title">Mit teal.fm verbinden</string>
     <string name="teal_handle">Benutzername</string>
     <string name="teal_app_password">App-Passwort</string>
     <string name="teal_public_notice">teal.fm speichert deine Wiedergaben in deinem Konto, wo sie für jeden sichtbar sind.</string>
-    <string name="teal_invalid_credentials">Überprüfen Sie Ihren Benutzernamen und Ihr App-Passwort</string>
+    <string name="teal_invalid_credentials">Deinen Benutzernamen und dein App-Passwort überprüfen</string>
     <string name="restore_database_incompatible">Dieses Backup nutzt Datenbankversion %1$d, die App unterstützt jedoch maximal Version %2$d. Aktualisiere Metrolist und versuche es erneut.</string>
     <string name="restore_failed_detail">Backup konnte im Schritt %1$s nicht wiederhergestellt werden.\n\nGrund: %2$s</string>
     <string name="restore_error_unknown">Keine weiteren Details sind verfügbar.</string>
@@ -839,7 +839,7 @@
     <string name="minimum_song_duration">Mindestlänge des Songs</string>
     <string name="minimum_song_duration_desc">Songs ausblenden, die kürzer als %1$d Sekunden sind</string>
     <string name="skip_soundproof_artists">KI-Musik mit SoundProof überspringen</string>
-    <string name="skip_soundproof_artists_desc">Lädt die SoundProof-Liste täglich von GitHub herunter. Metrolist überprüft die Künstlernamen auf diesem Gerät und überspringt möglicherweise Künstler, die denselben Namen tragen. Daten von NuclearBlox (ODbL 1.0) und Soul0verAI von xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Die SoundProof-Liste täglich von GitHub herunterladen. Metrolist überprüft die Künstlernamen auf diesem Gerät und überspringt möglicherweise Künstler, die denselben Namen tragen. Daten von NuclearBlox (ODbL 1.0) und Soul0verAI von xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Bekannte KI-Künstler blockieren</string>
     <string name="block_ai_slop_artists_desc">Kanäle aus Override92/AiSList ausblenden. Die CC BY-NC 4.0-Liste aktualisiert sich täglich und bleibt offline verfügbar.</string>
     <!-- Settings: Listen Together -->
@@ -866,7 +866,7 @@
     <string name="listen_together_guest_choice_message">Diese Musik zur Raum-Warteschlange hinzufügen oder Gemeinsam Hören verlassen und alleine weiterhören?</string>
     <string name="listen_together_guest_queue">Zur Raum-Warteschlange hinzufügen</string>
     <string name="listen_together_guest_solo">Verlassen und alleine hören</string>
-    <string name="listen_together_waiting_for_approval">Warte auf Bestätigung deiner Anfrage durch den Host…</string>
+    <string name="listen_together_waiting_for_approval">Wartet auf Bestätigung deiner Anfrage durch den Host…</string>
     <string name="listen_together_host">Host</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <string name="listen_together_host_action">Host</string>
@@ -909,7 +909,7 @@
     <string name="lyrics_timing_unsynced">Nicht synchronisiert</string>
     <string name="lyrics_timing_line_synced">Synchronisiert</string>
     <string name="lyrics_timing_word_synced">Silbe</string>
-    <string name="lyrics_providers_loading">Suche nach Lyrics-Anbietern…</string>
+    <string name="lyrics_providers_loading">Sucht nach Lyrics-Anbietern…</string>
     <string name="use_rounded_rect_play_button">Abgerundete rechteckige Wiedergabeschaltfläche</string>
     <string name="monochrome_player_controls">Monochrome Bedienelemente im Player</string>
     <string name="monochrome_player_controls_description">Im Dunkelmodus weiße Schaltflächen und im Hellmodus schwarze Schaltflächen anstelle der Designfarben verwenden</string>
@@ -919,7 +919,7 @@
     <!-- Settings: Updates -->
     <string name="updates_title">App-Update</string>
     <string name="updates_check">Nach Updates suchen</string>
-    <string name="updates_checking">Suche nach Updates…</string>
+    <string name="updates_checking">Sucht nach Updates…</string>
     <string name="updates_no_updates">Metrolist ist auf der neuesten Version</string>
     <string name="updates_error">Suche nach Updates fehlgeschlagen</string>
     <string name="updates_status_current">Auf Metrolist-Version %1$s aktualisiert</string>
@@ -976,7 +976,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Aktivieren</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Du bist abgemeldet. Vergleiche den Pairing-Code auf beiden Geräten vor dem Bestätigen.</string>
     <string name="copy_logs">Protokolle kopieren</string>
     <string name="device_connect_name_label">Gerätename</string>
     <string name="device_connect_name_hint">Wie dieses Gerät anderen im Netzwerk angezeigt wird</string>
@@ -989,13 +988,13 @@
     <string name="device_connect_grant_permission">Berechtigung gewähren</string>
     <string name="device_connect_pair">Koppeln</string>
     <string name="device_connect_paired">Gekoppelt</string>
-    <string name="device_connect_pairing">Koppele…</string>
-    <string name="device_connect_waiting_approval">Warte auf Bestätigung…</string>
+    <string name="device_connect_pairing">Koppelt…</string>
+    <string name="device_connect_waiting_approval">Wartet auf Bestätigung…</string>
     <string name="device_connect_pair_title">Mit %1$s verbinden?</string>
     <string name="device_connect_pair_same_account_message">%1$s nutzt denselben Account. Dieses Gerät zulassen?</string>
     <string name="device_connect_pair_code_message">Bestätige, dass dieser Code auf %1$s übereinstimmt, und genehmige die Anfrage dann auf beiden Geräten.</string>
     <string name="device_connect_pair_code_accessibility">Kopplungscode: %1$s</string>
-    <string name="device_connect_waiting_peer">Warte auf das andere Gerät…</string>
+    <string name="device_connect_waiting_peer">Wartet auf das andere Gerät…</string>
     <string name="device_connect_forget">Vergessen</string>
     <string name="device_connect_forget_failed">Konnte nicht speichern, dass das Gerät vergessen wurde. Öffne Metrolist erneut und prüfe, dass es nicht mehr gekoppelt ist.</string>
     <string name="device_connect_forget_message">Dieses Gerät muss erneut gekoppelt werden, bevor es sich wieder verbinden kann.</string>
@@ -1052,7 +1051,7 @@
     <string name="openrouter_sign_in_title">Browser-Anmeldung</string>
     <string name="openrouter_sign_in_description">Melde dich in deinem Browser an oder gib unten einen API-Schlüssel ein</string>
     <string name="ai_test_connection">Verbindung testen</string>
-    <string name="ai_test_connection_running">Teste…</string>
+    <string name="ai_test_connection_running">Testet…</string>
     <string name="ai_test_connection_description">Sende eine Beispiel-Lyrics-Anfrage mit deinen aktuellen Einstellungen</string>
     <string name="ai_test_connection_success">Verbindung erfolgreich.</string>
     <string name="ai_test_connection_failed">Verbindung fehlgeschlagen. Prüfe deine Zugangsdaten und Modelle.</string>
@@ -1147,7 +1146,7 @@
     <string name="hidden_item_type_other">Andere</string>
     <string name="history_also_delete_from_youtube">Auch von YouTube löschen</string>
     <string name="history_delete_item_title">Eintrag aus dem Verlauf löschen?</string>
-    <string name="history_deleting_message">Lösche Verlaufseinstrag…</string>
+    <string name="history_deleting_message">Löscht den Verlaufseinstrag…</string>
     <string name="history_deleting_title">Eintrag aus Verlauf löschen</string>
     <string name="history_empty">Noch keinen Wiedergabeverlauf</string>
     <string name="history_just_now">jetzt</string>
@@ -1200,7 +1199,7 @@
     <string name="listen_together_log_user_left">Nutzer hat den Raum verlassen</string>
     <string name="listen_together_log_waiting_for_buffers">Warte auf Wiedergabe-Puffer</string>
     <string name="listen_together_you_are_blocked">Du wurdest blockiert</string>
-    <string name="loading">Lade…</string>
+    <string name="loading">Lädt…</string>
     <string name="local">Lokal</string>
     <string name="local_file">Lokale Datei</string>
     <string name="lock_queue">Warteschlange sperren</string>
@@ -1271,10 +1270,8 @@
     <string name="remove_dislike">Dislike entfernen</string>
     <string name="remove_from_device">Von Gerät entfernen</string>
     <string name="remove_from_favorites">Aus Favoriten entfernen</string>
-    <string name="remove_from_recent_question">Aus kürzlich entfernen?</string>
     <string name="remove_from_saved_episodes">Aus gespeicherten Episoden entfernen</string>
     <string name="remove_recent_search_description">%1$s aus kürzlichen Suchanfragen entfernen?</string>
-    <string name="remove_recent_search_item_description">%1$s aus kürzlichen Suchanfragen entfernen?</string>
     <string name="remove_recent_search_question">Kürzliche Suchanfrage entfernen?</string>
     <string name="remove_recent_search_action">Kürzliche Suchanfrage entfernen</string>
     <string name="remove_recent_search_item_action">Aus kürzlichen Suchanfragen entfernen</string>
@@ -1658,7 +1655,7 @@
     <string name="mixing_finding_beats">Sucht immer noch die Beats. Übereinstimmung startet, sobald die bekannt sind</string>
     <string name="mixing_no_match_here">Keine Beats stimmen hier überein. Versuche einen anderen Startpunkt</string>
     <string name="mixing_not_beat_matchable">Beat-Übereinstimmung zwischen diesen Songs nicht möglich</string>
-    <string name="mixing_analyzing">Analysiere…</string>
+    <string name="mixing_analyzing">Analysiert…</string>
     <string name="mixing_wait_wifi">Wartet auf WLAN</string>
     <string name="mixing_wait_cool">Warten auf das Abkühlen</string>
     <string name="mixing_transition_title">Übergang</string>
@@ -1672,7 +1669,7 @@
     <string name="crossfade_gapless_desc">Crossfade nicht verwenden, wenn das Album lückenlose Wiedergabe unterstützt</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Übersetzungen</string>
-    <string name="lyrics_translation_ai_running">Übersetze mit KI…</string>
+    <string name="lyrics_translation_ai_running">Übersetzt mit KI…</string>
     <string name="lyrics_translation_ai_shown">Übersetzt von einer KI</string>
     <string name="lyrics_translation_ai_available">Aktivieren, um mit KI zu übersetzen</string>
     <string name="lyrics_translation_ai_set_up">Richte die KI so ein, dass sie Lyrics in deiner Sprache vorliest</string>
@@ -1789,12 +1786,12 @@
     <string name="widget_recognizer_name">Musik-Erkennung</string>
     <string name="widget_recognizer_description">Finde Songs, die in deiner Umgebung spielen, von deinem Homescreen aus</string>
     <string name="widget_recognizer_tap_to_search">Tippen, um einen Song zu erkennen</string>
-    <string name="widget_recognizer_processing">Identifiziere…</string>
+    <string name="widget_recognizer_processing">Identifiziert…</string>
     <string name="widget_recognizer_no_match">Keine Übereinstimmung gefunden. Erneut versuchen</string>
     <string name="widget_recognizer_mic_desc">Einen Song identifizieren</string>
     <string name="widget_recognizer_channel_name">Musik-Erkennung</string>
     <string name="widget_recognizer_channel_desc">Eine Benachrichtigung anzeigen, während ein Song vom Widget erkannt wird</string>
-    <string name="widget_recognizer_notification_text">Nehme Audio auf, um Song zu identifizieren…</string>
+    <string name="widget_recognizer_notification_text">Nimmt Audio auf, um Song zu identifizieren…</string>
     <!-- Listen Together -->
     <string name="listen_together">Gemeinsam Hören</string>
     <string name="listen_together_server_url">Server-URL</string>
@@ -1809,7 +1806,7 @@
     <string name="listen_together_custom_server_maintainer">Benutzer</string>
     <string name="listen_together_edit_server">Server-Details bearbeiten</string>
     <string name="listen_together_connected">Verbunden</string>
-    <string name="listen_together_reconnecting">Verbinde erneut…</string>
+    <string name="listen_together_reconnecting">Verbindet erneut…</string>
     <string name="listen_together_disconnected">Verbindung getrennt</string>
     <string name="listen_together_error">Verbindungsfehler</string>
     <string name="listen_together_room_code">Raumcode</string>
@@ -1852,7 +1849,7 @@
     <!-- Crash Handler -->
     <!-- Music Recognition -->
     <string name="recognize_music">Musik erkennen</string>
-    <string name="listening">Höre zu…</string>
+    <string name="listening">Hört zu…</string>
     <string name="recognition_history">Erkennungsverlauf</string>
     <string name="recognition_notification_no_match">Kein Treffer gefunden</string>
     <string name="continue_action">Fortfahren</string>
@@ -1877,7 +1874,7 @@
     <string name="restore_confirm_title">Sicherung wiederherstellen?</string>
     <string name="restore_confirm_message">Dies wird die App-Daten aus der Sicherung wiederherstellen.</string>
     <!-- Upload songs -->
-    <string name="uploading">Lade hoch…</string>
+    <string name="uploading">Lädt hoch…</string>
     <string name="upload_failed">Hochladen fehlgeschlagen</string>
     <string name="upload_progress">%1$d von %2$d hochgeladen</string>
     <string name="upload_failures">%1$d Fehlgeschlagen. %2$s</string>
@@ -1925,7 +1922,7 @@
     <!-- Shared desktop strings -->
     <string name="app_language">App-Sprache</string>
     <string name="app_language_system">Systemstandard</string>
-    <string name="search_placeholder">Suche Musik…</string>
+    <string name="search_placeholder">Sucht Musik…</string>
     <string name="action_import">Importieren</string>
     <string name="account_user_icon">Benutzer</string>
     <string name="account_logout_confirm">Abmelden?</string>
@@ -1955,7 +1952,7 @@
     <string name="spotify_session_sign_in">Bei Spotify anmelden, um fortzufahren</string>
     <string name="spotify_login_sign_in">Spotify-Anmeldung</string>
     <string name="spotify_login_ready">Bereit, die Spotify-Anmeldung zu öffnen.</string>
-    <string name="spotify_login_waiting">Warte auf Spotify-Anmeldung…</string>
+    <string name="spotify_login_waiting">Wartet auf Spotify-Anmeldung…</string>
     <string name="spotify_login_open">Anmeldung geöffnet</string>
     <string name="spotify_login_button">Spotify-Anmeldung öffnen</string>
     <string name="spotify_import_picker_title">Spotify-Playlists auswählen</string>
@@ -2055,9 +2052,9 @@
     <string name="menu_decrease_volume">Lautstärke verringern</string>
     <string name="menu_mute">Stummschalten</string>
     <string name="menu_unmute">Stummschaltung aufheben</string>
-    <string name="menu_switch_account">Wechsele Konto…</string>
+    <string name="menu_switch_account">Wechselt Konto…</string>
     <string name="menu_sign_out">Abmelden</string>
-    <string name="menu_sign_in">Melde an…</string>
+    <string name="menu_sign_in">Meldet an…</string>
     <string name="menu_show_lyrics">Lyrics anzeigen</string>
     <string name="menu_hide_lyrics">Lyrics ausblenden</string>
     <string name="menu_show_playing_next">Als Nächstes anzeigen</string>
@@ -2071,7 +2068,7 @@
     <string name="menu_miniplayer">Miniplayer</string>
     <string name="menu_keyboard_shortcuts">Tastenkürzel</string>
     <string name="menu_application_logs">App-Protokolle</string>
-    <string name="menu_report_issue">Melde ein Problem…</string>
+    <string name="menu_report_issue">Meldet ein Problem…</string>
     <string name="menu_about_metrolist">Über Metrolist</string>
     <string name="menu_song">Song</string>
     <string name="menu_stop">Stop</string>
@@ -2145,7 +2142,7 @@
     <string name="sensitive_backup">Sensibles Backup</string>
     <string name="restore_backup_confirm">Sicherung wiederherstellen?</string>
     <string name="restore">Wiederherstellen</string>
-    <string name="restoring_backup">Stelle Sicherung wieder her…\nMetrolist startet automatisch neu.</string>
+    <string name="restoring_backup">Stellt Sicherung wieder her…\nMetrolist startet automatisch neu.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Ausgeblendete Elemente (%1$d)</string>
@@ -2180,7 +2177,7 @@
     <string name="close_fullscreen_player">Vollbildplayer schließen</string>
     <string name="exit_expanded_mode">Erweiterten Modus beenden</string>
     <string name="close_search">Suche schließen</string>
-    <string name="search_for_music">Suche nach Musik…</string>
+    <string name="search_for_music">Sucht nach Musik…</string>
     <string name="close_video_fullscreen">Video-Vollbild schließen</string>
     <string name="switch_to_audio">Zu Audio wechseln</string>
     <string name="switch_to_video">Zum Video wechseln</string>
@@ -2199,7 +2196,7 @@
     <string name="keyboard_shortcuts">Tastenkürzel</string>
     <string name="control_with_shortcut">%1$s (%2$s)</string>
     <string name="press_x_or_esc_to_dismiss">Drücke %1$s oder Esc zum Schließen</string>
-    <string name="search_shortcuts">Suche Tastenkürzel…</string>
+    <string name="search_shortcuts">Sucht Tastenkürzel…</string>
     <string name="no_shortcuts_matching">Keine Tastenkürzel für %1$s</string>
     <string name="or">oder</string>
     <string name="no_lyrics_for_this_track">Keine Lyrics für diesen Titel</string>
@@ -2233,7 +2230,7 @@
     <string name="add_romanization_below_lyrics">Romanisierung unter Lyrics hinzufügen</string>
     <string name="allow_song_to_be_liked_again">Zulassen, dass dieser Song erneut gelikt wird</string>
     <string name="display_gaps_between_sections">Abstände zwischen Lyrics-Abschnitten</string>
-    <string name="downloading_percent">Lade herunter… %1$d%2$s</string>
+    <string name="downloading_percent">Lädt herunter… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Hinweisen zur Agentenpositionierung folgen</string>
     <string name="hide_lyrics">Lyrics ausblenden</string>
     <string name="hide_queue">Warteschlange ausblenden</string>
@@ -2378,7 +2375,7 @@
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Bei Youtube Music anmelden</string>
     <string name="webview_cleanup_failed">Das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
-    <string name="clearing_signin_session">Entferne unvollständige Anmeldesitzung…</string>
+    <string name="clearing_signin_session">Entfernt unvollständige Anmeldesitzung…</string>
     <string name="signin_cleanup_failed">Bereinigung der Anmeldesitzung fehlgeschlagen.</string>
     <string name="channel_switch_unavailable">Wechseln des Kanals nicht verfügbar</string>
     <string name="channel_switch_recovery_hint">Deine YouTube-Kanäle konnten nicht geladen werden. Melde dich erneut an, um deine Sitzung zu aktualisieren, und wähle dann einen Kanal aus.</string>
@@ -2386,9 +2383,9 @@
     <string name="channel_switch_browse_hint">Öffne das Profilbild-Menü auf der YouTube Music-Seite, wähle deinen Kanal aus und wähle anschließend %1$s aus.</string>
     <string name="youtube_signin_unavailable">YouTube-Anmeldung nicht verfügbar</string>
     <string name="ready_to_start_login">Bereit, die Anmeldung zu starten.</string>
-    <string name="launching_external_login">Öffne externes Anmeldefenster…</string>
+    <string name="launching_external_login">Öffnet externes Anmeldefenster…</string>
     <string name="login_helper_not_found">Fehler: Helfer nicht gefunden. Es wurde in den Ressourcen und an den Fallback-Pfaden gesucht.</string>
-    <string name="login_successful_syncing">Angemeldet. Synchronisiere…</string>
+    <string name="login_successful_syncing">Angemeldet. Synchronisiert…</string>
     <string name="login_window_closed_unfinished">Anmeldefenster wurde ohne Abschluss geschlossen.</string>
     <string name="login_window_closed_or_failed">Anmeldefenster geschlossen oder fehlgeschlagen.</string>
     <string name="login_webview2_unavailable">Microsoft Edge WebView2 fehlt auf diesem Computer oder ist blockiert, sodass sich das Anmeldefenster nicht öffnen lässt. Melden Sie sich stattdessen über die Token-Anmeldung an.</string>
@@ -2470,17 +2467,17 @@
     <string name="import_amazon_selected_count">%1$d ausgewählt</string>
     <string name="amazon_music_login_failed">Amazon Music-Anmeldung fehlgeschlagen</string>
     <string name="import_notifier_title">Importiere Playlist</string>
-    <string name="import_status_fetching_metadata">Rufe Playlist-Metadaten ab…</string>
-    <string name="import_status_fetching_tracks">Lade Songs: %1$d / %2$s…</string>
-    <string name="import_status_matching_tracks_short">Gleiche ab: %1$d von %2$d…</string>
-    <string name="import_status_search_paused">YouTube Music schränkt Suchanfragen ein. %1$d Von %2$d überprüft, warte darauf fortzufahren…</string>
+    <string name="import_status_fetching_metadata">Ruft Playlist-Metadaten ab…</string>
+    <string name="import_status_fetching_tracks">Lädt Songs: %1$d / %2$s…</string>
+    <string name="import_status_matching_tracks_short">Gleicht %1$d von %2$d ab…</string>
+    <string name="import_status_search_paused">YouTube Music schränkt Suchanfragen ein. %1$d von %2$d überprüft, wartet darauf fortzufahren…</string>
     <string name="import_keep_running">Du kannst diesen Bildschirm verlassen. Bitte lasse Metrolist offen bis der Import abgeschlossen ist. Schließen der App stoppt den Import.</string>
     <string name="import_keep_running_ios">Bitte lasse Metrolist offen bis der Import abgeschlossen wurde. iOS könnte den Import im Hintergrund möglicherweise pausieren. Schließen der App stoppt ihn.</string>
     <string name="import_queue_progress">%1$d von %2$d Songs geprüft. %3$d gespeichert.</string>
     <string name="import_queue_waiting">Warte auf erneuten Versuch. %1$d von %2$d Songs geprüft. %3$d gespeichert.</string>
     <string name="import_queue_count">%1$d / %2$d</string>
     <string name="import_queue_paused">Warte auf erneuten Versuch</string>
-    <string name="import_status_saving_tracks">Speichere in Bibliothek: %1$d / %2$d…</string>
+    <string name="import_status_saving_tracks">Speichert in Bibliothek: %1$d / %2$d…</string>
     <string name="import_status_completed">Import abgeschlossen</string>
     <plurals name="import_unresolved_songs">
         <item quantity="one">%1$d Song konnte nicht geladen oder übereingestimmt werden.</item>
@@ -2589,8 +2586,8 @@
     <string name="csv_column_label">Spalte %1$d</string>
     <string name="csv_named_column">Spalte %1$d : %2$s</string>
     <string name="csv_url_column">YouTube-URL oder ID</string>
-    <string name="csv_mapping_hint">Wähle eine Titel- oder eine YouTube URL-Spalte.
-Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze für jedes Feld eine andere Spalte.</string>
+    <string name="csv_mapping_hint">Eine Titel- oder eine YouTube URL-Spalte auswählen.
+Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Für jedes Feld eine andere Spalte nutzen.</string>
     <string name="display_settings">Bildschirm</string>
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
@@ -2657,7 +2654,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="artist_play_all">Alle abspielen</string>
     <!-- Music Recognition screen -->
     <string name="tap_to_recognize">Zum Erkennen tippen</string>
-    <string name="processing">Verarbeite…</string>
+    <string name="processing">Verarbeitet…</string>
     <string name="no_match_found">Keine Übereinstimmung gefunden</string>
     <string name="recognition_error">Erkennungsfehler</string>
     <string name="try_again">Erneut versuchen</string>
@@ -2681,7 +2678,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Übereinstimmung gefunden</string>
-    <string name="recognition_resolving_youtube">Finde auf YouTube Music…</string>
+    <string name="recognition_resolving_youtube">Findet auf YouTube Music…</string>
     <string name="recognition_not_on_youtube">Auf YouTube Music wurde kein Treffer gefunden</string>
     <string name="search_in_app">In Metrolist suchen</string>
     <string name="recognition_listening_hint">Halte dein Telefon nahe an die Musik</string>
@@ -2879,9 +2876,10 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="listen_together_suggestion_rejected">Dein Songvorschlag wurde abgelehnt</string>
     <string name="listen_together_queue_too_large">Die Warteschlange des Raums ist zu lang. Entferne ein paar Einträge und versuche es erneut.</string>
     <string name="listen_together_track_load_failed">Der Raum-Titel konnte nicht geladen werden</string>
+    <string name="listen_together_session_ended">Der Raum wurde beendet oder dein Platz darin ist abgelaufen</string>
     <string name="listen_together_became_host">Du bist jetzt der Host und steuerst die Wiedergabe im Raum</string>
     <string name="listen_together_participants">Teilnehmer</string>
-    <string name="listen_together_submitting_join">Sende deine Beitrittsanfrage…</string>
+    <string name="listen_together_submitting_join">Sendet deine Beitrittsanfrage…</string>
     <string name="listen_together_connection_lost_guest">Verbindung verloren. Versuche es erneut, um die Wiedergabe im Raum fortzusetzen, oder verlasse den Raum, um die Wiedergabe selbst zu steuern.</string>
     <string name="listen_together_suggestion_waiting">Warte darauf, dass der Host deinen Vorschlag prüft</string>
     <string name="playlist_update_partially_failed">Die Playlist wurde umbenannt, aber die Beschreibung konnte nicht gespeichert werden. Bearbeite die Beschreibung erneut.</string>
@@ -2989,7 +2987,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="artist_lastfm_biography">Last.fm Biografie</string>
     <string name="artist_lastfm_read_more">Mehr auf Last.fm lesen</string>
     <string name="artist_similar_artists">Ähnliche Künstler auf Last.fm</string>
-    <string name="token_login_saving">Verifiziere Token…</string>
+    <string name="token_login_saving">Verifiziert Token…</string>
     <string name="token_login_saved">Token verifiziert und gespeichert.</string>
     <string name="token_login_save_failed">Konnte den Token nicht verifizieren und speichern. Überprüfe deine Internetverbindung und den Token und versuche es erneut.</string>
     <string name="playback_reconnecting">Erneut verbinden...</string>
@@ -3095,7 +3093,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="settings_bottom_navigation_summary">Lass die Navigation auf breiten Bildschirmen unten</string>
     <string name="settings_app_layout_summary">Wähle die Verteilung von Inhalt und Player im Fenster</string>
     <string name="settings_swipe_sensitivity_summary">Passe an, wie leicht Wischen den Song wechselt</string>
-    <string name="settings_player_control_summary">Zeige dieses Bedienelement im erweiterten Player</string>
+    <string name="settings_player_control_summary">Dieses Bedienelement im erweiterten Player anzeigen</string>
     <string name="settings_mini_player_progress_summary">Zeige den Wiedergabefortschritt um das Cover des Mini-Players</string>
     <string name="settings_normalization_summary">Gleiche die Lautstärke zwischen Songs an, um große Unterschiede zu vermeiden</string>
     <string name="settings_loudness_target_summary">Lege die Ziellautstärke bei aktivierter Audionormalisierung fest</string>
@@ -3146,7 +3144,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="ai_setup_free_facts">Es ist kostenlos und du benötigst kein Konto. Metrolist sendet die Wörter eines Songs an %1$s, ein online KI-Dienst, der sie möglicherweise behält.</string>
     <string name="ai_setup_openrouter_facts">Du bist bei OpenRouter angemeldet. Ein kostenloses Konto kann ungefähr %1$d Anfragen pro Tag senden und ein langer Song kann mehr als eine nutzen. Metrolist sendet die Wörter des Songs an OpenRouter, das sie an ein KI-Unternehmen weiterleitet, welches sie möglicherweise behält.</string>
     <string name="ai_setup_turn_on">Übersetzung einschalten</string>
-    <string name="ai_setup_checking">Überprüfe, ob es funktioniert…</string>
+    <string name="ai_setup_checking">Überprüft, ob es funktioniert…</string>
     <string name="ai_setup_use_openrouter">Nutze stattdessen ein OpenRouter-Konto</string>
     <string name="ai_setup_use_free">Den kostenlosen Dienst ohne Konto nutzen</string>
     <string name="ai_setup_openrouter_intro">OpenRouter ist eine Website, die Apps Zugriff auf KI gibt. Um sie mit Metrolist zu verbinden:</string>
@@ -3231,7 +3229,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="car_lights_device_details">%1$s, %2$d dBm</string>
     <string name="car_lights_search">Nach Autolichtern suchen</string>
     <string name="car_lights_search_description">Schalte die Lichter an und halte das Handy nah</string>
-    <string name="car_lights_searching">Suche…</string>
+    <string name="car_lights_searching">Sucht…</string>
     <string name="car_lights_no_devices">Noch keine Autolichter gefunden</string>
     <string name="car_lights_disconnect">Verbindung trennen</string>
     <string name="car_lights_forget">Gespeicherte Lichter vergessen</string>
