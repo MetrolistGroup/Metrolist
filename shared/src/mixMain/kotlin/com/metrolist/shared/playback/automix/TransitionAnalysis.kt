@@ -64,7 +64,6 @@ internal suspend fun BeatThisBackend.transitionPulse(
     checkCancelled: () -> Unit,
 ): TransitionPulse? {
     val duration = mono.size.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
-    if (duration <= 60) return null
     val frontend = BeatThisFrontend()
 
     val hop = BeatThisFrontend.HOP
