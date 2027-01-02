@@ -46,14 +46,17 @@ class EpisodeBrowseParsingTest {
 
     @Test
     fun episodeDetailRowsWithWatchEndpointsKeepTheirEpisodeTypeAndOccurrence() {
-        val episode =
-            assertIs<EpisodeItem>(
-                parseEpisode("MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE", responsive = true, playable = true),
-            )
+        for (pageType in listOf("MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE", "")) {
+            val episode =
+                assertIs<EpisodeItem>(
+                    parseEpisode(pageType, responsive = true, playable = true),
+                )
 
-        assertEquals("episode-one", episode.id)
-        assertEquals("saved-entry", episode.playlistSetVideoId)
-        assertTrue(episode.toSongItem().isPodcast)
+            assertEquals("episode-one", episode.id)
+            assertEquals("saved-entry", episode.playlistSetVideoId)
+            assertEquals("MPSPshow", episode.podcastId)
+            assertTrue(episode.toSongItem().isPodcast)
+        }
     }
 
     @Test

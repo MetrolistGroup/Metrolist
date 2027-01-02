@@ -296,7 +296,7 @@ internal object YouTubeItemParser {
         if (videoId != null && !isAlbum) {
             val metadataRuns = flexColumns.drop(1).flatMap { it.flexColumnRuns().orEmpty() }
             val fixedDuration = item.fixedColumnDuration()
-            val isPodcastEpisode = item.rendererFlags().podcastEpisode
+            val isPodcastEpisode = item.rendererFlags().podcastEpisode || isEpisodeBrowse(browseId, pageType)
             val metadata =
                 extractMetadata(
                     JsonArray(metadataRuns),
@@ -317,6 +317,7 @@ internal object YouTubeItemParser {
                 playlistSetVideoId,
                 metadata.playCountText,
                 metadata.podcastId,
+                isPodcastEpisode = isPodcastEpisode,
             )
         }
 
@@ -391,6 +392,7 @@ internal object YouTubeItemParser {
                 playlistSetVideoId,
                 metadata.playCountText,
                 metadata.podcastId,
+                isPodcastEpisode = isPodcastEpisode,
             )
         }
         return browseId?.let {
@@ -427,9 +429,10 @@ internal object YouTubeItemParser {
         playlistSetVideoId: String?,
         playCountText: String?,
         podcastId: String?,
+        isPodcastEpisode: Boolean = false,
     ): YTItem {
         val flags = renderer.rendererFlags()
-        if (flags.podcastEpisode) {
+        if (isPodcastEpisode || flags.podcastEpisode) {
             val playedMenu = renderer.episodePlayedMenu()
             return EpisodeItem(
                 videoId,
