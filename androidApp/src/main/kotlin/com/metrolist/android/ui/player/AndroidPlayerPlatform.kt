@@ -3,7 +3,6 @@ package com.metrolist.android.ui.player
 import android.Manifest
 import android.app.Activity
 import android.app.SearchManager
-import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -58,6 +57,7 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readBoundedBytes
 import com.metrolist.android.utils.shareImage
 import com.metrolist.android.utils.shareText
+import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -406,12 +406,7 @@ class AndroidPlayerPlatform(
                     translationProgress = uiState.lyricsTranslationProgress,
                 ),
             onWebSearch = { query ->
-                try {
-                    context.startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query))
-                    true
-                } catch (_: ActivityNotFoundException) {
-                    false
-                }
+                context.startActivitySafely(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query))
             },
             onCopied = { Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show() },
             onDismiss = onDismiss,
