@@ -8,7 +8,7 @@ plugins {
 // Media3's libopus decoder (vendored from androidx/media 1.12.0-alpha02, decoder_opus) decodes in-process
 // instead of round-tripping every 20 ms Opus frame through the platform codec service.
 val opusNdkVersion = libs.versions.androidNdk.get()
-val opusCmakeVersion = "4.4.5"
+val opusCmakeVersion = "4.1.2"
 
 // x86 devices fall back to the platform decoder; shipping only ARM keeps the APK small.
 val opusAbis = listOf("arm64-v8a", "armeabi-v7a")

@@ -51,7 +51,7 @@ Builds:
       - foss
     rm:
       - shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin
-    prebuild: sdkmanager 'cmake;4.4.5'
+    prebuild: sdkmanager 'cmake;4.1.2'
     ndk: 30.0.16248370
 RECIPE
 
