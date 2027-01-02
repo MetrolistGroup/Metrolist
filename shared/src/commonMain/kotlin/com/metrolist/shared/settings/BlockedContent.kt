@@ -100,6 +100,14 @@ object BlockedContent {
     /** Like [isBlocked], and also drops songs YouTube Music labels as AI-generated. Use it for Home, radio and suggestions. */
     fun isHiddenFromFeeds(song: SongItem): Boolean = feedSnapshot().isBlocked(song)
 
+    /** Whether the user blocked this song or one of its artists, as opposed to a content filter hiding it. */
+    fun isOnBlockList(song: SongItem): Boolean {
+        val snapshot = snapshot()
+        return isSongBlocked(song.id) ||
+            song.artists.any(snapshot::isArtistBlocked) ||
+            song.canonicalArtists.orEmpty().any(snapshot::isArtistBlocked)
+    }
+
     fun isArtistBlocked(artistId: String?): Boolean = !artistId.isNullOrBlank() && artistId in artistIds()
 
     fun isBlocked(song: SongItem): Boolean = snapshot().isBlocked(song)

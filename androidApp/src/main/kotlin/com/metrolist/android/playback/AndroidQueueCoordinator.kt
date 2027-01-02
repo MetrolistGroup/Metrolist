@@ -26,6 +26,7 @@ import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
+import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
 import com.metrolist.shared.playback.enqueueSongs
@@ -476,6 +477,7 @@ internal class AndroidQueueCoordinator(
         castAutoplay: Boolean? = null,
         mixingOrigin: String? = null,
     ) {
+        if (!fromRemote) songs.getOrNull(startIndex)?.let(::notifyIfBlocked)
         val (playableSongs, adjustedStartIndex) =
             filteredQueueSelection(songs, startIndex, queueBlockFilter()) ?: return
         val shuffleEnabled =
@@ -622,6 +624,7 @@ internal class AndroidQueueCoordinator(
         startPlaying: Boolean,
         remoteRepeatMode: DcRepeatMode? = null,
     ) {
+        notifyIfBlocked(seed)
         if (seed.isUnavailable || BlockedContent.isBlocked(seed) || SoundProof.matches(seed)) return
         val title = context.getString(R.string.song_mix_title, seed.title)
         val current = player.currentSong.value?.takeIf { it.id == seed.id }
@@ -1447,6 +1450,12 @@ internal class AndroidQueueCoordinator(
             continuation = currentModeContinuation() ?: break
         }
         return false
+    }
+
+    private fun notifyIfBlocked(song: SongItem) {
+        if (BlockedContent.isOnBlockList(song)) {
+            PlaybackSnackbarEvents.emit(context.getString(R.string.blocked_song_skipped, song.title))
+        }
     }
 
     // Only radio candidates pass through here, so feed filtering applies.
