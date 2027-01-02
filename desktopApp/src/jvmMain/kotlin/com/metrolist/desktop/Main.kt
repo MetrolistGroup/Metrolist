@@ -1345,6 +1345,7 @@ private fun runDesktopApp(args: Array<String>) {
         }
         if (isLinux || settings.credentialsPending) {
             applicationScope.launch(Dispatchers.IO) {
+                if (isLinux) startup.windowShown.await()
                 var retryDelayMs = 1_000L
                 while (true) {
                     when (recoverDesktopCredentials()) {

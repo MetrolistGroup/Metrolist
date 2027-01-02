@@ -303,10 +303,17 @@ object LinuxSecretServiceProbe {
         assertFalse(store.recover())
         awaitEvents(listOf("Prompt", "Prompt"))
         runBlocking { awaitDesktopCredentialRetry(100L) }
+        if (unlock == "answer-prompt") {
+            // The provider silently lost the second prompt. Only an explicit retry may replace it.
+            requestDesktopKeyringPrompt()
+            assertFalse(store.recover())
+            awaitEvents(listOf("Prompt", "Prompt", "Prompt"))
+            runBlocking { awaitDesktopCredentialRetry(100L) }
+        }
         answer(unlock)
         assertTrue(store.recover())
         assertFalse(desktopKeyringPromptClosed.value)
-        assertEquals(listOf("Prompt", "Prompt"), events.readLines())
+        assertEquals(List(if (unlock == "answer-prompt") 3 else 2) { "Prompt" }, events.readLines())
     }
 
     private fun race(

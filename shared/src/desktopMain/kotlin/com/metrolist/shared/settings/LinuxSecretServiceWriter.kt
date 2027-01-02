@@ -164,6 +164,7 @@ internal object LinuxKeyringPrompts {
     private val closed = MutableStateFlow(false)
     private var asked = false
     private var running: Any? = null
+    private var abandonedUnlock: Any? = null
 
     /** True after the user declined a prompt until the keyring works again or the user asks for another prompt. */
     val isClosed = closed.asStateFlow()
@@ -191,6 +192,7 @@ internal object LinuxKeyringPrompts {
                     }
                 } finally {
                     synchronized(this) {
+                        if (abandonedUnlock === token) abandonedUnlock = null
                         if (running === token) {
                             running = null
                             isSaving = false
@@ -220,6 +222,11 @@ internal object LinuxKeyringPrompts {
 
     @Synchronized
     fun allowAgain() {
+        // A provider can lose the prompt without signalling completion. Allow one replacement, never a concurrent save.
+        if (!isSaving && abandonedUnlock == null) {
+            abandonedUnlock = running
+            running = null
+        }
         asked = false
         closed.value = false
         finished.trySend(Unit)
