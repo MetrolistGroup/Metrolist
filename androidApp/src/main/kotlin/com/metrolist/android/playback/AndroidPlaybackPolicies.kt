@@ -330,9 +330,38 @@ internal fun shouldRequestQueueVideo(
     isLocal: Boolean = false,
     isPodcast: Boolean = false,
     videoPlaybackEnabled: Boolean = true,
+    keepsRoomAudio: Boolean = false,
 ): Boolean {
-    if (!videoPlaybackEnabled || isLocal) return false
+    if (!videoPlaybackEnabled || isLocal || keepsRoomAudio) return false
     return isVideoModeActive ?: (isVideoSong && !isPodcast)
+}
+
+/**
+ * A Listen Together room shares a song's ID and position, so everyone has to hear that song's own audio.
+ * Its music video is another recording with another timeline.
+ */
+internal fun SongItem.keepsRoomAudio(): Boolean = AndroidListenTogetherManager.playbackRequired.value && !isVideoSong && !isPodcast
+
+/** Whether this song plays with video when the queue reaches it. */
+internal fun SongItem.wantsQueueVideo(roomAudio: Boolean = keepsRoomAudio()): Boolean =
+    shouldRequestQueueVideo(
+        isVideoSong = isVideoSong,
+        isVideoModeActive = Settings.shared.videoViewerVisible,
+        isLocal = isLocal || id.startsWith("local_"),
+        isPodcast = isPodcast,
+        videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
+        keepsRoomAudio = roomAudio,
+    )
+
+/** Moves a position between two streams of one song, because its music video runs on a different timeline. */
+internal fun positionAcrossStreams(
+    from: PlaybackResource?,
+    to: PlaybackResource,
+    positionMs: Long,
+): Long {
+    if (from?.musicVideoId == to.musicVideoId) return positionMs
+    val songPositionMs = from?.musicVideoPositionMap?.reversed()?.mapPosition(positionMs) ?: positionMs
+    return to.musicVideoPositionMap?.mapPosition(songPositionMs) ?: songPositionMs
 }
 
 // With music videos turned off, a requested video plays its own audio; only Song mode trades it for the album track.
@@ -344,21 +373,6 @@ internal fun canSwapToAudioCounterpart(
     // Mix saves beats and transition times for the playlist's own recording, which can differ in length from the album track.
     mixed: Boolean = false,
 ): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked && !mixed
-
-internal fun isQueuePlaybackModeCurrent(
-    song: SongItem,
-    requestedWantVideo: Boolean,
-    currentVideoViewerVisible: Boolean,
-    videoPlaybackEnabled: Boolean = true,
-): Boolean =
-    requestedWantVideo ==
-        shouldRequestQueueVideo(
-            isVideoSong = song.isVideoSong,
-            isVideoModeActive = currentVideoViewerVisible,
-            isLocal = song.isLocal || song.id.startsWith("local_"),
-            isPodcast = song.isPodcast,
-            videoPlaybackEnabled = videoPlaybackEnabled,
-        )
 
 internal fun shouldResolveMusicTrackCounterpart(
     sourceIsVideoSong: Boolean,

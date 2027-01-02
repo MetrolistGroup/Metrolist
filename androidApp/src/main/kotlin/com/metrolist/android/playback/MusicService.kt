@@ -788,6 +788,10 @@ class MusicService :
                 fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
                 onError = ::showPlaybackErrorToast,
                 hasCachedAudio = audioCacheManager::hasCachedAudio,
+                remotePlaybackActive =
+                    combine(castManager.state, AndroidDeviceConnect.manager.remote.state) { cast, _ ->
+                        cast.status != CastConnectionStatus.DISCONNECTED || AndroidDeviceConnect.manager.remote.isFollowing
+                    },
             )
         player.onPreloadedPlaybackCommitted = videoMode::onPreloadedPlaybackCommitted
         automotiveLibrary = AutomotiveMediaLibrary(this, database, audioCacheManager::cachedSongIds)
@@ -1925,7 +1929,7 @@ class MusicService :
                         streamResolver.resolveRemote(
                             song.id,
                             song
-                                .toAndroidContentHints(wantVideo = Settings.shared.videoViewerVisible)
+                                .toAndroidContentHints(wantVideo = resource.hasVideo && !song.keepsRoomAudio())
                                 .copy(playbackClientOverrideId = null),
                             playbackAudioQuality(),
                             song,
@@ -2051,7 +2055,7 @@ class MusicService :
                     withContext(Dispatchers.IO) {
                         streamResolver.reportPlaybackSuccess(
                             profileId = resource.profileId,
-                            hints = song.toAndroidContentHints(wantVideo = Settings.shared.videoViewerVisible),
+                            hints = song.toAndroidContentHints(wantVideo = resource.hasVideo),
                         )
                     }
                 }
@@ -2257,7 +2261,10 @@ class MusicService :
         }
 
         var failedResource = player.currentPlaybackResource.value
-        var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: Settings.shared.videoViewerVisible)
+        var hints =
+            song.toAndroidContentHints(
+                wantVideo = (failedResource?.hasVideo ?: Settings.shared.videoViewerVisible) && !song.keepsRoomAudio(),
+            )
         var lastFailure = failure.cause ?: IllegalStateException(failure.message)
         var lastHttpStatusCode =
             failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
@@ -2401,7 +2408,7 @@ class MusicService :
             }
 
             failedResource = freshResource
-            hints = song.toAndroidContentHints(wantVideo = freshResource.hasVideo)
+            hints = song.toAndroidContentHints(wantVideo = freshResource.hasVideo && !song.keepsRoomAudio())
             lastFailure = prepareFailure ?: IllegalStateException("Refreshed stream could not be prepared")
             lastHttpStatusCode = lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
             failureCategory =
@@ -2464,7 +2471,7 @@ class MusicService :
                                 shouldCommit = { recoveryContext.isActive && isCurrentRecovery() },
                                 onPrepareFailure = { error ->
                                     error?.let { lastFailure = it }
-                                    hints = song.toAndroidContentHints(wantVideo = fresh.hasVideo)
+                                    hints = song.toAndroidContentHints(wantVideo = fresh.hasVideo && !song.keepsRoomAudio())
                                 },
                                 recoveryPlaybackInstanceId = failedPlaybackInstanceId,
                                 seekSource =
@@ -2541,24 +2548,18 @@ class MusicService :
         val remoteState = castManager.state.value.takeIf { it.isConnected }
         videoMode.clearVideoMode(resetViewerPreference = false)
         val sessionId = queueCoordinator.queueSessionId
+        // A room that starts or ends during loading must not drop this request; the video controller corrects the audio afterwards.
+        val roomAudio = request.song.keepsRoomAudio()
 
         fun isCurrentRequest(
             queueSongId: String = request.song.id,
             expectedWantVideo: Boolean? = null,
         ): Boolean =
             if (stagedShouldCommit == null) {
-                isCurrentQueueRequest(sessionId, request, queueSongId, expectedWantVideo)
+                isCurrentQueueRequest(sessionId, request, queueSongId, expectedWantVideo, roomAudio)
             } else {
                 stagedShouldCommit() &&
-                    (
-                        expectedWantVideo == null ||
-                            isQueuePlaybackModeCurrent(
-                                song = request.song,
-                                requestedWantVideo = expectedWantVideo,
-                                currentVideoViewerVisible = Settings.shared.videoViewerVisible,
-                                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                            )
-                    )
+                    (expectedWantVideo == null || request.song.wantsQueueVideo(roomAudio) == expectedWantVideo)
             }
         if (request.song.isPodcast) finalPodcastWrite?.join()
         podcastProgress.flush()?.join()
@@ -2653,14 +2654,7 @@ class MusicService :
                 return false
             }
         }
-        val wantVideo =
-            shouldRequestQueueVideo(
-                isVideoSong = request.song.isVideoSong,
-                isVideoModeActive = Settings.shared.videoViewerVisible,
-                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                isLocal = request.song.isLocal || request.song.id.startsWith("local_"),
-                isPodcast = request.song.isPodcast,
-            )
+        val wantVideo = request.song.wantsQueueVideo(roomAudio)
         PlaybackEventLog.info(
             PlaybackEventKind.QUEUE,
             "Android queue playback requested.",
@@ -3130,6 +3124,7 @@ class MusicService :
         request: QueuePlaybackRequest,
         queueSongId: String = request.song.id,
         expectedWantVideo: Boolean? = null,
+        roomAudio: Boolean = request.song.keepsRoomAudio(),
     ): Boolean =
         isCurrentQueuePlaybackTarget(
             expectedSessionId = sessionId,
@@ -3142,15 +3137,7 @@ class MusicService :
                     .getOrNull(player.currentMediaItemIndex.value)
                     ?.id,
         ) &&
-            (
-                expectedWantVideo == null ||
-                    isQueuePlaybackModeCurrent(
-                        song = request.song,
-                        requestedWantVideo = expectedWantVideo,
-                        currentVideoViewerVisible = Settings.shared.videoViewerVisible,
-                        videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                    )
-            )
+            (expectedWantVideo == null || request.song.wantsQueueVideo(roomAudio) == expectedWantVideo)
 
     private fun createMediaButtonPreferences(
         likeFirst: Boolean,
