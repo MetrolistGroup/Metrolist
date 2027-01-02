@@ -3,7 +3,7 @@ package com.metrolist.desktop.backup
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.shared.backup.AutoBackupFrequency
-import com.metrolist.shared.backup.defaultBackupFilename
+import com.metrolist.shared.backup.AutomaticBackupRetention
 import com.metrolist.shared.backup.isAutoBackupDue
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.XdgUtils
@@ -15,6 +15,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import java.io.File
 import kotlin.concurrent.withLock
 
@@ -40,11 +42,16 @@ object DesktopAutomaticBackupScheduler {
         job =
             activeScope.launch {
                 previousJob?.join()
+                val retention =
+                    AutomaticBackupRetention(
+                        FileSystem.SYSTEM,
+                        File(XdgUtils.getXdgStateHome(), "metrolist/automatic-backup-retention").path.toPath(),
+                    )
                 while (true) {
                     snapshotFlow { settings.credentialsPending }.first { !it }
                     if (pruningPending) {
                         val directory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
-                        val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory) } }
+                        val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory, retention) } }
                         pruningPending = pruneResult.isFailure
                         if (pruneResult.isFailure) {
                             AppLogger.warning(
@@ -56,10 +63,9 @@ object DesktopAutomaticBackupScheduler {
                     val now = System.currentTimeMillis()
                     if (isAutoBackupDue(settings.autoBackupLastSuccessEpochMillis, now, frequency)) {
                         val directory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
-                        val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
                         val result =
                             withContext(Dispatchers.IO + NonCancellable) {
-                                DesktopBackupRestoreManager.backup(destination).onSuccess {
+                                createBackup(directory, retention).onSuccess {
                                     settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
                                     pruningPending = true
                                     runCatching { settings.flush() }
@@ -69,7 +75,7 @@ object DesktopAutomaticBackupScheduler {
                                 }
                             }
                         if (result.isSuccess) {
-                            val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory) } }
+                            val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory, retention) } }
                             pruningPending = pruneResult.isFailure
                             if (pruningPending) {
                                 AppLogger.warning(
@@ -99,20 +105,32 @@ object DesktopAutomaticBackupScheduler {
             .orEmpty()
             .sortedByDescending(File::lastModified)
 
-    private fun pruneBackups(directory: File) =
+    internal fun createBackup(
+        directory: File,
+        retention: AutomaticBackupRetention,
+    ): Result<Unit> =
         DesktopBackupRestoreManager.backupLock.withLock {
-            directory
-                .listFiles { file -> file.isFile && (file.extension == "tmp" || file.name.endsWith(".tmp")) }
-                ?.forEach { it.delete() }
-            directory
-                .listFiles { file -> file.isFile && file.extension == "zip" }
-                .orEmpty()
-                .sortedByDescending(File::lastModified)
-                .drop(MAX_RETAINED_BACKUPS)
-                .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
+            runCatching {
+                check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
+                val destination = File(directory, retention.prepareBackup(directory.path.toPath()))
+                DesktopBackupRestoreManager.backup(destination).getOrThrow()
+            }
         }
 
-    private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
+    internal fun pruneBackups(
+        directory: File,
+        retention: AutomaticBackupRetention,
+    ) = DesktopBackupRestoreManager.backupLock.withLock {
+        directory
+            .listFiles { file -> file.isFile && (file.extension == "tmp" || file.name.endsWith(".tmp")) }
+            ?.forEach { it.delete() }
+        directory
+            .listFiles { file -> file.isFile && file.extension == "zip" }
+            .orEmpty()
+            .sortedByDescending(File::lastModified)
+            .let { retention.expiredBackups(it, File::getName) }
+            .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
+    }
+
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
-    private const val MAX_RETAINED_BACKUPS = 10
 }

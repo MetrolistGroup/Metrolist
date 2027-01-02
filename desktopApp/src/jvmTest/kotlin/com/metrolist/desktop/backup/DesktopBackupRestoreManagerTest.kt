@@ -3,6 +3,7 @@ package com.metrolist.desktop.backup
 import com.metrolist.desktop.storage.DownloadMetadataStore
 import com.metrolist.desktop.storage.DownloadedFile
 import com.metrolist.desktop.utils.desktopRestartCommand
+import com.metrolist.shared.backup.AutomaticBackupRetention
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
 import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
@@ -26,10 +27,13 @@ import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.SettingType
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.PropertiesSettings
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -904,6 +908,113 @@ class DesktopBackupRestoreManagerTest {
                 restored.close()
             }
         }
+
+    @Test
+    fun automaticBackupSurvivesCleanupAfterAClockCorrection() =
+        runBlocking {
+            val initial = getDatabaseBuilder(database).build()
+            try {
+                initial.dao().upsert(SongEntity(id = "kept", title = "Recovery point"))
+            } finally {
+                initial.close()
+            }
+            val directory = File(root, "automatic-backups").apply { mkdir() }
+            val oldArchives =
+                (1..10).map { day ->
+                    File(directory, "legacy-$day.zip").apply {
+                        writeText("existing archive $day")
+                        assertTrue(setLastModified(System.currentTimeMillis() + day * 86_400_000L))
+                    }
+                }
+            val record = File(root, "automatic-backup-retention").path.toPath()
+            val retention = AutomaticBackupRetention(FileSystem.SYSTEM, record)
+            val unrelated = File(directory, "notes.txt").apply { writeText("keep") }
+            DesktopAutomaticBackupScheduler.createBackup(directory, retention).getOrThrow()
+            val first = directory.listFiles()!!.single { it.extension == "zip" && it !in oldArchives }
+            DesktopAutomaticBackupScheduler.createBackup(directory, retention).getOrThrow()
+            val latest = directory.listFiles()!!.single { it.extension == "zip" && it !in oldArchives && it != first }
+            assertTrue(latest.setLastModified(first.lastModified() - 60_000L))
+
+            // Simulate an interruption after publication and a later cleanup that only knows the directory.
+            File(directory, ".interrupted.zip.tmp").writeText("unfinished")
+            repeat(2) {
+                DesktopAutomaticBackupScheduler.pruneBackups(directory, AutomaticBackupRetention(FileSystem.SYSTEM, record))
+            }
+            assertEquals((oldArchives.drop(1) + latest + unrelated).toSet(), directory.listFiles()!!.toSet())
+
+            assertTrue(database.delete())
+            DesktopBackupRestoreManager.stageRestore(latest).getOrThrow()
+            assertTrue(DesktopBackupRestoreManager.applyPendingRestore(Settings(PropertiesSettings(Properties()))) { emptyList() })
+            val restored = getDatabaseBuilder(database).build()
+            try {
+                assertEquals(
+                    "Recovery point",
+                    restored
+                        .dao()
+                        .song("kept")
+                        .first()
+                        ?.song
+                        ?.title,
+                )
+            } finally {
+                restored.close()
+            }
+        }
+
+    @Test
+    fun externalSequenceCannotBlockPublicationOrDisplaceTheLastCompletedBackup() {
+        val directory = File(root, "automatic-backups").apply { mkdir() }
+        val record = File(root, "automatic-backup-retention").path.toPath()
+        val retention = AutomaticBackupRetention(FileSystem.SYSTEM, record)
+        val now = System.currentTimeMillis()
+        val older =
+            (1..9).map { day ->
+                File(directory, "legacy-$day.zip").apply {
+                    writeText("existing archive")
+                    assertTrue(setLastModified(now + day * 86_400_000L))
+                }
+            }
+        val backupDirectory = directory.path.toPath()
+        val completed = File(directory, retention.prepareBackup(backupDirectory)).apply { writeText("published archive") }
+        val external =
+            File(directory, "metrolist-backup-20261228-120000-${Long.MAX_VALUE}.zip").apply {
+                writeText("externally created file")
+                assertTrue(setLastModified(now - 60_000L))
+            }
+
+        val pending = File(directory, retention.prepareBackup(backupDirectory))
+        val incomplete = File(directory, ".${pending.name}.tmp").apply { writeText("incomplete export") }
+        assertFalse(pending.exists())
+
+        DesktopAutomaticBackupScheduler.pruneBackups(directory, AutomaticBackupRetention(FileSystem.SYSTEM, record))
+        assertEquals((older + completed).toSet(), directory.listFiles()!!.toSet())
+        assertFalse(external.exists())
+        assertFalse(incomplete.exists())
+    }
+
+    @Test
+    fun malformedRetentionRecordPreservesArchivesUntilAReplacementIsPublished() {
+        val directory = File(root, "automatic-backups").apply { mkdir() }
+        val record = File(root, "automatic-backup-retention").apply { writeText("truncated record") }
+        val archives =
+            (1..11).map { day ->
+                File(directory, "legacy-$day.zip").apply {
+                    writeText("existing archive")
+                    assertTrue(setLastModified(System.currentTimeMillis() + day * 86_400_000L))
+                }
+            }
+
+        fun retention() = AutomaticBackupRetention(FileSystem.SYSTEM, record.path.toPath())
+
+        assertFailsWith<IllegalStateException> { DesktopAutomaticBackupScheduler.pruneBackups(directory, retention()) }
+        retention().prepareBackup(directory.path.toPath())
+        assertFailsWith<IllegalStateException> { DesktopAutomaticBackupScheduler.pruneBackups(directory, retention()) }
+        assertEquals(archives.toSet(), directory.listFiles()!!.toSet())
+
+        val replacement = File(directory, retention().prepareBackup(directory.path.toPath())).apply { writeText("published archive") }
+        DesktopAutomaticBackupScheduler.pruneBackups(directory, retention())
+        assertEquals((archives.takeLast(9) + replacement).toSet(), directory.listFiles()!!.toSet())
+    }
 
     @Test
     fun version50BackupRestoresEventsWithoutReplayingUnbackedLegacyHistory() {
