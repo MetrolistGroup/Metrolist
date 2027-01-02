@@ -1303,10 +1303,8 @@
     <string name="remove_dislike">Убрать отметку «Не нравится»</string>
     <string name="remove_from_device">Удалить с устройства</string>
     <string name="remove_from_favorites">Удалить из Любимых</string>
-    <string name="remove_from_recent_question">Удалить из недавних?</string>
     <string name="remove_from_saved_episodes">Удалить из сохраненных выпусков</string>
     <string name="remove_recent_search_description">Удалить «%1$s» из недавних запросов?</string>
-    <string name="remove_recent_search_item_description">Удалить «%1$s» из недавних запросов?</string>
     <string name="remove_recent_search_question">Удалить недавний запрос?</string>
     <string name="remove_recent_search_action">Удалить недавний запрос</string>
     <string name="remove_recent_search_item_action">Удалить из недавних запросов</string>
