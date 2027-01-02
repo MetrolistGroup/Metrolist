@@ -192,8 +192,10 @@ internal object LinuxKeyringPrompts {
                     }
                 } finally {
                     synchronized(this) {
-                        if (abandonedUnlock === token) abandonedUnlock = null
-                        if (running === token) {
+                        if (abandonedUnlock === token) {
+                            abandonedUnlock = null
+                            if (succeeded) finished.trySend(Unit)
+                        } else if (running === token) {
                             running = null
                             isSaving = false
                             // Any other failure is the provider's, so recovery keeps retrying.
