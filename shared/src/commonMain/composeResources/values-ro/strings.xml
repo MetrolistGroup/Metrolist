@@ -1246,10 +1246,8 @@
     <string name="remove_dislike">Elimină neaprecierea</string>
     <string name="remove_from_device">Elimină de pe dispozitiv</string>
     <string name="remove_from_favorites">Elimină din favorite</string>
-    <string name="remove_from_recent_question">Elimini din recente?</string>
     <string name="remove_from_saved_episodes">Elimină din episoadele salvate</string>
     <string name="remove_recent_search_description">Elimini %1$s din căutările recente?</string>
-    <string name="remove_recent_search_item_description">Elimini %1$s din căutările recente?</string>
     <string name="remove_recent_search_question">Elimini căutarea recentă?</string>
     <string name="remove_recent_search_action">Elimină căutarea recentă</string>
     <string name="remove_recent_search_item_action">Elimină din căutări recente</string>
