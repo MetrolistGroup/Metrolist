@@ -369,6 +369,7 @@ kotlin {
         iosArm64(),
         iosSimulatorArm64(),
     ).forEach { iosTarget ->
+        iosTarget.compilerOptions.freeCompilerArgs.add("-Xklib-relative-path-base=$rootDir")
         iosTarget.compilations.getByName("main").cinterops.create("playbackObservation") {
             definitionFile.set(project.file("src/iosMain/cinterop/playbackObservation.def"))
         }
@@ -395,7 +396,7 @@ kotlin {
         }
         getByName("commonMain") {
             dependencies {
-                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.4.0")
+                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.4.2")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)

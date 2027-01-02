@@ -9,20 +9,9 @@ mkdir -p "$tmp_dir"
 export TMPDIR="$tmp_dir"
 export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djava.io.tmpdir=$tmp_dir"
 
-if command -v mise >/dev/null 2>&1; then
-  if jdk21="$(mise where java@temurin-21 2>/dev/null)"; then
-    :
-  else
-    jdk21=''
-  fi
-  if jdk25="$(mise where java@temurin-25 2>/dev/null)"; then
-    :
-  else
-    jdk25=''
-  fi
-  if [[ -n "$jdk21" && -n "$jdk25" ]]; then
-    export GRADLE_OPTS="${GRADLE_OPTS:+$GRADLE_OPTS }-Dorg.gradle.java.installations.paths=$jdk21,$jdk25"
-  fi
+if command -v mise >/dev/null 2>&1 && jdk25="$(mise where java@temurin-25 2>/dev/null)" && [[ -n "$jdk25" ]]; then
+  export JAVA_HOME="$jdk25"
+  export PATH="$JAVA_HOME/bin:$PATH"
 fi
 
 sudo pacman -S --needed gtk3 webkit2gtk-4.1

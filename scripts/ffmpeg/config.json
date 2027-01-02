@@ -16,8 +16,8 @@
       "sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62"
     },
     "dav1d": {
-      "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.gz",
-      "sha256": "76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9"
+      "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.6.0/dav1d-1.6.0.tar.gz",
+      "sha256": "e3793e721f13318e5793f6c6d38dd4584a53870b24a39af76f1ad2cb2c6d294a"
     },
     "nvcodec": {
       "url": "https://github.com/FFmpeg/nv-codec-headers/archive/refs/tags/n13.0.19.0.tar.gz",
