@@ -1,5 +1,6 @@
 package com.metrolist.shared.cast
 
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.atomicfu.atomic
@@ -56,14 +57,11 @@ internal fun CastSessionState.withGoogleCastMedia(
         hasEnded = false,
     )
 
-internal fun googleCastMediaInformation(
-    mediaUrl: String,
-    media: CastMedia,
-): JsonObject =
+internal fun googleCastMediaInformation(media: ReceiverMedia): JsonObject =
     buildJsonObject {
-        put("contentId", mediaUrl)
+        put("contentId", media.url)
         put("streamType", "BUFFERED")
-        put("contentType", requireNotNull(media.resource.mimeType).substringBefore(';').trim())
+        put("contentType", media.mimeType)
         put("duration", media.durationMs / 1000.0)
         put(
             "metadata",
@@ -133,8 +131,7 @@ internal class GoogleCastSession(
     private var loading = false
 
     override suspend fun load(
-        mediaUrl: String,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         autoplay: Boolean,
         volume: Float,
@@ -158,7 +155,7 @@ internal class GoogleCastSession(
         synchronized(stateLock) {
             check(!closed)
             check(receiverAuthenticated.value)
-            check(receiverPolicy != CastReceiverPolicy.AUDIO_ONLY || media.resource.mimeType?.startsWith("audio/") == true)
+            check(receiverPolicy != CastReceiverPolicy.AUDIO_ONLY || media.mimeType.startsWith("audio/"))
             loading = true
             _state.value =
                 _state.value
@@ -181,7 +178,7 @@ internal class GoogleCastSession(
                     receiverSessionId?.let { put("sessionId", it) }
                     put(
                         "media",
-                        googleCastMediaInformation(mediaUrl, media),
+                        googleCastMediaInformation(media),
                     )
                     put("autoplay", autoplay)
                     put("currentTime", positionMs / 1000.0)

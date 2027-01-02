@@ -177,6 +177,7 @@ internal class IosPlaybackController(
     internal val castOwnsPlayback: Boolean get() = castManager.state.value.status != CastConnectionStatus.DISCONNECTED
     override val supportsCasting: Boolean get() = IosCastNetwork.provider != null
     override val castingRequiresForeground = true
+    override val castUpdates = castManager.state
     override val playbackVolume: StateFlow<Float>
         get() = effectivePlaybackVolume
     override val canSkipNext: Boolean
@@ -210,6 +211,8 @@ internal class IosPlaybackController(
     override val explicitPlaybackGeneration: Long get() = selectionGeneration.value
 
     override fun reserveExplicitPlaybackGeneration(): Long = selectionGeneration.updateAndGet { it + 1 }
+
+    override val remoteQueueLocked: Boolean get() = guestLocked
 
     internal val guestLocked: Boolean get() = listenTogether?.isGuestPlaybackLocked == true
     private val inListenTogether: Boolean get() = listenTogether?.isInRoom?.value == true
@@ -871,7 +874,7 @@ internal class IosPlaybackController(
             override fun pause() {
                 pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
                 if (castOwnsPlayback) {
-                    scope.launch { castManager.pause() }
+                    scope.launch { castManager.setPlaying(false) }
                 } else {
                     player.pause()
                 }
@@ -1074,7 +1077,7 @@ internal class IosPlaybackController(
                 } else if (pending != null) {
                     pendingPlayback.value = pending.copy(startPlaying = playing)
                 } else {
-                    scope.launch { if (playing) castManager.play() else castManager.pause() }
+                    scope.launch { castManager.setPlaying(playing) }
                 }
                 true
             } else {
@@ -2105,7 +2108,7 @@ internal class IosPlaybackController(
             if (pending != null) {
                 pendingPlayback.value = pending.copy(startPlaying = !pending.startPlaying)
             } else {
-                scope.launch { if (castManager.state.value.isPlaying) castManager.pause() else castManager.play() }
+                scope.launch { castManager.setPlaying(!castManager.state.value.isPlaying) }
             }
             return
         }
@@ -3497,7 +3500,7 @@ internal class IosPlaybackController(
                     player.updateCastPlayback(castManager.state.value)
                     if (latest.startPositionMs != pending.startPositionMs) castManager.seekTo(latest.startPositionMs)
                     if (latest.startPlaying != pending.startPlaying) {
-                        if (latest.startPlaying) castManager.play() else castManager.pause()
+                        castManager.setPlaying(latest.startPlaying)
                     }
                     updatePodcastProgress()
                     savePlaybackState()

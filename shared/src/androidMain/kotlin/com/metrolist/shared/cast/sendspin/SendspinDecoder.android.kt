@@ -5,8 +5,8 @@ import android.media.MediaDataSource
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import androidx.media3.decoder.opus.OpusPcmDecoder
-import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.playback.automix.PcmResampler
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -20,7 +20,7 @@ internal actual val canDecodeSendspinWebm = true
 private object ExtractorSendspinDecoder : SendspinDecoder {
     override fun open(
         input: SendspinHttpInput,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         sampleRate: Int,
     ): SendspinPcm = ExtractorPcm(input, positionMs * 1_000, sampleRate)

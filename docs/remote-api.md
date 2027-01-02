@@ -10,6 +10,14 @@ The server runs inside the app process while the main UI exists, so it stops whe
 
 To add an operation, add an `ApiOperation` to the list of its area and call the function that the app's own screens use. Its `effect` states whether it reads, changes or deletes data. Prefer an operation that returns plain data over one that builds a report, because an assistant can combine small operations itself. Keep the description short: MCP clients load every description into the model's context.
 
+## Playback adapters
+
+HTTP and MCP share one `RemotePlayer` per API host. Use it for user commands, including explicit pause and resume. It resolves queue entry IDs on the player thread and checks the selection generation after song lookups. Its snapshot reads the live queue, speed and timer without waiting for a screen to collect state. Cast position, duration, volume and play state belong to the matching queue entry. After a cast command, the API waits up to 300 ms for a receiver update. A slower receiver can still report the old state in that reply.
+
+The Kotlin interfaces live in `shared.playback.remote`. `RemotePlayback` reads status and controls playback, position in milliseconds and volume between 0 and 1. `VariableSpeedPlayback` adds speed and `QueuePlayback` adds skips. [Device Connect](device-connect.md) and [Listen Together](listen-together.md) apply incoming commands through their own implementations. Routing those commands back through the user controls would send them to the peer again.
+
+A `PlaybackReceiver` loads a `ReceiverMedia` with a session URL and display metadata. The cast proxy owns the source and handles GET, HEAD and single byte ranges. FCast, Google Cast, DLNA and Sonos fetch that URL. [Sendspin](sendspin.md) decodes it on the sender. The JVM proxy stages a new URL until the receiver accepts the track. The [iOS proxy](ios-casting.md) retires the previous URL immediately. Neither HTTP API responses nor MCP tools expose the stream URL.
+
 ## Enable, authenticate and disconnect
 
 1. Turn on "Enable remote API". Turn on "MCP adapter" only if an assistant needs it.

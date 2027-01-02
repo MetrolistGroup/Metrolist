@@ -23,11 +23,11 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.sortedForLikedPlaylist
 import com.metrolist.shared.network.OfflineModeException
+import com.metrolist.shared.playback.remote.RemotePlayer
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.setArtistSubscribed
 import com.metrolist.shared.state.toggleAlbumLiked
-import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +48,7 @@ import kotlin.time.Instant
 internal class LibraryOperations(
     private val database: MusicDatabase,
     private val repository: YouTubeRepository,
-    private val playback: PlaybackController,
+    private val playback: RemotePlayer,
     private val lyrics: LyricsRepository,
 ) {
     val list =
@@ -355,9 +355,7 @@ internal class LibraryOperations(
         }
     }
 
-    // Android's playback state is out of date while no screen collects it, but the queue is not.
-    private suspend fun currentSong(): SongItem? =
-        withContext(Dispatchers.Main) { playback.currentQueueState().let { it.entries.getOrNull(it.currentIndex)?.song } }
+    private suspend fun currentSong(): SongItem? = playback.snapshot().currentSong
 
     private companion object {
         const val ALBUM_ID = "Album ID from search_catalog, list_library or a song."

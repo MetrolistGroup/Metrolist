@@ -1,27 +1,25 @@
 package com.metrolist.shared.cast
 
-internal fun dlnaMetadataCandidates(
-    mediaUrl: String,
-    media: CastMedia,
-): List<String> =
+import com.metrolist.shared.playback.remote.ReceiverMedia
+
+internal fun dlnaMetadataCandidates(media: ReceiverMedia): List<String> =
     buildList {
-        add(dlnaTrackMetadata(mediaUrl, media))
-        if (media.durationMs > 0L) add(dlnaTrackMetadata(mediaUrl, media, minimal = true))
+        add(dlnaTrackMetadata(media))
+        if (media.durationMs > 0L) add(dlnaTrackMetadata(media, minimal = true))
         // Some renderers only accept a bare resource or no metadata at all.
-        add(dlnaTrackMetadata(mediaUrl, media.copy(durationMs = 0L), minimal = true))
+        add(dlnaTrackMetadata(media.copy(durationMs = 0L), minimal = true))
         add("")
     }
 
 internal fun dlnaTrackMetadata(
-    mediaUrl: String,
-    media: CastMedia,
+    media: ReceiverMedia,
     minimal: Boolean = false,
 ): String {
-    val mimeType = requireNotNull(media.resource.mimeType).substringBefore(';').trim()
+    val mimeType = media.mimeType
     // Sonos never ends a track with an explicit zero duration, so omit unknown durations.
     val durationAttribute = if (media.durationMs > 0L) " duration=\"${formatDlnaTime(media.durationMs)}\"" else ""
     val sizeAttribute =
-        media.resource.contentLengthBytes
+        media.contentLengthBytes
             ?.takeIf { it > 0L && !minimal }
             ?.let { " size=\"$it\"" }
             .orEmpty()
@@ -34,11 +32,11 @@ internal fun dlnaTrackMetadata(
         append("<upnp:class>object.item.audioItem.musicTrack</upnp:class>")
         if (!minimal) appendOptionalTrackMetadata(media)
         append("""<res protocolInfo="http-get:*:${xmlEscape(mimeType)}:$features"$sizeAttribute$durationAttribute>""")
-        append("${xmlEscape(mediaUrl)}</res></item></DIDL-Lite>")
+        append("${xmlEscape(media.url)}</res></item></DIDL-Lite>")
     }
 }
 
-private fun StringBuilder.appendOptionalTrackMetadata(media: CastMedia) {
+private fun StringBuilder.appendOptionalTrackMetadata(media: ReceiverMedia) {
     media.artist?.takeIf(String::isNotBlank)?.let {
         append("<upnp:artist>${xmlEscape(it)}</upnp:artist>")
     }

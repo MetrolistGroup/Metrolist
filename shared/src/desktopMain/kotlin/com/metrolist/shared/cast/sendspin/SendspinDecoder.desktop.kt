@@ -1,8 +1,8 @@
 package com.metrolist.shared.cast.sendspin
 
-import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.playback.ffmpeg.FFmpegFrameGrabber
 import com.metrolist.shared.playback.ffmpeg.SeekableMediaInput
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import org.bytedeco.ffmpeg.global.avutil.AV_SAMPLE_FMT_S16
 import java.io.IOException
 import java.io.InputStream
@@ -15,7 +15,7 @@ internal actual val canDecodeSendspinWebm = true
 private object FfmpegSendspinDecoder : SendspinDecoder {
     override fun open(
         input: SendspinHttpInput,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         sampleRate: Int,
     ): SendspinPcm = FfmpegPcm(SendspinInputStream(input), positionMs * 1_000, sampleRate)

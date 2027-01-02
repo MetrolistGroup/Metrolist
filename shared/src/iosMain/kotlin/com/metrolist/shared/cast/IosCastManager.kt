@@ -7,6 +7,9 @@ import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
 import com.metrolist.shared.cast.sendspin.SendspinSession
 import com.metrolist.shared.cast.sendspin.SendspinSourceSession
 import com.metrolist.shared.cast.sendspin.isSendspinPath
+import com.metrolist.shared.playback.remote.PlaybackReceiver
+import com.metrolist.shared.playback.remote.PlaybackStatus
+import com.metrolist.shared.playback.remote.RemotePlayback
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -36,7 +39,9 @@ private const val MAX_SONOS_GROUPS = 32
 
 internal class IosCastManager(
     private val scope: CoroutineScope,
-) {
+) : RemotePlayback {
+    override suspend fun status(): PlaybackStatus = state.value.playbackStatus()
+
     private val mutableState = MutableStateFlow(CastState())
     val state = mutableState.asStateFlow()
     private val mutableDevices = MutableStateFlow<List<CastDevice>>(emptyList())
@@ -374,13 +379,13 @@ internal class IosCastManager(
                 val previousMedia = media
                 // The proxy drops the old track's connections at once, which must not count as a playback error.
                 (loadingSession as? SendspinSession)?.stopReading()
-                val url = loadingProxy.replace(next)
+                val receiverMedia = loadingProxy.replace(next)
                 // replace() rotates the token immediately, so this resource belongs to the proxy even if LOAD is cancelled.
                 media = next
                 mediaReservation = expectedReservation
                 proxyOwnsMedia = true
                 previousMedia?.resource?.takeUnless { it.url == next.resource.url }?.discardIosCastFile()
-                loadingSession.load(url, next, positionMs.coerceAtLeast(0L), autoplay, state.value.volume, nextGeneration)
+                loadingSession.load(receiverMedia, positionMs.coerceAtLeast(0L), autoplay, state.value.volume, nextGeneration)
                 if (reservation != expectedReservation) throw CancellationException("Superseded cast load")
                 val receiver = loadingSession.state.value
                 check(receiver.connected) { "Receiver closed during media handoff" }
@@ -524,13 +529,11 @@ internal class IosCastManager(
             if (reservation == failedReservation) showError(CastError.STREAM_UNREACHABLE)
         }
 
-    suspend fun play() =
+    override suspend fun setPlaying(playing: Boolean) =
         control {
-            stopRequested = false
-            it.play()
+            if (playing) stopRequested = false
+            it.setPlaying(playing)
         }
-
-    suspend fun pause() = control { it.pause() }
 
     suspend fun stop() =
         control {
@@ -538,16 +541,17 @@ internal class IosCastManager(
             it.stop()
         }
 
-    suspend fun seekTo(position: Long) =
+    override suspend fun seekTo(positionMs: Long) =
         control {
+            val position = positionMs.coerceAtLeast(0L)
             it.seekTo(position)
             mutableState.value =
                 state.value.copy(positionMs = position, hasEnded = false, seekGeneration = state.value.seekGeneration + 1)
         }
 
-    suspend fun setVolume(volume: Float) = control { it.setVolume(volume.coerceIn(0f, 1f)) }
+    override suspend fun setVolume(volume: Float) = control { it.setVolume(volume.coerceIn(0f, 1f)) }
 
-    private suspend fun control(block: suspend (CastSession) -> Unit) =
+    private suspend fun control(block: suspend (PlaybackReceiver) -> Unit) =
         operations.withLock {
             val active = session ?: return@withLock
             val expectedReservation = mediaReservation

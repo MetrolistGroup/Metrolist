@@ -6,6 +6,7 @@ import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.playback.ffmpeg.DirectMediaRedirectInterceptor
 import com.metrolist.shared.playback.ffmpeg.isTrustedDirectMediaEndpoint
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -183,23 +184,23 @@ internal class CastProxyServer(
         prepareProgressive(currentStream)
     }
 
-    fun mediaUrl(): String = mediaUrl(currentStream)
+    fun currentMedia(): ReceiverMedia = receiverMedia(currentStream)
 
-    fun stageMedia(media: CastMedia): String {
+    fun stageMedia(media: CastMedia): ReceiverMedia {
         val stream = Stream(media)
         streams[stream.token] = stream
         prepareProgressive(stream)
-        return mediaUrl(stream)
+        return receiverMedia(stream)
     }
 
-    fun commitMedia(url: String) {
-        val token = mediaToken(url)
+    fun commitMedia(media: ReceiverMedia) {
+        val token = mediaToken(media.url)
         currentStream = requireNotNull(streams[token])
         streams.keys.filter { it != token }.forEach { oldToken -> streams.remove(oldToken)?.let(::closeStream) }
     }
 
-    fun discardMedia(url: String) {
-        streams.remove(mediaToken(url))?.let(::closeStream)
+    fun discardMedia(media: ReceiverMedia) {
+        streams.remove(mediaToken(media.url))?.let(::closeStream)
     }
 
     val hasMediaRequest: Boolean
@@ -266,11 +267,13 @@ internal class CastProxyServer(
         }
     }
 
-    private fun mediaUrl(stream: Stream): String {
+    private fun receiverMedia(stream: Stream): ReceiverMedia {
         val rawHost = requireNotNull(localAddress.hostAddress).substringBefore('%')
         val host = if (rawHost.contains(':')) "[$rawHost]" else rawHost
         // DLNA TVs and older Sonos players pick a decoder from the extension as well as the Content-Type.
-        return "http://$host:$port/media/${stream.token}${castFileExtension(stream.contentType)}"
+        val url = "http://$host:$port/media/${stream.token}${castFileExtension(stream.contentType)}"
+        // A progressive MP4 index is prepared asynchronously and can change the served length.
+        return stream.media.forReceiver(url, stream.sourceLength.takeUnless { progressiveMp4 })
     }
 
     private fun mediaToken(url: String): String = URI(url).rawPath.substringAfterLast('/').substringBefore('.')
@@ -318,23 +321,36 @@ internal class CastProxyServer(
                     }
                     if (line.isEmpty()) break
                     val separator = line.indexOf(':')
-                    if (separator > 0) headers[line.substring(0, separator).trim().lowercase()] = line.substring(separator + 1).trim()
+                    if (separator > 0) {
+                        val name = line.substring(0, separator).trim().lowercase()
+                        if (name == "range" && name in headers) {
+                            writeRangeNotSatisfiable(it, stream.contentLength)
+                            return
+                        }
+                        headers[name] = line.substring(separator + 1).trim()
+                    }
                 }
 
                 stream.requested = true
                 val contentLength = stream.contentLength
-                val requestedRange = headers["range"]
-                val range = if (requestedRange == null) ByteRange(0L, contentLength - 1L) else parseByteRange(requestedRange, contentLength)
-                if (range == null) {
-                    writeRangeNotSatisfiable(it, stream.contentLength)
+                val response =
+                    mediaResponse(
+                        headers["range"],
+                        contentLength,
+                        stream.contentType,
+                        stream.media.durationMs,
+                        headers["getmediainfo.sec"] == "1",
+                    )
+                if (response == null) {
+                    writeRangeNotSatisfiable(it, contentLength)
                     return
                 }
-                val responseHeaders = mediaHeaders(stream, range, requestedRange != null, headers["getmediainfo.sec"] == "1")
+                val responseHeaders = response.headers.toByteArray(Charsets.US_ASCII)
                 if (method == "HEAD") {
                     downstreamSink(it).write(responseHeaders).flush()
                     return
                 }
-                serve(it, range, responseHeaders, stream)
+                serve(it, response.range, responseHeaders, stream)
             } finally {
                 stream.sockets.remove(it)
             }
@@ -561,23 +577,6 @@ internal class CastProxyServer(
 
     private fun downstreamSink(socket: Socket): BufferedSink =
         socket.sink().apply { timeout().timeout(writeTimeoutMillis, TimeUnit.MILLISECONDS) }.buffer()
-
-    private fun mediaHeaders(
-        stream: Stream,
-        range: ByteRange,
-        partial: Boolean,
-        mediaInfoRequested: Boolean,
-    ): ByteArray =
-        buildString {
-            append(if (partial) "HTTP/1.1 206 Partial Content\r\n" else "HTTP/1.1 200 OK\r\n")
-            append("Content-Type: ${stream.contentType}\r\n")
-            append("Content-Length: ${range.length}\r\n")
-            append("Accept-Ranges: bytes\r\n")
-            append("Connection: close\r\n")
-            appendDlnaHeaders(stream.media.durationMs, mediaInfoRequested)
-            if (partial) append("Content-Range: bytes ${range.start}-${range.endInclusive}/${stream.contentLength}\r\n")
-            append("\r\n")
-        }.toByteArray(Charsets.US_ASCII)
 
     private fun writeRangeNotSatisfiable(
         socket: Socket,

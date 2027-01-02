@@ -124,29 +124,29 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         DesktopDeviceConnect.manager.remote.localStateChanged()
     }
 
-    override suspend fun skipToNextFromRemote() {
+    override suspend fun skipToNext() {
         PlayerState.skipNextFromListenTogether()
     }
 
-    override suspend fun skipToPreviousFromRemote() {
+    override suspend fun skipToPrevious() {
         PlayerState.skipPreviousFromListenTogether()
     }
 
-    override suspend fun setPlayingFromRemote(playing: Boolean) {
+    override suspend fun setPlaying(playing: Boolean) {
         PlayerState.setPlayingFromSync(playing)
         DesktopDeviceConnect.manager.remote.localStateChanged()
     }
 
-    override suspend fun seekToFromRemote(positionMs: Long) {
+    override suspend fun seekTo(positionMs: Long) {
         PlayerState.seekToPositionInternal(positionMs.coerceAtLeast(0L))
         DesktopDeviceConnect.manager.remote.localStateChanged()
     }
 
-    override suspend fun setPlaybackSpeedFromRemote(speed: Float) {
+    override suspend fun setSpeed(speed: Float) {
         PlayerState.applyPlaybackSpeed(speed)
     }
 
-    override suspend fun setVolumeFromRemote(volume: Float) {
+    override suspend fun setVolume(volume: Float) {
         PlayerState.setVolumeLevel(volume.coerceIn(0f, 1f))
     }
 }

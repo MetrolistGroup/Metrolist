@@ -2,6 +2,7 @@ package com.metrolist.shared.cast
 
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueState
+import com.metrolist.shared.playback.remote.PlaybackStatus
 
 enum class CastProtocol {
     FCAST,
@@ -63,6 +64,8 @@ data class CastState(
     val mediaVideoId: String? = null,
     val seekGeneration: Long = 0L,
 ) {
+    fun playbackStatus(): PlaybackStatus = PlaybackStatus(isPlaying, positionMs, durationMs, volume, isBuffering)
+
     val isConnected: Boolean
         get() = status == CastConnectionStatus.CONNECTED && device != null
 

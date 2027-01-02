@@ -24,6 +24,7 @@ class AndroidPlaybackController(
     private val connection: PlayerConnection,
     scope: CoroutineScope,
 ) : PlaybackController {
+    override val castUpdates = connection.castState
     override val playbackVolume = connection.volume
     override val playbackCommandGeneration: Long get() = connection.playbackCommandGeneration
     override val playbackCommands = connection.playbackCommands
@@ -33,10 +34,27 @@ class AndroidPlaybackController(
 
     override val wrappedSoundtrackAllowed =
         combine(
-            connection.castState,
+            castUpdates,
             AndroidListenTogetherManager.playbackRequired,
             AndroidDeviceConnect.manager.remote.state,
         ) { cast, inRoom, remote -> !cast.isConnected && !inRoom && remote.sessionId == null }
+
+    override val remoteQueueLocked: Boolean get() = AndroidListenTogetherManager.isGuestPlaybackLocked
+
+    override fun currentPlaybackState(): PlaybackUiState =
+        PlaybackUiState(
+            currentSong = connection.currentSong.value,
+            isPlaying = connection.isPlaying.value,
+            positionMs = connection.currentPositionMs(),
+            durationMs = connection.duration.value,
+            castState = castUpdates.value,
+            isLoading = connection.isPlaybackLoading.value,
+            queueTitle = connection.queueTitle.value,
+            isShuffled = connection.shuffleModeEnabled.value,
+            repeatMode = sharedRepeatMode(connection.repeatMode.value),
+            playbackSpeed = connection.playbackSpeedFlow.value,
+            sleepTimerState = connection.sleepTimerState.value,
+        )
 
     private val baseState =
         combine(
@@ -66,7 +84,7 @@ class AndroidPlaybackController(
         }
 
     override val state: StateFlow<PlaybackUiState> =
-        combine(playbackState, connection.castState, connection.castDevices, connection.isPlaybackLoading) {
+        combine(playbackState, castUpdates, connection.castDevices, connection.isPlaybackLoading) {
             state,
             castState,
             castDevices,

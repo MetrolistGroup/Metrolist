@@ -6,6 +6,10 @@ import com.metrolist.shared.cast.sendspin.SendspinPairing
 import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
 import com.metrolist.shared.cast.sendspin.SendspinSourceSession
 import com.metrolist.shared.cast.sendspin.isSendspinPath
+import com.metrolist.shared.playback.remote.PlaybackReceiver
+import com.metrolist.shared.playback.remote.PlaybackStatus
+import com.metrolist.shared.playback.remote.ReceiverMedia
+import com.metrolist.shared.playback.remote.RemotePlayback
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.Logger
@@ -81,7 +85,9 @@ class JvmCastManager(
     private val streamPort: Int = 57643,
     private val streamRequestTimeoutMs: Long = 15_000L,
     private val streamResolver: () -> StreamResolver? = { GlobalYouTubeRepository.streamResolver },
-) {
+) : RemotePlayback {
+    override suspend fun status(): PlaybackStatus = state.value.playbackStatus()
+
     private var mdnsDiscovery: MdnsCastDiscovery? = null
     private val devicesById = linkedMapOf<String, CastDevice>()
     private val devicesLock = Any()
@@ -240,8 +246,7 @@ class JvmCastManager(
                     }
                     stage = "load_session"
                     nextSession.load(
-                        mediaUrl = nextProxy.mediaUrl(),
-                        media = media,
+                        media = nextProxy.currentMedia(),
                         positionMs = positionMs.coerceAtLeast(0L),
                         autoplay = autoplay,
                         volume = volume.coerceIn(0f, 1f),
@@ -325,20 +330,20 @@ class JvmCastManager(
                     showError(CastError.UNSUPPORTED_STREAM)
                     return@withLock false
                 }
-                var stagedUrl: String? = null
+                var stagedMedia: ReceiverMedia? = null
                 var loadStarted = false
                 val nextMediaGeneration = mediaGeneration + 1L
                 try {
-                    val replacementUrl =
+                    val replacement =
                         activeProxy.stageMedia(media).also {
-                            stagedUrl = it
+                            stagedMedia = it
                             proxyOwnsMedia = true
                         }
                     sessionStateJob?.cancelAndJoin()
                     sessionStateJob = null
                     if (!shouldCommit()) {
-                        activeProxy.discardMedia(replacementUrl)
-                        stagedUrl = null
+                        activeProxy.discardMedia(replacement)
+                        stagedMedia = null
                         observeSessionState(activeSession, device, mediaGeneration)
                         return@withLock false
                     }
@@ -348,8 +353,7 @@ class JvmCastManager(
                         // Session observation is suspended until the replacement finishes.
                         _state.value = _state.value.copy(isBuffering = true)
                         activeSession.load(
-                            mediaUrl = replacementUrl,
-                            media = media,
+                            media = replacement,
                             positionMs = positionMs.coerceAtLeast(0L),
                             autoplay = autoplay,
                             volume = volume.coerceIn(0f, 1f),
@@ -367,8 +371,8 @@ class JvmCastManager(
                         Logger.w(TAG, "media replacement retry protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}")
                         delay(REPLACE_RETRY_DELAY_MS.milliseconds)
                         if (!settings.castEnabled) {
-                            activeProxy.discardMedia(replacementUrl)
-                            stagedUrl = null
+                            activeProxy.discardMedia(replacement)
+                            stagedMedia = null
                             disconnectLocked(
                                 stopRemote = true,
                                 finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
@@ -377,8 +381,8 @@ class JvmCastManager(
                         }
                         if (!activeSession.state.value.connected) throw error
                         if (!shouldCommit()) {
-                            activeProxy.discardMedia(replacementUrl)
-                            stagedUrl = null
+                            activeProxy.discardMedia(replacement)
+                            stagedMedia = null
                             resumeAbandonedReplacementLocked(
                                 activeSession = activeSession,
                                 device = device,
@@ -392,8 +396,8 @@ class JvmCastManager(
                         check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
                     }
                     if (!settings.castEnabled || !shouldCommit()) {
-                        activeProxy.discardMedia(replacementUrl)
-                        stagedUrl = null
+                        activeProxy.discardMedia(replacement)
+                        stagedMedia = null
                         if (!settings.castEnabled) {
                             disconnectLocked(
                                 stopRemote = true,
@@ -413,8 +417,8 @@ class JvmCastManager(
                     withContext(NonCancellable) {
                         markMediaActive()
                         mediaGeneration = nextMediaGeneration
-                        activeProxy.commitMedia(replacementUrl)
-                        stagedUrl = null
+                        activeProxy.commitMedia(replacement)
+                        stagedMedia = null
                         _state.value =
                             _state.value.copy(
                                 status = CastConnectionStatus.CONNECTED,
@@ -435,7 +439,7 @@ class JvmCastManager(
                     }
                     true
                 } catch (e: CancellationException) {
-                    stagedUrl?.let(activeProxy::discardMedia)
+                    stagedMedia?.let(activeProxy::discardMedia)
                     resumeAbandonedReplacementLocked(
                         activeSession = activeSession,
                         device = device,
@@ -455,7 +459,7 @@ class JvmCastManager(
                         TAG,
                         "media replacement failed protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}",
                     )
-                    stagedUrl?.let(activeProxy::discardMedia)
+                    stagedMedia?.let(activeProxy::discardMedia)
                     val lastState = _state.value
                     disconnectLocked(
                         stopRemote = false,
@@ -469,17 +473,14 @@ class JvmCastManager(
         }
     }
 
-    suspend fun play() =
+    override suspend fun setPlaying(playing: Boolean) =
         control {
-            it.play()
-            operationLock.markMediaActive()
-            proxy?.let { activeProxy -> watchStreamRequest(activeProxy, mediaGeneration) }
-        }
-
-    suspend fun pause() =
-        control {
-            streamRequestJob?.cancel()
-            it.pause()
+            if (!playing) streamRequestJob?.cancel()
+            it.setPlaying(playing)
+            if (playing) {
+                operationLock.markMediaActive()
+                proxy?.let { activeProxy -> watchStreamRequest(activeProxy, mediaGeneration) }
+            }
         }
 
     suspend fun stop() {
@@ -490,14 +491,14 @@ class JvmCastManager(
         }
     }
 
-    suspend fun seekTo(positionMs: Long) =
+    override suspend fun seekTo(positionMs: Long) =
         control {
             val targetMs = positionMs.coerceAtLeast(0L)
             it.seekTo(targetMs)
             _state.value = _state.value.copy(positionMs = targetMs, seekGeneration = _state.value.seekGeneration + 1L)
         }
 
-    suspend fun setVolume(volume: Float) = control { it.setVolume(volume.coerceIn(0f, 1f)) }
+    override suspend fun setVolume(volume: Float) = control { it.setVolume(volume.coerceIn(0f, 1f)) }
 
     suspend fun disconnect(stopRemote: Boolean = true) {
         // A cast that waits for a pairing code holds the lock until the user answers.
@@ -637,11 +638,11 @@ class JvmCastManager(
             }
     }
 
-    private suspend fun control(block: suspend (CastSession) -> Unit) {
+    private suspend fun control(block: suspend (PlaybackReceiver) -> Unit) {
         operationLock.withLock { controlLocked(block) }
     }
 
-    private suspend fun controlLocked(block: suspend (CastSession) -> Unit) {
+    private suspend fun controlLocked(block: suspend (PlaybackReceiver) -> Unit) {
         if (!settings.castEnabled) return
         val activeSession = session ?: return
         try {

@@ -3,6 +3,8 @@ package com.metrolist.shared.listentogether
 import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.remote.PlaybackStatus
+import com.metrolist.shared.playback.remote.QueuePlayback
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
@@ -14,7 +16,7 @@ enum class PlaybackReadiness {
     FAILED,
 }
 
-interface ListenTogetherPlayback {
+interface ListenTogetherPlayback : QueuePlayback {
     val connected: StateFlow<Boolean>
     val currentSong: StateFlow<SongItem?>
     val playing: StateFlow<Boolean>
@@ -65,17 +67,14 @@ interface ListenTogetherPlayback {
 
     suspend fun addToQueueFromRemote(song: SongItem)
 
-    suspend fun skipToNextFromRemote()
-
-    suspend fun skipToPreviousFromRemote()
-
-    suspend fun setPlayingFromRemote(playing: Boolean)
-
-    suspend fun seekToFromRemote(positionMs: Long)
-
-    suspend fun setPlaybackSpeedFromRemote(speed: Float)
-
-    suspend fun setVolumeFromRemote(volume: Float)
+    override suspend fun status(): PlaybackStatus =
+        PlaybackStatus(
+            actualPlaying.value,
+            currentPositionMs(),
+            durationMs.value,
+            volume.value,
+            readiness.value == PlaybackReadiness.BUFFERING,
+        )
 }
 
 fun interface ListenTogetherTrackResolver {

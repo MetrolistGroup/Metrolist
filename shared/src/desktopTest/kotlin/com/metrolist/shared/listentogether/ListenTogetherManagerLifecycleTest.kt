@@ -1195,7 +1195,7 @@ class ListenTogetherManagerLifecycleTest {
                         return selected.id
                     }
 
-                    override suspend fun setPlayingFromRemote(playing: Boolean) {
+                    override suspend fun setPlaying(playing: Boolean) {
                         playback.playing.value = playing
                     }
                 }
@@ -2151,17 +2151,17 @@ class ListenTogetherManagerLifecycleTest {
 
         override suspend fun addToQueueFromRemote(song: SongItem) = Unit
 
-        override suspend fun skipToNextFromRemote() = Unit
+        override suspend fun skipToNext() = Unit
 
-        override suspend fun skipToPreviousFromRemote() = Unit
+        override suspend fun skipToPrevious() = Unit
 
-        override suspend fun setPlayingFromRemote(playing: Boolean) = Unit
+        override suspend fun setPlaying(playing: Boolean) = Unit
 
-        override suspend fun seekToFromRemote(positionMs: Long) = Unit
+        override suspend fun seekTo(positionMs: Long) = Unit
 
-        override suspend fun setPlaybackSpeedFromRemote(speed: Float) = Unit
+        override suspend fun setSpeed(speed: Float) = Unit
 
-        override suspend fun setVolumeFromRemote(volume: Float) {
+        override suspend fun setVolume(volume: Float) {
             lastRemoteVolume = volume
         }
     }

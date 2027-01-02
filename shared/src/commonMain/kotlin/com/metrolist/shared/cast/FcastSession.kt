@@ -1,5 +1,6 @@
 package com.metrolist.shared.cast
 
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.atomicfu.atomic
@@ -96,7 +97,7 @@ internal class FcastSession(
     @Volatile
     private var currentMediaUrl: String? = null
 
-    private var loadedMedia: LoadedMedia? = null
+    private var loadedMedia: ReceiverMedia? = null
     private var currentPlayGenerationTime: Long? = null
     private var replayPositionMs = 0L
 
@@ -107,8 +108,7 @@ internal class FcastSession(
     private var closed = false
 
     override suspend fun load(
-        mediaUrl: String,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         autoplay: Boolean,
         volume: Float,
@@ -118,9 +118,9 @@ internal class FcastSession(
         synchronized(mediaStateLock) {
             check(!closed)
             this@FcastSession.mediaGeneration = mediaGeneration
-            currentMediaUrl = mediaUrl
+            currentMediaUrl = media.url
             currentPlayGenerationTime = null
-            loadedMedia = LoadedMedia(mediaUrl, media)
+            loadedMedia = media
             replayPositionMs = 0L
             stopRequested = false
             awaitingCurrentMediaUpdate = true
@@ -179,7 +179,7 @@ internal class FcastSession(
                     }
                 }
         }
-        sendPlay(mediaUrl, media, positionMs)
+        sendPlay(media, positionMs)
         if (!autoplay) send(OPCODE_PAUSE)
     }
 
@@ -206,7 +206,7 @@ internal class FcastSession(
                         }
                     }
                 if (stoppedMedia != null) {
-                    sendPlay(stoppedMedia.url, stoppedMedia.media, replayPositionMs)
+                    sendPlay(stoppedMedia, replayPositionMs)
                     synchronized(mediaStateLock) { stopRequested = false }
                 } else {
                     send(OPCODE_RESUME)
@@ -252,16 +252,15 @@ internal class FcastSession(
         }
 
     private fun sendPlay(
-        mediaUrl: String,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
     ) {
-        val mimeType = requireNotNull(media.resource.mimeType).substringBefore(';').trim()
+        val mimeType = media.mimeType
         send(
             OPCODE_PLAY,
             buildJsonObject {
                 put("container", mimeType)
-                put("url", mediaUrl)
+                put("url", media.url)
                 put("time", positionMs / 1000.0)
                 put("speed", 1.0)
                 put(
@@ -275,11 +274,6 @@ internal class FcastSession(
             }.toString(),
         )
     }
-
-    private data class LoadedMedia(
-        val url: String,
-        val media: CastMedia,
-    )
 
     private fun readLoop() {
         try {

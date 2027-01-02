@@ -1,5 +1,6 @@
 package com.metrolist.shared.cast
 
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -78,8 +79,7 @@ internal class IosDlnaSession(
     private var closed = false
 
     override suspend fun load(
-        mediaUrl: String,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         autoplay: Boolean,
         volume: Float,
@@ -104,7 +104,7 @@ internal class IosDlnaSession(
             if (replacing) {
                 val _ = runCatching { stop() }.onFailure { if (it is CancellationException) throw it }
             }
-            this@IosDlnaSession.mediaUrl = mediaUrl
+            this@IosDlnaSession.mediaUrl = media.url
             mediaObserved = false
             foreignTrackPolls = 0
             lastPoll = null
@@ -118,14 +118,14 @@ internal class IosDlnaSession(
                 _state.value = _state.value.copy(durationMs = 0L)
             }
             var setUriFailure: Exception? = null
-            for (didl in dlnaMetadataCandidates(mediaUrl, media)) {
+            for (didl in dlnaMetadataCandidates(media)) {
                 try {
                     soap(
                         descriptor.avTransportUrl,
                         descriptor.avTransportType,
                         "SetAVTransportURI",
                         "<InstanceID>0</InstanceID><CurrentURI>${xmlEscape(
-                            mediaUrl,
+                            media.url,
                         )}</CurrentURI><CurrentURIMetaData>${xmlEscape(didl)}</CurrentURIMetaData>",
                         logFailure = false,
                     )

@@ -66,15 +66,15 @@ internal class IosListenTogetherPlayback(
 
     override suspend fun addToQueueFromRemote(song: SongItem) = controller.addToQueueFromListenTogether(song)
 
-    override suspend fun skipToNextFromRemote() = controller.skipToNextFromListenTogether()
+    override suspend fun skipToNext() = controller.skipToNextFromListenTogether()
 
-    override suspend fun skipToPreviousFromRemote() = controller.skipToPreviousFromListenTogether()
+    override suspend fun skipToPrevious() = controller.skipToPreviousFromListenTogether()
 
-    override suspend fun setPlayingFromRemote(playing: Boolean) = controller.setPlayingFromListenTogether(playing)
+    override suspend fun setPlaying(playing: Boolean) = controller.setPlayingFromListenTogether(playing)
 
-    override suspend fun seekToFromRemote(positionMs: Long) = controller.seekFromListenTogether(positionMs)
+    override suspend fun seekTo(positionMs: Long) = controller.seekFromListenTogether(positionMs)
 
-    override suspend fun setPlaybackSpeedFromRemote(speed: Float) = player.setPlaybackSpeed(speed)
+    override suspend fun setSpeed(speed: Float) = player.setPlaybackSpeed(speed)
 
-    override suspend fun setVolumeFromRemote(volume: Float) = player.setVolume((volume.coerceIn(0f, 1f) * 100f).toInt())
+    override suspend fun setVolume(volume: Float) = player.setVolume((volume.coerceIn(0f, 1f) * 100f).toInt())
 }

@@ -3,6 +3,7 @@
 package com.metrolist.shared.cast
 
 import com.metrolist.shared.playback.playbackAudioQuality
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -115,7 +116,7 @@ internal class IosCastProxy(
     /** Sendspin gets decoded audio, so this device reads its own proxy. */
     fun allowThisDevice() = allowReceivers(setOfNotNull(local))
 
-    fun replace(media: CastMedia): String {
+    fun replace(media: CastMedia): ReceiverMedia {
         val stream = Stream(NSUUID.UUID().UUIDString, media)
         synchronized(lock) {
             check(!closed.value)
@@ -128,7 +129,7 @@ internal class IosCastProxy(
                 job.cancel()
             }
         }
-        return "http://${checkNotNull(local)}:${checkNotNull(port)}/${stream.token}/audio"
+        return media.forReceiver("http://${checkNotNull(local)}:${checkNotNull(port)}/${stream.token}/audio")
     }
 
     private suspend fun serve(socket: IosCastSocket) {
@@ -165,24 +166,17 @@ internal class IosCastProxy(
             val resource = stream.resource.value
             val size = requireNotNull(resource.contentLengthBytes).also { require(it > 0) }
             val rangeValue = rangeHeaders.firstOrNull()?.substringAfter(':')?.trim()
-            val range = if (rangeValue == null) ByteRange(0, size - 1) else parseByteRange(rangeValue, size)
-            if (range == null) {
+            val mime = requireNotNull(resource.mimeType).substringBefore(';').trim()
+            val response = mediaResponse(rangeValue, size, mime, stream.media.durationMs, mediaInfoRequested)
+            if (response == null) {
                 respond(socket, 416, "Content-Range: bytes */$size\r\n")
                 return
             }
-            val mime = requireNotNull(resource.mimeType).substringBefore(';').trim()
-            require(!mime.contains('\r') && !mime.contains('\n'))
-            val status = if (rangeValue == null) 200 else 206
-            val headers =
-                buildString {
-                    append("Content-Type: $mime\r\nContent-Length: ${range.length}\r\nAccept-Ranges: bytes\r\n")
-                    if (status == 206) append("Content-Range: bytes ${range.start}-${range.endInclusive}/$size\r\n")
-                    appendDlnaHeaders(stream.media.durationMs, mediaInfoRequested)
-                }
+            val range = response.range
             // Validate and read the first upstream range before promising a successful media response.
             var offset = range.start
             val first = if (method == "GET") read(stream, offset, minOf(range.endInclusive, offset + 262_143)) else null
-            socket.write("HTTP/1.1 $status OK\r\nConnection: close\r\n$headers\r\n".encodeToByteArray())
+            socket.write(response.headers.encodeToByteArray())
             if (method == "HEAD") return
             synchronized(lock) {
                 if (current.value !== stream || closed.value) return

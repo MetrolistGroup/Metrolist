@@ -87,7 +87,7 @@ class CastProtocolTest {
                 artist = "Artist <A> \uD834\uDD1E\u0001\uD800",
                 album = "Album & Friends",
             )
-        val xml = dlnaTrackMetadata("http://127.0.0.1/audio?a=1&b=2", media)
+        val xml = dlnaTrackMetadata(media.forReceiver("http://127.0.0.1/audio?a=1&b=2"))
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         val document = factory.newDocumentBuilder().parse(ByteArrayInputStream(xml.toByteArray(Charsets.UTF_8)))
         val upnp = "urn:schemas-upnp-org:metadata-1-0/upnp/"
@@ -105,7 +105,7 @@ class CastProtocolTest {
             resource.getAttribute("protocolInfo"),
         )
 
-        val candidates = dlnaMetadataCandidates("http://127.0.0.1/audio", media)
+        val candidates = dlnaMetadataCandidates(media.forReceiver("http://127.0.0.1/audio"))
         val minimal = factory.newDocumentBuilder().parse(ByteArrayInputStream(candidates[1].toByteArray(Charsets.UTF_8)))
         val minimalResource = minimal.getElementsByTagNameNS(didl, "res").item(0) as Element
         assertEquals("http-get:*:audio/mp4:*", minimalResource.getAttribute("protocolInfo"))
@@ -126,7 +126,7 @@ class CastProtocolTest {
                 durationMs = 0,
                 artist = " ",
             )
-        val xml = dlnaTrackMetadata("http://127.0.0.1/audio", media)
+        val xml = dlnaTrackMetadata(media.forReceiver("http://127.0.0.1/audio"))
         assertFalse(xml.contains("<upnp:artist>"))
         assertFalse(xml.contains("<upnp:album>"))
         assertFalse(xml.contains("<upnp:albumArtURI>"))
@@ -205,7 +205,7 @@ class CastProtocolTest {
                             PlaybackResource("id", "https://media.example.test/audio", emptyMap(), null, null, mimeType = "audio/mp4"),
                             60_000,
                         )
-                    session.load("http://127.0.0.1/audio", media, 30_000, true, 0.5f, 1)
+                    session.load(media.forReceiver("http://127.0.0.1/audio"), 30_000, true, 0.5f, 1)
                     assertTrue(playing)
                     assertEquals(if (acceptsSeekWhilePlaying) "00:00:30" else null, acceptedSeekTarget)
                     assertTrue(session.state.value.connected)
@@ -315,7 +315,7 @@ class CastProtocolTest {
                 .set(proxy, upstream)
 
             try {
-                val path = URI(proxy.mediaUrl()).rawPath
+                val path = URI(proxy.currentMedia().url).rawPath
                 Socket(address, proxy.port).use { receiver ->
                     receiver.soTimeout = 5_000
                     receiver.getOutputStream().write(
@@ -390,7 +390,7 @@ class CastProtocolTest {
             .set(proxy, upstream)
         val clients = mutableListOf<Socket>()
         try {
-            val path = URI(proxy.mediaUrl()).rawPath
+            val path = URI(proxy.currentMedia().url).rawPath
             repeat(workerCount) {
                 val socket =
                     Socket().apply {
@@ -447,7 +447,7 @@ class CastProtocolTest {
             val proxy = CastProxyServer(address, address, media)
             val clients = mutableListOf<Socket>()
             try {
-                val oldUrl = URI(proxy.mediaUrl())
+                val oldUrl = URI(proxy.currentMedia().url)
                 val stream =
                     CastProxyServer::class.java
                         .getDeclaredField("currentStream")
@@ -466,8 +466,9 @@ class CastProtocolTest {
                         }
                 }
                 withTimeout(5_000L) { while (sockets.size < 4) delay(10L) }
-                val nextUrl = URI(proxy.stageMedia(media.copy(resource = media.resource.copy(contentLengthBytes = 25L))))
-                proxy.commitMedia(nextUrl.toString())
+                val next = proxy.stageMedia(media.copy(resource = media.resource.copy(contentLengthBytes = 25L)))
+                val nextUrl = URI(next.url)
+                proxy.commitMedia(next)
                 assertEquals(oldUrl.port, nextUrl.port)
                 assertTrue(oldUrl.rawPath != nextUrl.rawPath)
                 clients.forEach { assertEquals(-1, it.getInputStream().read()) }
@@ -516,7 +517,7 @@ class CastProtocolTest {
                 mimeType = "audio/mp4; codecs=mp4a",
             )
         val media = CastMedia(song, song.thumbnail, resource, 12_000L)
-        val payload = googleCastMediaInformation("http://proxy/audio", media)
+        val payload = googleCastMediaInformation(media.forReceiver("http://proxy/audio"))
         val metadata = payload.getValue("metadata").jsonObject
         assertEquals("audio/mp4", payload.getValue("contentType").jsonPrimitive.content)
         assertEquals("3", metadata.getValue("metadataType").jsonPrimitive.content)
@@ -535,8 +536,7 @@ class CastProtocolTest {
         )
         val missing =
             googleCastMediaInformation(
-                "http://proxy/audio",
-                media.copy(artist = null, album = null),
+                media.copy(artist = null, album = null).forReceiver("http://proxy/audio"),
             ).getValue("metadata").jsonObject
         assertFalse("artist" in missing)
         assertFalse("albumName" in missing)
@@ -730,9 +730,9 @@ class CastProtocolTest {
                 )
             try {
                 withTimeout(5_000) {
-                    session.load("http://localhost/first", media, 0, true, 1f, 1)
+                    session.load(media.forReceiver("http://localhost/first"), 0, true, 1f, 1)
                     session.state.first { it.hasEnded }
-                    session.load("http://localhost/second", media, 0, true, 1f, 2)
+                    session.load(media.forReceiver("http://localhost/second"), 0, true, 1f, 2)
                     session.state.first { it.volume == 0.25f }
                     assertFalse(session.state.value.hasEnded)
                     assertTrue(session.state.value.isBuffering)
@@ -907,7 +907,7 @@ class CastProtocolTest {
                         PlaybackResource("id", "https://media.example.test/audio", emptyMap(), null, null, mimeType = "audio/mp4"),
                         60_000,
                     )
-                session.load("http://127.0.0.1/audio", media, 30_000, false, 0.5f, 1)
+                session.load(media.forReceiver("http://127.0.0.1/audio"), 30_000, false, 0.5f, 1)
                 assertFalse(playing)
                 assertFalse(session.state.value.isPlaying)
                 assertEquals(30_000L, session.state.value.positionMs)
@@ -1217,7 +1217,7 @@ class CastProtocolTest {
             .apply { isAccessible = true }
             .set(proxy, upstream)
         try {
-            val path = URI(proxy.mediaUrl()).rawPath
+            val path = URI(proxy.currentMedia().url).rawPath
             assertTrue(path.endsWith(".m4a"), path)
             for ((range, expected) in listOf(null to "0123456789", "bytes=3-7" to "34567")) {
                 Socket(address, proxy.port).use { receiver ->
@@ -1278,8 +1278,8 @@ class CastProtocolTest {
                         .also { assertTrue(it.startsWith("HTTP/1.1 200"), it) }
                 }
             try {
-                assertTrue(probe(proxy.mediaUrl()).contains("MediaInfo.sec: SEC_Duration=183500;\r\n"))
-                val path = URI(proxy.mediaUrl()).rawPath
+                assertTrue(probe(proxy.currentMedia().url).contains("MediaInfo.sec: SEC_Duration=183500;\r\n"))
+                val path = URI(proxy.currentMedia().url).rawPath
                 assertTrue(path.endsWith(".mp3"), path)
                 Socket(address, proxy.port).use { receiver ->
                     receiver.soTimeout = 5_000
@@ -1291,6 +1291,14 @@ class CastProtocolTest {
                     assertFalse(response.contains("MediaInfo.sec:"), response)
                     assertEquals("2345", response.substringAfter("\r\n\r\n"))
                 }
+                Socket(address, proxy.port).use { receiver ->
+                    receiver.soTimeout = 5_000
+                    val request = "GET $path HTTP/1.1\r\nHost: localhost\r\nRange: bytes=0-1\r\nRange: bytes=3-4\r\n\r\n"
+                    receiver.getOutputStream().write(request.toByteArray())
+                    val response = receiver.getInputStream().bufferedReader().readText()
+                    assertTrue(response.startsWith("HTTP/1.1 416"), response)
+                    assertTrue(response.contains("Content-Range: bytes */10\r\n"), response)
+                }
                 val temporaryResource =
                     storedResource.copy(
                         url = temporary.absolutePath,
@@ -1298,9 +1306,9 @@ class CastProtocolTest {
                         mimeType = "audio/mp4",
                         profileId = CAST_TEMPORARY_FILE_PROFILE,
                     )
-                val temporaryUrl = proxy.stageMedia(CastMedia(song, null, temporaryResource, 0L))
-                proxy.commitMedia(temporaryUrl)
-                assertFalse(probe(temporaryUrl).contains("MediaInfo.sec:"))
+                val temporaryMedia = proxy.stageMedia(CastMedia(song, null, temporaryResource, 0L))
+                proxy.commitMedia(temporaryMedia)
+                assertFalse(probe(temporaryMedia.url).contains("MediaInfo.sec:"))
                 assertTrue(stored.exists())
                 proxy.commitMedia(proxy.stageMedia(CastMedia(song, null, storedResource, 0L)))
                 assertFalse(temporary.exists())
@@ -1404,7 +1412,7 @@ class CastProtocolTest {
             .apply { isAccessible = true }
             .set(proxy, upstream)
         try {
-            val path = URI(proxy.stageMedia(media)).rawPath
+            val path = URI(proxy.stageMedia(media).url).rawPath
             block { range ->
                 Socket(address, proxy.port).use { receiver ->
                     receiver.soTimeout = 5_000

@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 class DesktopPlaybackController(
     scope: CoroutineScope,
 ) : PlaybackController {
+    override val castUpdates = PlayerState.castManager.state
     override val playbackVolume = PlayerState.volumeState
     override val playbackCommandGeneration: Long get() = PlayerState.explicitPlaybackGeneration
     override val playbackCommands = PlayerState.playbackCommands
@@ -41,7 +42,7 @@ class DesktopPlaybackController(
         }
     override val wrappedSoundtrackAllowed =
         combine(
-            PlayerState.castManager.state,
+            castUpdates,
             wrappedSharedPlayback,
             DesktopDeviceConnect.manager.remote.state,
             snapshotFlow { PlayerState.sleepTimerEnabled || PlayerState.sleepTimerStopAfterCurrentSong },
@@ -56,6 +57,23 @@ class DesktopPlaybackController(
                 currentSongOccurrenceKey = song?.playlistOccurrenceIdentity(),
             )
         }.distinctUntilChanged()
+
+    override val remoteQueueLocked: Boolean get() = PlayerState.isListenTogetherGuest()
+
+    override fun currentPlaybackState(): PlaybackUiState =
+        PlaybackUiState(
+            currentSong = PlayerState.player.currentSong.value,
+            isPlaying = PlayerState.player.isPlaying.value,
+            positionMs = PlayerState.player.currentPlaybackPositionMs(),
+            durationMs = PlayerState.player.duration.value,
+            castState = castUpdates.value,
+            isLoading = PlayerState.isPlaybackLoading,
+            queueTitle = PlayerState.currentQueueTitle(),
+            isShuffled = PlayerState.shuffleEnabled,
+            repeatMode = PlayerState.repeatMode,
+            playbackSpeed = PlayerState.player.playbackSpeed(),
+            sleepTimerState = sleepTimerState().withRemainingTime(PlayerState.currentSleepTimerTimeLeftMs),
+        )
 
     private val baseState =
         combine(
@@ -74,7 +92,7 @@ class DesktopPlaybackController(
         combine(
             baseState,
             PlayerState.queue.currentIndex,
-            PlayerState.castManager.state,
+            castUpdates,
             PlayerState.castManager.devices,
             snapshotFlow { Triple(UiState.showVideoViewer, PlayerState.isVideoAvailable, PlayerState.isVideoResolving) },
         ) { state, index, castState, castDevices, videoState ->
@@ -131,13 +149,11 @@ class DesktopPlaybackController(
         sleepTimerLeftMs: Long,
     ) = copy(
         positionMs = positionMs,
-        sleepTimerState =
-            if (sleepTimerState.isActive && sleepTimerLeftMs > 0L) {
-                sleepTimerState.copy(remainingMs = sleepTimerLeftMs)
-            } else {
-                sleepTimerState
-            },
+        sleepTimerState = sleepTimerState.withRemainingTime(sleepTimerLeftMs),
     )
+
+    private fun SleepTimerState.withRemainingTime(timeLeftMs: Long) =
+        if (isActive && timeLeftMs > 0L) copy(remainingMs = timeLeftMs) else this
 
     override val explicitPlaybackGeneration: Long
         get() = PlayerState.explicitPlaybackGeneration
@@ -259,6 +275,12 @@ class DesktopPlaybackController(
     }
 
     override fun skipToPrevious() = PlayerState.skipPrevious()
+
+    override fun playRemoteQueueEntry(key: Long): Boolean {
+        if (currentQueueState().entries.none { it.key == key }) return false
+        PlayerState.playQueueOccurrence(key, startPlayingOverride = true)
+        return true
+    }
 
     override fun playQueueIndex(
         index: Int,
