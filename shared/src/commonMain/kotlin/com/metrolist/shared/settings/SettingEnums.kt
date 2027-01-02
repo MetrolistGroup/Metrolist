@@ -209,6 +209,10 @@ enum class DensityScale(
     ULTRA_COMPACT(0.55f),
     ;
 
+    fun larger(): DensityScale = entries.filter { it.value > value }.minByOrNull { it.value } ?: this
+
+    fun smaller(): DensityScale = entries.filter { it.value < value }.maxByOrNull { it.value } ?: this
+
     companion object {
         fun fromValue(value: Float): DensityScale = entries.find { it.value == value } ?: NATIVE
     }

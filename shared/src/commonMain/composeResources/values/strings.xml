@@ -4367,6 +4367,12 @@
     <string name="menu_enter_full_screen">Enter full screen</string>
     <!-- Translators: Label for exit full screen in the desktop application menu. -->
     <string name="menu_exit_full_screen">Exit full screen</string>
+    <!-- Translators: Imperative action label for zooming in the interface in the desktop View menu. -->
+    <string name="menu_zoom_in">Zoom in</string>
+    <!-- Translators: Imperative action label for zooming out the interface in the desktop View menu. -->
+    <string name="menu_zoom_out">Zoom out</string>
+    <!-- Translators: Action label for resetting desktop interface zoom to 100 percent in the View menu. -->
+    <string name="menu_actual_size">Actual size</string>
     <!-- Translators: Label for minimize in the desktop application menu. -->
     <string name="menu_minimize">Minimize</string>
     <!-- Translators: Label for zoom in the desktop application menu. -->
@@ -4787,6 +4793,10 @@
     <string name="shortcut_developer_log">Developer log viewer</string>
     <!-- Translators: Imperative action label for dismiss dialogs in the desktop keyboard shortcuts. -->
     <string name="shortcut_dismiss_dialogs">Dismiss / close dialogs or fullscreen</string>
+    <!-- Translators: Label for zoom in and zoom out in the desktop keyboard shortcuts. -->
+    <string name="shortcut_zoom_in_out">Zoom in / out</string>
+    <!-- Translators: Imperative action label for resetting zoom to 100 percent in the desktop keyboard shortcuts. -->
+    <string name="shortcut_actual_size" formatted="false">Reset zoom to 100\u0025</string>
 
     <!-- Desktop player & lyrics menu -->
     <!-- Translators: Imperative action label for add romanization below lyrics in the player menu. -->

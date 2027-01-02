@@ -38,6 +38,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.web.DesktopWebViewAvailability
 import com.metrolist.desktop.window.LocalTaoBackInput
+import com.metrolist.shared.settings.DensityScale
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
@@ -521,6 +522,31 @@ internal fun handleShortcut(
         return true
     }
 
+    if (primary && !alt) {
+        when {
+            isZoomInShortcut(keyCode) -> {
+                val current = DensityScale.fromValue(Settings.shared.densityScaleFactor)
+                Settings.shared.densityScaleFactor = current.larger().value
+                return true
+            }
+
+            !shift && isMinusShortcut(keyCode) -> {
+                val current = DensityScale.fromValue(Settings.shared.densityScaleFactor)
+                Settings.shared.densityScaleFactor = current.smaller().value
+                return true
+            }
+
+            !shift &&
+                (
+                    keyCodeMatches(keyCode, Key.Zero, AwtKeyEvent.VK_0) ||
+                        keyCodeMatches(keyCode, Key.NumPad0, AwtKeyEvent.VK_NUMPAD0)
+                ) -> {
+                Settings.shared.densityScaleFactor = DensityScale.NATIVE.value
+                return true
+            }
+        }
+    }
+
     if (keyCodeMatches(keyCode, Key.Escape, AwtKeyEvent.VK_ESCAPE)) {
         cancelLyricsSelection?.let { cancel ->
             cancel()
@@ -731,7 +757,7 @@ internal fun handleShortcut(
             true
         }
 
-        isVolumeDecreaseShortcut(keyCode) -> {
+        isMinusShortcut(keyCode) -> {
             PlayerState.setVolumeLevel((PlayerState.volume - 0.1f).coerceIn(0f, 1f))
             true
         }
@@ -890,7 +916,12 @@ private fun isComposeModalActive(): Boolean =
         PlayerState.showPlayerError ||
         PlayerState.showContinuePlaybackPrompt
 
-internal fun isVolumeDecreaseShortcut(keyCode: ShortcutKeyCode): Boolean =
+internal fun isZoomInShortcut(keyCode: ShortcutKeyCode): Boolean =
+    keyCodeMatches(keyCode, Key.Equals, AwtKeyEvent.VK_EQUALS) ||
+        keyCodeMatches(keyCode, Key.Plus, AwtKeyEvent.VK_PLUS) ||
+        keyCodeMatches(keyCode, Key.NumPadAdd, AwtKeyEvent.VK_ADD)
+
+internal fun isMinusShortcut(keyCode: ShortcutKeyCode): Boolean =
     keyCodeMatches(keyCode, Key.Minus, AwtKeyEvent.VK_MINUS) ||
         keyCodeMatches(keyCode, Key.NumPadSubtract, AwtKeyEvent.VK_SUBTRACT)
 
@@ -1008,6 +1039,7 @@ internal class ShortcutPressTracker {
                 AwtKeyEvent.VK_UP,
                 AwtKeyEvent.VK_DOWN,
                 AwtKeyEvent.VK_EQUALS,
+                AwtKeyEvent.VK_PLUS,
                 AwtKeyEvent.VK_ADD,
                 AwtKeyEvent.VK_MINUS,
                 AwtKeyEvent.VK_SUBTRACT,
