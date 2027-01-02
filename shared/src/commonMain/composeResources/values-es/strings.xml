@@ -2928,6 +2928,7 @@
     <string name="listen_together_suggestion_rejected">Tu sugerencia de canción ha sido rechazada</string>
     <string name="listen_together_queue_too_large">La cola de la sala es demasiado grande. Elimina algunas canciones y vuelve a intentarlo.</string>
     <string name="listen_together_track_load_failed">No se pudo cargar la canción de la sala</string>
+    <string name="listen_together_session_ended">La sala se ha cerrado o tu acceso a ella ha caducado.</string>
     <string name="listen_together_became_host">Ahora eres el anfitrión y controlas la reproducción de la sala</string>
     <string name="listen_together_participants">Participantes</string>
     <string name="listen_together_submitting_join">Enviando tu solicitud de unión…</string>
