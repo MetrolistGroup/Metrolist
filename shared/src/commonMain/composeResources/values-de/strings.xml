@@ -807,7 +807,7 @@
     <string name="teal_handle">Benutzername</string>
     <string name="teal_app_password">App-Passwort</string>
     <string name="teal_public_notice">teal.fm speichert deine Wiedergaben in deinem Konto, wo sie für jeden sichtbar sind.</string>
-    <string name="teal_invalid_credentials">Überprüfe deinen Benutzernamen und dein App-Passwort</string>
+    <string name="teal_invalid_credentials">Deinen Benutzernamen und dein App-Passwort überprüfen</string>
     <string name="restore_database_incompatible">Dieses Backup nutzt Datenbankversion %1$d, die App unterstützt jedoch maximal Version %2$d. Aktualisiere Metrolist und versuche es erneut.</string>
     <string name="restore_failed_detail">Backup konnte im Schritt %1$s nicht wiederhergestellt werden.\n\nGrund: %2$s</string>
     <string name="restore_error_unknown">Keine weiteren Details sind verfügbar.</string>
@@ -1271,10 +1271,8 @@
     <string name="remove_dislike">Dislike entfernen</string>
     <string name="remove_from_device">Von Gerät entfernen</string>
     <string name="remove_from_favorites">Aus Favoriten entfernen</string>
-    <string name="remove_from_recent_question">Aus kürzlich entfernen?</string>
     <string name="remove_from_saved_episodes">Aus gespeicherten Episoden entfernen</string>
     <string name="remove_recent_search_description">%1$s aus kürzlichen Suchanfragen entfernen?</string>
-    <string name="remove_recent_search_item_description">%1$s aus kürzlichen Suchanfragen entfernen?</string>
     <string name="remove_recent_search_question">Kürzliche Suchanfrage entfernen?</string>
     <string name="remove_recent_search_action">Kürzliche Suchanfrage entfernen</string>
     <string name="remove_recent_search_item_action">Aus kürzlichen Suchanfragen entfernen</string>
@@ -3096,7 +3094,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Für je
     <string name="settings_bottom_navigation_summary">Lass die Navigation auf breiten Bildschirmen unten</string>
     <string name="settings_app_layout_summary">Wähle die Verteilung von Inhalt und Player im Fenster</string>
     <string name="settings_swipe_sensitivity_summary">Passe an, wie leicht Wischen den Song wechselt</string>
-    <string name="settings_player_control_summary">Zeige dieses Bedienelement im erweiterten Player</string>
+    <string name="settings_player_control_summary">Dieses Bedienelement im erweiterten Player anzeigen</string>
     <string name="settings_mini_player_progress_summary">Zeige den Wiedergabefortschritt um das Cover des Mini-Players</string>
     <string name="settings_normalization_summary">Gleiche die Lautstärke zwischen Songs an, um große Unterschiede zu vermeiden</string>
     <string name="settings_loudness_target_summary">Lege die Ziellautstärke bei aktivierter Audionormalisierung fest</string>
