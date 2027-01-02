@@ -57,7 +57,6 @@ import com.metrolist.shared.ui.menu.action
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
-import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.playlistMediaMenuModel
 import com.metrolist.shared.ui.menu.podcastMediaMenuModel
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
@@ -126,7 +125,7 @@ internal fun MobileItemMenu(
     onShareText: ((String) -> Unit)? = null,
 ) {
     if (item is PlaylistItem && item.id.startsWith("auto:") && item.id != "auto:liked") {
-        BuiltinPlaylistMenu(item, database, onDismiss)
+        BuiltinPlaylistMenu(item, database, onDismiss = onDismiss)
         return
     }
     val inRoom by listenTogetherManager.isInRoom.collectAsState()
@@ -238,12 +237,6 @@ internal fun MobileItemMenu(
 
         is PlaylistItem -> {
             val item = localizedBuiltinPlaylist(item)
-            val mixActions =
-                if (playbackController is MobileMixHost && !isHistoryPlaylistId(item.id)) {
-                    mixingMenuActions(item.id)
-                } else {
-                    emptyList()
-                }
             val canEditPlaylist = item.canEdit && (item.isLocal || GlobalYouTubeRepository.instance.canManagePlaylists())
             val errorText = stringResource(Res.string.error_occurred)
             val bookmark = rememberPlaylistBookmark(item, database, scope) { onError(errorText) }
@@ -325,19 +318,18 @@ internal fun MobileItemMenu(
                                 }
                             },
                         additionalActions =
-                            mixActions +
-                                if (!canEditPlaylist && !item.id.startsWith("auto:")) {
-                                    listOf(
-                                        action(
-                                            MetrolistIcons.Outlined.Edit,
-                                            stringResource(Res.string.edit_playlist_cover),
-                                            onDismiss,
-                                            { onEditPlaylist(item) },
-                                        ),
-                                    )
-                                } else {
-                                    emptyList()
-                                },
+                            if (!canEditPlaylist && !item.id.startsWith("auto:")) {
+                                listOf(
+                                    action(
+                                        MetrolistIcons.Outlined.Edit,
+                                        stringResource(Res.string.edit_playlist_cover),
+                                        onDismiss,
+                                        { onEditPlaylist(item) },
+                                    ),
+                                )
+                            } else {
+                                emptyList()
+                            },
                     ),
             )
         }

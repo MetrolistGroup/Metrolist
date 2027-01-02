@@ -1,9 +1,19 @@
 package com.metrolist.shared.playback
 
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.MixedPlaylists
+
+fun albumMixId(albumId: String): String = "album:$albumId"
+
+fun playlistMixId(playlistId: String): String? =
+    when (val builtin = BuiltinPlaylist.fromId(playlistId)) {
+        BuiltinPlaylist.NEW_EPISODES, BuiltinPlaylist.SAVED_EPISODES, BuiltinPlaylist.HISTORY -> null
+        else -> builtin?.id ?: playlistId.takeIf { it.isNotBlank() }
+    }
 
 /** The playlist id to remember for a queue, or null when the list is not played in the playlist's own order (sorted, filtered, shuffled). */
 fun mixingQueueOrigin(
@@ -44,4 +54,4 @@ fun isMixingTransition(
         outgoing.isFromQueueOrigin() && incoming.isFromQueueOrigin()
 
 private fun SongItem.isFromQueueOrigin(): Boolean =
-    queueSourceTitle != QUEUE_SOURCE_ADDED_MANUALLY && !queueSourceTitle.isRecommendationGeneratedQueueSource()
+    !isPodcast && queueSourceTitle != QUEUE_SOURCE_ADDED_MANUALLY && !queueSourceTitle.isRecommendationGeneratedQueueSource()

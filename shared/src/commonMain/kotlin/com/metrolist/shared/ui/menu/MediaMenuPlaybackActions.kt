@@ -5,7 +5,9 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playback.albumMixId
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.ui.mobile.MobileMixHost
 import com.metrolist.shared.ui.mobile.fromOrderedPlaylist
@@ -42,10 +44,11 @@ class MediaMenuPlaybackActions(
         if (shuffle) {
             playback.shuffleQueue(songs, songsOnly = songsOnly)
         } else if (item is PlaylistItem && playback is MobileMixHost) {
-            val ordered = songs.fromOrderedPlaylist(item.id, item.title, item.id)
+            val ordered = songs.fromOrderedPlaylist(item.id, item.title, playlistMixId(item.id))
             playback.play(ordered.first(), ordered)
         } else if (item is AlbumItem) {
-            playback.playQueue(songs)
+            val queue = if (playback is MobileMixHost) songs.fromOrderedPlaylist(null, item.title, albumMixId(item.id)) else songs
+            playback.playQueue(queue)
         } else {
             playback.play(songs.first(), songs, songsOnly = songsOnly)
         }

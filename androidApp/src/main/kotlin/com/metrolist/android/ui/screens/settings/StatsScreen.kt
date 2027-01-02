@@ -379,9 +379,14 @@ private fun rememberStatisticsItemMenu(
             }
 
             is AlbumItem -> {
-                AlbumMenu(album = item, onDismiss = {
-                    menuItem = null
-                }, onPlay = actions::play, onShuffle = actions::shuffle, onPlayNext = actions::playNext, onAddToQueue = actions::addToQueue)
+                AlbumMenu(
+                    album = item,
+                    onDismiss = { menuItem = null },
+                    onPlay = { player?.playAlbum(item.id, item.title) },
+                    onShuffle = actions::shuffle,
+                    onPlayNext = actions::playNext,
+                    onAddToQueue = actions::addToQueue,
+                )
             }
 
             is ArtistItem -> {

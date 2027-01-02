@@ -32,9 +32,9 @@ import kotlin.concurrent.Volatile
 internal const val MAX_ANALYZED_SECONDS = 10 * 60L
 
 /** Long enough to fade in and out, analyzed or not. */
-internal val SongItem.canMix get() = (duration ?: 0L) >= 3L
+internal val SongItem.canMix get() = !isPodcast && (duration ?: 0L) >= 3L
 
-internal val SongItem.canAnalyzeMix get() = canMix && !isLocal && !isPodcast && duration!! <= MAX_ANALYZED_SECONDS
+internal val SongItem.canAnalyzeMix get() = canMix && !isLocal && duration!! <= MAX_ANALYZED_SECONDS
 
 /** A song that never gets an analysis, but is long enough to fade in and out without one. */
 internal val SongItem.fadesWithoutAnalysis get() = canMix && !canAnalyzeMix

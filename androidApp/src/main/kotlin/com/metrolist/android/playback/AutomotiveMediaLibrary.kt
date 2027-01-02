@@ -11,7 +11,7 @@ import androidx.media3.session.MediaConstants
 import com.metrolist.android.R
 import com.metrolist.android.constants.MediaSessionConstants
 import com.metrolist.android.locale.AppLocale
-import com.metrolist.android.viewmodels.loadOrderedCachedSongs
+import com.metrolist.android.viewmodels.loadCachedPlaylist
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
@@ -2182,7 +2182,7 @@ internal class AutomotiveMediaLibrary(
             }
 
             AutomotiveAutoPlaylist.CACHED -> {
-                loadOrderedCachedSongs(database, filterEntries = ::availableAudio)
+                loadCachedPlaylist(database, filterEntries = ::availableAudio).songs
             }
 
             AutomotiveAutoPlaylist.UPLOADED -> {

@@ -79,6 +79,10 @@ import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
+import com.metrolist.shared.playback.albumMixId
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.mixingQueueOrigin
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.observeDownloadedSongIds
@@ -181,19 +185,27 @@ fun AlbumScreen(
 
     fun occurrenceKey(song: SongItem): String = occurrenceKeys[song] ?: song.id
 
+    val mixId = albumInfo?.id?.let(::albumMixId)
+    if (mixId != null && Automix.isSupported && MixedPlaylists.isMixed(mixId)) {
+        LaunchedEffect(mixId, songs, playerConnection) {
+            playerConnection?.enqueueMixingAnalysis(mixId, songs)
+        }
+    }
+
     fun playQueue(
-        songs: List<SongItem>,
+        queue: List<SongItem>,
         index: Int,
         shuffleModeEnabled: Boolean? = null,
         selectedOnly: Boolean = false,
     ) {
         playerConnection?.playQueue(
-            songs,
+            queue,
             index,
             albumInfo?.title,
             finite = true,
             shuffleModeEnabled = shuffleModeEnabled,
             playlistPage = albumPage?.playlistPageForPlayback(selectedOnly),
+            mixingOrigin = if (selectedOnly || shuffleModeEnabled == true) null else mixingQueueOrigin(mixId, queue, songs),
         )
     }
 

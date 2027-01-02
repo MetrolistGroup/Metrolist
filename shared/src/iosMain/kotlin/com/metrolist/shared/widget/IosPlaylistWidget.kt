@@ -4,7 +4,6 @@ import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.toSongItem
-import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.downloaded_songs
 import com.metrolist.shared.generated.resources.error_unknown
@@ -16,6 +15,7 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -108,12 +108,7 @@ object IosPlaylistWidget {
                     PlaybackSnackbarEvents.emit(Res.string.playlist_unavailable)
                 } else {
                     val builtin = widgetBuiltinPlaylist(type, id)
-                    val origin =
-                        when (builtin) {
-                            BuiltinPlaylist.LIKED -> builtin.id
-                            null -> id.takeUnless(::isHistoryPlaylistId)
-                            else -> null
-                        }
+                    val origin = playlistMixId(builtin?.id ?: id)
                     val ordered = playable.fromOrderedPlaylist(id.takeIf { builtin == null }, title, origin)
                     controller.playQueueAtGeneration(generation, ordered, startIndex = 0, queueTitle = title)
                 }

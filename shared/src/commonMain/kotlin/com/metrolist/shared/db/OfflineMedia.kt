@@ -3,6 +3,7 @@ package com.metrolist.shared.db
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.matchesNormalizedQuery
 import com.metrolist.shared.db.entities.ArtistEntity
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
@@ -12,13 +13,22 @@ import com.metrolist.shared.generated.resources.songs
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.storage.isAvailableDownload
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
+
+/** Keep the same newest-first order as the Downloads screen. */
+suspend fun MusicDatabase.downloadedCollectionSongs(): List<SongItem> {
+    val entries = dao().cachedAudioByKind(KIND_DOWNLOAD).first().filter(::isAvailableDownload)
+    val stored = dao().getSongsByIds(entries.map { it.songId }).associateBy { it.id }
+    return entries.map { it.toSongItem(stored[it.songId]) }
+}
 
 internal fun Song.isAvailableOffline(availableSongIds: Set<String>?): Boolean =
     song.isLocal || if (availableSongIds != null) id in availableSongIds else song.isDownloaded || song.isCached

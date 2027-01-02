@@ -82,13 +82,14 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
+import com.metrolist.shared.ui.mobile.fromOrderedPlaylist
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.widthBreakpoint
@@ -118,12 +119,14 @@ fun searchPlaylistPlayer(
     return { playlist ->
         val generation = playback.reserveExplicitPlaybackGeneration()
         scope.launch {
-            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id, playlist.title)
+            val origin = playlistMixId(playlist.id)
+            val songs =
+                BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromOrderedPlaylist(playlist.id, playlist.title, origin)
             if (generation != playback.explicitPlaybackGeneration) return@launch
             if (songs.isEmpty()) {
                 snackbar.showSnackbar(getString(Res.string.playlist_unavailable))
             } else {
-                playback.playQueueAtGeneration(generation, songs, queueTitle = playlist.title)
+                playback.playQueueAtGeneration(generation, songs, queueTitle = playlist.title, mixingOrigin = origin)
             }
         }
     }

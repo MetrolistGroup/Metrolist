@@ -110,6 +110,7 @@ import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.BlockedContent
@@ -133,7 +134,6 @@ import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.cursorContextMenu
-import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.LocalNavigator
@@ -226,8 +226,9 @@ fun PlaylistScreen(
         }
 
     val queuePlaylist = queuePlaylist(route.id, playlistInfo?.title)
+    val mixingPlaylistId = playlistInfo?.id?.let(::playlistMixId)
     val mixingOrigin =
-        playlistInfo?.id?.let {
+        mixingPlaylistId?.let {
             mixingQueueOrigin(
                 it,
                 sortMode,
@@ -237,7 +238,7 @@ fun PlaylistScreen(
                 matchesPlaylistOrder = remember(displayedSongs, songs) { displayedSongs == songs },
             )
         }
-    val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+    val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
     }
@@ -502,7 +503,7 @@ fun PlaylistScreen(
     fun completeOrigin(
         tracks: List<SongItem>,
         searchActive: Boolean,
-    ) = playlistInfo?.id?.let {
+    ) = mixingPlaylistId?.let {
         mixingQueueOrigin(
             it,
             sortMode,
@@ -619,7 +620,7 @@ fun PlaylistScreen(
                         }
                     }
                 },
-            mixingPlaylistId = playlistInfo?.id,
+            mixingPlaylistId = mixingPlaylistId,
             onTrackLongClick = { song ->
                 if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
             },
@@ -778,18 +779,17 @@ fun PlaylistScreen(
                 offset = playlistActionsMenu.offset,
                 onEdit = if (canEditMetadata) ::openDesktopEdit else null,
                 additionalActions =
-                    mixingMenuActions(playlist.id) +
-                        if (!canEditMetadata) {
-                            listOf(
-                                PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Edit,
-                                    title = editCoverLabel,
-                                    onClick = { openDesktopEdit() },
-                                ),
-                            )
-                        } else {
-                            emptyList()
-                        },
+                    if (!canEditMetadata) {
+                        listOf(
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Edit,
+                                title = editCoverLabel,
+                                onClick = { openDesktopEdit() },
+                            ),
+                        )
+                    } else {
+                        emptyList()
+                    },
                 onDelete =
                     if ((isEditable && isLocal) || canRemoveFromLibrary) {
                         {

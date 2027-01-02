@@ -8,10 +8,12 @@ import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.utils.launchAsync
-import com.metrolist.android.viewmodels.loadOrderedCachedSongs
+import com.metrolist.android.viewmodels.loadCachedPlaylist
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.BuiltinPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.widget.widgetBuiltinPlaylist
 import com.metrolist.shared.widget.widgetTargetSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -109,12 +111,19 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         if (type == PlaylistWidgetReceiver.TARGET_TYPE_ONLINE && BuiltinPlaylist.fromId(id) == null) {
                             connection.playPlaylist(id, title.orEmpty())
                         } else {
+                            var origin = playlistMixId(widgetBuiltinPlaylist(type, id)?.id ?: id)
                             val songs =
                                 withContext(Dispatchers.IO) {
                                     val database = GlobalContext.get().get<MusicDatabase>()
-                                    database.widgetTargetSongs(type, id, title) { loadOrderedCachedSongs(database) }
+                                    database.widgetTargetSongs(type, id, title) {
+                                        val cached = loadCachedPlaylist(database)
+                                        origin = cached.mixingOrigin
+                                        cached.songs
+                                    }
                                 }
-                            if (songs.isNotEmpty()) connection.playQueue(songs, queueTitle = title, finite = true)
+                            if (songs.isNotEmpty()) {
+                                connection.playQueue(songs, queueTitle = title, finite = true, mixingOrigin = origin)
+                            }
                         }
                     }
                 }

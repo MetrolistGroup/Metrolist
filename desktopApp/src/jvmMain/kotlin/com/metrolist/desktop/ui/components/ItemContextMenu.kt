@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
@@ -89,12 +90,16 @@ import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.storage.playlistDownloadProgress
 import com.metrolist.desktop.storage.playlistDownloadState
+import com.metrolist.desktop.ui.screens.availablePlaylistDownloads
+import com.metrolist.desktop.ui.screens.cachedPlaylistSongs
 import com.metrolist.desktop.utils.exportCollection
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.collectionPlayCounts
+import com.metrolist.shared.db.entities.withStoredDownloadMetadata
 import com.metrolist.shared.db.loadAndCachePlaylist
 import com.metrolist.shared.db.refreshHistoryPlaylist
+import com.metrolist.shared.db.refreshUploadedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
@@ -157,7 +162,9 @@ import com.metrolist.shared.model.presentCollectionWithPlayCounts
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.speedDialItemId
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playback.albumMixId
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -419,8 +426,8 @@ fun AlbumContextMenu(
             onFavorite = onFavorite,
             onDismiss = onDismiss,
             isPinned = isPinned,
-            onPlay = playbackActions::play,
-            onShuffle = playbackActions::shuffle,
+            onPlay = { launchTrackedMenuPlayback(album, songs, playback, invoke = MediaMenuPlaybackActions::play) },
+            onShuffle = { launchTrackedMenuPlayback(album, songs, playback, invoke = MediaMenuPlaybackActions::shuffle) },
             onShare = { AppState.copyToClipboard(ShareUrls.album(album.id)) },
             onPlayNext = playbackActions::playNext,
             onAddToQueue = playbackActions::addToQueue,
@@ -1003,18 +1010,35 @@ internal fun songDownloadAction(
 private class ReservedPlaybackController(
     private val delegate: PlaybackController,
     private val expectedGeneration: Long,
+    private val collection: YTItem? = null,
 ) : PlaybackController by delegate {
+    private fun mixingOrigin(songs: List<SongItem>): String? {
+        if (collection is AlbumItem) return albumMixId(collection.id)
+        if (collection !is PlaylistItem) return null
+        val id = playlistMixId(collection.id)
+        if (id != BuiltinPlaylist.CACHED.id) return id
+        // The cache menu plays the selected sort, which can differ from the original order.
+        val entries = SongCacheManager.getCachedSongs()
+        return id.takeIf { entries.size == songs.size && entries.indices.all { entries[it].songId == songs[it].id } }
+    }
+
     override fun play(
         song: SongItem,
         queue: List<SongItem>,
         songsOnly: Boolean,
-    ) = delegate.playAtGeneration(expectedGeneration, song, queue, songsOnly)
+    ) {
+        if (collection is PlaylistItem) {
+            playQueue(queue)
+        } else {
+            delegate.playAtGeneration(expectedGeneration, song, queue, songsOnly)
+        }
+    }
 
     override fun playQueue(
         songs: List<SongItem>,
         startIndex: Int,
         queueTitle: String?,
-    ) = delegate.playQueueAtGeneration(expectedGeneration, songs, startIndex, queueTitle)
+    ) = delegate.playQueueAtGeneration(expectedGeneration, songs, startIndex, queueTitle, mixingOrigin(songs))
 
     override fun shuffleQueue(
         songs: List<SongItem>,
@@ -1042,7 +1066,7 @@ private fun launchTrackedMenuPlayback(
     sharedMenuQueueAdditions.cancel()
     pendingPlayState?.cancel()
     var launched: Job? = null
-    val reservedPlayback = ReservedPlaybackController(playback, expectedGeneration)
+    val reservedPlayback = ReservedPlaybackController(playback, expectedGeneration, item)
     val guardedActions =
         MediaMenuPlaybackActions(
             item,
@@ -1098,22 +1122,23 @@ private suspend fun loadMediaSongs(
     return withContext(Dispatchers.IO) {
         if (item is PlaylistItem && item.id.startsWith("auto:")) {
             val database = GlobalContext.get().get<MusicDatabase>()
-            val dao = database.dao()
             when (item.id.removePrefix("auto:")) {
                 "liked" -> {
                     SongLikeState.awaitCompleteLikes().orEmpty()
                 }
 
                 "downloaded" -> {
-                    LibraryState.downloadedFiles.map { it.toSongItem() }
+                    val files = LibraryState.downloadedFiles.availablePlaylistDownloads()
+                    val stored = database.dao().getSongsByIds(files.map { it.songId }).associateBy { it.id }
+                    files.map { it.toSongItem().withStoredDownloadMetadata(stored[it.songId]) }
                 }
 
                 "top100" -> {
-                    dao.mostPlayedSongs(0L, limit = 100).first().map { it.localSongItem() }
+                    PlayerState.topSongs.ifEmpty { HistoryRepository.getMostPlayed(100) }.map { it.song }
                 }
 
                 "uploaded" -> {
-                    GlobalYouTubeRepository.instance.getLibraryUploadSongs(limit = 500)
+                    database.refreshUploadedSongs(GlobalYouTubeRepository.instance)
                 }
 
                 "cached" -> {
@@ -1127,24 +1152,13 @@ private suspend fun loadMediaSongs(
                             emptyMap()
                         }
                     val metadata = SongCacheManager.cachedCollectionMetadata(entries)
-                    entries
-                        .map { entry ->
-                            SongItem(
-                                id = entry.songId,
-                                title = entry.title,
-                                artists = listOf(ArtistTiny(null, entry.artist)),
-                                thumbnail = null,
-                                album = null,
-                                isExplicit = entry.explicitness == true,
-                                explicitness = entry.explicitness,
-                            )
-                        }.presentCollectionWithPlayCounts(
-                            sort = sorting.sort,
-                            direction = sorting.direction,
-                            customOrder = customOrder,
-                            metadata = metadata,
-                            playCounts = playCounts,
-                        )
+                    database.cachedPlaylistSongs(entries).presentCollectionWithPlayCounts(
+                        sort = sorting.sort,
+                        direction = sorting.direction,
+                        customOrder = customOrder,
+                        metadata = metadata,
+                        playCounts = playCounts,
+                    )
                 }
 
                 else -> {
