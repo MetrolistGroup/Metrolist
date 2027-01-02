@@ -368,7 +368,7 @@ class NewPodcastEpisodeParserTest {
                                     "musicShelfRenderer": {
                                       "contents": [{
                                         "musicMultiRowListItemRenderer": {
-                                          "playlistItemData": {"videoId": "ep-fallback"},
+                                          "videoId": "ep-fallback",
                                           "title": {"runs": [{"text": "Episode title"}]},
                                           "secondSubtitle": {"runs": [
                                             {"text": "Episode"},

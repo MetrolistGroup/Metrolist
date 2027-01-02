@@ -101,6 +101,73 @@ class EpisodeBrowseParsingTest {
     }
 
     @Test
+    fun unlinkedEpisodeCreatorPreservedWhenLinkedShowIsPresent() {
+        val withCreatorAndShow =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Episode"},
+                            {"text": " • "},
+                            {"text": "Jan 1"},
+                            {"text": " • "},
+                            {"text": "45 min"},
+                            {"text": " • "},
+                            {"text": "Creator"},
+                            {"text": " • "},
+                            {"text": "Show", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}
+                          ]}}}
+                        ],
+                        "navigationEndpoint": {"browseEndpoint": {
+                          "browseId": "MPEDep-creator",
+                          "browseEndpointContextSupportedConfigs": {
+                            "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                          }
+                        }}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsed = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(withCreatorAndShow))
+        assertEquals("Creator", parsed.author?.name)
+        assertNull(parsed.author?.id)
+        assertEquals("MPSPshow", parsed.podcastId)
+        assertEquals(2700L, parsed.duration)
+
+        val creatorNamedEpisode =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Episode"},
+                            {"text": " • "},
+                            {"text": "Episode"}
+                          ]}}}
+                        ],
+                        "navigationEndpoint": {"browseEndpoint": {
+                          "browseId": "MPEDep-named",
+                          "browseEndpointContextSupportedConfigs": {
+                            "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                          }
+                        }}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedNamed = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(creatorNamedEpisode))
+        assertEquals("Episode", parsedNamed.author?.name)
+        assertNull(parsedNamed.author?.id)
+    }
+
+    @Test
     fun topResultPodcastCardEnrichesRelatedEpisodesWithoutExposingPodcastIdAsArtist() =
         runTest {
             val previousSettings = Settings.sharedOverrideForTest()

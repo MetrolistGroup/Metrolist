@@ -817,5 +817,31 @@ class YouTubeItemParserTest {
         assertEquals("Genesis", fromArtist.album?.name)
     }
 
+    @Test
+    fun preservesUnlinkedArtistNamesLikeTypeLabelsAndWordDurationsOnSongs() {
+        for (artistName in listOf("Episode", "Podcast", "24 Hours")) {
+            val song =
+                assertIs<SongItem>(
+                    YouTubeItemParser.parseItem(
+                        renderer(
+                            """
+                            {
+                              "flexColumns": [
+                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Track"}]}}},
+                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "$artistName"}]}}}
+                              ],
+                              "fixedColumns": [{"musicResponsiveListItemFixedColumnRenderer": {"text": {"runs": [{"text": "3:45"}]}}}],
+                              "playlistItemData": {"videoId": "song-id"}
+                            }
+                            """,
+                        ),
+                    ),
+                )
+            assertEquals(artistName, song.artists.single().name)
+            assertNull(song.artists.single().id)
+            assertEquals(225L, song.duration)
+        }
+    }
+
     private fun renderer(json: String) = Json.parseToJsonElement(json.trimIndent()).jsonObject
 }
