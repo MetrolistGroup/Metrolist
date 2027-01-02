@@ -201,12 +201,33 @@ class MetrolistWidgetManager(
         playbackInstanceId: Long = 0,
     ) = publishWidgets {
         publishedPlayback = null
-        lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
-        lastControls = controls.copy(isLiked = isLiked)
+        val restored = if (songId == null) WidgetStateStore.load() else null
+        val state = restored ?: WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
+        val effectiveControls =
+            if (restored != null) {
+                WidgetControls(canPlayPause = controls.canPlayPause, isLiked = restored.isLiked)
+            } else {
+                controls.copy(isLiked = isLiked)
+            }
+        lastWidgetState = state
+        lastControls = effectiveControls
         mutableRevision.value++
-        renderPlaybackWidgets()
+        if (songId != null) {
+            WidgetStateStore.save(state)
+        }
+        renderPlaybackWidgets(persistArtwork = songId != null, preferPersistedArtwork = restored != null)
         try {
-            playlistWidgetManager.updateWidgets(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition, controls)
+            playlistWidgetManager.updateWidgets(
+                title = state.title,
+                artist = state.artist,
+                artworkUri = state.artworkUri,
+                isPlaying = state.isPlaying,
+                isLiked = state.isLiked,
+                duration = state.duration,
+                currentPosition = state.currentPosition,
+                controls = effectiveControls,
+                preferPersistedArtwork = restored != null,
+            )
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -216,14 +237,34 @@ class MetrolistWidgetManager(
         refreshProgressDemand()
     }
 
-    private suspend fun renderPlaybackWidgets() =
+    private suspend fun renderPlaybackWidgets(
+        persistArtwork: Boolean = false,
+        preferPersistedArtwork: Boolean = false,
+    ) =
         withContext(Dispatchers.IO) {
             val manager = getAppWidgetManager() ?: return@withContext
             val placed = PLAYER_WIDGETS.associateWith { widgetIds(manager, it) }.filterValues { it.isNotEmpty() }
             progressWidgetViews.keys.retainAll(placed.values.flatMapTo(mutableSetOf()) { it.asIterable() })
-            if (placed.isEmpty()) return@withContext
+            if (placed.isEmpty()) {
+                if (persistArtwork) {
+                    val artworkUri = lastWidgetState.artworkUri
+                    if (artworkUri != null) {
+                        getCachedAlbumArt(artworkUri, preferPersisted = preferPersistedArtwork)?.let { albumArt ->
+                            WidgetStateStore.saveArtwork(context, artworkUri, albumArt)
+                        }
+                    }
+                }
+                return@withContext
+            }
             progressBuckets.clear()
-            renderWidgets(manager, placed, lastWidgetState, lastControls)
+            renderWidgets(
+                manager = manager,
+                placed = placed,
+                state = lastWidgetState,
+                controls = lastControls,
+                persistArtwork = persistArtwork,
+                preferPersistedArtwork = preferPersistedArtwork,
+            )
         }
 
     private suspend fun renderWidgets(
@@ -231,8 +272,13 @@ class MetrolistWidgetManager(
         placed: Map<WidgetKind, IntArray>,
         state: WidgetState,
         controls: WidgetControls,
+        persistArtwork: Boolean = false,
+        preferPersistedArtwork: Boolean = false,
     ) {
-        val albumArt = getCachedAlbumArt(state.artworkUri)
+        val albumArt = getCachedAlbumArt(state.artworkUri, preferPersisted = preferPersistedArtwork)
+        if (persistArtwork && state.artworkUri != null && albumArt != null) {
+            WidgetStateStore.saveArtwork(context, state.artworkUri, albumArt)
+        }
         val schemes = resolveSchemesForArtwork(albumArt)
         placed.forEach { (kind, ids) ->
             ids.forEach { id ->
@@ -285,10 +331,11 @@ class MetrolistWidgetManager(
                 renderPlaybackWidgets()
                 playlistWidgetManager.refreshWidgetsFromLastState()
             } else {
-                lastWidgetState = idleWidgetState()
-                lastControls = WidgetControls()
+                val restored = restoredOrIdleWidgetState()
+                lastWidgetState = restored
+                lastControls = WidgetControls(canPlayPause = true, isLiked = restored.isLiked)
                 publishedPlayback = null
-                renderPlaybackWidgets()
+                renderPlaybackWidgets(preferPersistedArtwork = true)
                 playlistWidgetManager.updateIdleWidgets()
             }
             refreshProgressDemand()
@@ -304,11 +351,24 @@ class MetrolistWidgetManager(
         val manager = getAppWidgetManager() ?: return@publishWidgets
         val ids = appWidgetIds ?: widgetIds(manager, kind)
         if (ids.isEmpty() || MusicService.isRunning) return@publishWidgets
+        val restored = restoredOrIdleWidgetState()
         publishedPlayback = null
-        renderWidgets(manager, mapOf(kind to ids), idleWidgetState(), WidgetControls())
+        renderWidgets(
+            manager = manager,
+            placed = mapOf(kind to ids),
+            state = restored,
+            controls = WidgetControls(isLiked = restored.isLiked),
+            preferPersistedArtwork = true,
+        )
     }
 
     internal suspend fun updateIdlePlayerWidgets() = PLAYER_WIDGETS.forEach { updateIdleWidgets(it) }
+
+    suspend fun updateIdlePlaylistWidgets() =
+        updateMutex.withLock {
+            if (MusicService.isRunning) return@withLock
+            playlistWidgetManager.updateIdleWidgets()
+        }
 
     private fun getAppWidgetManager(): AppWidgetManager? {
         val manager = AppWidgetManager.getInstance(context)
@@ -332,16 +392,17 @@ class MetrolistWidgetManager(
             false
         }
 
-    private fun idleWidgetState() =
-        WidgetState(
-            title = context.getString(R.string.not_playing),
-            artist = context.getString(R.string.tap_to_play),
-            artworkUri = null,
-            isPlaying = false,
-            isLiked = false,
-            duration = 0,
-            currentPosition = 0,
-        )
+    private fun restoredOrIdleWidgetState(): WidgetState =
+        WidgetStateStore.load()
+            ?: WidgetState(
+                title = context.getString(R.string.not_playing),
+                artist = context.getString(R.string.tap_to_play),
+                artworkUri = null,
+                isPlaying = false,
+                isLiked = false,
+                duration = 0,
+                currentPosition = 0,
+            )
 
     private fun resolveSchemesForArtwork(albumArt: Bitmap?): WidgetColorSchemes {
         val config = WidgetThemeConfig.fromSettings()
@@ -874,9 +935,22 @@ class MetrolistWidgetManager(
             currentPosition = SAMPLE_DURATION_MS / 3,
         )
 
-    private suspend fun getCachedAlbumArt(artworkUri: String?): Bitmap? {
+    private suspend fun getCachedAlbumArt(
+        artworkUri: String?,
+        preferPersisted: Boolean = false,
+    ): Bitmap? {
         if (artworkUri != null && artworkUri == cachedArtworkUri && cachedAlbumArt != null) return cachedAlbumArt
-        val albumArt = artworkUri?.let { loadAlbumArt(it, 300) }
+        val albumArt =
+            artworkUri?.let { uri ->
+                if (preferPersisted) {
+                    WidgetStateStore.loadArtworkBitmap(context, uri)
+                        ?: loadAlbumArt(uri, 300)?.also { loaded ->
+                            WidgetStateStore.saveArtwork(context, uri, loaded, onlyIfCurrent = true, overwrite = true)
+                        }
+                } else {
+                    loadAlbumArt(uri, 300) ?: WidgetStateStore.loadArtworkBitmap(context, uri)
+                }
+            }
         cachedArtworkUri = artworkUri
         cachedAlbumArt = albumArt
         cachedCookie12Art = null

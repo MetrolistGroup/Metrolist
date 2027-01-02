@@ -70,7 +70,7 @@ class PlaylistWidgetReceiver :
                 playlistWidgetManager.updateObservation()
                 widgetManager.refreshProgressDemand()
             },
-            updateIdle = { playlistWidgetManager.updateIdleWidgets() },
+            updateIdle = { widgetManager.updateIdlePlaylistWidgets() },
         )
 
     companion object {

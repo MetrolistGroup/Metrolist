@@ -92,6 +92,8 @@ class PlaylistWidgetManager(
         )
 
     private var lastControls = WidgetControls()
+    private var preferPersistedArtwork = false
+    private var stateGeneration = 0L
 
     private val updateMutex = Mutex()
     private val progressViews = mutableMapOf<Int, PlaybackWidgetRemoteViews>()
@@ -133,15 +135,33 @@ class PlaylistWidgetManager(
     }
 
     suspend fun updateIdleWidgets() {
-        updateWidgets(
-            title = context.getString(R.string.not_playing),
-            artist = context.getString(R.string.choose_something_below),
-            artworkUri = null,
-            isPlaying = false,
-            isLiked = false,
-            duration = 0,
-            currentPosition = 0,
-        )
+        val expectedGeneration = synchronized(this) { stateGeneration }
+        val restored = withContext(Dispatchers.IO) { WidgetStateStore.load() }
+        if (restored != null) {
+            updateWidgets(
+                title = restored.title,
+                artist = restored.artist,
+                artworkUri = restored.artworkUri,
+                isPlaying = false,
+                isLiked = restored.isLiked,
+                duration = restored.duration,
+                currentPosition = restored.currentPosition,
+                controls = WidgetControls(canPlayPause = true),
+                preferPersistedArtwork = true,
+                expectedGeneration = expectedGeneration,
+            )
+        } else {
+            updateWidgets(
+                title = context.getString(R.string.not_playing),
+                artist = context.getString(R.string.choose_something_below),
+                artworkUri = null,
+                isPlaying = false,
+                isLiked = false,
+                duration = 0,
+                currentPosition = 0,
+                expectedGeneration = expectedGeneration,
+            )
+        }
     }
 
     internal suspend fun updateWidgets(
@@ -153,11 +173,22 @@ class PlaylistWidgetManager(
         duration: Long = 0,
         currentPosition: Long = 0,
         controls: WidgetControls = WidgetControls(playbackRequested = isPlaying),
+        preferPersistedArtwork: Boolean = false,
+        expectedGeneration: Long? = null,
     ) {
-        synchronized(this) {
-            lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
-            lastControls = controls.copy(isLiked = isLiked)
-        }
+        val applied =
+            synchronized(this) {
+                if (expectedGeneration != null && expectedGeneration != stateGeneration) {
+                    false
+                } else {
+                    lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
+                    lastControls = controls.copy(isLiked = isLiked)
+                    this.preferPersistedArtwork = preferPersistedArtwork
+                    stateGeneration++
+                    true
+                }
+            }
+        if (!applied) return
         refreshWidgetsFromLastState()
     }
 
@@ -201,9 +232,9 @@ class PlaylistWidgetManager(
             progressViews.keys.retainAll(widgetIds.toSet())
             progressBuckets.keys.retainAll(widgetIds.toSet())
             if (widgetIds.isEmpty()) return@withLock
-            val (state, controls) = synchronized(this) { lastWidgetState to lastControls }
+            val (state, controls, preferPersisted) = synchronized(this) { Triple(lastWidgetState, lastControls, preferPersistedArtwork) }
             val picks = quickPickSnapshot
-            val albumArt = getCachedAlbumArt(state.artworkUri)
+            val albumArt = getCachedAlbumArt(state.artworkUri, preferPersisted = preferPersisted)
             val schemes = resolveSchemes(albumArt)
             val quickPicks = buildQuickPicks()
             widgetIds.forEach { widgetId ->
@@ -531,7 +562,10 @@ class PlaylistWidgetManager(
         }
     }
 
-    private suspend fun getCachedAlbumArt(artworkUri: String?): Bitmap? {
+    private suspend fun getCachedAlbumArt(
+        artworkUri: String?,
+        preferPersisted: Boolean = false,
+    ): Bitmap? {
         if (artworkUri == null) {
             cachedArtworkUri = null
             cachedAlbumArt = null
@@ -541,7 +575,15 @@ class PlaylistWidgetManager(
             return null
         }
         if (artworkUri != cachedArtworkUri) {
-            val loaded = loadBitmap(artworkUri, 240)
+            val loaded =
+                if (preferPersisted) {
+                    WidgetStateStore.loadArtworkBitmap(context, artworkUri)
+                        ?: loadBitmap(artworkUri, 240)?.also { recovered ->
+                            WidgetStateStore.saveArtwork(context, artworkUri, recovered, onlyIfCurrent = true, overwrite = true)
+                        }
+                } else {
+                    loadBitmap(artworkUri, 240) ?: WidgetStateStore.loadArtworkBitmap(context, artworkUri)
+                }
             cachedAlbumArt = loaded
             cachedCookieAlbumArt = null
             cachedCookieSource = null
