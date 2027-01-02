@@ -166,6 +166,7 @@ import com.metrolist.shared.generated.resources.playback_error_unable_to_play_li
 import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.queued_downloads
+import com.metrolist.shared.generated.resources.remove_recent_search_item_action
 import com.metrolist.shared.generated.resources.removed_downloads
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.search
@@ -1342,6 +1343,7 @@ fun MobileApp(
 
                             MobileRoute.Search -> {
                                 val searchFocusRequester = remember { FocusRequester() }
+                                val removeRecentLabel = stringResource(Res.string.remove_recent_search_item_action)
                                 LaunchedEffect(searchViewModel) { searchViewModel.refreshSearchHistory() }
                                 DisposableEffect(searchViewModel) { onDispose { searchViewModel.cancelMusicLink() } }
                                 LaunchedEffect(searchState.musicLinkTarget) {
@@ -1440,7 +1442,16 @@ fun MobileApp(
                                     onLoadMore = searchViewModel::loadMoreFilteredResults,
                                     onRetryLoadMore = searchViewModel::retryLoadMoreFilteredResults,
                                     onRemoveHistoryItem = searchViewModel::removeSearchHistoryItem,
-                                    onRemoveRecentItem = searchViewModel::removeRecentPlayedSearchSong,
+                                    onRecentItemClick = ::openItem,
+                                    onRecentVideoItemClick = ::openItem,
+                                    onRecentItemLongClick = { item ->
+                                        menuItem =
+                                            MobileMenuSelection(
+                                                item = item,
+                                                removeFromPlaylist = { searchViewModel.removeRecentPlayedSearchSong(item) },
+                                                removeLabel = removeRecentLabel,
+                                            )
+                                    },
                                     onClearRecentItems = searchViewModel::clearRecentPlayedSearchSongs,
                                     onPlaylistPlay = searchPlaylistPlayer(scope, snackbarHostState),
                                     currentSongId = playerState.currentSong?.id,

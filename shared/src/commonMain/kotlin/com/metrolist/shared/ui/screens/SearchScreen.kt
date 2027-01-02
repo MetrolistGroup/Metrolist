@@ -154,7 +154,9 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     onRemoveHistoryItem: (String) -> Unit = {},
-    onRemoveRecentItem: (YTItem) -> Unit = {},
+    onRecentItemClick: (YTItem) -> Unit = onItemClick,
+    onRecentVideoItemClick: (YTItem) -> Unit = onVideoItemClick,
+    onRecentItemLongClick: (YTItem) -> Unit = onItemLongClick,
     onClearRecentItems: () -> Unit = {},
     currentSongId: String? = null,
     isPlaying: Boolean = false,
@@ -192,7 +194,7 @@ fun SearchScreen(
             Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (showSearchBar) {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),
+                        modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding, bottom = 8.dp),
                         contentAlignment = Alignment.TopCenter,
                     ) {
                         Box(modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth()) {
@@ -238,7 +240,15 @@ fun SearchScreen(
                     onLoadMore = onLoadMore,
                     onRetryLoadMore = onRetryLoadMore,
                     onRemoveHistoryItem = onRemoveHistoryItem,
-                    onRemoveRecentItem = onRemoveRecentItem,
+                    onRecentItemClick = {
+                        dismissKeyboard()
+                        onRecentItemClick(it)
+                    },
+                    onRecentVideoItemClick = {
+                        dismissKeyboard()
+                        onRecentVideoItemClick(it)
+                    },
+                    onRecentItemLongClick = onRecentItemLongClick,
                     onClearRecentItems = onClearRecentItems,
                     currentSongId = currentSongId,
                     isPlaying = isPlaying,

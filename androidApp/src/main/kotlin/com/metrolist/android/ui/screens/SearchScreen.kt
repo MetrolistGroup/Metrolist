@@ -94,6 +94,7 @@ import com.metrolist.shared.generated.resources.artist_link
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.playlist_link
 import com.metrolist.shared.generated.resources.recognize_music
+import com.metrolist.shared.generated.resources.remove_recent_search_item_action
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.share_podcast
 import com.metrolist.shared.generated.resources.share_song
@@ -139,6 +140,11 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
+
+private data class SongMenuSelection(
+    val song: SongItem,
+    val isRecent: Boolean = false,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,7 +199,7 @@ fun SearchScreen(
     }
 
     val addToPlaylist = LocalPlaylistAdder.current
-    var showSongMenu by remember { mutableStateOf<SongItem?>(null) }
+    var showSongMenu by remember { mutableStateOf<SongMenuSelection?>(null) }
     var showAlbumMenu by remember { mutableStateOf<AlbumItem?>(null) }
     var showArtistMenu by remember { mutableStateOf<ArtistItem?>(null) }
     var showPlaylistMenu by remember { mutableStateOf<PlaylistItem?>(null) }
@@ -347,7 +353,6 @@ fun SearchScreen(
         dismissKeyboardAndFocus()
         when (item) {
             is SongItem -> {
-                searchViewModel.shared.addPlayedSearchSong(item)
                 playSong(item, playerConnection, scope)
             }
 
@@ -376,6 +381,27 @@ fun SearchScreen(
         }
     }
 
+    val openSearchedItem: (YTItem) -> Unit = { item ->
+        if (item is SongItem) searchViewModel.shared.addPlayedSearchSong(item)
+        openItem(item)
+    }
+
+    val playVideoItem: (YTItem) -> Unit = { item ->
+        dismissKeyboardAndFocus()
+        if (item is SongItem) playSong(item, playerConnection, scope, startVideo = true)
+    }
+
+    val showItemMenu: (YTItem) -> Unit = { item ->
+        when (item) {
+            is SongItem -> showSongMenu = SongMenuSelection(item)
+            is AlbumItem -> showAlbumMenu = item
+            is ArtistItem -> showArtistMenu = item
+            is PlaylistItem -> showPlaylistMenu = item
+            is PodcastItem -> showPodcastMenu = item
+            else -> Unit
+        }
+    }
+
     val musicLinkTarget = searchUiState.musicLinkTarget
     LaunchedEffect(musicLinkTarget, playerConnection) {
         // A shared link can start the app, so the player may connect after the link is ready.
@@ -385,7 +411,7 @@ fun SearchScreen(
         searchViewModel.hasRequestedInitialFocus = true
         when (musicLinkTarget) {
             is MusicLinkTarget.Item -> {
-                openItem(musicLinkTarget.item)
+                openSearchedItem(musicLinkTarget.item)
             }
 
             is MusicLinkTarget.Playlist -> {
@@ -508,13 +534,10 @@ fun SearchScreen(
                         onSearch = submitSearch,
                         onBack = returnToMainSearch,
                         onVideoItemClick = { item ->
-                            dismissKeyboardAndFocus()
-                            if (item is SongItem) {
-                                searchViewModel.shared.addPlayedSearchSong(item)
-                                playSong(item, playerConnection, scope, startVideo = true)
-                            }
+                            if (item is SongItem) searchViewModel.shared.addPlayedSearchSong(item)
+                            playVideoItem(item)
                         },
-                        onItemClick = openItem,
+                        onItemClick = openSearchedItem,
                         onPlaylistPlay = { playlist ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playPlaylist(playlist.id, playlist.title)
@@ -523,16 +546,7 @@ fun SearchScreen(
                             dismissKeyboardAndFocus()
                             playerConnection?.playAlbum(album.id, album.title)
                         },
-                        onItemLongClick = { item ->
-                            when (item) {
-                                is SongItem -> showSongMenu = item
-                                is AlbumItem -> showAlbumMenu = item
-                                is ArtistItem -> showArtistMenu = item
-                                is PlaylistItem -> showPlaylistMenu = item
-                                is PodcastItem -> showPodcastMenu = item
-                                else -> Unit
-                            }
-                        },
+                        onItemLongClick = showItemMenu,
                         onSongSave = { addToPlaylist(listOf(it)) },
                         onHistoryItemClick = submitSearch,
                         onHistoryItemInsert = { historyItem ->
@@ -542,7 +556,11 @@ fun SearchScreen(
                         },
                         onRemoveHistoryItem = searchViewModel.shared::removeSearchHistoryItem,
                         onClearHistory = searchViewModel.shared::clearSearchHistory,
-                        onRemoveRecentItem = searchViewModel.shared::removeRecentPlayedSearchSong,
+                        onRecentItemClick = openItem,
+                        onRecentVideoItemClick = playVideoItem,
+                        onRecentItemLongClick = { item ->
+                            if (item is SongItem) showSongMenu = SongMenuSelection(item, isRecent = true) else showItemMenu(item)
+                        },
                         onClearRecentItems = searchViewModel.shared::clearRecentPlayedSearchSongs,
                         onFilterSelected = { filter ->
                             if (filter == null) searchViewModel.shared.clearFilter() else searchViewModel.shared.searchFiltered(filter)
@@ -614,8 +632,8 @@ fun SearchScreen(
         }
     }
 
-    PopupContent(showSongMenu) { selectedSong ->
-        val song = rememberSongWithAlbum(selectedSong)
+    PopupContent(showSongMenu) { selection ->
+        val song = rememberSongWithAlbum(selection.song)
         SongMenu(
             song = song,
             isLiked = SongLikeState.isLikedAsState(song.id),
@@ -629,6 +647,13 @@ fun SearchScreen(
             },
             onGoToAlbum = song.album?.id?.let { albumId -> { navigator.navigate(Screen.Album(albumId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
+            onRemove =
+                if (selection.isRecent) {
+                    { searchViewModel.shared.removeRecentPlayedSearchSong(selection.song) }
+                } else {
+                    null
+                },
+            removeLabel = stringResource(Res.string.remove_recent_search_item_action),
         )
     }
 

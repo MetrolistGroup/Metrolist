@@ -42,8 +42,6 @@ object ComponentShapes {
     val MenuExteriorShape = RoundedCornerShape(28.dp)
     val MenuGroupShape = RoundedCornerShape(20.dp)
     val MenuItemShape = RoundedCornerShape(8.dp)
-    val SearchExteriorCornerRadius = 24.dp
-    val SearchItemCornerRadius = 6.dp
 }
 
 fun gridCellShape(): RoundedCornerShape = ComponentShapes.ThumbnailShape
