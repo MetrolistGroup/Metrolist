@@ -17,10 +17,12 @@ import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.SniffFailure
 import androidx.media3.extractor.TrackOutput
+import androidx.media3.extractor.mkv.MatroskaExtractor
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.IncompleteCachedAudioException
 import com.metrolist.shared.playback.cachedAudioEndedEarly
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import java.io.EOFException
 
 @OptIn(UnstableApi::class)
 internal fun PlaybackResource.audioExtractorsFactory(): ExtractorsFactory =
@@ -59,7 +61,21 @@ private class CompleteCachedAudioExtractor(
         input: ExtractorInput,
         seekPosition: PositionHolder,
     ): Int {
-        val result = delegate.read(input, seekPosition)
+        val result =
+            try {
+                delegate.read(input, seekPosition)
+            } catch (error: EOFException) {
+                if (delegate.underlyingImplementation !is MatroskaExtractor) throw error
+                throw ParserException.createForMalformedContainer("Unexpected end of saved WebM", error)
+            } catch (error: IllegalStateException) {
+                // Media3's VarintReader throws before the loader can report a parser error.
+                if (delegate.underlyingImplementation !is MatroskaExtractor ||
+                    error.message != "No valid varint length mask found"
+                ) {
+                    throw error
+                }
+                throw ParserException.createForMalformedContainer(error.message, error)
+            }
         if (result == Extractor.RESULT_END_OF_INPUT && durationUs != C.TIME_UNSET && lastSampleTimeUs != C.TIME_UNSET) {
             val endMs = lastSampleTimeUs / 1000L
             val durationMs = durationUs / 1000L

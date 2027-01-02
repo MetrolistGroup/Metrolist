@@ -14,6 +14,18 @@ fun canReuseCachedAudio(
         resource.mimeType != null && resource.mimeType.substringBefore(';') == mimeType?.substringBefore(';') &&
         resource.codecs == codecs && fileSize >= 1024 && resource.contentLengthBytes == fileSize
 
+data class StoredAudioSnapshot(
+    val entry: CachedAudioEntity,
+    val size: Long,
+    val modifiedAt: Long,
+) {
+    fun matches(
+        current: CachedAudioEntity,
+        size: Long,
+        modifiedAt: Long,
+    ): Boolean = this.size == size && this.modifiedAt == modifiedAt && hasSameStoredAudio(entry, current)
+}
+
 internal fun hasSameStoredAudio(
     previous: CachedAudioEntity?,
     current: CachedAudioEntity?,

@@ -2149,19 +2149,22 @@ class MusicService :
             category
         }
 
-    /** Drops saved audio the player could not parse, and returns whether [resource] was such a file. */
+    /** Returns whether the failed resource was saved audio, even when the file must be kept. */
     private suspend fun dropCorruptAudio(
         videoId: String,
         resource: PlaybackResource?,
         error: Throwable?,
     ): Boolean {
-        if (!isMalformedAudioFailure(error)) return false
-        DirectPlaybackCache.discard(resource?.videoId ?: videoId)
-        if (!isCorruptCachedAudioFailure(resource, error)) return false
-        val removed = audioCacheManager.removeCorruptCache(videoId)
+        if (error == null || !isMalformedAudioFailure(error)) return false
+        if (resource?.profileId != CACHED_AUDIO_PROFILE_ID) {
+            DirectPlaybackCache.discard(resource?.videoId ?: videoId)
+            return false
+        }
+        if (resource.videoId != videoId) return false
+        val removed = audioCacheManager.removeCorruptCache(resource, error)
         PlaybackEventLog.warn(
             PlaybackEventKind.RECOVERY,
-            "Android cached audio was corrupt or incomplete.",
+            "Android could not read saved audio.",
             videoId = videoId,
             details = mapOf("cacheRemoved" to removed.toString()),
             error = error,
@@ -2233,8 +2236,9 @@ class MusicService :
             )
             return
         }
-        val connected = PlaybackNetworkStateStore.current.connected
         val corruptSavedAudio = dropCorruptAudio(videoId, player.currentPlaybackResource.value, failure.cause)
+        if (!isCurrentRecovery()) return
+        val connected = PlaybackNetworkStateStore.current.connected
         // Without a connection nothing can replace a corrupt file, so the queue moves on instead of waiting.
         val canRecover = PlaybackRecoveryPolicy.canRecover(failure) && (connected || !corruptSavedAudio)
         transitions.cancelAndroidCrossfade()
@@ -2693,6 +2697,7 @@ class MusicService :
                 )
         var errorReason: String? = null
         var playbackFailure: Throwable? = null
+        var savedAudioFailedOffline = false
         var urlRecoveryBudget: PlaybackRecoveryBudget? = null
 
         suspend fun startOnce(): Boolean {
@@ -2890,7 +2895,12 @@ class MusicService :
                 if (!canCommitSelection()) return false
 
                 val currentFailure = prepareFailure ?: IllegalStateException("Prepared stream could not start")
-                dropCorruptAudio(playbackSong.id, resource, currentFailure)
+                if (dropCorruptAudio(playbackSong.id, resource, currentFailure) && !PlaybackNetworkStateStore.current.connected) {
+                    savedAudioFailedOffline = true
+                    playbackFailure = currentFailure
+                    return false
+                }
+                if (!canCommitSelection()) return false
                 val fallback = fallbackToOriginalAudioSelection(sourceSong, playbackSong, targetPosition, cachedAudio)
                 if (fallback != null) {
                     playbackSong = fallback.song
@@ -2976,8 +2986,11 @@ class MusicService :
         }
 
         fun failedForNetwork(): Boolean =
-            !PlaybackNetworkStateStore.current.connected ||
-                playbackFailure?.let { PlaybackNetworkRecovery.handles(it.media3PlaybackFailureCategory()) } == true
+            !savedAudioFailedOffline &&
+                (
+                    !PlaybackNetworkStateStore.current.connected ||
+                        playbackFailure?.let { PlaybackNetworkRecovery.handles(it.media3PlaybackFailureCategory()) } == true
+                )
 
         // A song that could not start for lack of a usable connection waits for one, as an interrupted song does.
         suspend fun startWhenReachable(): Boolean {
