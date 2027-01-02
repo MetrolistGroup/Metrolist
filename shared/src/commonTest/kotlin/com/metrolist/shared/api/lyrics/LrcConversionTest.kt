@@ -1,5 +1,6 @@
 package com.metrolist.shared.api.lyrics
 
+import com.metrolist.shared.model.LyricsEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -20,5 +21,22 @@ class LrcConversionTest {
         val lines = LyricsUtils.parseLyrics(mlx)
         assertEquals(listOf(3500L, 4250L, 12000L, 60123L), lines.map { it.time })
         assertEquals(listOf("Repeat", "Next", "Repeat", "Last"), lines.map { it.text })
+    }
+
+    @Test
+    fun positiveOffsetMakesLyricsAppearSooner() {
+        fun line(offset: String): LyricsEntry {
+            val lrc = "[offset:$offset]\n[00:10.000]<00:10.000>Hello <00:10.500>world<00:11.000>"
+            return LyricsUtils.parseLyrics(assertNotNull(lrcToMlx(lrc, null, null))).single()
+        }
+
+        val sooner = line("+500")
+        assertEquals(9_500L, sooner.time)
+        assertEquals(listOf(9.5, 10.0), sooner.words?.map { it.startTime })
+        assertEquals(listOf(10.0, 10.5), sooner.words?.map { it.endTime })
+        val later = line("-500")
+        assertEquals(10_500L, later.time)
+        assertEquals(listOf(10.5, 11.0), later.words?.map { it.startTime })
+        assertEquals(listOf(11.0, 11.5), later.words?.map { it.endTime })
     }
 }
