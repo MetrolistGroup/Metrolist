@@ -144,6 +144,7 @@ import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.utils.XdgUtils
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -204,8 +205,34 @@ fun PlaylistScreen(
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
+    val networkState by PlaybackNetworkStateStore.state.collectAsState()
+    var wasConnected by remember(route.id) { mutableStateOf(networkState.connected) }
+    val offlineDeferred = PlaylistAlbumState.isPlaylistOfflineDeferred
+    LaunchedEffect(route.id, networkState.connected, offlineDeferred) {
+        val reconnected = networkState.connected && !wasConnected
+        wasConnected = networkState.connected
+        if (
+            networkState.connected &&
+            PlaylistAlbumState.selectedPlaylistId == route.id &&
+            PlaylistAlbumState.playlistHasMore &&
+            !PlaylistAlbumState.isPlaylistLoading &&
+            (
+                reconnected ||
+                    (offlineDeferred && PlaylistAlbumState.playlistLoadError == null)
+            )
+        ) {
+            PlaylistAlbumState.fetchPlaylistData(
+                id = route.id,
+                thumbnailHint = PlaylistAlbumState.pendingPlaylistThumbnail,
+                addToHistory = false,
+                forceRefresh = true,
+                exitExpandedPlayer = false,
+            )
+        }
+    }
     val hasMore = PlaylistAlbumState.playlistHasMore
-    val playbackValues = if (hasMore) null else SongMetadataState.playbackValues(sortMode)
+    val deferSorting = hasMore && PlaylistAlbumState.isPlaylistLoading
+    val playbackValues = if (deferSorting) null else SongMetadataState.playbackValues(sortMode)
     val displayedSongs =
         remember(
             songs,
@@ -483,7 +510,7 @@ fun PlaylistScreen(
         latestPlaylistPlayback.value = request
         val generation = PlayerState.reserveExplicitPlaybackGeneration()
         val navigationChange = navigator.state.containers.change
-        PlaylistAlbumState.withCompletePlaylist { all ->
+        PlaylistAlbumState.withCompletePlaylist(allowPartialWhenOffline = true) { all ->
             playbackScope.launch {
                 val values = playbackValues ?: SongMetadataState.playbackValuesSnapshot(sortMode)
                 if (
@@ -671,7 +698,7 @@ fun PlaylistScreen(
                     canReorder = isEditable && !PlaylistAlbumState.playlistHasMore && !PlaylistAlbumState.isPlaylistReordering,
                     onSortChange = {
                         val selected = it
-                        PlaylistAlbumState.withCompletePlaylist {
+                        PlaylistAlbumState.withCompletePlaylist(allowPartialWhenOffline = true) {
                             Settings.shared.setPlaylistSongSorting(
                                 "playlist:${playlistInfo?.id.orEmpty()}",
                                 SavedPlaylistSongSorting(selected, selected.directionOnSelection(sortDirection)),
