@@ -2107,7 +2107,9 @@ fun MobileApp(
                     onAddToPlaylist = playlistWorkflow::select,
                     onOpenItem = ::openItem,
                     onOpenArtist = { open(MobileRoute.Artist(it, "")) },
-                    onOpenAlbum = { id, title -> open(if (id.isPodcastBrowseId()) MobileRoute.Podcast(id, title) else MobileRoute.Album(id, title)) },
+                    onOpenAlbum = { id, title ->
+                        open(if (id.isPodcastBrowseId()) MobileRoute.Podcast(id, title) else MobileRoute.Album(id, title))
+                    },
                     onCopyText = { text -> scope.launch { clipboard.setText(text) } },
                     onShareText = playerServices::shareText,
                     scope = scope,

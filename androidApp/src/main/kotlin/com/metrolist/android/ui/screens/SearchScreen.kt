@@ -630,7 +630,10 @@ fun SearchScreen(
             onShare = {
                 context.shareText(ShareUrls.song(song.id), shareSongText)
             },
-            onGoToAlbum = (song.podcastId ?: song.album?.id)?.let { albumId -> { navigator.navigate(if (song.isPodcast) Screen.Podcast(albumId) else Screen.Album(albumId)) } },
+            onGoToAlbum =
+                (song.podcastId ?: song.album?.id)?.let { albumId ->
+                    { navigator.navigate(if (song.isPodcast) Screen.Podcast(albumId) else Screen.Album(albumId)) }
+                },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
         )
     }
