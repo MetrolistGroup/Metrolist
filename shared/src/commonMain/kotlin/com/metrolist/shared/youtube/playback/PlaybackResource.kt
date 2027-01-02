@@ -7,6 +7,7 @@ import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.playback.StoredAudioSnapshot
 import kotlin.time.Instant
 
 data class PlaybackResource(
@@ -54,6 +55,7 @@ data class PlaybackResource(
     val videoHeaders: Map<String, String>? = null,
     val videoClientName: String? = null,
     val videoProfileId: String? = null,
+    val storedAudio: StoredAudioSnapshot? = null,
 ) {
     val networkUrl: String?
         get() =

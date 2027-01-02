@@ -291,7 +291,6 @@ class SongDownloadManager(
                 return@withContext true
             }
             val song = request.song
-            var transferStarted = false
             try {
                 val currentState = queuedRequests().firstOrNull { it.song.id == song.id }?.state
                 if (currentState == null || currentState == DownloadQueueState.CANCELLED || currentState == DownloadQueueState.PAUSED) {
@@ -303,7 +302,6 @@ class SongDownloadManager(
                 }
                 showAggregateNotification(force = true)
                 PlaybackEventLog.info(PlaybackEventKind.OTHER, "Starting queued audio download.", videoId = song.id)
-                transferStarted = true
                 val onProgress: (Long, Long?) -> Unit = { downloadedBytes, totalBytes ->
                     task.downloadedBytes = downloadedBytes
                     task.totalBytes = totalBytes
@@ -380,19 +378,18 @@ class SongDownloadManager(
                     }
                 }
             } finally {
-                val removeCancelledDownload =
+                val cancelledDownload =
                     synchronized(queueLock) {
-                        if (transferStarted && task.control.isCancelled) {
-                            true
-                        } else {
+                        val published = task.control.newDownload.takeIf { task.control.isCancelled }
+                        if (published == null) {
                             activeDownloads.remove(song.id, task)
                             task.completion.complete(Unit)
-                            false
                         }
+                        published
                     }
-                if (removeCancelledDownload) {
+                if (cancelledDownload != null) {
                     try {
-                        withContext(NonCancellable) { audioCacheManager.removeDownload(song.id) }
+                        withContext(NonCancellable) { audioCacheManager.removeCancelledDownload(cancelledDownload) }
                     } finally {
                         synchronized(queueLock) {
                             activeDownloads.remove(song.id, task)
