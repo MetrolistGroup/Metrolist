@@ -1037,8 +1037,8 @@ internal class IosPlaybackController(
     internal var isLocalPlaybackOwner: () -> Boolean = { !castOwnsPlayback && !deviceConnectOwnsPlayback }
 
     private val mix =
-        IosMix(scope, player, database.dao()) { song ->
-            if (automixCanDownload()) {
+        IosMix(scope, player, database.dao()) { song, localOnly ->
+            if (!localOnly && automixCanDownload()) {
                 resolveAudioResource(song)
             } else {
                 audioStorage?.getCachedPlaybackResource(song, allowOpusRemux = iosOpusRemuxSupported)

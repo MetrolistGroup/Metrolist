@@ -256,12 +256,14 @@ actual object Automix {
         source: suspend (SongItem, Boolean) -> MixFile?,
     ) = MixingAnalysisQueue(
         scope = scope,
-        isAnalyzed = dao::hasSongAnalysis,
-        analyze = analyze@{ song, urgent, full, isWanted, publish ->
+        fullAnalysisHasVocals = dao::fullAnalysisHasVocals,
+        analyze = analyze@{ song, urgent, full, vocalsOnly, isWanted, publish ->
             val device = platform ?: return@analyze null
-            val partial = dao.songAnalysis(song.id)?.takeIf { it.isPartial }
-            if (!full && partial != null) {
-                partial
+            val saved = dao.songAnalysis(song.id)?.takeIf { it.isPartial || it.waveform != null }
+            if (vocalsOnly && saved == null) throw AnalysisDeferredException()
+            if (vocalsOnly && saved?.vocals != null) return@analyze saved
+            if (!full && !vocalsOnly && saved != null) {
+                saved
             } else {
                 // A heat change also interrupts a pending download or native inference.
                 AnalysisStatus.waiting.remove(song.id)
@@ -275,7 +277,7 @@ actual object Automix {
                             if (reason != null) return@transformLatest
                             if (!isWanted()) throw AnalysisDeferredException()
                             val result =
-                                analyzeSong(song.id, urgent, full, partial, publish) {
+                                analyzeSong(song.id, urgent, full, vocalsOnly, saved, publish) {
                                     if (!isWanted()) throw AnalysisDeferredException()
                                     source(song, urgent)
                                 }
@@ -321,7 +323,8 @@ actual object Automix {
         songId: String,
         urgent: Boolean,
         full: Boolean,
-        partial: SongAnalysisEntity?,
+        vocalsOnly: Boolean,
+        saved: SongAnalysisEntity?,
         publish: suspend (SongAnalysisEntity) -> Unit,
         source: suspend () -> MixFile?,
     ): SongAnalysisEntity? =
@@ -343,13 +346,19 @@ actual object Automix {
                 AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
                 throw AnalysisDeferredException()
             }
+            val model = if (vocalsOnly) loadVocalModel() ?: throw AnalysisDeferredException() else null
             val restore = if (urgent) null else platform.enterBackground()
             try {
                 val started = TimeSource.Monotonic.markNow()
                 val mono = decodeAutomixMono(file, urgent, ::cancelled)
                 if (mono.size < 3 * AUTOMIX_ANALYSIS_SAMPLE_RATE) throw UnsupportedMixSongException()
+                if (model != null && saved != null) {
+                    val vocals = model.analyzeVocals(mono) { if (cancelled()) throw MixCancelledException() }
+                    if (vocals.size != saved.waveform?.size) return@withContext null
+                    return@withContext saved.copy(vocals = vocals, analyzedAt = Clock.System.now().toEpochMilliseconds())
+                }
                 val waveform =
-                    partial?.waveform ?: loudnessEnvelope(mono.size, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono[it] }
+                    saved?.waveform ?: loudnessEnvelope(mono.size, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono[it] }
 
                 fun rowOf(pulse: TransitionPulse) =
                     SongAnalysisEntity(
@@ -363,12 +372,13 @@ actual object Automix {
                         detectorId = pulse.detectorId,
                         analyzedAt = Clock.System.now().toEpochMilliseconds(),
                         waveform = waveform,
+                        vocals = pulse.vocals ?: saved?.vocals,
                     )
                 val edges = if (full) null else engine.analyzeEdges(mono, ::cancelled)?.let(::rowOf)
                 if (edges?.isPartial == true) publish(edges)
                 val key =
                     try {
-                        partial?.keyName?.let { it to partial.keyConfidence }
+                        saved?.keyName?.let { it to saved.keyConfidence }
                             ?: detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, ::cancelled)
                     } catch (error: Exception) {
                         if (error is MixCancelledException || error is CancellationException) throw error
@@ -383,6 +393,9 @@ actual object Automix {
                         "Analyzed $songId ${if (row.isPartial) "edges" else "full"} in ${started.elapsedNow().inWholeMilliseconds} ms, urgent=$urgent",
                     )
                 row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
+            } catch (error: AnalysisDeferredException) {
+                AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
+                throw error
             } catch (error: MixCancelledException) {
                 throw CancellationException("Song analysis cancelled", error)
             } catch (error: Throwable) {

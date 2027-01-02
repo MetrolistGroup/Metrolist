@@ -194,7 +194,8 @@ private fun SongAnalysisEntity?.matches(other: SongAnalysisEntity?): Boolean =
 
 private fun SongAnalysisEntity.sameAs(other: SongAnalysisEntity): Boolean =
     detectorId == other.detectorId && keyName == other.keyName && bpm == other.bpm &&
-        beatsJson == other.beatsJson && downbeatsJson == other.downbeatsJson && waveform.contentEquals(other.waveform)
+        beatsJson == other.beatsJson && downbeatsJson == other.downbeatsJson && waveform.contentEquals(other.waveform) &&
+        vocals.contentEquals(other.vocals)
 
 @Composable
 private fun rememberAnalysis(

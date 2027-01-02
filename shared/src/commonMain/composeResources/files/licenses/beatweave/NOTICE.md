@@ -1,5 +1,7 @@
 # Mix notices and provenance
 
+Metrolist trained `vocals.mbm` on vocal activity estimates from [Open-Unmix-Pytorch UMX-HQ 1.0.1](https://zenodo.org/records/3370489) by Fabian-Robert Stöter and Antoine Liutkus, released under the MIT license. The app downloads the detector from [Downbeat](https://github.com/MetrolistGroup/Downbeat). It includes no Open-Unmix code, weights or training recordings.
+
 [BeatWeave 0.10.0](https://github.com/adrielGGmotion/BeatWeave/tree/v0.10.0) supplies the analysis and learned-beats libraries. Its MIT license is in `LICENSE`.
 
 Metrolist trained its own model, `files/mix/beats.mbm`. It learned from the answers of the `final0` model of [Beat This!](https://github.com/CPJKU/beat_this/tree/b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c) by Francesco Foscarin, Jan Schlüter and Gerhard Widmer, and from their [beat annotations](https://github.com/CPJKU/beat_this_annotations/tree/v1.0). The MIT license in `licenses/beat-this-MIT.txt` covers both.

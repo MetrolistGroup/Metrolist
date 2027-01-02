@@ -39,6 +39,8 @@ data class SongAnalysisEntity(
     val analyzedAt: Long,
     /** Loudness envelope for the transition editor: [MIXING_WAVEFORM_PER_SECOND] values per second, 0–255. */
     val waveform: ByteArray? = null,
+    /** Vocal activity at the waveform rate. Zero marks a window the fast pass did not analyze. */
+    val vocals: ByteArray? = null,
 ) {
     @delegate:Ignore
     val tempo by lazy { toTempo() }

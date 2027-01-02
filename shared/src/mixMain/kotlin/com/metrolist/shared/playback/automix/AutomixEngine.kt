@@ -68,9 +68,11 @@ class AutomixEngine {
         mono: FloatArray,
         isCancelled: () -> Boolean,
     ): TransitionPulse {
+        val windows = VocalWindows(loadModel())
+        val checkCancelled = { if (isCancelled()) throw MixCancelledException() }
         val audio =
-            LocalSongAnalyzer(loadModel())
-                .analyze(mono, cancellationCheck = { if (isCancelled()) throw MixCancelledException() })
+            LocalSongAnalyzer(windows)
+                .analyze(mono, cancellationCheck = checkCancelled)
                 .audio
         val beats = audio.beats.map { it.seconds }
         return TransitionPulse(
@@ -79,6 +81,7 @@ class AutomixEngine {
             beats,
             audio.downbeatSeconds,
             audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
+            windows.envelope(mono.size, checkCancelled),
         )
     }
 

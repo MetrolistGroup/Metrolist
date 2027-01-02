@@ -13,20 +13,53 @@ import org.metrolist.beatweave.learned.BeatThisFrontend.Companion.BINS
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-internal class TransitionPulse(
+@Suppress("ArrayInDataClass")
+internal data class TransitionPulse(
     val bpm: Double?,
     val confidence: Double,
     val beats: List<Double>,
     val downbeats: List<Double>,
     val detectorId: String,
+    val vocals: ByteArray? = null,
 )
 
 // Match BeatThisAnalyzer's first and last inputs exactly, including the six context frames.
 // The full pass can then reuse both inferences. The FFT needs two extra hops at the cut.
-private const val CHUNK = 1500
-private const val BORDER = 6
+internal const val CHUNK = 1500
+internal const val BORDER = 6
 
-internal fun BeatThisBackend.transitionPulse(
+private fun BeatThisFrontend.window(
+    mono: MonoPcm,
+    start: Int,
+    checkCancelled: () -> Unit,
+): FloatArray {
+    val hop = BeatThisFrontend.HOP
+    val frames = 1 + mono.size / hop
+    val from = (start - 2).coerceAtLeast(0)
+    val to = minOf(mono.size, (start + CHUNK + 2) * hop)
+    val mel = transform(mono.read(from * hop, to), checkCancelled)
+    val input = FloatArray(CHUNK * BINS)
+    val skip = (start - from).coerceAtLeast(0) * BINS
+    val offset = (-start).coerceAtLeast(0) * BINS
+    val count = minOf(frames, start + CHUNK) - start.coerceAtLeast(0)
+    mel.values.copyInto(input, offset, skip, skip + count * BINS)
+    checkCancelled()
+    return input
+}
+
+// A saved beat grid only needs the two outer spectrograms to fill in missing vocals.
+internal fun MixVocalModel.analyzeVocals(
+    mono: MonoPcm,
+    checkCancelled: () -> Unit,
+): ByteArray {
+    val frontend = BeatThisFrontend()
+    val frames = 1 + mono.size / BeatThisFrontend.HOP
+    val head = frontend.window(mono, -BORDER, checkCancelled)
+    val last = if (frames > CHUNK - 2 * BORDER) frontend.window(mono, frames - CHUNK + BORDER, checkCancelled) else null
+    return envelope(head, last, mono.size, checkCancelled)
+}
+
+internal suspend fun BeatThisBackend.transitionPulse(
     mono: MonoPcm,
     checkCancelled: () -> Unit,
 ): TransitionPulse? {
@@ -38,29 +71,25 @@ internal fun BeatThisBackend.transitionPulse(
     val frames = 1 + mono.size / hop
     val step = hop.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
 
+    val windows = VocalWindows(this)
+
     fun edge(
         tail: Boolean,
         inner: Boolean = false,
     ): Pair<List<Double>, List<Double>> {
         val shift = if (inner) CHUNK - 2 * BORDER else 0
         val start = if (tail) frames - CHUNK + BORDER - shift else shift - BORDER
-        val from = (start - 2).coerceAtLeast(0)
-        val to = minOf(mono.size, (start + CHUNK + 2) * hop)
-        val mel = frontend.transform(mono.read(from * hop, to), checkCancelled)
-        val input = FloatArray(CHUNK * BINS)
-        val skip = (start - from).coerceAtLeast(0) * BINS
-        val offset = (-start).coerceAtLeast(0) * BINS
-        val count = minOf(frames, start + CHUNK) - start.coerceAtLeast(0)
-        mel.values.copyInto(input, offset, skip, skip + count * BINS)
-        checkCancelled()
-        val (beats, bars) = BeatThisAnalyzer.postprocess(infer(input, CHUNK))
+        val input = frontend.window(mono, start, checkCancelled)
+        val backend = if (inner) this else windows
+        val (beats, bars) = BeatThisAnalyzer.postprocess(backend.infer(input, CHUNK))
         checkCancelled()
         val origin = start * step
         val range = origin + 0.5..origin + 29.5
         return beats.map { origin + it.seconds }.filter { it in range } to bars.map { origin + it }.filter { it in range }
     }
 
-    return transitionPulse(duration, edge(false), edge(true), modelId) { edge(it, inner = true) }
+    val pulse = transitionPulse(duration, edge(false), edge(true), modelId) { edge(it, inner = true) } ?: return null
+    return pulse.copy(vocals = windows.envelope(mono.size, checkCancelled))
 }
 
 internal fun transitionPulse(

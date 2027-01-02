@@ -379,10 +379,10 @@ interface CacheDao {
 
     // Analyses from before the editor's waveform or the current key detector are redone once.
     @Query(
-        "SELECT EXISTS(SELECT 1 FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL " +
-            "AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX' AND detectorId NOT LIKE '%$TRANSITION_ANALYSIS_SUFFIX')",
+        "SELECT vocals IS NOT NULL FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL " +
+            "AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX' AND detectorId NOT LIKE '%$TRANSITION_ANALYSIS_SUFFIX'",
     )
-    suspend fun hasSongAnalysis(songId: String): Boolean
+    suspend fun fullAnalysisHasVocals(songId: String): Boolean?
 
     @Query("SELECT * FROM mixing_transition WHERE playlistId = :playlistId AND fromSongId = :fromSongId AND toSongId = :toSongId")
     suspend fun mixingTransition(

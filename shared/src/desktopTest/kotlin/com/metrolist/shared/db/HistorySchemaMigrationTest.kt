@@ -30,6 +30,8 @@ class HistorySchemaMigrationTest {
             val connection = JdbcSQLiteDriver().open(path.toString())
             try {
                 fun exec(sql: String) = connection.prepare(sql).use { it.step() }
+                exec("DROP TABLE song_analysis")
+                exec("DROP TABLE mixing_transition")
                 exec("DROP INDEX index_event_songId_timestamp_remoteOrder_id")
                 exec("ALTER TABLE song DROP COLUMN isUnavailable")
                 exec("ALTER TABLE event DROP COLUMN remoteAccountKey")
