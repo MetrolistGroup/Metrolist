@@ -55,7 +55,9 @@ The training scripts are in [Downbeat](https://github.com/MetrolistGroup/Downbea
 
 ## Replacing the model
 
-Publish new weights in a new Downbeat release. Update the release URL in `DownbeatModel.kt` and the file size, SHA-256 and model ID in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
+Publish `beats.mbm`, `edges.mbm` and `vocals.mbm` together in every Downbeat release. All downloads share one release URL, so include unchanged files too. Verify each download against `SHA256SUMS` before updating the URL in `DownbeatModel.kt`.
+
+For each beat model that changed, update its file size, SHA-256 and model ID in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
 
 ## File format
 
