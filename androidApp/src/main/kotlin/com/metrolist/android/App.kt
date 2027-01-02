@@ -43,6 +43,7 @@ import com.metrolist.android.onboarding.OnboardingManager
 import com.metrolist.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.DownloadService
+import com.metrolist.android.backup.AutomaticBackupWorker
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -67,6 +68,7 @@ import com.metrolist.android.widget.receiver
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.lastfm.LastFmGalleryBrowser
 import com.metrolist.shared.auth.AuthManager
+import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.checkAndroidDatabaseVersion
 import com.metrolist.shared.discord.DiscordRpcManager
@@ -423,6 +425,15 @@ class App :
                 DiscordTokenStore.init(this@App)
                 DiscordRpcManager.init(GlobalYouTube.client)
             }
+        }
+
+        get<CoroutineScope>().launch(Dispatchers.IO) {
+            startup.await()
+            AutomaticBackupWorker.schedule(
+                this@App,
+                Settings.shared.autoBackupEnabled,
+                AutoBackupFrequency.fromSetting(Settings.shared.autoBackupFrequency),
+            )
         }
 
         get<CoroutineScope>().launch {

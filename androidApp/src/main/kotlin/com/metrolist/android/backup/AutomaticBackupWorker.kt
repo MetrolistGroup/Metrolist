@@ -1,6 +1,7 @@
 package com.metrolist.android.backup
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -63,6 +64,7 @@ class AutomaticBackupWorker(
                     .backup(destination)
                     .getOrThrow()
             }
+        backupResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
         if (backupResult.isFailure) return Result.retry()
 
         settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
@@ -113,8 +115,15 @@ class AutomaticBackupWorker(
                 workManager.cancelUniqueWork(WORK_NAME)
                 return
             }
+            val constraints =
+                Constraints
+                    .Builder()
+                    .setRequiresBatteryNotLow(true)
+                    .setRequiresStorageNotLow(true)
+                    .build()
             val request =
                 PeriodicWorkRequestBuilder<AutomaticBackupWorker>(frequency.intervalMillis, TimeUnit.MILLISECONDS)
+                    .setConstraints(constraints)
                     .build()
             workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
         }

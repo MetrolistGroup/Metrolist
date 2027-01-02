@@ -49,6 +49,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.restoreDatabaseLikes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -182,16 +184,23 @@ class BackupRestoreManager(
             check(destination.canonicalFile !in protectedPaths) { "Backup destination cannot replace the live database or its sidecars" }
             check(destination.parentFile?.let { it.mkdirs() || it.isDirectory } != false) { "Could not create backup directory" }
             val temporary = File(destination.parentFile, ".${destination.name}.tmp")
+            val jobContext = currentCoroutineContext()
             try {
-                archive.inputStream().buffered().use { input -> temporary.outputStream().buffered().use(input::copyTo) }
+                archive.inputStream().buffered().use { input ->
+                    temporary.outputStream().buffered().use { output ->
+                        input.copyLimited(output, Long.MAX_VALUE) { jobContext.ensureActive() }
+                    }
+                }
+                jobContext.ensureActive()
                 Os.rename(temporary.absolutePath, destination.absolutePath)
             } finally {
                 temporary.delete()
             }
         }
 
-    private suspend fun backup(writeArchive: (File) -> Unit): Result<Unit> =
+    private suspend fun backup(writeArchive: suspend (File) -> Unit): Result<Unit> =
         withContext(Dispatchers.IO) {
+            val jobContext = coroutineContext
             runCatching {
                 DiscordTokenStore.migrateLegacyCredentials(context)
                 Settings.shared.flush()
@@ -225,13 +234,18 @@ class BackupRestoreManager(
                         )
                         zip.closeEntry()
                         zip.putNextEntry(ZipEntry(BACKUP_DATABASE_ENTRY))
-                        snapshot.inputStream().buffered().use { it.copyLimited(zip, BackupArchiveLimits.DATABASE_BYTES) }
+                        snapshot.inputStream().buffered().use {
+                            it.copyLimited(zip, BackupArchiveLimits.DATABASE_BYTES) { jobContext.ensureActive() }
+                        }
                         zip.closeEntry()
                     }
+                    jobContext.ensureActive()
                     writeArchive(archive)
                 } finally {
                     staging.deleteRecursively()
                 }
+            }.onFailure { error ->
+                if (error is CancellationException) throw error
             }
         }
 
