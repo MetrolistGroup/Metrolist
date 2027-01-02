@@ -47,22 +47,125 @@ class PlaylistSubscription internal constructor(
 typealias PlaylistDownloadBatch = suspend (PlaylistSubscription, List<SongItem>) -> Unit
 
 fun trackedDownloadPlaylistId(id: String): String? =
-    when (val normalized = id.removePrefix("VL")) {
+    when (val normalized = id.removePrefix("VL").trim()) {
+        "" -> null
         "auto:liked", PlaylistEntity.LIKED_PLAYLIST_ID, "LM" -> "LM"
-        PlaylistEntity.DOWNLOADED_PLAYLIST_ID, PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID, PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID -> null
-        else -> normalized.takeIf { it.startsWith("PL") || it.startsWith("LP") }
+        PlaylistEntity.DOWNLOADED_PLAYLIST_ID,
+        PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID,
+        PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID,
+        -> null
+        else -> normalized.takeUnless { it.startsWith("auto:") }
     }
+
+object DownloadedAlbums {
+    private val lock = SynchronizedObject()
+    private var revision = 0L
+    private val trackedRevision = mutableMapOf<String, Long>()
+
+    private fun normalize(id: String): String? = id.trim().takeIf { it.isNotEmpty() }
+
+    private fun idsLocked(): Set<String> =
+        runCatching { Json.decodeFromString<Set<String>>(Settings.shared.keepDownloadedAlbumsJson) }
+            .getOrDefault(emptySet())
+            .mapNotNullTo(mutableSetOf(), ::normalize)
+
+    fun ids(): Set<String> = synchronized(lock) { idsLocked() }
+
+    fun revision(): Long = synchronized(lock) { revision }
+
+    fun contains(id: String): Boolean = normalize(id) in ids()
+
+    fun track(id: String) {
+        val normalized = normalize(id) ?: return
+        synchronized(lock) {
+            revision++
+            trackedRevision[normalized] = revision
+            Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(idsLocked() + normalized)
+        }
+    }
+
+    fun stop(id: String) {
+        val normalized = normalize(id) ?: return
+        synchronized(lock) {
+            trackedRevision.remove(normalized)
+            Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(idsLocked() - normalized)
+        }
+    }
+
+    fun clear() {
+        synchronized(lock) {
+            revision++
+            trackedRevision.clear()
+            Settings.shared.keepDownloadedAlbumsJson = "[]"
+        }
+    }
+
+    fun clearBefore(snapshotRevision: Long) {
+        synchronized(lock) {
+            val toRemove = idsLocked().filterTo(mutableSetOf()) { (trackedRevision[it] ?: 0L) <= snapshotRevision }
+            if (toRemove.isEmpty()) return
+            toRemove.forEach(trackedRevision::remove)
+            Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(idsLocked() - toRemove)
+        }
+    }
+
+    private fun removeIfUnchangedLocked(
+        candidates: Set<String>,
+        snapshotRevision: Long,
+    ) {
+        val toRemove = candidates.filterTo(mutableSetOf()) { (trackedRevision[it] ?: 0L) <= snapshotRevision }
+        if (toRemove.isEmpty()) return
+        toRemove.forEach(trackedRevision::remove)
+        Settings.shared.keepDownloadedAlbumsJson = Json.encodeToString(idsLocked() - toRemove)
+    }
+
+    suspend fun reconcileRemoved(
+        database: MusicDatabase,
+        removedSongIds: Set<String>,
+        remainingSongIds: Set<String>,
+        snapshotRevision: Long = revision(),
+    ) {
+        if (removedSongIds.isEmpty()) return
+        val tracked =
+            synchronized(lock) {
+                idsLocked().filterTo(mutableSetOf()) { (trackedRevision[it] ?: 0L) <= snapshotRevision }
+            }
+        if (tracked.isEmpty()) return
+        if (remainingSongIds.isEmpty()) {
+            synchronized(lock) { removeIfUnchangedLocked(tracked, snapshotRevision) }
+            return
+        }
+        val dao = database.dao()
+        val songsByAlbum = dao.albumSongIds(tracked.toList()).groupBy({ it.albumId }, { it.songId })
+        val affectedAlbums =
+            tracked.filter { albumId ->
+                songsByAlbum[albumId].orEmpty().any { it in removedSongIds }
+            }
+        if (affectedAlbums.isEmpty()) return
+        val toStop =
+            affectedAlbums.filterTo(mutableSetOf()) { albumId ->
+                songsByAlbum[albumId].orEmpty().none { it in remainingSongIds }
+            }
+        if (toStop.isEmpty()) return
+        synchronized(lock) { removeIfUnchangedLocked(toStop, snapshotRevision) }
+    }
+}
 
 object DownloadedPlaylists {
     private val lock = SynchronizedObject()
+    private var revision = 0L
+    private val trackedRevision = mutableMapOf<String, Long>()
+    private val activeLoads = mutableMapOf<String, Int>()
     private val subscriptions = mutableMapOf<String, PlaylistSubscription>()
 
-    fun ids(): Set<String> =
-        synchronized(lock) {
-            runCatching { Json.decodeFromString<Set<String>>(Settings.shared.keepDownloadedPlaylistsJson) }
-                .getOrDefault(emptySet())
-                .mapNotNullTo(mutableSetOf(), ::trackedDownloadPlaylistId)
-        }
+    private fun idsLocked(): Set<String> =
+        runCatching { Json.decodeFromString<Set<String>>(Settings.shared.keepDownloadedPlaylistsJson) }
+            .getOrDefault(emptySet())
+            .mapNotNullTo(mutableSetOf(), ::trackedDownloadPlaylistId)
+
+    fun ids(): Set<String> = synchronized(lock) { idsLocked() }
+
+    fun revision(): Long = synchronized(lock) { revision }
 
     fun contains(id: String): Boolean = trackedDownloadPlaylistId(id) in ids()
 
@@ -82,15 +185,100 @@ object DownloadedPlaylists {
 
     fun track(id: String) {
         val normalized = trackedDownloadPlaylistId(id) ?: return
-        synchronized(lock) { Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(ids() + normalized) }
+        synchronized(lock) {
+            revision++
+            trackedRevision[normalized] = revision
+            Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(idsLocked() + normalized)
+        }
     }
 
     fun stop(id: String) {
         val normalized = trackedDownloadPlaylistId(id) ?: return
         synchronized(lock) {
-            Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(ids() - normalized)
+            trackedRevision.remove(normalized)
+            Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(idsLocked() - normalized)
             subscriptions.remove(normalized)
         }
+    }
+
+    suspend fun <T> withActiveLoad(
+        id: String,
+        block: suspend () -> T,
+    ): T {
+        val normalized = trackedDownloadPlaylistId(id) ?: return block()
+        synchronized(lock) {
+            activeLoads[normalized] = (activeLoads[normalized] ?: 0) + 1
+        }
+        return try {
+            block()
+        } finally {
+            synchronized(lock) {
+                val remaining = (activeLoads[normalized] ?: 0) - 1
+                if (remaining > 0) activeLoads[normalized] = remaining else activeLoads.remove(normalized)
+            }
+        }
+    }
+
+    private fun removeIfUnchangedLocked(
+        candidates: Set<String>,
+        snapshotRevision: Long,
+    ) {
+        val toRemove =
+            candidates.filterTo(mutableSetOf()) {
+                (trackedRevision[it] ?: 0L) <= snapshotRevision && (activeLoads[it] ?: 0) == 0
+            }
+        if (toRemove.isEmpty()) return
+        toRemove.forEach {
+            trackedRevision.remove(it)
+            subscriptions.remove(it)
+        }
+        Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(idsLocked() - toRemove)
+    }
+
+    suspend fun reconcileRemoved(
+        database: MusicDatabase,
+        removedSongIds: Set<String>,
+        remainingSongIds: Set<String>,
+        snapshotRevision: Long = revision(),
+    ) {
+        if (removedSongIds.isEmpty()) return
+        val tracked =
+            synchronized(lock) {
+                idsLocked().filterTo(mutableSetOf()) {
+                    it != "LM" && (trackedRevision[it] ?: 0L) <= snapshotRevision && (activeLoads[it] ?: 0) == 0
+                }
+            }
+        if (tracked.isEmpty()) return
+        if (remainingSongIds.isEmpty()) {
+            synchronized(lock) { removeIfUnchangedLocked(tracked, snapshotRevision) }
+            return
+        }
+        val dao = database.dao()
+        val trackedByEntityId =
+            dao
+                .allPlaylists()
+                .first()
+                .mapNotNull { entity ->
+                    val trackedId = trackedDownloadPlaylistId(entity.browseId ?: entity.id) ?: return@mapNotNull null
+                    if (trackedId in tracked) entity.id to trackedId else null
+                }.toMap()
+        if (trackedByEntityId.isEmpty()) return
+        val songsByPlaylist = mutableMapOf<String, MutableSet<String>>()
+        for (member in dao.playlistMembersByIds(trackedByEntityId.keys.toList())) {
+            val trackedId = trackedByEntityId[member.playlistId] ?: continue
+            songsByPlaylist.getOrPut(trackedId) { mutableSetOf() } += member.songId
+        }
+        val affectedPlaylists =
+            tracked.filter { playlistId ->
+                songsByPlaylist[playlistId].orEmpty().any { it in removedSongIds }
+            }
+        if (affectedPlaylists.isEmpty()) return
+        val toStop =
+            affectedPlaylists.filterTo(mutableSetOf()) { playlistId ->
+                songsByPlaylist[playlistId].orEmpty().none { it in remainingSongIds }
+            }
+        if (toStop.isEmpty()) return
+        synchronized(lock) { removeIfUnchangedLocked(toStop, snapshotRevision) }
     }
 
     suspend fun songs(

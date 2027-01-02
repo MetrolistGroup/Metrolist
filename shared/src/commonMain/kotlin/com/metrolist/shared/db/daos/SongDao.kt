@@ -41,6 +41,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
 
+data class AlbumSongId(
+    val albumId: String,
+    val songId: String,
+)
+
 data class SongCustomMetadata(
     val customTitle: String?,
     val customArtist: String?,
@@ -348,12 +353,41 @@ interface SongDao {
         songIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { getSongsByIdsChunk(it) }
 
     @Transaction
-    @Query("SELECT * FROM album WHERE id IN (:albumIds)")
+    @Query(
+        """
+        SELECT album.*,
+               (SELECT MIN(song.inLibrary)
+                FROM song
+                WHERE song.id IN (
+                    SELECT direct.id FROM song AS direct WHERE direct.albumId = album.id
+                    UNION
+                    SELECT songId FROM song_album_map WHERE albumId = album.id
+                )) AS firstSongAddedAt,
+               (SELECT SUM(song.totalPlayTime)
+                FROM song
+                WHERE song.albumId = album.id) AS timeListened
+        FROM album
+        WHERE id IN (:albumIds)
+        """,
+    )
     suspend fun getAlbumsByIdsChunk(albumIds: List<String>): List<Album>
 
     @Transaction
     suspend fun getAlbumsByIds(albumIds: List<String>): List<Album> =
         albumIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { getAlbumsByIdsChunk(it) }
+
+    @Query(
+        """
+        SELECT albumId, id AS songId FROM song WHERE albumId IS NOT NULL AND albumId IN (:albumIds)
+        UNION
+        SELECT albumId, songId FROM song_album_map WHERE albumId IN (:albumIds)
+        """,
+    )
+    suspend fun albumSongIdsChunk(albumIds: List<String>): List<AlbumSongId>
+
+    @Transaction
+    suspend fun albumSongIds(albumIds: List<String>): List<AlbumSongId> =
+        albumIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS / 2).flatMap { albumSongIdsChunk(it) }
 
     @Query("SELECT * FROM song_album_map WHERE albumId IN (:albumIds)")
     suspend fun getAlbumSongMapsByIdsChunk(albumIds: List<String>): List<SongAlbumMap>

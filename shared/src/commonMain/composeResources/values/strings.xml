@@ -3276,6 +3276,9 @@
     <!-- Translators: This switch applies to playlists the user has already downloaded. -->
     <string name="auto_download_playlist_additions">Keep playlists downloaded</string>
     <string name="auto_download_playlist_additions_desc">Automatically download new and missing songs from playlists you have downloaded.</string>
+    <!-- Translators: Settings switch that shows downloaded playlists and albums in the library automatically without saving them to the user's account. -->
+    <string name="show_downloaded_collections_in_library">Show downloaded collections in library</string>
+    <string name="show_downloaded_collections_in_library_desc">Automatically show downloaded playlists and albums in your library.</string>
     <!-- Translators: Supporting text beneath the auto download on like option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for clear song cache dialog in the settings. -->
     <string name="clear_song_cache_dialog">Clear all cached songs?</string>

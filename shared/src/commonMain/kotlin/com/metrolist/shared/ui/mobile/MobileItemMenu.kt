@@ -111,6 +111,7 @@ internal fun MobileItemMenu(
     onDownloadSong: (SongItem) -> Unit,
     onRemoveDownloads: (List<String>) -> Unit,
     onDownloadSongs: (List<SongItem>) -> Unit,
+    onDownloadAlbum: (String, List<SongItem>) -> Unit,
     onDownloadPlaylist: (String) -> Unit,
     onRemovePlaylistDownloads: (String, List<String>) -> Unit,
     onDismiss: () -> Unit,
@@ -348,7 +349,11 @@ internal fun MobileItemMenu(
                 onDismiss()
                 scope.launch {
                     val songs = resolveSongs().filterNot(SongItem::isLocal)
-                    if (albumIsDownloaded) onRemoveDownloads(songs.map(SongItem::id)) else onDownloadSongs(songs)
+                    if (albumIsDownloaded) {
+                        onRemoveDownloads(songs.map(SongItem::id))
+                    } else {
+                        onDownloadAlbum(item.id, songs)
+                    }
                 }
             }
             val playbackActions =

@@ -204,7 +204,10 @@ fun AlbumScreen(albumId: String) {
                                         } else {
                                             songs
                                         }
-                                    DownloadManager.downloadAll(BlockedContent.filterSongs(allSongs))
+                                    val songsToDownload = BlockedContent.filterSongs(allSongs)
+                                    if (songsToDownload.isNotEmpty()) {
+                                        DownloadManager.downloadAll(songsToDownload, albumId = album.id)
+                                    }
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {

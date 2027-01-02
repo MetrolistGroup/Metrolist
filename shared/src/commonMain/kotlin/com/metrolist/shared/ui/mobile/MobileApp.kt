@@ -396,6 +396,7 @@ fun MobileApp(
     onRemoveDownloads: suspend (List<String>) -> Int,
     onUploadSongs: (String) -> Unit,
     onDownloadSongs: suspend (List<SongItem>) -> Int,
+    onDownloadAlbum: suspend (String, List<SongItem>) -> Int,
     onDownloadPlaylist: suspend (String) -> Int,
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
     iosSettingsPageContent: @Composable (SettingsPageId, onDownloads: () -> Unit) -> Unit,
@@ -2108,6 +2109,11 @@ fun MobileApp(
                     onDownloadSong = { song -> downloadSongs(listOf(song)) },
                     onRemoveDownloads = removeDownloads,
                     onDownloadSongs = downloadSongs,
+                    onDownloadAlbum = { albumId, songs ->
+                        reportDownloads(Res.plurals.queued_downloads) {
+                            onDownloadAlbum(albumId, songs)
+                        }
+                    },
                     onDownloadPlaylist = { id -> reportDownloads(Res.plurals.queued_downloads) { onDownloadPlaylist(id) } },
                     onRemovePlaylistDownloads = { id, ids ->
                         reportDownloads(Res.plurals.removed_downloads) { onRemovePlaylistDownloads(id, ids) }

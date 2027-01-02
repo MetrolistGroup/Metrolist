@@ -70,7 +70,9 @@ class AlbumViewModel(
                                                 applyContentFilters = false,
                                             ).songs
                                     }
-                                if (allSongs.isNotEmpty()) downloadManager.downloadAll(allSongs)
+                                if (allSongs.isNotEmpty()) {
+                                    downloadManager.downloadAll(allSongs, albumId = album.id)
+                                }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {

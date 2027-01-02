@@ -1295,10 +1295,12 @@ fun AutoPlaylistScreen(
                         pendingRemovalIds = null
                         scope.launch {
                             val failed =
-                                ids.filterNot { id ->
-                                    if (currentType == "downloaded") {
-                                        songs.firstOrNull { it.id == id }?.let { songDownloadManager.removeDownload(it) } == true
-                                    } else {
+                                if (currentType == "downloaded") {
+                                    val targets = ids.mapNotNull { id -> songs.firstOrNull { it.id == id } }
+                                    val removed = songDownloadManager.removeDownloads(targets)
+                                    ids.filterNot { it in removed }
+                                } else {
+                                    ids.filterNot { id ->
                                         audioCacheManager.removeCache(id, playerConnection?.playbackInstanceId() ?: 0L)
                                     }
                                 }

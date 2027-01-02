@@ -23,6 +23,7 @@ import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.playback.IncompleteAudioDownloadException
@@ -30,6 +31,7 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.storage.DownloadedAlbums
 import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.storage.PlaylistDownloadBatch
 import com.metrolist.shared.storage.PlaylistSubscription
@@ -53,6 +55,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -147,16 +150,49 @@ class SongDownloadManager(
             showAggregateNotification(force = true)
         }
 
-    suspend fun removeDownload(song: SongItem): Boolean {
+    suspend fun removeDownload(song: SongItem): Boolean = removeDownload(song, reconcileCollections = true)
+
+    private suspend fun removeDownload(
+        song: SongItem,
+        reconcileCollections: Boolean,
+    ): Boolean {
         cancel(song).join()
         persistence.flush()
-        return audioCacheManager.removeDownload(song.id)
+        val removed = audioCacheManager.removeDownload(song.id)
+        if (reconcileCollections) reconcileTrackedCollections(setOf(song.id))
+        return removed
+    }
+
+    suspend fun removeDownloads(songs: List<SongItem>): Set<String> {
+        if (songs.isEmpty()) return emptySet()
+        val removedIds = mutableSetOf<String>()
+        for (song in songs) {
+            if (removeDownload(song, reconcileCollections = false)) {
+                removedIds += song.id
+            }
+        }
+        reconcileTrackedCollections(songs.mapTo(mutableSetOf()) { it.id })
+        return removedIds
+    }
+
+    suspend fun reconcileTrackedCollections(removedSongIds: Set<String>) {
+        if (removedSongIds.isEmpty() || (DownloadedAlbums.ids().isEmpty() && DownloadedPlaylists.ids().isEmpty())) return
+        queueRestored.await()
+        val albumSnapshotRevision = DownloadedAlbums.revision()
+        val playlistSnapshotRevision = DownloadedPlaylists.revision()
+        val pending = synchronized(queueLock) { readQueue().filter { it.isPending }.mapTo(mutableSetOf()) { it.song.id } }
+        val remaining =
+            withContext(Dispatchers.IO) { database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).first().toSet() } + pending
+        withContext(Dispatchers.IO) {
+            DownloadedAlbums.reconcileRemoved(database, removedSongIds, remaining, albumSnapshotRevision)
+            DownloadedPlaylists.reconcileRemoved(database, removedSongIds, remaining, playlistSnapshotRevision)
+        }
     }
 
     suspend fun clearDownloads(): Boolean {
         cancelAll(clearHistory = true).join()
         persistence.flush()
-        return audioCacheManager.clearDownloads()
+        return audioCacheManager.clearDownloads().also { if (it) DownloadedAlbums.clear() }
     }
 
     suspend fun download(song: SongItem): Boolean = downloadAll(listOf(song)) > 0
@@ -164,6 +200,7 @@ class SongDownloadManager(
     suspend fun downloadAll(
         songs: List<SongItem>,
         playlistId: String? = null,
+        albumId: String? = null,
     ): Int {
         // Leaving the requesting screen must not cancel the queue write or service start.
         val revision = synchronized(queueLock) { cancellationRevision }
@@ -176,6 +213,8 @@ class SongDownloadManager(
                     pendingPlaylistDownloads(songs, downloadedIds),
                     revision,
                     manualPlaylistId = playlistId?.let(::trackedDownloadPlaylistId),
+                    albumId = albumId,
+                    hasExistingDownload = downloadedIds.isNotEmpty(),
                     observed = observed,
                 )
             }.await()
@@ -448,10 +487,13 @@ class SongDownloadManager(
         revision: Long,
         manualPlaylistId: String? = null,
         subscription: PlaylistSubscription? = null,
+        albumId: String? = null,
+        hasExistingDownload: Boolean = false,
         observed: List<DownloadRequest>? = null,
     ): Int {
         queueRestored.await()
-        if (songs.isEmpty()) return 0
+        val normalizedAlbumId = albumId?.trim()?.takeIf { it.isNotEmpty() }
+        if (songs.isEmpty() && (normalizedAlbumId == null || !hasExistingDownload)) return 0
         val added =
             synchronized(queueLock) {
                 if (manualPlaylistId != null && manualPlaylistId !in readTrackedPlaylistIds()) return 0
@@ -471,12 +513,24 @@ class SongDownloadManager(
                     } else {
                         songs
                     }
-                if (eligible.isEmpty()) return 0
                 val retained = prepareDownloadBatch(queue)
                 val merged =
-                    mergeDownloadQueue(retained, eligible, System.currentTimeMillis(), trackedPlaylistId, syncing = subscription != null)
+                    if (eligible.isEmpty()) {
+                        retained
+                    } else {
+                        mergeDownloadQueue(retained, eligible, System.currentTimeMillis(), trackedPlaylistId, syncing = subscription != null)
+                    }
+                if (merged != retained) {
+                    writeQueue(merged)
+                }
+                if (normalizedAlbumId != null) {
+                    val candidateIds = songs.mapTo(mutableSetOf(), SongItem::id)
+                    val hasPending = merged.any { it.isPending && it.song.id in candidateIds }
+                    if (hasExistingDownload || hasPending) {
+                        DownloadedAlbums.track(normalizedAlbumId)
+                    }
+                }
                 if (merged == retained) return 0
-                writeQueue(merged)
                 val previous = retained.associateBy { it.song.id }
                 merged.count { it.state != previous[it.song.id]?.state }
             }
