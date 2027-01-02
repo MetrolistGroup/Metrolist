@@ -90,6 +90,9 @@ import com.metrolist.shared.generated.resources.sleep_timer_fade_out_enabled
 import com.metrolist.shared.generated.resources.sleep_timer_finish_song
 import com.metrolist.shared.generated.resources.sleep_timer_finish_song_description
 import com.metrolist.shared.generated.resources.sleep_timer_hour
+import com.metrolist.shared.generated.resources.sleep_timer_lock_media_buttons
+import com.metrolist.shared.generated.resources.sleep_timer_lock_media_buttons_description
+import com.metrolist.shared.generated.resources.sleep_timer_media_buttons_locked
 import com.metrolist.shared.generated.resources.sleep_timer_minute
 import com.metrolist.shared.generated.resources.sleep_timer_remaining
 import com.metrolist.shared.generated.resources.sleep_timer_separator
@@ -135,6 +138,8 @@ fun SleepTimerDialog(
     val quickStop = SleepTimerQuickStop.entries.getOrNull(quickStopIndex).takeIf { allowEndOfSong }
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
+    var lockMediaButtons by rememberSaveable { mutableStateOf(defaults.lockMediaButtons) }
+    val showLockMediaButtons = state.isMediaButtonLockAvailable
     val fadeOutSelected = fadeOut && state.isFadeOutAvailable
     val canStart = quickStop != null || wheelMinutes > 0
     val canReset = quickStop != null || wheelMinutes != defaults.durationMinutes
@@ -211,9 +216,10 @@ fun SleepTimerDialog(
                             }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                            val optionCount = if (showLockMediaButtons) 3 else 2
                             SleepTimerOption(
                                 index = 0,
-                                count = 2,
+                                count = optionCount,
                                 title = stringResource(Res.string.sleep_timer_finish_song),
                                 description = stringResource(Res.string.sleep_timer_finish_song_description),
                                 checked = finishCurrentSong && allowEndOfSong,
@@ -222,13 +228,24 @@ fun SleepTimerDialog(
                             )
                             SleepTimerOption(
                                 index = 1,
-                                count = 2,
+                                count = optionCount,
                                 title = stringResource(Res.string.sleep_timer_fade),
                                 description = stringResource(Res.string.sleep_timer_fade_description),
                                 checked = fadeOutSelected,
                                 enabled = state.isFadeOutAvailable,
                                 onCheckedChange = { fadeOut = it },
                             )
+                            if (showLockMediaButtons) {
+                                SleepTimerOption(
+                                    index = 2,
+                                    count = optionCount,
+                                    title = stringResource(Res.string.sleep_timer_lock_media_buttons),
+                                    description = stringResource(Res.string.sleep_timer_lock_media_buttons_description),
+                                    checked = lockMediaButtons,
+                                    enabled = true,
+                                    onCheckedChange = { lockMediaButtons = it },
+                                )
+                            }
                         }
                     }
                 }
@@ -273,6 +290,9 @@ fun SleepTimerDialog(
                                 if (displayedState.isActive) {
                                     onCancelTimer()
                                 } else {
+                                    if (showLockMediaButtons) {
+                                        Settings.shared.sleepTimerDefaultLockMediaButtons = lockMediaButtons
+                                    }
                                     when (quickStop) {
                                         SleepTimerQuickStop.EndOfSong -> {
                                             onStopAfterCurrentSong(fadeOutSelected)
@@ -338,6 +358,9 @@ private fun ActiveTimerSummary(
     )
     if (state.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_song), textAlign = TextAlign.Center)
     if (state.fadeOut && isFadeOutAvailable) Text(stringResource(Res.string.sleep_timer_fade_out_enabled), textAlign = TextAlign.Center)
+    if (state.lockMediaButtons && state.isMediaButtonLockAvailable) {
+        Text(stringResource(Res.string.sleep_timer_media_buttons_locked), textAlign = TextAlign.Center)
+    }
 }
 
 @Composable

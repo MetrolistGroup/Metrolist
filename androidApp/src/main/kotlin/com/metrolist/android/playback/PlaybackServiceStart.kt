@@ -6,8 +6,10 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.IntentCompat
 import androidx.media3.common.Player
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
@@ -15,6 +17,41 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 
 internal const val PLAYBACK_NOTIFICATION_CHANNEL_ID = "playback"
+
+internal fun isLockedMediaButtonIntent(intent: Intent?): Boolean {
+    if (intent?.action != Intent.ACTION_MEDIA_BUTTON) return false
+    val keyEvent = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
+    return when (keyEvent.keyCode) {
+        KeyEvent.KEYCODE_MEDIA_PLAY,
+        KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+        KeyEvent.KEYCODE_HEADSETHOOK,
+        KeyEvent.KEYCODE_MEDIA_NEXT,
+        KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+        KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+        KeyEvent.KEYCODE_MEDIA_REWIND,
+        -> true
+
+        else -> false
+    }
+}
+
+internal fun isLockedPlayerCommand(
+    playerCommand: Int,
+    isPlaying: Boolean,
+): Boolean =
+    when (playerCommand) {
+        Player.COMMAND_PLAY_PAUSE -> !isPlaying
+
+        Player.COMMAND_SEEK_TO_NEXT,
+        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+        Player.COMMAND_SEEK_TO_PREVIOUS,
+        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+        Player.COMMAND_SEEK_FORWARD,
+        Player.COMMAND_SEEK_BACK,
+        -> true
+
+        else -> false
+    }
 
 // Dismissing the paused notification sends a background stop; promoting it would post the notification again.
 internal fun requiresPlaybackForegroundStart(intent: Intent?): Boolean =

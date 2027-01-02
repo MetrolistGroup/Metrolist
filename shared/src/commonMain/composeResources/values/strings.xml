@@ -378,6 +378,12 @@
     <string name="sleep_timer_fade">Fade out</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
     <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <!-- Translators: Sleep timer option that locks earbud and headset play buttons after the timer expires. -->
+    <string name="sleep_timer_lock_media_buttons">Lock earbud buttons</string>
+    <!-- Translators: Description of the sleep timer option "Lock earbud buttons". -->
+    <string name="sleep_timer_lock_media_buttons_description">Ignore headset taps until you press Play on your device</string>
+    <!-- Translators: Summary shown while the sleep timer is active and earbud buttons will be locked on expiry. -->
+    <string name="sleep_timer_media_buttons_locked">Earbud buttons will lock when timer ends</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
     <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
