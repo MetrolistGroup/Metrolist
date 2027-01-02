@@ -666,7 +666,9 @@
     <string name="updates_shizuku_unavailable">Shizuku 未啟動</string>
     <string name="updates_shizuku_denied">未授權 Shizuku</string>
     <string name="updates_auto_install">自動安裝更新</string>
+    <string name="listenbrainz_invalid_server_url">請輸入 http 或 https 的網址</string>
     <string name="scrobble_create_account">創建帳號</string>
+    <string name="scrobbling">音樂紀錄</string>
     <string name="scrobble_connected_as">已連接 %1$s</string>
     <string name="sonosphere_connect_title">連接 Sonosphere</string>
     <string name="sonosphere_token">Token</string>
@@ -900,7 +902,6 @@
     <string name="library_cached_songs">快取歌曲</string>
     <string name="remove_dislike">移除倒讚</string>
     <string name="remove_from_favorites">從收藏中移除</string>
-    <string name="remove_from_recent_question">從最近觀看移除？</string>
     <string name="song_details">歌曲詳細資訊</string>
     <string name="song_liked">你不喜歡這首歌</string>
     <string name="start_typing_to_search_music">開始輸入以搜尋 YouTube Music</string>
