@@ -1407,6 +1407,7 @@ class ListenTogetherManager(
 
     private fun startRoomRequestTimeout(requestGeneration: Long) {
         synchronized(participationLock) {
+            reconnectAttempts = 0
             roomRequestTimeoutJob?.cancel()
             _roomRequestPending.value = true
         }
@@ -1460,13 +1461,8 @@ class ListenTogetherManager(
                 _joinRequestSubmitted.value = false
             }
             val shouldReconnect = sessionToken != null || _isInRoom.value || pendingAction != null
-            if (!shouldReconnect) {
+            if (!shouldReconnect || reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
                 clearRoomRequest()
-                _connectionState.value = ListenTogetherConnectionState.ERROR
-                emitFailure(ListenTogetherText.CONNECTION_FAILED)
-                return
-            }
-            if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
                 _connectionState.value = ListenTogetherConnectionState.ERROR
                 emitFailure(ListenTogetherText.CONNECTION_FAILED)
                 return
