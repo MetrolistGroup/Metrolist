@@ -60,6 +60,7 @@ val AndroidCustomFontNameKey = "androidCustomFontName"
 val IosCustomFontFileKey = "iosCustomFontFile"
 val IosCustomFontNameKey = "iosCustomFontName"
 val IosCustomFontRevisionKey = "iosCustomFontRevision"
+val IosCustomFontSelectionMigratedKey = "iosCustomFontSelectionMigrated"
 val IosOnboardingCompleteKey = "iosOnboardingComplete"
 
 // Holds only the names of erased secrets, never their values.
@@ -226,6 +227,9 @@ val DeletedPlaylistIdsJsonKey = "deletedPlaylistIdsJson"
 val EqualizerProfilesJsonKey = "equalizerProfilesJson"
 val EqualizerCurrentProfileJsonKey = "equalizerCurrentProfileJson"
 val EqualizerActiveProfileIdKey = "equalizerActiveProfileId"
+val DisplayProfilesJsonKey = "displayProfilesJson"
+val ActiveDisplayProfileIdKey = "activeDisplayProfileId"
+val ActiveDisplayProfileFontFallbackKey = "activeDisplayProfileFontFallbackJson"
 val EqualizerEnabledKey = "equalizerEnabled"
 val AudioBoostDbKey = "audioBoostDb"
 

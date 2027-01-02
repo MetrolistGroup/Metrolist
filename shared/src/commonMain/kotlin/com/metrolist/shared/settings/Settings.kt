@@ -16,6 +16,8 @@ import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
+import com.metrolist.shared.constants.ActiveDisplayProfileFontFallbackKey
+import com.metrolist.shared.constants.ActiveDisplayProfileIdKey
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
 import com.metrolist.shared.constants.ActiveLyricsTextPositionKey
 import com.metrolist.shared.constants.AddToQueueBeforeUpcomingKey
@@ -105,6 +107,7 @@ import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DisableBlurKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DisplayProfilesJsonKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -141,6 +144,7 @@ import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
 import com.metrolist.shared.constants.IosCustomFontFileKey
 import com.metrolist.shared.constants.IosCustomFontNameKey
 import com.metrolist.shared.constants.IosCustomFontRevisionKey
+import com.metrolist.shared.constants.IosCustomFontSelectionMigratedKey
 import com.metrolist.shared.constants.IosOnboardingCompleteKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
 import com.metrolist.shared.constants.KeepPausedOnSongChangeKey
@@ -454,6 +458,7 @@ class Settings(
     var iosCustomFontFile by preference(IosCustomFontFileKey, "")
     var iosCustomFontName by preference(IosCustomFontNameKey, "")
     var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
+    var iosCustomFontSelectionMigrated by preference(IosCustomFontSelectionMigratedKey, false)
     var animatedGradient by preference(true)
     var appIcon by preference(AppIconKey, "ORIGINAL")
     internal val hasSavedAppIcon: Boolean
@@ -546,6 +551,9 @@ class Settings(
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")
     var equalizerCurrentProfileJson by preference(EqualizerCurrentProfileJsonKey, "")
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")
+    var displayProfilesJson by preference(DisplayProfilesJsonKey, "[]")
+    var activeDisplayProfileId by preference(ActiveDisplayProfileIdKey, "")
+    var activeDisplayProfileFontFallbackJson by preference(ActiveDisplayProfileFontFallbackKey, "")
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
     var playerType by preference(PlayerType.MODERN)
@@ -1818,6 +1826,7 @@ class Settings(
                     CollectionCoversKey,
                     IosCustomFontNameKey,
                     IosCustomFontRevisionKey,
+                    IosCustomFontSelectionMigratedKey,
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
                     RemoteApiEnabledKey,
@@ -1847,6 +1856,7 @@ class Settings(
                     AutoBackupEnabledKey,
                     AutoBackupFrequencyKey,
                     AutoBackupLastSuccessEpochKey,
+                    ActiveDisplayProfileFontFallbackKey,
                 )
         private val backupExcludedKeys = nonPortableKeys - backupCredentialKeys
         private const val PORTABLE_SETTINGS_VERSION = 1

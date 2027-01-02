@@ -139,6 +139,7 @@ import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.update.RunningAppImage
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.ComposeTrayManager
+import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.DesktopImageLoader
 import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
@@ -225,6 +226,7 @@ import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
+import com.metrolist.shared.settings.DisplayProfiles
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
@@ -1125,6 +1127,7 @@ private fun runDesktopApp(args: Array<String>) {
     installGracefulShutdownSignals()
     DesktopBackupRestoreManager
         .applyPendingRestore(Settings.shared)
+    DisplayProfiles.appFontAvailabilityCheck = DesktopFontManager::isAvailable
     val settings = Settings.shared
     PlaybackNetworkStateStore.setOfflineMode(settings.offlineMode)
     desktopRenderApiOverride(

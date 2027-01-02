@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.platform.Typeface
+import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.FontMgr
@@ -20,10 +21,15 @@ internal actual fun systemLocaleList(): LocaleList = LocalLocaleList.current
 
 @Composable
 actual fun localeAwareSystemFontFamily(languageTag: String): FontFamily {
+    val appFont = Settings.shared.appFont
     val customFontFile = Settings.shared.iosCustomFontFile
     val customFontRevision = Settings.shared.iosCustomFontRevision
-    return remember(languageTag, customFontFile, customFontRevision) {
-        IosFontManager.loadFontFamily(customFontFile) ?: resolveLocaleAwareSystemFontFamily(languageTag)
+    return remember(languageTag, appFont, customFontFile, customFontRevision) {
+        if (appFont == FontOption.CUSTOM) {
+            IosFontManager.loadFontFamily(customFontFile) ?: resolveLocaleAwareSystemFontFamily(languageTag)
+        } else {
+            resolveLocaleAwareSystemFontFamily(languageTag)
+        }
     }
 }
 
