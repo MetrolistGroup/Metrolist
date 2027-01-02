@@ -5263,7 +5263,12 @@ internal fun shouldCompleteStuckPlayback(
         error.stuckPlayerCause()?.stuckType == StuckPlayerException.STUCK_PLAYING_NOT_ENDING
 
 internal fun Throwable.media3PlaybackFailureCategory(): PlaybackFailureCategory =
-    findSabrProtocolException()?.playbackFailureCategory()
+    findSabrProtocolException()?.let { error ->
+        error.httpStatusCode
+            ?.let(PlaybackFailureClassifier::fromHttpStatus)
+            ?.takeIf(PlaybackRecoveryPolicy::requiresFreshUrl)
+            ?: error.playbackFailureCategory()
+    }
         ?: findMedia3HttpStatusCode()?.let(PlaybackFailureClassifier::fromHttpStatus)
         // Media3 wraps stuck playback in ERROR_CODE_TIMEOUT, outside its source-error range.
         ?: stuckPlayerCause()?.let {
