@@ -335,8 +335,7 @@ object SongCacheManager {
     fun getCachedFilePath(songId: String): String? = cachedEntry(songId)?.filePath
 
     private fun cachedEntry(songId: String): CachedSongEntry? =
-        _cachedSongs.value
-            .find { it.songId == songId }
+        synchronized(indexLock) { entriesById[songId] }
             ?.takeIf { entry -> safeFile(entry.filePath)?.let { it.isFile && it.length() >= 1024L } == true }
 
     suspend fun getCachedPlaybackResource(
@@ -525,6 +524,15 @@ object SongCacheManager {
     ): PlaybackResource? {
         if (!sessionCachingAllowed()) return null
         return DirectPlaybackCache.completeResource(songId, audioQuality, sessionFingerprint)
+    }
+
+    fun sessionPreCachedSongIds(
+        candidates: Set<String>,
+        audioQuality: AudioQuality? = playbackAudioQuality(),
+        sessionFingerprint: String? = null,
+    ): Set<String> {
+        if (candidates.isEmpty() || !sessionCachingAllowed()) return emptySet()
+        return DirectPlaybackCache.completeVideoIds(candidates, audioQuality, sessionFingerprint)
     }
 
     suspend fun prefetchPlayback(
