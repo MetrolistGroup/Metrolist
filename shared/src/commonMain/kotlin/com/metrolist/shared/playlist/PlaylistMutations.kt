@@ -215,11 +215,9 @@ suspend fun removeSongFromStoredPlaylist(
                 // The queue item names only its own copy, so other copies are read and removed as without it.
                 if (usedQueuedItemId) {
                     try {
-                        removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
-                            // A read right after the removal may still list the removed copy.
-                            loadRemoteOccurrences(repository, remoteId, song.id).let {
-                                RemoteOccurrences(it.itemIds.filterNot { id -> id == queuedItemId }, it.complete)
-                            }
+                        // A read right after the removal may still list the removed copy, so it is never sent again.
+                        removeRemoteOccurrences(database, repository, remoteId, entity, song.id, removedItemId = queuedItemId) {
+                            loadRemoteOccurrences(repository, remoteId, song.id)
                         }.getOrThrow()
                     } catch (_: NoSuchElementException) {
                         // No other copies.
@@ -239,6 +237,9 @@ private class RemoteOccurrences(
     // Taken from the queue item instead of a read, so they name only that copy.
     val queued: Boolean = false,
 )
+
+private fun RemoteOccurrences.withoutItem(itemId: String?) =
+    if (itemId == null || itemId !in itemIds) this else RemoteOccurrences(itemIds - itemId, complete, queued)
 
 private suspend fun storedOccurrences(
     database: MusicDatabase,
@@ -298,6 +299,8 @@ private suspend fun removeRemoteOccurrences(
     songId: String,
     // Told which occurrences were removed, which may be a full scan instead of the first read.
     used: (RemoteOccurrences) -> Unit = {},
+    // An item YouTube already removed, left out of the read and of any full scan that replaces it.
+    removedItemId: String? = null,
     read: suspend () -> RemoteOccurrences,
 ): Result<Unit> {
     // Taken before YouTube is read: a row a save commits later may be missing from the read, yet it exists on YouTube.
@@ -305,11 +308,11 @@ private suspend fun removeRemoteOccurrences(
     val knownIds = known.mapTo(mutableSetOf()) { it.id }
     val pendingIds = known.filter { it.pendingAccountKey != null }.mapTo(mutableSetOf()) { it.id }
     val occurrences =
-        read().let { partial ->
+        read().withoutItem(removedItemId).let { partial ->
             // Duplicates are rare and adds already prompt for them, so every page is read only when the stored copy has more
             // sent rows than the read found.
             val missing = known.count { it.pendingAccountKey == null } > partial.itemIds.size
-            if (missing && !partial.complete) remotePlaylistItemIds(repository, remoteId, songId) else partial
+            if (missing && !partial.complete) remotePlaylistItemIds(repository, remoteId, songId).withoutItem(removedItemId) else partial
         }
     used(occurrences)
     return playlistAddMutex.withLock {

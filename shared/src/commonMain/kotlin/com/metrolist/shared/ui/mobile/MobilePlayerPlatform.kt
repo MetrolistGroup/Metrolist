@@ -300,7 +300,8 @@ internal class MobilePlayerPlatform(
                             { BlockedContent.blockArtist(artist) }
                         },
                     onStartRadio = { viewModel.startRadio(song) },
-                    onAddToPlaylist = { onAddToPlaylist(listOf(song)) },
+                    // The queue entry keeps the playlist it was played from, which the player's display model drops.
+                    onAddToPlaylist = { onAddToPlaylist(listOf(playbackState.currentSong?.takeIf { it.id == song.id } ?: song)) },
                     downloadState = downloadState(isDownloaded),
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownloadSongs(listOf(song)) },
                     onGoToArtist = onNavigateToArtist,
