@@ -7,6 +7,12 @@
     <!-- Bottom navigation -->
     <string name="home">ఇల్లు</string>
     <string name="offline_mode">ఆఫ్‌లైన్ పాషకం</string>
+    <string name="offline_mode_desc">Metrolist కోసం మొబైల్ డేటా మరియు అంతర్జాలం వాడొద్దు.</string>
+    <string name="offline_mode_off">ఆఫ్</string>
+    <string name="offline_mode_wifi_only">Wi-Fi మాత్రమే</string>
+    <string name="offline_mode_wifi_only_desc">మీ పరికరం మొబైల్ డేటా వాడుతున్నపుడు Metrolist ఆఫ్లైన్ వెళ్లిపోతుంది.</string>
+    <string name="offline_mode_no_internet">అంతర్జాలం లేదు</string>
+    <string name="offline_mode_turn_off">ఆపండి</string>
     <string name="songs">పాటలు</string>
     <string name="artists">కళాకారులు</string>
     <string name="verified_artists">ధృవీకరించిన కళాకారులు</string>
@@ -51,9 +57,13 @@
     <string name="other_versions">ఇతర వెర్షన్లు</string>
     <!-- Playlist -->
     <string name="liked_songs">నచ్చిన పాటలు</string>
+    <string name="import_opus_downloads">Opus డౌన్‍లోడ్‍లు ఎగుమతి చేయండి</string>
+    <string name="import_opus_downloads_desc">ఎంచుకున్న Metrolist .opus ఫైల్‍లు డౌన్‍లోడ్‍లు లోకీ నకలువ్రాయండి. అసలైనవి అక్కడే ఉంటాయి.</string>
+    <string name="import_opus_downloads_result">%2$d నుండి %1$d ఫైల్‍లు దిగుమతి చేసారు. ఉన్న డౌన్‍లోడ్‍లు అక్కడే ఉంటాయి.</string>
     <string name="downloaded_songs">డౌన్‌లోడ్ చేసిన పాటలు</string>
     <!-- Button -->
     <string name="retry">మళ్ళీ ప్రయత్నించండి</string>
+    <string name="retry_all">అన్నిటిని మళ్లీ ప్రయత్నించండి</string>
     <string name="shuffle">కలపండి</string>
     <string name="reset">పునరుద్ధరించండి</string>
     <string name="settings_reset_to_default">అసలు స్థితికి మార్చండి</string>
