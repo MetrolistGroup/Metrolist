@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -784,7 +785,8 @@ class PlayerConnection(
                                 ?: flowOf(0f)
                         }
                     }.map { fraction -> resource?.let { it to fraction } }
-                }.distinctUntilChanged()
+                }.flowOn(Dispatchers.IO)
+                .distinctUntilChanged()
                 .collect {
                     storedSong = it
                     updateProgress()
