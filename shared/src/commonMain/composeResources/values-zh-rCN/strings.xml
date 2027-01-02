@@ -7,6 +7,15 @@
     <!-- Bottom navigation -->
     <string name="home">首页</string>
     <string name="offline_mode">离线模式</string>
+    <string name="offline_mode_desc">让 Metrolist 不使用移动数据或互联网。</string>
+    <string name="offline_mode_off">关</string>
+    <string name="offline_mode_wifi_only">仅 Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">当您的设备使用移动数据时，Metrolist 将处于离线状态。</string>
+    <string name="offline_mode_no_internet">无互联网</string>
+    <string name="offline_mode_no_internet_desc">仅播放已下载和已缓存的歌曲。您本地网络中的设备仍可使用。</string>
+    <string name="offline_mode_sign_in">登录需要互联网。请关闭离线模式后继续。</string>
+    <string name="playback_error_offline_mode">这首歌曲尚未保存到您的设备。请关闭离线模式后再播放。</string>
+    <string name="offline_mode_turn_off">关闭</string>
     <string name="songs">歌曲</string>
     <string name="artists">艺人</string>
     <string name="verified_artists">已认证艺人</string>
@@ -50,9 +59,13 @@
     <string name="other_versions">其他版本</string>
     <!-- Playlist -->
     <string name="liked_songs">喜欢的歌曲</string>
+    <string name="import_opus_downloads">导入 Opus 下载</string>
+    <string name="import_opus_downloads_desc">将选中的 Metrolist .opus 文件复制到您的下载文件夹。原文件保留在原处。</string>
+    <string name="import_opus_downloads_result">已导入 %2$d 个中的 %1$d 个文件。现有下载保留在原处。</string>
     <string name="downloaded_songs">已下载的歌曲</string>
     <!-- Button -->
     <string name="retry">重试</string>
+    <string name="retry_all">全部重试</string>
     <string name="shuffle">随机播放</string>
     <string name="reset">重置</string>
     <string name="settings_reset_to_default">重置为默认设置</string>
@@ -87,11 +100,13 @@
     <string name="download_pause_all">全部暂停</string>
     <string name="download_resume_all">全部继续</string>
     <string name="download_cancel_all">全部取消</string>
+    <string name="download_cancel_all_confirmation">取消所有排队中的下载？已完成的下载将保留。</string>
     <string name="downloads_empty">没有正在进行的下载</string>
     <string name="downloads_empty_hint">您保存以供离线收听的歌曲在下载过程中将显示在此处。</string>
     <string name="remove_download">移除下载</string>
     <string name="remove_all_downloads">移除所有下载</string>
     <string name="add_to_playlist">添加到播放列表</string>
+    <string name="artist_list_separator">、 </string>
     <string name="view_artist">查看艺人</string>
     <string name="view_artists">查看艺人</string>
     <string name="view_song_info">查看歌曲信息</string>
@@ -120,8 +135,14 @@
     <string name="clipboard_copy_failed">无法复制到剪贴板</string>
     <string name="edit_lyrics">编辑歌词</string>
     <string name="lyrics_song_artist">歌曲艺人</string>
+    <string name="lyrics_capability_line_syllable">逐行和逐字</string>
+    <string name="lyrics_capability_line_syllable_unsynced">逐行、逐字和未同步</string>
+    <string name="lyrics_capability_line_unsynced">逐行和未同步</string>
+    <string name="lyrics_capability_line">逐行</string>
+    <string name="lyrics_capability_unsynced">未同步</string>
     <string name="lyrics_youtube_captions">YouTube 字幕</string>
     <string name="search_lyrics">搜索歌词</string>
+    <string name="lyrics_search_online_query">%1$s %2$s 歌词</string>
     <string name="select_songs">选择歌曲</string>
     <string name="edit_song">编辑歌曲</string>
     <string name="song_title">歌曲标题</string>
@@ -166,6 +187,13 @@
     <string name="sleep_timer_cancel">取消定时</string>
     <string name="sleep_timer_hour">小时</string>
     <string name="sleep_timer_minute">分钟</string>
+    <string name="sleep_timer_end_of_playlist">播放列表末尾</string>
+    <string name="sleep_timer_finish_song">播完当前歌曲</string>
+    <string name="sleep_timer_finish_song_description">继续播放直到最后一首歌结束</string>
+    <string name="sleep_timer_fade">淡出</string>
+    <string name="sleep_timer_fade_description">在最后几分钟内降低音量</string>
+    <string name="sleep_timer_end_of_playlist_description">睡眠定时器：播放列表末尾</string>
+    <string name="stopping_at_end_of_playlist">在播放列表末尾停止</string>
     <string name="error_unknown">未知错误</string>
     <string name="external_activity_unavailable">没有可用的应用可以打开此操作，或者访问被拒绝。</string>
     <!-- Player action -->
@@ -210,6 +238,9 @@
     <string name="classic_recommendations">经典推荐</string>
     <string name="classic_recommendations_desc">从您自己的收听记录中生成猜你喜欢，然后按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
     <string name="classic_recommendations_desc_desktop">按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
+    <string name="audio_output_device">音频输出设备</string>
+    <string name="audio_output_system_default">系统默认</string>
+    <string name="audio_output_disconnected">%1$s（未连接）</string>
     <string name="skip_silence">跳过静音片段</string>
     <string name="audio_normalization">音频标准化</string>
     <string name="auto_skip_next_on_error">出错时跳到下一首歌曲</string>
@@ -266,14 +297,22 @@
     <string name="play_music_videos">播放音乐视频</string>
     <string name="player_canvas_desc">在可用的情况下，在展开的播放器后方播放 Spotify 和 YouTube Canvas 视频。使用更多存储和移动数据。</string>
     <string name="enable_animated_covers">动态封面</string>
+    <string name="disable_animated_artwork_on_mobile_data">移动数据下禁用动态封面</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">在移动数据上显示静态封面，即使动画已缓存</string>
     <string name="enable_animated_covers_desc">在可用时显示 Apple Music 的动态专辑封面。这会占用更多存储空间和移动数据。</string>
     <string name="pause_listen_history">暂停听歌历史</string>
+    <string name="settings_history_playlists">收听记录播放列表</string>
+    <string name="settings_history_playlists_desc">根据您的收听记录创建每周和每月播放列表。它们会自动刷新，并显示在您的媒体库中。</string>
+    <string name="history_playlist_weekly">每周热门歌曲</string>
+    <string name="history_playlist_monthly">每月热门歌曲</string>
     <string name="queue_youtube_history_when_offline">离线时暂存 YouTube 历史记录</string>
     <string name="queue_youtube_history_when_offline_desc">启用后，符合历史记录同步条件的歌曲将在您重新联网后重试。暂停收听历史记录和记录时长设置仍然有效。</string>
     <string name="search_history">搜索历史</string>
+    <string name="hide_recent_searches">隐藏“来自最近搜索”</string>
     <string name="pause_search_history">暂停搜索历史</string>
     <string name="clear_search_history">清除搜索历史</string>
     <string name="clearing_search_history">正在清除搜索记录…</string>
+    <string name="clearing_search_history_progress">正在清除搜索历史……已提交 %1$d 首给 YouTube Music 请求移除</string>
     <string name="settings_clear_search_history_description">从此设备和 YouTube 中删除已保存的搜索查询</string>
     <string name="settings_clear_search_history_confirm_message">这将删除所有保存的搜索查询。此操作无法撤销。</string>
     <string name="settings_show_secret">显示秘密</string>
@@ -284,6 +323,12 @@
     <string name="hidden_playlists_desc">恢复您在库中隐藏的项目</string>
     <string name="hidden_playlists_empty">没有隐藏的资料库项目</string>
     <string name="hidden_playlists_empty_desc">从资料库隐藏的项目将显示在此处</string>
+    <string name="hide_from_home">从首页隐藏</string>
+    <string name="hidden_from_home">%1$s 已从首页隐藏</string>
+    <string name="hidden_home_items">已从首页隐藏</string>
+    <string name="hidden_home_items_desc">显示并恢复从首页隐藏的艺术家和播客。Explicit 快速拨号固定项保持可见。</string>
+    <string name="hidden_home_items_empty">没有从首页隐藏的项目</string>
+    <string name="show_on_home">在首页显示</string>
     <string name="show_again">再次显示</string>
     <string name="restore_hidden_item_title">再次显示？</string>
     <string name="restore_hidden_item_message">再次显示“%1$s”？</string>
@@ -300,7 +345,9 @@
     <string name="backup_create_success">备份已创建</string>
     <string name="backup_create_failed">无法创建备份</string>
     <string name="restore_failed">无法恢复备份</string>
+    <string name="restore_credentials_recovering">等待 Metrolist 恢复您保存的登录信息，然后再恢复另一个备份。</string>
     <string name="dismiss">关闭</string>
+    <string name="bottom_sheet_pane_title">底部面板</string>
     <string name="preview">预览</string>
     <string name="about">关于</string>
     <string name="credits_android_lead">首席 Android 开发者</string>
@@ -317,11 +364,17 @@
     <string name="open_website">打开网站</string>
     <string name="open_github_profile">打开 GitHub 个人资料</string>
     <string name="sponsor_developer">赞助开发者</string>
+    <string name="support_prompt_title">喜欢这个应用吗？</string>
+    <string name="support_prompt_message">通过支持其背后的开发者来支持 Metrolist 的开发。点按某位开发者可打开其支持页面。</string>
+    <string name="support_prompt_never_show">不再显示此内容</string>
     <string name="credits_license_name">许可</string>
     <string name="credits_license_desc">Metrolist 采用 GPL-3.0 许可</string>
     <string name="credits_collaborators_section">协作者</string>
+    <string name="credits_leads_section">负责人</string>
+    <string name="credits_creator_section">创作者</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
     <!-- Discord Settings -->
+    <string name="discord_enable_rich_presence">启用 Rich Presence</string>
     <string name="discord_listen_to_metrolist">收听 Metrolist</string>
     <string name="discord_login_description">连接您的 Discord 账号</string>
     <string name="discord_rich_presence">Rich Presence</string>
@@ -331,9 +384,11 @@
     <string name="discord_status_authorizing">正在授权…</string>
     <string name="discord_status_not_initialized">未初始化</string>
     <string name="discord_status_authorized">已授权</string>
+    <string name="discord_activity_sharing_hint">如果其他人看不到您的音乐，请在此账号的 Discord 设置中检查“共享我的活动”。</string>
     <string name="discord_error_denied">Discord 拒绝了授权。</string>
     <string name="discord_error_connection_failed">无法连接到 Discord。Metrolist 将自动重试。</string>
     <string name="discord_error_no_browser">没有可用于打开 Discord 授权的应用。</string>
+    <string name="discord_browsing">浏览</string>
     <string name="discord_error_token_exchange_failed">令牌交换失败。请重试。</string>
     <string name="discord_error_token_refresh_failed">令牌刷新失败。请重新登录。</string>
     <string name="discord_error_invalid_scope">无效范围。请重新登录。</string>
