@@ -250,6 +250,47 @@ class MlxParserTest {
     }
 
     @Test
+    fun ignoresCommentedTimestampsWhenInferringWordEnds() {
+        val lines = MlxParser.parse("[00:10]<00:10>A\n// [00:11]disabled\n[00:15]B").lines
+
+        assertEquals(listOf("A", "B"), lines.map { it.text })
+        assertEquals(
+            15.0,
+            lines
+                .first()
+                .words
+                ?.single()
+                ?.endTime,
+        )
+        assertEquals(15_000L, lines.first().endTime)
+
+        val indented = MlxParser.parse("[00:10]<00:10>A\n  // [00:11]disabled\n[00:15]B").lines
+        assertEquals(lines, indented)
+
+        val timed = MlxParser.parse("[00:10]<00:10>A\n[00:11]B\n[00:15]C").lines
+        assertEquals(
+            11.0,
+            timed
+                .first()
+                .words
+                ?.single()
+                ?.endTime,
+        )
+        assertEquals(11_000L, timed.first().endTime)
+
+        val explicit = MlxParser.parse("[00:10]<00:10>A<00:12>\n// [00:11]disabled\n[00:15]B").lines
+        assertEquals(
+            12.0,
+            explicit
+                .first()
+                .words
+                ?.single()
+                ?.endTime,
+        )
+        assertEquals(12_000L, explicit.first().endTime)
+    }
+
+    @Test
     fun derivesVisibleTextFromBackgroundContentWhenForegroundIsAbsent() {
         val lines =
             """
