@@ -32,7 +32,6 @@ import com.metrolist.shared.playback.toMixSong
 import com.metrolist.shared.playback.toSpec
 import com.metrolist.shared.playback.transitionStartLimits
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -149,17 +148,17 @@ class TransitionEditorState(
     val isDirty: Boolean get() = if (isAuto) initial.presetId != AUTO_PRESET_ID else draft() != initial
 
     @Serializable
-    private class Edits(
+    internal class Edits(
         val editing: CustomIngredient?,
         val initial: MixingTransitionSpec,
         val draft: MixingTransitionSpec,
     )
 
     // Save only on recreation or a new analysis, never while a point is moving.
-    internal fun saveEdits(): String? = if (isDirty) Json.encodeToString(Edits(editing, initial, draft())) else null
+    internal fun saveEdits(): Edits? = if (isDirty) Edits(editing, initial, draft()) else null
 
-    internal fun restoreEdits(saved: String?) {
-        val edits = Json.decodeFromString<Edits>(saved ?: return)
+    internal fun restoreEdits(edits: Edits?) {
+        if (edits == null) return
         val edited = edits.draft
         initial = edits.initial
         if (edited.presetId == AUTO_PRESET_ID) {

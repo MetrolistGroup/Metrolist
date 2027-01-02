@@ -118,6 +118,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
@@ -143,7 +144,7 @@ private val presetNames: Map<String, StringResource> =
 class TransitionDiscardGuard {
     internal var draft by mutableStateOf<TransitionEditorState?>(null)
     internal var pending by mutableStateOf<(() -> Unit)?>(null)
-    internal var restored: String? = null
+    internal var restored: TransitionEditorState.Edits? = null
 
     /** A running save closes the editor itself, or keeps it open when it fails. */
     internal var saving by mutableStateOf(false)
@@ -152,9 +153,18 @@ class TransitionDiscardGuard {
 
     companion object {
         val Saver =
-            Saver<TransitionDiscardGuard, String>(
-                save = { it.draft?.saveEdits() ?: it.restored },
-                restore = { edits -> TransitionDiscardGuard().apply { restored = edits } },
+            Saver<TransitionDiscardGuard, Any>(
+                save = { guard -> (guard.draft?.saveEdits() ?: guard.restored)?.let { Json.encodeToString(it) } },
+                restore = { saved ->
+                    if (saved !is String) return@Saver null
+                    val edits =
+                        try {
+                            Json.decodeFromString<TransitionEditorState.Edits>(saved)
+                        } catch (_: IllegalArgumentException) {
+                            return@Saver null
+                        }
+                    TransitionDiscardGuard().apply { restored = edits }
+                },
             )
     }
 
