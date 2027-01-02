@@ -141,6 +141,33 @@ class EpisodeBrowseParsingTest {
         assertEquals("MPSPshow", parsed.podcastId)
         assertEquals(2700L, parsed.duration)
 
+        val noDateEpisode =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Episode"},
+                            {"text": " • "},
+                            {"text": "45 min"},
+                            {"text": " • "},
+                            {"text": "Creator"}
+                          ]}}}
+                        ],
+                        "playlistItemData": {"videoId": "ep-nodate"},
+                        "navigationEndpoint": {"browseEndpoint": {"browseId": "MPEDep-nodate"}}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedNoDate = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(noDateEpisode))
+        assertEquals("Creator", parsedNoDate.author?.name)
+        assertNull(parsedNoDate.author?.id)
+        assertEquals(2700L, parsedNoDate.duration)
+
         val creatorNamedEpisode =
             Json
                 .parseToJsonElement(
@@ -168,6 +195,34 @@ class EpisodeBrowseParsingTest {
         val parsedNamed = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(creatorNamedEpisode))
         assertEquals("Episode", parsedNamed.author?.name)
         assertNull(parsedNamed.author?.id)
+
+        val podcastWithEpisodeCountOnly =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Show title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Podcast"},
+                            {"text": " • "},
+                            {"text": "24 episodes"}
+                          ]}}}
+                        ],
+                        "navigationEndpoint": {"browseEndpoint": {
+                          "browseId": "MPSPshow-count",
+                          "browseEndpointContextSupportedConfigs": {
+                            "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE"}
+                          }
+                        }}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedPodcast = assertIs<PodcastItem>(YouTubeItemParser.parseItem(podcastWithEpisodeCountOnly))
+        assertNull(parsedPodcast.author)
+        assertEquals("24 episodes", parsedPodcast.episodeCount)
     }
 
     @Test

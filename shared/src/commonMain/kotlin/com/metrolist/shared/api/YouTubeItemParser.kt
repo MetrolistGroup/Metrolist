@@ -556,7 +556,7 @@ internal object YouTubeItemParser {
                     browseId,
                     title,
                     thumbnail,
-                    author = artists.firstOrNull()?.name,
+                    author = artists.firstOrNull { artist -> artist.id != null || artist.name != countText }?.name,
                     episodeCount = countText,
                     channelId = artists.firstOrNull { it.id?.startsWith("UC") == true }?.id,
                 )
@@ -640,8 +640,8 @@ internal object YouTubeItemParser {
             }
             val lower = text.lowercase()
             val hasPriorContent =
-                hasSeenDate || artists.isNotEmpty() || ambiguousLinks.isNotEmpty() || unlinked.isNotEmpty() ||
-                    album != null || playCountText != null
+                type != null || hasSeenDate || artists.isNotEmpty() || ambiguousLinks.isNotEmpty() ||
+                    unlinked.isNotEmpty() || album != null || playCountText != null
             when {
                 lower in setOf("song", "video", "album", "single", "ep", "playlist") ||
                     (isLeadingToken && isPodcastShow && lower == "podcast") ||
@@ -885,6 +885,7 @@ internal object YouTubeItemParser {
         return last
             .string("text")
             ?.substringAfterLast(" • ")
+            ?.substringAfterLast(" · ")
             ?.trim()
             ?.takeIf { text ->
                 text.firstOrNull()?.isDigit() == true && text.any(Char::isWhitespace) && text.any(Char::isLetter) &&
