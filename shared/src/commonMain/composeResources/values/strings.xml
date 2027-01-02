@@ -4794,7 +4794,7 @@
     <!-- Translators: Imperative action label for dismiss dialogs in the desktop keyboard shortcuts. -->
     <string name="shortcut_dismiss_dialogs">Dismiss / close dialogs or fullscreen</string>
     <!-- Translators: Label for zoom in and zoom out in the desktop keyboard shortcuts. -->
-    <string name="shortcut_zoom_in_out">Zoom in / out</string>
+    <string name="shortcut_zoom_in_out">Zoom in / out</string>
     <!-- Translators: Imperative action label for resetting zoom to 100 percent in the desktop keyboard shortcuts. -->
     <string name="shortcut_actual_size" formatted="false">Reset zoom to 100\u0025</string>
 

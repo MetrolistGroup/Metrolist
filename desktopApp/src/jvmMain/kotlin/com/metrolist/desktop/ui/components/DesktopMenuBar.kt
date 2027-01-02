@@ -21,7 +21,10 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
+import com.metrolist.desktop.input.resetDesktopZoom
 import com.metrolist.desktop.input.triggerSearchShortcut
+import com.metrolist.desktop.input.zoomDesktopIn
+import com.metrolist.desktop.input.zoomDesktopOut
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
@@ -481,19 +484,19 @@ fun FrameWindowScope.DesktopMenuBar(
             Separator()
             Item(
                 text = stringResource(Res.string.menu_actual_size),
-                onClick = { Settings.shared.densityScaleFactor = DensityScale.NATIVE.value },
+                onClick = ::resetDesktopZoom,
                 shortcut = KeyShortcut(Key.Zero, meta = true),
                 enabled = currentDensity != DensityScale.NATIVE,
             )
             Item(
                 text = stringResource(Res.string.menu_zoom_in),
-                onClick = { Settings.shared.densityScaleFactor = currentDensity.larger().value },
+                onClick = ::zoomDesktopIn,
                 shortcut = KeyShortcut(Key.Equals, meta = true),
                 enabled = currentDensity.larger() != currentDensity,
             )
             Item(
                 text = stringResource(Res.string.menu_zoom_out),
-                onClick = { Settings.shared.densityScaleFactor = currentDensity.smaller().value },
+                onClick = ::zoomDesktopOut,
                 shortcut = KeyShortcut(Key.Minus, meta = true),
                 enabled = currentDensity.smaller() != currentDensity,
             )
