@@ -766,7 +766,6 @@
     <string name="device_connect_summary">Yerel ağınızdaki güvenilir cihazları eşleştirin. Bağlantılar şifrelenmiştir.</string>
     <string name="device_connect_enable">Etkinleştir</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Oturum kapalı. Onaylamadan önce her iki cihazdaki eşleştirme kodunu karşılaştırın.</string>
     <string name="copy_logs">Günlükleri kopyala</string>
     <string name="device_connect_name_label">Cihaz adı</string>
     <string name="device_connect_name_hint">Bu cihazın ağınızdaki diğer cihazlara nasıl görüneceği</string>
