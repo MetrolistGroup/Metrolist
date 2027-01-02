@@ -1052,10 +1052,8 @@
     <string name="remove_dislike">Ta bort ogilla-markering</string>
     <string name="remove_from_device">Ta bort från enheten</string>
     <string name="remove_from_favorites">Ta bort från favoriter</string>
-    <string name="remove_from_recent_question">Ta bort från senaste?</string>
     <string name="remove_from_saved_episodes">Ta bort från sparade avsnitt</string>
     <string name="remove_recent_search_description">Ta bort %1$s från senaste sökningar?</string>
-    <string name="remove_recent_search_item_description">Ta bort %1$s från senaste sökningar?</string>
     <string name="remove_recent_search_question">Ta bort senaste sökning?</string>
     <string name="remove_recent_search_action">Ta bort senaste sökning</string>
     <string name="remove_recent_search_item_action">Ta bort från senaste sökningar</string>
