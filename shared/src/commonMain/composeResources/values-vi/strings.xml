@@ -1146,10 +1146,8 @@
     <string name="remove_dislike">Bỏ không thích</string>
     <string name="remove_from_device">Xóa khỏi thiết bị</string>
     <string name="remove_from_favorites">Xóa khỏi mục yêu thích</string>
-    <string name="remove_from_recent_question">Xóa khỏi gần đây?</string>
     <string name="remove_from_saved_episodes">Xóa khỏi các tập đã lưu</string>
     <string name="remove_recent_search_description">Xóa “%1$s” khỏi tìm kiếm gần đây?</string>
-    <string name="remove_recent_search_item_description">Xóa “%1$s” khỏi tìm kiếm gần đây?</string>
     <string name="remove_recent_search_question">Xóa tìm kiếm gần đây?</string>
     <string name="remove_recent_search_action">Xóa tìm kiếm gần đây</string>
     <string name="remove_recent_search_item_action">Xóa khỏi tìm kiếm gần đây</string>
