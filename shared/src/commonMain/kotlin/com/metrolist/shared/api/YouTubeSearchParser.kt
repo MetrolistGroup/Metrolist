@@ -1,7 +1,5 @@
 package com.metrolist.shared.api
 
-import com.metrolist.shared.api.YouTubeResponseParser.browseId
-import com.metrolist.shared.api.YouTubeResponseParser.browsePageType
 import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
 import com.metrolist.shared.api.YouTubeResponseParser.parseItem
 import com.metrolist.shared.api.YouTubeResponseParser.searchSections
@@ -32,80 +30,37 @@ internal object YouTubeSearchParser {
                             ?.jsonObject
                 if (nav != null) put("navigationEndpoint", nav)
                 cardShelf["thumbnail"]?.jsonObject?.let { put("thumbnail", it) }
-                cardShelf["subtitle"]?.jsonObject?.let { subtitle ->
-                    val labels = nav.cardTypeLabels()
-                    put("subtitle", if (labels != null) subtitle.withoutCardTypeLabel(labels) else subtitle)
+                cardShelf["subtitle"]?.jsonObject?.let {
+                    // Podcast metadata needs the full subtitle to distinguish creators from counts and durations.
+                    val stripType = nav?.findFirstObject("watchEndpoint") != null && !nav.rendererFlags().podcastEpisode
+                    put("subtitle", if (stripType) it.withoutCardTypeLabel() else it)
                 }
                 cardShelf["badges"]?.let { put("badges", it) }
                 cardShelf["subtitleBadges"]?.let { put("subtitleBadges", it) }
             },
         )
 
-    private fun JsonObject?.cardTypeLabels(): Set<String>? {
-        val nav = this ?: return null
-        val browseId = nav.browseId()
-        val pageType = nav.browsePageType()
-        if (browseId?.startsWith("MPED") == true ||
-            pageType == "MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE" ||
-            pageType?.contains("PODCAST_EPISODE") == true
-        ) {
-            return setOf("episode")
-        }
-        if (browseId?.startsWith("MPSP") == true || pageType?.contains("PODCAST") == true) {
-            return setOf("podcast")
-        }
-        if (nav.findFirstObject("watchEndpoint") != null) {
-            val musicVideoType =
-                nav
-                    .findFirstObject("watchEndpointMusicConfig")
-                    ?.get("musicVideoType")
-                    ?.jsonPrimitive
-                    ?.contentOrNull
-            return if (musicVideoType == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE") {
-                setOf("episode")
-            } else {
-                setOf("song", "video")
-            }
-        }
-        return null
-    }
-
-    private fun JsonObject.withoutCardTypeLabel(typeLabels: Set<String>): JsonObject {
+    private fun JsonObject.withoutCardTypeLabel(): JsonObject {
         val runs = get("runs")?.jsonArray ?: return this
         val separator =
             runs.indexOfFirst {
                 it.jsonObject["text"]
                     ?.jsonPrimitive
                     ?.contentOrNull
-                    ?.any { ch -> ch == '•' || ch == '·' } == true
+                    ?.contains('•') == true
             }
         val typeRuns = if (separator < 0) runs else runs.take(separator + 1)
         if (typeRuns.any { it.jsonObject["navigationEndpoint"] != null }) return this
-        if (separator < 0) {
-            val soleText =
-                runs
-                    .joinToString("") {
-                        it.jsonObject["text"]
-                            ?.jsonPrimitive
-                            ?.contentOrNull
-                            .orEmpty()
-                    }.trim()
-                    .lowercase()
-            return if (soleText in typeLabels) {
-                JsonObject(this + ("runs" to JsonArray(emptyList())))
-            } else {
-                this
-            }
-        }
+        if (separator < 0) return JsonObject(this + ("runs" to JsonArray(emptyList())))
         // Card subtitles start with a localized row type before the first bullet.
         val boundary = runs[separator].jsonObject
-        val rawBoundaryText =
+        val remainingText =
             boundary["text"]
                 ?.jsonPrimitive
                 ?.contentOrNull
                 .orEmpty()
-        val bulletIndex = rawBoundaryText.indexOfFirst { it == '•' || it == '·' }
-        val remainingText = if (bulletIndex >= 0) rawBoundaryText.substring(bulletIndex + 1).trimStart() else ""
+                .substringAfter('•')
+                .trimStart()
         val metadataRuns =
             buildList {
                 if (remainingText.isNotBlank()) add(JsonObject(boundary + ("text" to JsonPrimitive(remainingText))))

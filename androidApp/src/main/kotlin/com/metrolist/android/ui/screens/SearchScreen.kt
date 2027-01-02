@@ -90,7 +90,6 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
-import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.artist_link
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.playlist_link
@@ -98,7 +97,6 @@ import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.remove_recent_search_item_action
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.share_podcast
-import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.generated.resources.voice_search_prompt
 import com.metrolist.shared.generated.resources.voice_search_unavailable
@@ -159,12 +157,10 @@ fun SearchScreen(
 ) {
     val voiceSearchPromptText = stringResource(Res.string.voice_search_prompt)
     val voiceSearchUnavailableText = stringResource(Res.string.voice_search_unavailable)
-    val shareSongText = stringResource(Res.string.share_song)
     val albumLinkText = stringResource(Res.string.album_link)
     val artistLinkText = stringResource(Res.string.artist_link)
     val playlistLinkText = stringResource(Res.string.playlist_link)
     val youtubeMusicLabel = stringResource(Res.string.youtube_music)
-    val appName = stringResource(Res.string.app_name)
 
     val searchUiState by searchViewModel.shared.uiState.collectAsState()
     val query = searchUiState.query
@@ -206,7 +202,6 @@ fun SearchScreen(
     var showArtistMenu by remember { mutableStateOf<ArtistItem?>(null) }
     var showPlaylistMenu by remember { mutableStateOf<PlaylistItem?>(null) }
     var showPodcastMenu by remember { mutableStateOf<PodcastItem?>(null) }
-    var showEpisodeMenu by remember { mutableStateOf<EpisodeItem?>(null) }
 
     fun withPodcastSongs(
         podcast: PodcastItem,
@@ -401,7 +396,7 @@ fun SearchScreen(
             is ArtistItem -> showArtistMenu = item
             is PlaylistItem -> showPlaylistMenu = item
             is PodcastItem -> showPodcastMenu = item
-            is EpisodeItem -> showEpisodeMenu = item
+            is EpisodeItem -> showSongMenu = SongMenuSelection(item.toSongItem())
             else -> Unit
         }
     }
@@ -646,10 +641,9 @@ fun SearchScreen(
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
-            onShare = {
-                context.shareText(ShareUrls.song(song.id), shareSongText)
-            },
-            onGoToAlbum = song.album?.id?.let { albumId -> { navigator.navigate(Screen.Album(albumId)) } },
+            onGoToAlbum =
+                song.podcastId?.let { id -> { navigator.navigate(Screen.Podcast(id)) } }
+                    ?: song.album?.id?.let { id -> { navigator.navigate(Screen.Album(id)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
             onRemove =
                 if (selection.isRecent) {
@@ -696,28 +690,6 @@ fun SearchScreen(
                 showArtistMenu = null
                 context.copyToClipboard(artistLinkText, ShareUrls.artist(artist.id))
             },
-        )
-    }
-
-    PopupContent(showEpisodeMenu) { episode ->
-        val song = episode.toSongItem()
-        val episodeShareUrl = ShareUrls.youtubeMusicSong(episode.id)
-        SongMenu(
-            song = song,
-            isLiked = SongLikeState.isLikedAsState(song.id),
-            onDismiss = { showEpisodeMenu = null },
-            onStartRadio = playerConnection?.let { connection -> { connection.startRadio(song) } },
-            onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(song) },
-            onLike = { SongLikeState.toggleLike(song) },
-            onShare = {
-                context.shareText(episodeShareUrl, shareSongText)
-            },
-            onAltShare = {
-                context.copyToClipboard(appName, episodeShareUrl)
-            },
-            onGoToAlbum = song.podcastId?.let { podcastId -> { navigator.navigate(Screen.Podcast(podcastId)) } },
-            onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
         )
     }
 

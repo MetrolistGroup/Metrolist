@@ -819,7 +819,7 @@ class YouTubeItemParserTest {
 
     @Test
     fun preservesUnlinkedArtistNamesLikeTypeLabelsAndWordDurationsOnSongs() {
-        for (artistName in listOf("Episode", "Podcast", "24 Hours")) {
+        for (artistName in listOf("Episode", "Podcast", "24 Hours", "A · B")) {
             val song =
                 assertIs<SongItem>(
                     YouTubeItemParser.parseItem(

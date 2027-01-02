@@ -1,8 +1,5 @@
 package com.metrolist.android.ui.menu
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -19,9 +16,11 @@ import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.android.utils.copyToClipboard
 import com.metrolist.android.utils.shareText
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.refetch
@@ -86,6 +85,10 @@ fun SongMenu(
     val dislikedText = stringResource(Res.string.disliked_song)
     val removedDislikeText = stringResource(Res.string.removed_dislike)
     val context = LocalContext.current
+    val appName = stringResource(Res.string.app_name)
+
+    fun shareUrl() = if (song.isPodcast) ShareUrls.youtubeMusicSong(song.id) else ShareUrls.song(song.id)
+
     val shareSongText = stringResource(Res.string.share_song)
     val database: MusicDatabase = koinInject()
     val playerConnection: PlayerConnection = koinInject()
@@ -151,18 +154,8 @@ fun SongMenu(
                     onDismiss()
                 }
             },
-            onShare =
-                onShare ?: {
-                    val shareUrl = if (song.isPodcast) ShareUrls.youtubeMusicSong(song.id) else ShareUrls.song(song.id)
-                    context.shareText(shareUrl, shareSongText)
-                },
-            onAltShare =
-                onAltShare ?: {
-                    val shareUrl = if (song.isPodcast) ShareUrls.youtubeMusicSong(song.id) else ShareUrls.song(song.id)
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", shareUrl))
-                    Unit
-                },
+            onShare = onShare ?: { context.shareText(shareUrl(), shareSongText) },
+            onAltShare = onAltShare ?: { context.copyToClipboard(appName, shareUrl()) },
             onSuggestToHost = {
                 AndroidListenTogetherManager.suggestTrack(song)
                 Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()

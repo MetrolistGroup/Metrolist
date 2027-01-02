@@ -296,8 +296,9 @@ internal object YouTubeItemParser {
         if (videoId != null && !isAlbum) {
             val metadataRuns = flexColumns.drop(1).flatMap { it.flexColumnRuns().orEmpty() }
             val fixedDuration = item.fixedColumnDuration()
+            val flags = item.rendererFlags()
             val isPodcastEpisode =
-                item.rendererFlags().podcastEpisode ||
+                flags.podcastEpisode ||
                     isEpisodeBrowse(browseId, pageType) ||
                     item.hasEpisodeBrowseEndpoint()
             val metadata =
@@ -311,6 +312,7 @@ internal object YouTubeItemParser {
             val duration = metadata.duration ?: fixedDuration
             return playableItem(
                 item,
+                flags,
                 videoId,
                 title,
                 thumbnail,
@@ -375,8 +377,9 @@ internal object YouTubeItemParser {
         val videoId = endpoint.watchEndpoint()?.string("videoId")
         val playlistSetVideoId = endpoint.watchEndpoint()?.string("playlistSetVideoId")
         val subtitleRuns = item["subtitle"].runs()
+        val flags = item.rendererFlags()
         val isPodcastEpisode =
-            item.rendererFlags().podcastEpisode ||
+            flags.podcastEpisode ||
                 isEpisodeBrowse(browseId, pageType) ||
                 item.hasEpisodeBrowseEndpoint()
         val isPodcastShow = !isPodcastEpisode && isPodcastShowBrowse(browseId, pageType)
@@ -391,6 +394,7 @@ internal object YouTubeItemParser {
         if (videoId != null) {
             return playableItem(
                 item,
+                flags,
                 videoId,
                 title,
                 thumbnail,
@@ -404,7 +408,6 @@ internal object YouTubeItemParser {
             )
         }
         return browseId?.let {
-            val flags = item.rendererFlags()
             browseItem(
                 it,
                 title,
@@ -428,6 +431,7 @@ internal object YouTubeItemParser {
 
     private fun playableItem(
         renderer: JsonObject,
+        flags: RendererFlags,
         videoId: String,
         title: String,
         thumbnail: String?,
@@ -437,10 +441,9 @@ internal object YouTubeItemParser {
         playlistSetVideoId: String?,
         playCountText: String?,
         podcastId: String?,
-        isPodcastEpisode: Boolean = false,
+        isPodcastEpisode: Boolean,
     ): YTItem {
-        val flags = renderer.rendererFlags()
-        if (isPodcastEpisode || flags.podcastEpisode) {
+        if (isPodcastEpisode) {
             val playedMenu = renderer.episodePlayedMenu()
             return EpisodeItem(
                 videoId,
@@ -543,9 +546,7 @@ internal object YouTubeItemParser {
         podcastId: String? = null,
     ): YTItem =
         when {
-            browseId.startsWith("MPED") ||
-                pageType == "MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE" ||
-                pageType?.contains("PODCAST_EPISODE") == true -> {
+            isEpisodeBrowse(browseId, pageType) -> {
                 EpisodeItem(
                     id = browseId.removePrefix("MPED"),
                     title = title,
@@ -688,10 +689,11 @@ internal object YouTubeItemParser {
                 runs?.forEach { element ->
                     val run = element.jsonObject
                     val text = run.string("text")?.trim().orEmpty()
-                    if (text.isBlank() || text.isMetadataSeparator()) return@forEach
+                    if (text.isMetadataSeparator() || (isPodcastOrEpisode && (text == "·" || text == "|"))) return@forEach
                     val endpoint = run["navigationEndpoint"]?.jsonObject
-                    if (endpoint?.browseId() == null && (" • " in text || " · " in text)) {
-                        text.split(" • ", " · ").forEach { rawPart ->
+                    if (endpoint.browseId() == null && (" • " in text || (isPodcastOrEpisode && " · " in text))) {
+                        val parts = if (isPodcastOrEpisode) text.split(" • ", " · ") else text.split(" • ")
+                        parts.forEach { rawPart ->
                             val part = rawPart.trim()
                             if (part.isNotBlank() && !part.isMetadataSeparator()) {
                                 add(Triple(part, null, true))
@@ -747,7 +749,8 @@ internal object YouTubeItemParser {
                 artistLinkIndex = linkedCreatorIndex
                 artists += ArtistTiny(linkedCreator.first, linkedCreator.second)
             } else if (names.isNotEmpty()) {
-                artists += ArtistTiny(null, names[0])
+                // A localized type label can precede an unlinked podcast creator.
+                artists += ArtistTiny(null, if (isPodcastOrEpisode) names.last() else names.first())
             } else if (ambiguousLinks.isNotEmpty()) {
                 val candidateIndex =
                     ambiguousLinks.indexOfFirst { (id, _) -> id.startsWith("MPSP") || id == podcastId }.takeIf { it >= 0 } ?: 0
