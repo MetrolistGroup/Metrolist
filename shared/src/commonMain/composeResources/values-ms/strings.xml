@@ -858,10 +858,8 @@
     <string name="remove_dislike">Buang tanda tidak suka</string>
     <string name="remove_from_device">Alih keluar daripada peranti</string>
     <string name="remove_from_favorites">Buang daripada kegemaran</string>
-    <string name="remove_from_recent_question">Buang daripada senarai terkini?</string>
     <string name="remove_from_saved_episodes">Buang daripada episod yang disimpan</string>
     <string name="remove_recent_search_description">Buang %1$s daripada carian terkini?</string>
-    <string name="remove_recent_search_item_description">Alih keluar %1$s daripada carian terkini?</string>
     <string name="remove_recent_search_question">Buang carian terkini?</string>
     <string name="remove_recent_search_action">Buang carian terkini</string>
     <string name="remove_recent_search_item_action">Alih keluar daripada carian terkini</string>
