@@ -428,6 +428,8 @@
     <string name="settings_privacy_description">చరిత్ర, స్క్రీన్‌షాట్ ఆంక్షలు</string>
     <string name="settings_storage_data">నిల్వ మరియు డేటా</string>
     <string name="settings_backup_restore_description">బ్యాకప్ &amp; పునఃస్థాపన: ప్లేలిస్ట్‌లను లొపలికి తేండి</string>
+    <string name="settings_devices_links">పరికరాలు &amp; లింక్‌లు</string>
+    <string name="settings_application">యాప్లికేషం</string>
     <string name="settings_application_about">యాప్లికేఫస్ మరియు సమాచారం</string>
     <string name="settings_open_supported_links_title">మద్దతు ఉన్న లింకులను తెరవండి</string>
     <string name="settings_updates_title">తాజాపరచులు</string>
@@ -492,6 +494,7 @@
     <string name="app_icon_gradient_light">Gradient Light</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_christmas">క్రిస్మస్‌</string>
     <string name="app_icon_palestine">Palestine</string>
     <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
     <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
