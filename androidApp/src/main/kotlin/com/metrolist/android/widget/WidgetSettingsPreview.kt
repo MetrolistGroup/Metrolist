@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
@@ -115,8 +114,6 @@ private fun WidgetPreview(
                     placeable.placeWithLayer((constraints.maxWidth - width) / 2, (constraints.maxHeight - height) / 2) {
                         scaleX = scale
                         scaleY = scale
-                        // Scaling the finished picture hides the edges between grouped buttons.
-                        compositingStrategy = CompositingStrategy.Offscreen
                     }
                 }
             },

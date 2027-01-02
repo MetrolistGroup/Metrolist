@@ -3,8 +3,8 @@
     android:shape="rectangle">
     <solid android:color="@color/widget_tertiary_container" />
     <corners
-        android:bottomLeftRadius="100dp"
-        android:bottomRightRadius="0dp"
-        android:topLeftRadius="100dp"
-        android:topRightRadius="0dp" />
+        android:bottomLeftRadius="@dimen/widget_segment_outer_radius"
+        android:bottomRightRadius="@dimen/widget_segment_inner_radius"
+        android:topLeftRadius="@dimen/widget_segment_outer_radius"
+        android:topRightRadius="@dimen/widget_segment_inner_radius" />
 </shape>

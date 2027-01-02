@@ -56,6 +56,8 @@ Transport buttons, seek bars, playback progress and their time labels stay left 
 
 Android turns a launcher size into a number of slots in `musicWidgetSizePolicy` and `WidgetButtonSize`, and `bindWidgetButtons` adds one RemoteViews per button. iOS widgets have fixed families, so `IosWidgetLayouts` computes the buttons for each family and writes them to the app group for the extension.
 
+Buttons in one group follow the Material connected button group on both platforms: each has its own background, a 2dp gap, full outer corners and small inner corners, and a selected like, shuffle or repeat button is fully round. `bindSegment` draws this on Android and `WidgetSegment` on iOS. Change both together.
+
 The mini player widget copies `ExpressiveMiniPlayer`: its colors, sizes and artwork shape setting. Change both together. Its progress ring is smooth because widgets cannot animate the in-app wave.
 
 The settings previews use the same renderers as the home screen. Android applies the widget's RemoteViews, and the iOS app target compiles the WidgetKit views and hosts them through `WidgetPreviewHost.swift`. Pass `WidgetFamily` to those views as a parameter, because only WidgetKit sets the environment value.

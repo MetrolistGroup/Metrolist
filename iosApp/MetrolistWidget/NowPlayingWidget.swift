@@ -154,7 +154,7 @@ extension PlaybackButton where Background == EmptyView {
     }
 }
 
-/// The chosen buttons in one row. Buttons of one group share a capsule.
+/// The chosen buttons in one row. Buttons of one group are connected.
 @available(iOS 17.0, *)
 struct PlaybackButtonRow: View {
     let groups: [[PlaybackCommand]]
@@ -174,12 +174,7 @@ struct PlaybackButtonRow: View {
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 0) {
-                    ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
-                }
-                .background {
-                    if group.count > 1 {
-                        Capsule().fill(theme.secondaryContainer)
-                    }
+                    ForEach(group, id: \.self) { button($0, segment: WidgetSegment($0, in: group)) }
                 }
             }
         }
@@ -187,23 +182,35 @@ struct PlaybackButtonRow: View {
         .frame(maxWidth: spread ? .infinity : nil)
     }
 
-    @ViewBuilder private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+    @ViewBuilder private func button(_ command: PlaybackCommand, segment: WidgetSegment?) -> some View {
         if command == .playPause {
             PlaybackButton(command: command, snapshot: snapshot, labels: labels, foreground: scallopedPlay ? theme.onPrimaryContainer : theme.onPrimary) {
-                if scallopedPlay {
+                if let segment {
+                    segment.fill(scallopedPlay ? theme.primaryContainer : theme.primary)
+                } else if scallopedPlay {
                     CookieShape(lobes: 12).fill(theme.primaryContainer)
                 } else {
                     Circle().fill(theme.primary)
                 }
             }
-            .frame(width: playSize, height: playSize)
+            // Connected buttons share one height.
+            .frame(width: playSize, height: segment == nil ? playSize : sideSize)
         } else if command.isOn(snapshot) {
             PlaybackButton(command: command, snapshot: snapshot, labels: labels, foreground: theme.onTertiaryContainer, iconScale: 0.5) {
-                Circle().fill(theme.tertiaryContainer)
+                if let segment {
+                    segment.selected(true).fill(theme.tertiaryContainer)
+                } else {
+                    Circle().fill(theme.tertiaryContainer)
+                }
+            }
+            .frame(width: sideSize, height: sideSize)
+        } else if let segment {
+            PlaybackButton(command: command, snapshot: snapshot, labels: labels, foreground: theme.onSecondaryContainer, iconScale: 0.5) {
+                segment.fill(theme.secondaryContainer)
             }
             .frame(width: sideSize, height: sideSize)
         } else {
-            PlaybackButton(command, snapshot, labels, foreground: grouped ? theme.onSecondaryContainer : theme.onSurface, iconScale: 0.55)
+            PlaybackButton(command, snapshot, labels, foreground: theme.onSurface, iconScale: 0.55)
                 .frame(width: sideSize, height: sideSize)
         }
     }
@@ -469,16 +476,9 @@ struct ExpressivePlayerWidgetView: View {
                 HStack(spacing: 8) {
                     ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                         HStack(spacing: 0) {
-                            ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
+                            ForEach(group, id: \.self) { button($0, segment: WidgetSegment($0, in: group), width: unit) }
                         }
                         .frame(width: unit * CGFloat(group.count))
-                        .background {
-                            if group.count > 1 {
-                                // As tall as the scalloped buttons beside it.
-                                Capsule().fill(theme.secondaryContainer)
-                                    .aspectRatio(CGFloat(group.count), contentMode: .fit)
-                            }
-                        }
                     }
                 }
             }
@@ -490,12 +490,16 @@ struct ExpressivePlayerWidgetView: View {
 
     private var showsArtwork: Bool { entry.layouts.expressive.showsArtwork }
 
-    private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+    private func button(_ command: PlaybackCommand, segment: WidgetSegment?, width: CGFloat) -> some View {
         let isOn = command.isOn(snapshot)
         return PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: isOn ? theme.onTertiaryContainer : theme.onSecondaryContainer, iconScale: 0.32) {
-            if isOn {
+            if let segment {
+                // As tall as the scalloped buttons beside it.
+                segment.selected(isOn).fill(isOn ? theme.tertiaryContainer : theme.secondaryContainer)
+                    .frame(maxHeight: width)
+            } else if isOn {
                 CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
-            } else if !grouped {
+            } else {
                 CookieShape(lobes: 12).fill(theme.secondaryContainer)
             }
         }
@@ -537,26 +541,24 @@ struct TurntableWidgetView: View {
 
     private func group(_ commands: [PlaybackCommand], size: CGFloat) -> some View {
         HStack(spacing: 0) {
-            ForEach(commands, id: \.self) { button($0, grouped: commands.count > 1).frame(width: size, height: size) }
+            ForEach(commands, id: \.self) { button($0, segment: WidgetSegment($0, in: commands)).frame(width: size, height: size) }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .background {
-            if commands.count > 1 {
-                Capsule().fill(theme.surfaceContainerHighest)
-            }
-        }
     }
 
-    private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+    private func button(_ command: PlaybackCommand, segment: WidgetSegment?) -> some View {
         let isPlay = command == .playPause
         let isOn = command.isOn(snapshot)
         let foreground = isPlay ? theme.onPrimaryContainer : isOn ? theme.onTertiaryContainer : theme.onSurface
         return PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: foreground, iconScale: 0.42) {
-            if isPlay {
+            if let segment {
+                segment.selected(isOn)
+                    .fill(isPlay ? theme.primaryContainer : isOn ? theme.tertiaryContainer : theme.surfaceContainerHighest)
+            } else if isPlay {
                 CookieShape(lobes: 12).fill(theme.primaryContainer)
             } else if isOn {
                 CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
-            } else if !grouped {
+            } else {
                 Circle().fill(theme.surfaceContainerHighest)
             }
         }
