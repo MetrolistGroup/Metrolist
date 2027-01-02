@@ -39,6 +39,7 @@ import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.playback.PlaybackClientStats
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
@@ -190,7 +191,18 @@ class DefaultStreamResolver(
     override suspend fun prewarm(mintPoToken: Boolean) {
         val startTime = Clock.System.now().toEpochMilliseconds()
         try {
-            currentExtractionCooldown().run(resetOnSuccess = false) { extractor.prewarm(mintPoToken) }
+            currentExtractionCooldown().run(resetOnSuccess = false) {
+                val settings = Settings.shared
+                if (settings.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID &&
+                    !(settings.musicVideoPlaybackEnabled && settings.videoViewerVisible) &&
+                    innerTube.startsWithTokenlessAudio(playbackAudioQuality())
+                ) {
+                    // The boolean overload still downloads and compiles the player script.
+                    extractor.prewarm(ContentHints())
+                } else {
+                    extractor.prewarm(mintPoToken)
+                }
+            }
             YtLogger.d(TAG, "prewarm done elapsed=${Clock.System.now().toEpochMilliseconds() - startTime}ms")
         } catch (e: CancellationException) {
             throw e

@@ -784,7 +784,7 @@ class MusicService :
                 player = player,
                 scope = serviceScope,
                 musicVideoResolver = musicVideoResolver,
-                streamResolver = streamResolver,
+                getStreamResolver = { streamResolver },
                 fetchPlaybackResource = { song, wantVideo ->
                     fetchPlaybackResource(song, wantVideo, videoSelected = true).resource
                 },
@@ -1841,6 +1841,7 @@ class MusicService :
             releaseIdleTokenProvider(player.wantsPlaybackState, isPlaybackLoading, tokenProvider)
         }
         serviceScope.launch(Dispatchers.IO) {
+            (application as App).startup.await()
             PlaybackNetworkStateStore.state.first { it.connected }
             streamResolver.prewarm()
         }
@@ -3651,7 +3652,7 @@ class MusicService :
                 .collect { foreground ->
                     if (foreground) {
                         // Requests fail while Android restricts background network; that is not a YouTube outage.
-                        streamResolver.resetExtractionBackoff()
+                        launch(Dispatchers.IO) { streamResolver.resetExtractionBackoff() }
                     } else {
                         flushPodcastProgress()
                         saveFinalPlaybackState()

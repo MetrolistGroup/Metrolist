@@ -63,7 +63,7 @@ internal class AndroidVideoModeController(
     private val player: AndroidPlaybackPlayer,
     private val scope: CoroutineScope,
     private val musicVideoResolver: MusicVideoResolver,
-    private val streamResolver: StreamResolver,
+    private val getStreamResolver: () -> StreamResolver,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
     private val onError: (String) -> Unit,
     private val hasCachedAudio: suspend (String) -> Boolean,
@@ -564,6 +564,7 @@ internal class AndroidVideoModeController(
                             )
                         budget = decision.budget
                         if (decision.action == PlaybackRecoveryAction.NONE) throw failure
+                        val streamResolver = getStreamResolver()
                         val hints = playbackSong.toAndroidContentHints(wantVideo)
                         if (decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
                                 decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
