@@ -10,6 +10,8 @@ expect val isPullToRefreshSupported: Boolean
 
 expect val isDesktop: Boolean
 
+internal expect val isLowMemoryAndroidDevice: Boolean
+
 /** Whether lyrics motion steps on the 16 ms position grid instead of every vsync on fast displays. */
 expect val pacesLyricsFrames: Boolean
 
