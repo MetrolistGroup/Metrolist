@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -59,6 +60,7 @@ import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
+import com.metrolist.desktop.state.playback.MixingAnalysis
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
@@ -79,7 +81,11 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.filterForPlaylistSearch
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
+import com.metrolist.shared.playback.albumMixId
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.AlbumLikeToggleAlreadyInProgressException
@@ -162,6 +168,19 @@ fun AlbumScreen(albumId: String) {
                 }
             resolvedSongs to keys
         }
+    val mixingId = albumMixId(album.id)
+    if (Automix.isSupported && MixedPlaylists.isMixed(mixingId)) {
+        LaunchedEffect(mixingId, songs) { MixingAnalysis.enqueue(mixingId, songs) }
+    }
+
+    fun playAlbumTrack(
+        queue: List<SongItem>,
+        index: Int,
+    ) {
+        val track = queue.getOrNull(index) ?: return
+        PlayerState.playTrack(track, queue, startIndex = index, mixingOrigin = mixingQueueOrigin(mixingId, queue, songs))
+    }
+
     val listState = if (loaded != null) HomeState.rememberListState("album_$albumId") else rememberLazyListState()
     val albumMenu = rememberCursorContextMenuState()
     val songMenu = rememberCursorContextMenuState()
@@ -243,13 +262,13 @@ fun AlbumScreen(albumId: String) {
             onMoreOptions = { albumMenu.open() }.takeIf { loaded != null },
             isFavorite = isFavorite,
             onFavorite = onFavorite.takeIf { loaded != null },
-            onPlayAll = { queue -> queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) } },
+            onPlayAll = { queue -> playAlbumTrack(queue, queue.indexOfFirst { !it.isUnavailable }) },
             onShuffle = { queue ->
                 PlayerState.shuffleQueue(queue)
             },
             onArtistClick = { ArtistState.fetchArtistData(it) },
-            onTrackClick = { song, queue, _ ->
-                if (selection.active) selection.toggle(occurrenceKey(song)) else PlayerState.playTrack(song, queue)
+            onTrackClick = { song, queue, index ->
+                if (selection.active) selection.toggle(occurrenceKey(song)) else playAlbumTrack(queue, index)
             },
             onTrackLongClick = { song, displayedSongs ->
                 selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))

@@ -41,11 +41,13 @@ import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.QueueUndo
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playback.albumMixId
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
@@ -956,7 +958,9 @@ class PlayerConnection(
         albumId: String,
         title: String,
         shuffle: Boolean = false,
-    ) = playPagedCollection(title, shuffle) { GlobalYouTubeRepository.instance.getAlbumPlaybackPage(albumId) }
+    ) = playPagedCollection(title, shuffle, mixingOrigin = albumMixId(albumId)) {
+        GlobalYouTubeRepository.instance.getAlbumPlaybackPage(albumId)
+    }
 
     fun queuePlaylist(
         playlistId: String,
@@ -1002,6 +1006,7 @@ class PlayerConnection(
         title: String,
         shuffle: Boolean,
         playlistId: String? = null,
+        mixingOrigin: String? = playlistId?.let(::playlistMixId),
         load: suspend () -> PlaylistPage?,
     ) {
         val generation = reserveExplicitPlaybackGeneration()
@@ -1035,7 +1040,7 @@ class PlayerConnection(
                             finite = true,
                             playlistPage = page,
                             startVideo = false,
-                            mixingOrigin = playlistId,
+                            mixingOrigin = mixingOrigin,
                         )
                     }
                 } catch (e: CancellationException) {

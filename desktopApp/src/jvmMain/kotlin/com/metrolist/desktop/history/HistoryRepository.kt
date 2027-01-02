@@ -186,6 +186,7 @@ data class HistoryStat(
     val thumbnailUrl: String?,
     val playCount: Int,
     val lastPlayedAt: Long,
+    val duration: Long?,
 )
 
 object HistoryRepository {
@@ -277,7 +278,7 @@ object HistoryRepository {
         run {
             initialize()
             database.historySongStatistics(sinceMs, untilMs).take(limit).map {
-                HistoryStat(it.songId, it.title, it.artists, it.album, it.thumbnailUrl, it.playCount, it.lastPlayedAt)
+                HistoryStat(it.songId, it.title, it.artists, it.album, it.thumbnailUrl, it.playCount, it.lastPlayedAt, it.duration)
             }
         }
 

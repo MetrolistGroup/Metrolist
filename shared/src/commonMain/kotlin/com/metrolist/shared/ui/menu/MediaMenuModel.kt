@@ -80,6 +80,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.albumMixId
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenHomeItems
@@ -424,6 +426,7 @@ fun albumMediaMenuModel(
     val viewArtistLabel = stringResource(Res.string.view_artist)
 
     return collectionMediaMenuModel(
+        mixId = albumMixId(album.id),
         title = album.title,
         subtitle = album.artists.displayNames(),
         subtitleLinks =
@@ -600,6 +603,7 @@ fun playlistMediaMenuModel(
     val removeFromLibraryLabel = stringResource(Res.string.remove_from_library)
 
     return collectionMediaMenuModel(
+        mixId = playlistMixId(playlist.id),
         title = playlist.title,
         subtitle = if (playlist.isLocal) stringResource(Res.string.you) else playlist.author?.let { ArtistNameAliases.resolve(null, it) },
         thumbnail = playlist.thumbnail,
@@ -723,6 +727,7 @@ fun podcastMediaMenuModel(
 
 @Composable
 private fun collectionMediaMenuModel(
+    mixId: String? = null,
     title: String,
     subtitle: String?,
     thumbnail: String?,
@@ -778,6 +783,7 @@ private fun collectionMediaMenuModel(
             ),
         actionGroups =
             listOf(
+                mixId?.let { mixingMenuActions(it) }.orEmpty(),
                 queueActions(onDismiss, onPlayNext, onAddToQueue),
                 listOfNotNull(
                     pinAction(isPinned, onDismiss, onTogglePin),

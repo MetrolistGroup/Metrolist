@@ -11,7 +11,9 @@ import com.metrolist.android.utils.launchAsync
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.BuiltinPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.widget.widgetBuiltinPlaylist
 import com.metrolist.shared.widget.widgetTargetSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -114,7 +116,10 @@ class WidgetActionReceiver : BroadcastReceiver() {
                                     val database = GlobalContext.get().get<MusicDatabase>()
                                     database.widgetTargetSongs(type, id, title) { loadOrderedCachedSongs(database) }
                                 }
-                            if (songs.isNotEmpty()) connection.playQueue(songs, queueTitle = title, finite = true)
+                            if (songs.isNotEmpty()) {
+                                val origin = playlistMixId(widgetBuiltinPlaylist(type, id)?.id ?: id)
+                                connection.playQueue(songs, queueTitle = title, finite = true, mixingOrigin = origin)
+                            }
                         }
                     }
                 }

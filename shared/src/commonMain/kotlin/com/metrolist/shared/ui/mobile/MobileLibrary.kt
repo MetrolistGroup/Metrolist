@@ -22,15 +22,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -58,7 +55,6 @@ import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.toSongItem
-import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.mostPlayedHistorySongs
 import com.metrolist.shared.db.refreshHistoryPlaylist
 import com.metrolist.shared.db.refreshUploadedSongs
@@ -67,7 +63,6 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.error
-import com.metrolist.shared.generated.resources.hide_from_library_local
 import com.metrolist.shared.generated.resources.library_empty
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_playlist
@@ -96,12 +91,14 @@ import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.model.sortedForTopPlaylist
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
 import com.metrolist.shared.playlist.moveSongInLocalPlaylist
 import com.metrolist.shared.playlist.removeSongFromLocalPlaylist
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
@@ -117,7 +114,6 @@ import com.metrolist.shared.ui.components.AddSongSheetContent
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
 import com.metrolist.shared.ui.components.DownloadPlaylistFilterBar
-import com.metrolist.shared.ui.components.DropdownMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.ModalBottomSheet
@@ -135,8 +131,7 @@ import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.SpeedDialPinMenuItem
-import com.metrolist.shared.ui.menu.groupedMenuItemShapes
+import com.metrolist.shared.ui.menu.BuiltinPlaylistMenu
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -261,6 +256,7 @@ internal fun MobileLibrary(
     val isGridView = Settings.shared.libraryGridView(gridFilter)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     val autoPlaylists = libraryAutoPlaylists()
+    var autoMenu by remember { mutableStateOf<HiddenLibraryItem?>(null) }
 
     val hiddenItemKeys = remember(hiddenVersion, Settings.shared.hiddenLibraryPlaylistsJson) { HiddenLibraryItems.keys() }
     var userRefreshing by remember { mutableStateOf(false) }
@@ -347,40 +343,19 @@ internal fun MobileLibrary(
                     autoPlaylists.firstOrNull { it.type == type }?.let { onAutoPlaylistClick(type, it.title) }
                 },
                 itemContainer = { hiddenItem, ytItem, isGridView, onClick, content ->
-                    var autoMenuExpanded by remember { mutableStateOf(false) }
                     val onMenuClick: (() -> Unit)? =
                         if (ytItem == null) {
-                            { autoMenuExpanded = true }
+                            { autoMenu = hiddenItem }
                         } else {
                             onItemLongClick?.let { callback -> { callback(ytItem) } }
                         }
                     val libraryItemContent: @Composable () -> Unit = {
-                        Box {
-                            LibraryItemContainer(
-                                isGridView = isGridView,
-                                onMenuClick = onMenuClick,
-                                modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onMenuClick),
-                                content = content,
-                            )
-                            DropdownMenuPopup(expanded = autoMenuExpanded, onDismissRequest = { autoMenuExpanded = false }) {
-                                val builtin = BuiltinPlaylist.fromId("auto:${hiddenItem.id}")
-                                val menuItemCount = if (builtin == null) 1 else 2
-                                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                                    builtin?.let { builtin ->
-                                        val playlist = builtin.playlist(stringResource(builtin.title))
-                                        SpeedDialPinMenuItem(playlist, database, count = menuItemCount) { autoMenuExpanded = false }
-                                    }
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(Res.string.hide_from_library_local)) },
-                                        shape = groupedMenuItemShapes(menuItemCount - 1, menuItemCount).shape,
-                                        onClick = {
-                                            HiddenLibraryItems.hide(hiddenItem)
-                                            autoMenuExpanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
+                        LibraryItemContainer(
+                            isGridView = isGridView,
+                            onMenuClick = onMenuClick,
+                            modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onMenuClick),
+                            content = content,
+                        )
                     }
                     if (ytItem is SongItem && !isGridView) {
                         SongSwipeActions(
@@ -395,6 +370,14 @@ internal fun MobileLibrary(
                 },
                 scrollState = libraryGridState,
                 modifier = Modifier.fillMaxSize(),
+            )
+        }
+        PopupContent(autoMenu) { item ->
+            BuiltinPlaylistMenu(
+                playlist = PlaylistItem(id = "auto:${item.id}", title = item.title, thumbnail = item.thumbnail),
+                database = database,
+                onHideFromLibrary = { HiddenLibraryItems.hide(item) },
+                onDismiss = { autoMenu = null },
             )
         }
         if (onCreatePlaylist != null) {
@@ -722,7 +705,8 @@ internal fun MobileSongCollectionScreen(
     val songs = order.songs
     val errorText = stringResource(Res.string.error)
     val retryText = stringResource(Res.string.retry)
-    val builtin = BuiltinPlaylist.fromId(localPlaylistId ?: "auto:$type")
+    val collectionId = localPlaylistId ?: "auto:$type"
+    val builtin = BuiltinPlaylist.fromId(collectionId)
     val resolvedTitle = builtin?.let { stringResource(it.title) } ?: title
 
     when {
@@ -826,10 +810,11 @@ internal fun MobileSongCollectionScreen(
                 }
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
 
-            val mixId = localPlaylistId?.takeUnless(::isHistoryPlaylistId) ?: BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection }
+            val mixId = playlistMixId(collectionId)
+            val filtered = selectionQuery.isNotBlank() || collectionQuery.isNotBlank() || downloadFilterState?.playlist != null
 
-            fun mixOriginFor(queue: List<SongItem>) = mixingQueueOrigin(mixId?.takeIf { selectionQuery.isBlank() }, queue, baseSongs)
-            val mixOrigin = remember(mixId, displayedSongs, baseSongs, selectionQuery) { mixOriginFor(displayedSongs) }
+            fun mixOriginFor(queue: List<SongItem>) = mixingQueueOrigin(mixId.takeUnless { filtered }, queue, baseSongs)
+            val mixOrigin = remember(mixId, displayedSongs, baseSongs, filtered) { mixOriginFor(displayedSongs) }
 
             fun playSongs(
                 shuffle: Boolean,
@@ -896,16 +881,7 @@ internal fun MobileSongCollectionScreen(
                 text = playlistContentText(useTrackCount = localPlaylistId == null && type in setOf("podcasts", "SE")),
                 onPlayAll = { playSongs(shuffle = false) },
                 onShuffle = { playSongs(shuffle = true) },
-                onMoreOptions =
-                    when {
-                        localPlaylistId != null -> {
-                            { onMoreOptions(playlist.copy(isLocal = true)) }
-                        }
-
-                        else -> {
-                            { onMoreOptions(playlist.copy(id = "auto:$type")) }
-                        }
-                    },
+                onMoreOptions = { onMoreOptions(playlist.copy(id = collectionId)) },
                 onTrackClick = { _, index ->
                     if (selection.active) {
                         selection.toggle(displayedRows[index].second)

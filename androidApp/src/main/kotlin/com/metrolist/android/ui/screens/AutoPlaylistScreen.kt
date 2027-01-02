@@ -130,6 +130,7 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
@@ -159,7 +160,6 @@ import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.rememberUploadAction
@@ -464,7 +464,7 @@ fun AutoPlaylistScreen(
             preparedSongs
         }
 
-    val mixingPlaylistId = BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection }
+    val mixingPlaylistId = playlistMixId(currentType)
     val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     val inPlaylistOrder =
         remember(mixingPlaylistId, displayedSongs, songs) { mixingQueueOrigin(mixingPlaylistId, displayedSongs, songs) != null }
@@ -778,40 +778,21 @@ fun AutoPlaylistScreen(
                         ) {
                             Icon(MetrolistIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
                         }
-                        val action =
-                            when (currentType) {
-                                "liked" -> {
-                                    ({ showCollectionMenu = true })
-                                }
-
-                                "downloaded", "cached" -> {
-                                    ({ showClearConfirmation = true })
-                                }
-
-                                "uploaded" -> {
-                                    pickUploads
-                                }
-
-                                else -> {
-                                    null
-                                }
-                            }
-                        if (currentType != "liked") {
+                        if (currentType == "downloaded" || currentType == "cached") {
                             IconButton(
-                                onClick = { showCollectionMenu = true },
+                                onClick = { showClearConfirmation = true },
                                 modifier = Modifier.tvFocusHighlight(CircleShape),
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_actions))
+                                Icon(MetrolistIcons.Outlined.Delete, stringResource(Res.string.stored_clear_collection))
                             }
-                        }
-                        if (action != null) {
+                        } else if (currentType == "uploaded") {
                             IconButton(
                                 modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
-                                onClick = action,
+                                onClick = pickUploads,
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                if (currentType == "uploaded" && isUploading) {
+                                if (isUploading) {
                                     LoadingIndicator(
                                         modifier =
                                             Modifier
@@ -819,22 +800,16 @@ fun AutoPlaylistScreen(
                                                 .semantics { contentDescription = uploadingDescription },
                                     )
                                 } else {
-                                    Icon(
-                                        imageVector =
-                                            when (currentType) {
-                                                "downloaded", "cached" -> MetrolistIcons.Outlined.Delete
-                                                "uploaded" -> MetrolistIcons.Outlined.CloudUpload
-                                                else -> MetrolistIcons.Default.MoreVert
-                                            },
-                                        contentDescription =
-                                            when (currentType) {
-                                                "downloaded", "cached" -> stringResource(Res.string.stored_clear_collection)
-                                                "uploaded" -> stringResource(Res.string.upload)
-                                                else -> stringResource(Res.string.more_actions)
-                                            },
-                                    )
+                                    Icon(MetrolistIcons.Outlined.CloudUpload, stringResource(Res.string.upload))
                                 }
                             }
+                        }
+                        IconButton(
+                            onClick = { showCollectionMenu = true },
+                            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_actions))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -1157,7 +1132,6 @@ fun AutoPlaylistScreen(
     }
 
     editingTransition?.let { ids ->
-        // Liked songs hold each song once, so the ids alone find the pair.
         val resolved =
             remember(ids, mixedPlaylistId, songs) {
                 val playable = songs.filterNot { it.isUnavailable }
@@ -1251,7 +1225,6 @@ fun AutoPlaylistScreen(
                 HiddenLibraryItems.hide(HiddenLibraryItem(HiddenLibraryItemType.AUTO, currentType, title))
             },
             onExport = { showExportDialog = true },
-            additionalActions = mixingPlaylistId?.let { mixingMenuActions(it) }.orEmpty(),
             loadSongs = { if (currentType == "cached") orderedCachedSongs() else songs },
         )
     }

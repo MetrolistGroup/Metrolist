@@ -75,6 +75,7 @@ fun BuiltinPlaylistMenuButton(
 fun BuiltinPlaylistMenu(
     playlist: PlaylistItem,
     database: MusicDatabase,
+    onHideFromLibrary: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
@@ -82,6 +83,7 @@ fun BuiltinPlaylistMenu(
     val model =
         playlistMediaMenuModel(
             playlist = playlist,
+            onHideFromLibrary = onHideFromLibrary,
             onDismiss = onDismiss,
             isPinned = pin.isPinned,
             onTogglePin = pin.toggle,

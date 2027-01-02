@@ -35,6 +35,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.model.preservePlaylistOccurrenceMappings
+import com.metrolist.shared.playback.albumMixId
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
@@ -855,12 +856,14 @@ object PlaylistAlbumState {
                     .orEmpty()
             withContext(Dispatchers.Main) {
                 if (generation != PlayerState.explicitPlaybackGeneration) return@withContext
-                if (songs.isEmpty()) {
+                val first = songs.firstOrNull { !it.isUnavailable }
+                if (first == null) {
                     AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
                 } else {
                     PlayerState.playTrack(
-                        songs.first(),
+                        first,
                         songs,
+                        mixingOrigin = albumMixId(albumId),
                         advanceGeneration = false,
                         expectedReplacementGeneration = replacementGeneration,
                     )

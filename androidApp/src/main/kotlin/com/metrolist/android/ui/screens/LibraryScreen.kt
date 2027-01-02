@@ -122,6 +122,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItems
@@ -633,7 +634,14 @@ fun LibraryScreen(
                     onPlay = {
                         withAutoPlaylistSongs(
                             autoPlaylist,
-                        ) { playerConnection?.playQueue(it, queueTitle = autoPlaylist.title, finite = true) }
+                        ) {
+                            playerConnection?.playQueue(
+                                it,
+                                queueTitle = autoPlaylist.title,
+                                finite = true,
+                                mixingOrigin = playlistMixId(playlistItem.id),
+                            )
+                        }
                     },
                     onShuffle = {
                         withAutoPlaylistSongs(
@@ -716,7 +724,8 @@ fun LibraryScreen(
                     onPlay = {
                         if (item.isLocal) {
                             withSongs(item) { songs ->
-                                playerConnection?.playQueue(songs, queueTitle = item.title, finite = true, mixingOrigin = item.id)
+                                playerConnection
+                                    ?.playQueue(songs, queueTitle = item.title, finite = true, mixingOrigin = playlistMixId(item.id))
                             }
                         } else {
                             playerConnection?.playPlaylist(item.id, item.title)

@@ -193,6 +193,7 @@ import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playback.albumMixId
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
@@ -588,7 +589,8 @@ fun MobileApp(
         scope.launch {
             val songs = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
             if (songs.isNotEmpty()) {
-                playbackController.playAtGeneration(generation, songs.first(), songs)
+                val ordered = songs.fromOrderedPlaylist(null, album.title, albumMixId(album.id))
+                playbackController.playAtGeneration(generation, ordered.first(), ordered)
             } else if (generation == playbackController.explicitPlaybackGeneration) {
                 PlaybackSnackbarEvents.emit(Res.string.error_occurred)
             }

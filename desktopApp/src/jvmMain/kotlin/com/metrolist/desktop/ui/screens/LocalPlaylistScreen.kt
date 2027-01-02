@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.history.HistoryStat
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
@@ -90,7 +91,6 @@ import com.metrolist.shared.generated.resources.uploaded_songs_empty_hint
 import com.metrolist.shared.generated.resources.uploaded_songs_subtitle
 import com.metrolist.shared.generated.resources.uploaded_songs_title
 import com.metrolist.shared.model.ArtistTiny
-import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
@@ -98,6 +98,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.presentCollectionWithPlayCounts
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.playlistMixId
 import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenLibraryItem
@@ -115,7 +116,6 @@ import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.cursorContextMenu
-import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.LocalNavigator
@@ -185,19 +185,22 @@ private fun LikedPlaylistScreen() {
     }
 }
 
+internal fun List<HistoryStat>.topPlaylistSongs(): List<SongItem> =
+    map { stat ->
+        SongItem(
+            id = stat.songId,
+            duration = stat.duration,
+            title = stat.title,
+            artists = stat.artists.split(", ").map { ArtistTiny(id = null, name = it) },
+            thumbnail = stat.thumbnailUrl ?: "https://img.youtube.com/vi/${stat.songId}/maxresdefault.jpg",
+            album = null,
+        )
+    }
+
 @Composable
 private fun TopPlaylistScreen() {
     val stats = PlayerState.topSongs
-    val songs =
-        stats.map { stat ->
-            SongItem(
-                id = stat.songId,
-                title = stat.title,
-                artists = stat.artists.split(", ").map { ArtistTiny(id = null, name = it) },
-                thumbnail = stat.thumbnailUrl ?: "https://img.youtube.com/vi/${stat.songId}/maxresdefault.jpg",
-                album = null,
-            )
-        }
+    val songs = remember(stats) { stats.topPlaylistSongs() }
 
     LocalPlaylistLayout(
         type = "top100",
@@ -215,6 +218,9 @@ private fun TopPlaylistScreen() {
     )
 }
 
+internal fun List<DownloadedFile>.availablePlaylistDownloads(): List<DownloadedFile> =
+    filter { DownloadManager.availableDownloadAudio(it) != null }.sortedByDescending { it.downloadDate }
+
 @Composable
 private fun DownloadedPlaylistScreen() {
     val database = remember { GlobalContext.get().get<MusicDatabase>() }
@@ -222,7 +228,7 @@ private fun DownloadedPlaylistScreen() {
     val snapshot by produceState(emptyList<SongItem>() to emptyMap<String, CollectionMeta>(), files) {
         value =
             withContext(Dispatchers.IO) {
-                val availableFiles = files.filter { DownloadManager.availableDownloadAudio(it) != null }
+                val availableFiles = files.availablePlaylistDownloads()
                 val storedSongs = database.dao().getSongsByIds(availableFiles.map { it.songId })
                 downloadedCollectionSnapshot(availableFiles, storedSongs)
             }
@@ -256,16 +262,26 @@ private data class CachedPlaylistSnapshot(
     val sizeMb: Long = 0L,
 )
 
+internal suspend fun MusicDatabase.cachedPlaylistSongs(entries: List<CachedSongEntry>): List<SongItem> {
+    val stored = dao().getSongsByIds(entries.map { it.songId }).associateBy { it.id }
+    return entries.map { it.toSafeSongItem().withStoredDownloadMetadata(stored[it.songId]) }
+}
+
 @Composable
 private fun CachedPlaylistScreen() {
     val formatFileSize = rememberFileSizeFormatter()
     val snapshot by produceState(CachedPlaylistSnapshot()) {
         withContext(Dispatchers.IO) {
-            combine(SongCacheManager.cachedSongs, SongCacheManager.accessTimeRevision) { _, _ -> Unit }.collect {
-                val entries = SongCacheManager.getCachedSongs()
+            val database = GlobalContext.get().get<MusicDatabase>()
+            val cached =
+                SongCacheManager.cachedSongs.map {
+                    val entries = SongCacheManager.getCachedSongs()
+                    entries to database.cachedPlaylistSongs(entries)
+                }
+            combine(cached, SongCacheManager.accessTimeRevision) { snapshot, _ -> snapshot }.collect { (entries, songs) ->
                 value =
                     CachedPlaylistSnapshot(
-                        songs = entries.map(CachedSongEntry::toSafeSongItem),
+                        songs = songs,
                         sizeById = entries.associate { it.songId to it.fileSize },
                         collectionMetadata = SongCacheManager.cachedCollectionMetadata(entries),
                         sizeMb = SongCacheManager.getCacheSizeMB(),
@@ -482,7 +498,7 @@ private fun LocalPlaylistLayout(
             }
         }
 
-    val mixingPlaylistId = BuiltinPlaylist.LIKED.id.takeIf { type == "liked" }
+    val mixingPlaylistId = playlistMixId(type)
     val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
@@ -571,20 +587,19 @@ private fun LocalPlaylistLayout(
                         PlayerState.playTrack(it, queue, mixingOrigin = mixingPlaylistId)
                     }
                     Unit
-                }.takeIf { mixingPlaylistId != null && availableSongs.isNotEmpty() },
+                }.takeIf { type == "liked" && availableSongs.isNotEmpty() },
             onHideFromLibrary = { HiddenLibraryItems.hide(HiddenLibraryItem(HiddenLibraryItemType.AUTO, type, title)) },
             additionalActions =
-                mixingPlaylistId?.let { mixingMenuActions(it) }.orEmpty() +
-                    listOf(
-                        PlayerMenuAction(
-                            icon = MetrolistIcons.Default.Edit,
-                            title = stringResource(Res.string.edit_playlist_cover),
-                            onClick = {
-                                collectionMenu.dismiss()
-                                editingCover = true
-                            },
-                        ),
+                listOf(
+                    PlayerMenuAction(
+                        icon = MetrolistIcons.Default.Edit,
+                        title = stringResource(Res.string.edit_playlist_cover),
+                        onClick = {
+                            collectionMenu.dismiss()
+                            editingCover = true
+                        },
                     ),
+                ),
         )
         menuSong?.let { song ->
             SongContextMenu(
