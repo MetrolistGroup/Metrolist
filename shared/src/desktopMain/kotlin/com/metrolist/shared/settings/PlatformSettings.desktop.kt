@@ -43,8 +43,10 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.prefs.Preferences
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
@@ -1260,6 +1262,7 @@ internal class WindowsEncryptedSecretStore(
 ) : SecretStore {
     private val properties = Properties()
 
+    private var startupRead: FutureTask<ByteArray>? = null
     internal var isPending = !Files.notExists(file.toPath()) && !load()
         private set
     private var needsRead = isPending
@@ -1279,15 +1282,38 @@ internal class WindowsEncryptedSecretStore(
         isPending = true
     }
 
+    private fun readPayload(): ByteArray = retryWindowsCredentialAccess { decrypt(read(file)) }
+
     private fun load(): Boolean {
+        val deadline = startupCredentialDeadline.get()
+        if (deadline != null && startupRead == null) {
+            // A native call can stall without throwing. Only the settings owner may publish its result.
+            startupRead =
+                FutureTask(::readPayload).also { task ->
+                    Thread(task, "DesktopCredentialStartup").apply { isDaemon = true }.start()
+                }
+        }
+        val pending = startupRead
         val payload =
             try {
-                retryWindowsCredentialAccess { decrypt(read(file)) }
+                when {
+                    pending == null -> readPayload()
+                    deadline != null -> pending.get((deadline - System.nanoTime()).coerceAtLeast(0L), TimeUnit.NANOSECONDS)
+                    pending.isDone -> pending.get()
+                    else -> return false
+                }
+            } catch (_: TimeoutException) {
+                credentialWarning("Windows credential read timed out, continuing in the background.")
+                return false
             } catch (error: Exception) {
+                startupRead = null
+                val cause = (error as? ExecutionException)?.cause ?: error
+                if (cause is Error) throw cause
                 // Both a file lock and an unavailable DPAPI key can outlast the startup retries.
-                credentialWarning("Windows credentials unavailable (${error.javaClass.simpleName}), retrying in the background.")
+                credentialWarning("Windows credentials unavailable (${cause.javaClass.simpleName}), retrying in the background.")
                 return false
             }
+        startupRead = null
         try {
             payload.inputStream().use { properties.load(it) }
         } catch (error: IllegalArgumentException) {
@@ -1357,6 +1383,7 @@ internal class WindowsEncryptedSecretStore(
             previous.forEach { (key, value) -> properties.putIfAbsent(key, value) }
         }
         persist(properties)
+        startupRead = null
         // Keep recovery pending until the desktop has refreshed its cached settings and session.
         needsRead = false
     }

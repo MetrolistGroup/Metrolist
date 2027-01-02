@@ -362,6 +362,43 @@ class CredentialPersistenceTest {
     }
 
     @Test
+    fun stalledWindowsReadDoesNotBlockStartupOrReplaceANewerSignIn() {
+        val directory = createTempDirectory("metrolist-windows-slow-read").toFile()
+        val release = CountDownLatch(1)
+        try {
+            val file = File(directory, "secrets.properties").apply { writeText("innerTubeCookie=old\nlastFmSession=retained") }
+            val started = CountDownLatch(1)
+            val finished = CountDownLatch(1)
+            val store =
+                withStartupCredentialDeadline(timeoutMs = 0L) {
+                    WindowsEncryptedSecretStore(file, { it }, { bytes ->
+                        if (started.count > 0) {
+                            started.countDown()
+                            check(release.await(5, TimeUnit.SECONDS))
+                            finished.countDown()
+                        }
+                        bytes
+                    })
+                }
+            assertTrue(store.isPending)
+            assertTrue(started.await(5, TimeUnit.SECONDS))
+            assertFalse(store.recover())
+            assertNull(store.get("innerTubeCookie"))
+            store.put("innerTubeCookie", "new")
+            store.flush()
+            release.countDown()
+            assertTrue(finished.await(5, TimeUnit.SECONDS))
+            assertTrue(store.recover())
+            assertEquals("new", store.get("innerTubeCookie"))
+            assertEquals("retained", store.get("lastFmSession"))
+            assertEquals("new", WindowsEncryptedSecretStore(file, { it }, { it }).get("innerTubeCookie"))
+        } finally {
+            release.countDown()
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun windowsRestoresCredentialsAfterDpapiBecomesAvailable() {
         val directory = createTempDirectory("metrolist-windows-recovery").toFile()
         try {
