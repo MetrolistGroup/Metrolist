@@ -153,6 +153,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.presentCollectionWithPlayCounts
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.speedDialItemId
@@ -378,9 +379,9 @@ fun SongContextMenu(
             onEdit = { showEditDialog = true },
             onGoToArtist = ArtistState::fetchArtistData,
             onGoToAlbum =
-                song.album?.id?.let { albumId ->
+                (song.podcastId ?: song.album?.id)?.let { albumId ->
                     {
-                        if (song.podcastId != null) {
+                        if (song.isPodcast) {
                             PodcastState.fetch(albumId)
                         } else {
                             PlaylistAlbumState.fetchAlbumData(albumId)

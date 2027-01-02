@@ -186,6 +186,7 @@ import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
@@ -2106,7 +2107,7 @@ fun MobileApp(
                     onAddToPlaylist = playlistWorkflow::select,
                     onOpenItem = ::openItem,
                     onOpenArtist = { open(MobileRoute.Artist(it, "")) },
-                    onOpenAlbum = { id, title -> open(MobileRoute.Album(id, title)) },
+                    onOpenAlbum = { id, title -> open(if (id.isPodcastBrowseId()) MobileRoute.Podcast(id, title) else MobileRoute.Album(id, title)) },
                     onCopyText = { text -> scope.launch { clipboard.setText(text) } },
                     onShareText = playerServices::shareText,
                     scope = scope,

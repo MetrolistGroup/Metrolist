@@ -217,10 +217,10 @@ internal fun MobileItemMenu(
                             onOpenArtist(artistId)
                         },
                         onGoToAlbum =
-                            song.album?.id?.let { albumId ->
+                            (song.podcastId ?: song.album?.id)?.let { albumId ->
                                 {
                                     onDismiss()
-                                    onOpenAlbum(albumId, song.album.name)
+                                    onOpenAlbum(albumId, song.album?.name.orEmpty())
                                 }
                             },
                         onRemove =

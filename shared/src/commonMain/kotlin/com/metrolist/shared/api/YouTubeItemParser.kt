@@ -212,6 +212,7 @@ internal object YouTubeItemParser {
                 markUnplayedToken = playedMenu?.markUnplayedToken,
                 markedPlayed = playedMenu?.markedPlayed == true,
                 isUnavailable = isUnavailable(item, title, duration ?: textDuration ?: metadata.duration),
+                podcastTitle = metadata.podcastTitle ?: fallbackMetadata?.podcastTitle,
             )
         } else {
             val isExplicit = flags.explicit
@@ -299,6 +300,7 @@ internal object YouTubeItemParser {
                 playlistSetVideoId,
                 metadata.playCountText,
                 metadata.podcastId,
+                metadata.podcastTitle,
             )
         }
 
@@ -358,6 +360,7 @@ internal object YouTubeItemParser {
                 playlistSetVideoId,
                 metadata.playCountText,
                 metadata.podcastId,
+                metadata.podcastTitle,
             )
         }
         return browseId?.let {
@@ -394,6 +397,7 @@ internal object YouTubeItemParser {
         playlistSetVideoId: String?,
         playCountText: String?,
         podcastId: String?,
+        podcastTitle: String? = null,
     ): YTItem {
         val flags = renderer.rendererFlags()
         if (flags.podcastEpisode || podcastId != null) {
@@ -425,6 +429,7 @@ internal object YouTubeItemParser {
                 markPlayedToken = playedMenu?.markPlayedToken,
                 markUnplayedToken = playedMenu?.markUnplayedToken,
                 markedPlayed = playedMenu?.markedPlayed == true,
+                podcastTitle = podcastTitle,
             )
         }
         val isExplicit = flags.explicit
@@ -587,7 +592,7 @@ internal object YouTubeItemParser {
             }
             val lower = text.lowercase()
             when {
-                lower in setOf("song", "video", "album", "single", "ep", "playlist", "podcast", "episode", "حلقة", "بودكاست", "أغنية", "فيديو", "ألبوم", "قائمة تشغيل", "فنان", "قناة") -> type = text
+                lower in setOf("song", "video", "album", "single", "ep", "playlist", "podcast", "episode") -> type = text
 
                 lower.contains("views") ||
                     lower.contains("plays") ||
@@ -675,14 +680,15 @@ internal object YouTubeItemParser {
             }
         }
 
-        val podcastId =
+        val podcastLink =
             runs?.firstNotNullOfOrNull { element ->
                 val endpoint = element.jsonObject["navigationEndpoint"]?.jsonObject
-                endpoint.browseId()?.takeIf { id ->
-                    id.startsWith("MPSP") || endpoint.browsePageType() == "MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE"
-                }
+                endpoint.browseId()
+                    ?.takeIf { id ->
+                        id.startsWith("MPSP") || endpoint.browsePageType() == "MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE"
+                    }?.let { it to element.jsonObject.string("text")?.trim()?.takeIf(String::isNotBlank) }
             }
-        return Metadata(artists, album, duration, playCountText, type, podcastId)
+        return Metadata(artists, album, duration, playCountText, type, podcastLink?.first, podcastLink?.second)
     }
 
     private fun JsonObject.musicThumbnail(): String? {
@@ -841,5 +847,6 @@ internal object YouTubeItemParser {
         val playCountText: String? = null,
         val type: String? = null,
         val podcastId: String? = null,
+        val podcastTitle: String? = null,
     )
 }

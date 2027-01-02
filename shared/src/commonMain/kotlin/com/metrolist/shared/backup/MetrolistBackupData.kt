@@ -8,11 +8,9 @@ package com.metrolist.shared.backup
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.LikedSongsOrderAccountKey
 import com.metrolist.shared.db.DATABASE_VERSION
-import com.metrolist.shared.model.MusicVideoType
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.model.isVideoType
-import com.metrolist.shared.model.parseMusicVideoType
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.settings.PortableSetting
 import com.metrolist.shared.settings.PortableSettings
 import kotlinx.serialization.SerializationException
