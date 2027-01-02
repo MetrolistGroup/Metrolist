@@ -820,9 +820,6 @@ class MusicService :
                 },
                 onQueueCleared = ::clearPersistedPlaybackState,
                 onExplicitPlay = {
-                    if (::sleepTimerController.isInitialized) {
-                        sleepTimerController.unlockMediaButtons()
-                    }
                     Settings.shared.pendingContinuePlayback = false
                     playingAtStop = null
                 },
@@ -4263,7 +4260,10 @@ class MusicService :
                 (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
                 return true
             }
-            if (sleepTimerController.isMediaButtonsLocked && isLockedMediaButtonIntent(intent)) {
+            if (sleepTimerController.isMediaButtonsLocked &&
+                !session.isMediaNotificationController(controllerInfo) &&
+                isLockedMediaButtonIntent(intent)
+            ) {
                 return true
             }
             return super.onMediaButtonEvent(session, controllerInfo, intent)

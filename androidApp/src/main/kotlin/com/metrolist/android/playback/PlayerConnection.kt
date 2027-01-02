@@ -1206,6 +1206,8 @@ class PlayerConnection(
             )
             return
         }
+        val shouldPlay = startPlaying ?: localSongChangeStartsPlayback()
+        if (shouldPlay) musicService?.sleepTimerController?.unlockMediaButtons()
         musicService?.playQueue(
             songs,
             startIndex,
@@ -1214,7 +1216,7 @@ class PlayerConnection(
             shuffleModeEnabled = shuffleModeEnabled,
             playlistPage = playlistPage,
             songsOnly = songsOnly,
-            startPlaying = startPlaying ?: localSongChangeStartsPlayback(),
+            startPlaying = shouldPlay,
             mixingOrigin = mixingOrigin,
             startVideo = startVideo,
             castAutoplay = startPlaying,
@@ -1473,6 +1475,7 @@ class PlayerConnection(
         if (deferUntilConnected { skipToNextInternal(local) }) return
         val player = musicService?.player ?: return
         val resumePlayback = if (local && !_castState.value.isConnected) localSongChangeStartsPlayback() else player.wantsPlayback
+        if (local && resumePlayback) musicService?.sleepTimerController?.unlockMediaButtons()
         if (musicService?.extendPlaylistBeforeSkip(resumePlayback) == true) return
         val mode = _repeatMode.value
         val index = player.currentMediaItemIndex.value
@@ -1497,9 +1500,11 @@ class PlayerConnection(
             if (AndroidDeviceConnect.interceptPreviousEpisode(index, queue)) return
             val player = musicService?.player ?: return
             if (player.queueSnapshot() != queue) return
+            val resumePlayback = if (_castState.value.isConnected) player.wantsPlayback else localSongChangeStartsPlayback()
+            if (resumePlayback) musicService?.sleepTimerController?.unlockMediaButtons()
             player.skipToQueueItem(
                 index,
-                resumePlayback = if (_castState.value.isConnected) player.wantsPlayback else localSongChangeStartsPlayback(),
+                resumePlayback = resumePlayback,
                 backward = index != queue.currentIndex,
             )
             return
@@ -1511,9 +1516,11 @@ class PlayerConnection(
     private fun skipToPreviousInternal(local: Boolean = false) {
         if (deferUntilConnected { skipToPreviousInternal(local) }) return
         val player = musicService?.player ?: return
+        val resumePlayback = if (local && !_castState.value.isConnected) localSongChangeStartsPlayback() else player.wantsPlayback
+        if (local && resumePlayback) musicService?.sleepTimerController?.unlockMediaButtons()
         player.skipToPrevious(
             repeatAll = _repeatMode.value == Player.REPEAT_MODE_ALL,
-            resumePlayback = if (local && !_castState.value.isConnected) localSongChangeStartsPlayback() else player.wantsPlayback,
+            resumePlayback = resumePlayback,
         )
     }
 
@@ -1563,7 +1570,9 @@ class PlayerConnection(
             return
         }
         if (toIndex >= 0 && toIndex != index) player.moveQueueItem(index, toIndex)
-        player.skipToQueueItem(if (toIndex >= 0) toIndex else index, resumePlayback = localSongChangeStartsPlayback())
+        val resumePlayback = localSongChangeStartsPlayback()
+        if (resumePlayback) musicService?.sleepTimerController?.unlockMediaButtons()
+        player.skipToQueueItem(if (toIndex >= 0) toIndex else index, resumePlayback = resumePlayback)
     }
 
     override fun skipToQueueEntry(
@@ -1596,7 +1605,9 @@ class PlayerConnection(
             return
         }
         if (updatedSong != null) player.moveQueueItem(index, targetIndex, updatedSong)
-        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback(), backward = backward)
+        val resumePlayback = localSongChangeStartsPlayback()
+        if (resumePlayback) musicService?.sleepTimerController?.unlockMediaButtons()
+        player.skipToQueueItem(targetIndex, resumePlayback = resumePlayback, backward = backward)
     }
 
     fun setPlaybackPitch(pitch: Float) {
