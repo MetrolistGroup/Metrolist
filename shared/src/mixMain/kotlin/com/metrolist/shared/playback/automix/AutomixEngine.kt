@@ -116,11 +116,14 @@ class AutomixEngine {
                 spec.automation(),
                 outgoingTempo?.at(timing.fadeStart)?.bpm,
             )
+        val pcm = renderMix(mix, blend, outgoing::read, incomingGain.coerceAtMost(1f), isCancelled)
+        // The last grain determines where the player resumes.
+        if (blend.resumeFrame >= incoming.endFrame) return null
         return AutomixTransition(
             sampleRate = rate,
             startFrame = blend.start,
             endFrame = blend.end,
-            pcm = renderMix(mix, blend, outgoing::read, incomingGain.coerceAtMost(1f), isCancelled),
+            pcm = pcm,
             nextStartMs = blend.nextStartMs,
             fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
             fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
@@ -197,9 +200,14 @@ internal class Blend(
     // Both players leave the last fraction of a second to natural EOF instead of scheduling an early cut.
     private val handoff = (timing.handoff * rate).roundToLong()
     val end = if (outgoingEnd - handoff <= rate * AUTOMIX_HANDOFF_TOLERANCE_MS / 1000) outgoingEnd else handoff
-    val nextStartMs = (incomingFrame(end) * 1000.0 / rate).roundToLong()
-    val resumeFrame = (nextStartMs * rate / 1000.0).roundToLong()
-    private val stretch = timing.plan?.let { TimeStretch(rate, start, ::incomingFrame, incoming) }
+
+    // When EOF cuts the tempo release short, keep following the beat grid for longer.
+    private val handoffFrames = if (timing.plan != null && end < handoff) rate / 25 else rate / 10
+    private val handoffStart = maxOf(start, end - handoffFrames)
+    private val stretch = timing.plan?.let { TimeStretch(rate, start, end, handoffStart, ::incomingFrame, incoming) }
+    private val plannedStartMs = (incomingFrame(end) * 1000.0 / rate).roundToLong()
+    val nextStartMs get() = stretch?.nextStartMs ?: plannedStartMs
+    val resumeFrame get() = (nextStartMs * rate / 1000.0).roundToLong()
 
     fun incomingFrame(frame: Long): Long = timing.incomingFrame(frame - start, rate)
 
@@ -233,7 +241,7 @@ internal class Blend(
         mixed: FloatArray,
         gain: Float,
     ) {
-        val from = maxOf(start, end - rate / 10)
+        val from = handoffStart
         if (frame + count <= from) return
         val original = incoming(resumeFrame + frame - end, count)
         for (i in maxOf(0L, from - frame).toInt() until count) {
