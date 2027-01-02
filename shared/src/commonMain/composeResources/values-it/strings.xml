@@ -976,7 +976,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Attiva</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Sei disconnesso. Verifica il codice di associazione su entrambi i dispositivi prima di approvare.</string>
     <string name="copy_logs">Copia i log</string>
     <string name="device_connect_name_label">Nome dispositivo</string>
     <string name="device_connect_name_hint">Come questo dispositivo appare agli altri nella rete</string>
