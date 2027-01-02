@@ -56,7 +56,7 @@ private val delegatedSessionScope = CoroutineScope(SupervisorJob() + Dispatchers
 private val delegatedSessionMutex = Mutex()
 
 // Readers take this with the resolver's write so one account's page id is never paired with another account's dataSyncId.
-private val delegatedSessionLock = ReentrantLock()
+internal val delegatedSessionLock = ReentrantLock()
 private var lastDelegatedSessionAttempt: Pair<String, TimeMark>? = null
 private var delegatedSessionRerunRequested = false
 
