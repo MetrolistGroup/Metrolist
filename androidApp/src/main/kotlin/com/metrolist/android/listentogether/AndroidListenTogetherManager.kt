@@ -28,7 +28,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
+import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.request.header
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -171,7 +174,7 @@ object AndroidListenTogetherManager {
         val formatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.systemDefault())
         return ListenTogetherManager(
             callerScope = scope,
-            httpClient = createHttpClient(),
+            httpClient = createHttpClient(context.packageName),
             playback = playback,
             resolver =
                 androidListenTogetherTrackResolver(
@@ -205,8 +208,9 @@ object AndroidListenTogetherManager {
         )
     }
 
-    private fun createHttpClient() =
+    private fun createHttpClient(packageName: String) =
         HttpClient(CIO) {
+            defaultRequest { header(HttpHeaders.UserAgent, packageName) }
             install(OfflineModeGuard)
             install(HttpFailureLog)
             install(WebSockets) {
