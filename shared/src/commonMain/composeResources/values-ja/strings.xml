@@ -905,7 +905,6 @@
     <string name="device_connect_beta">ベータ</string>
     <string name="device_connect_enable">有効にする</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">ログアウトしています。承認する前に、両方のデバイスでペアリングコードを確認してください。</string>
     <string name="copy_logs">ログをコピー</string>
     <string name="device_connect_name_label">デバイス名</string>
     <string name="device_connect_name_hint">ネットワーク上の他のデバイスに表示される名前</string>
