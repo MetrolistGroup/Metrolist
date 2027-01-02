@@ -82,6 +82,8 @@ actual val isPullToRefreshSupported: Boolean = false
 
 actual val isDesktop: Boolean = true
 
+internal actual val isLowMemoryAndroidDevice: Boolean = false
+
 // Windows rounds Swing timer delays up to its ~15.6 ms tick, so pacing would miss vsyncs and halve the frame rate.
 actual val pacesLyricsFrames: Boolean = !OsUtil.isWindows
 

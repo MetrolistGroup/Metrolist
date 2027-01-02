@@ -1,5 +1,6 @@
 package com.metrolist.shared.utils
 
+import android.app.ActivityManager
 import android.app.LocaleManager
 import android.content.Intent
 import android.content.res.Resources
@@ -65,6 +66,16 @@ actual fun getAppArchitecture(): String = (if (Process.is64Bit()) Build.SUPPORTE
 actual val isPullToRefreshSupported: Boolean = true
 
 actual val isDesktop: Boolean = false
+
+// The playlist OOM in METROLIST-KMP-3WT hit a 128 MiB app heap limit.
+private const val SMALL_HEAP_BYTES = 128L * 1024 * 1024
+
+internal actual val isLowMemoryAndroidDevice: Boolean
+    get() {
+        if (Runtime.getRuntime().maxMemory() <= SMALL_HEAP_BYTES) return true
+        val context = runCatching { AndroidContextProvider.applicationContext }.getOrNull() ?: return false
+        return context.getSystemService<ActivityManager>()?.isLowRamDevice == true
+    }
 
 actual val pacesLyricsFrames: Boolean = false
 

@@ -78,6 +78,8 @@ actual val isPullToRefreshSupported: Boolean = true
 
 actual val isDesktop: Boolean = false
 
+internal actual val isLowMemoryAndroidDevice: Boolean = false
+
 actual val pacesLyricsFrames: Boolean = false
 
 actual fun openUrl(url: String) {

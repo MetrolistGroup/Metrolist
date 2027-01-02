@@ -109,6 +109,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.youTubeLanguage
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.PlaylistInvite
+import com.metrolist.shared.utils.isLowMemoryAndroidDevice
 import com.metrolist.shared.viewmodels.LIBRARY_REFRESH_TTL_MILLIS
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -180,6 +181,11 @@ internal var responseDecodeDispatcher: CoroutineDispatcher = Dispatchers.Default
 
 // InnerTube already holds the response bytes. Limit how many also hold the text and JSON tree at once.
 private val feedDecodes = Semaphore(FEED_DECODE_CONCURRENCY)
+
+// InnerTube buffers the entire page before the feed decode limit applies.
+private val playlistLookups by lazy {
+    Semaphore(if (isLowMemoryAndroidDevice) 1 else PLAYLIST_EDITABILITY_CONCURRENCY)
+}
 
 internal suspend inline fun <reified T> HttpResponse.bodyLimited(maxBytes: Int): T =
     if (maxBytes == FEED_RESPONSE_LIMIT) {
@@ -2451,6 +2457,19 @@ class YouTubeRepository(
 
     private val playlistCounts = mutableMapOf<Pair<InnerTube.SessionSnapshot, String>, CachedPlaylistCount>()
 
+    private suspend fun <T> withPlaylistLookup(
+        session: InnerTube.SessionSnapshot,
+        lookup: suspend () -> T,
+    ): T =
+        playlistLookups.withPermit {
+            currentCoroutineContext().ensureActive()
+            requireCurrentSession(session)
+            lookup().also {
+                currentCoroutineContext().ensureActive()
+                requireCurrentSession(session)
+            }
+        }
+
     suspend fun resolveMissingPlaylistCounts(
         items: List<YTItem>,
         onResolved: suspend (PlaylistItem) -> Unit = {},
@@ -2472,17 +2491,17 @@ class YouTubeRepository(
                                     ?.takeIf { it.sourceCount == item.songCount }
                             val resolved =
                                 cached ?: try {
-                                    requireCurrentSession(requestSession)
                                     val detail =
-                                        getPlaylistPageData(
-                                            item.id,
-                                            applyContentFilters = false,
-                                            removeUnavailablePlaylistOnNotFound = false,
-                                        ).sections["header"]
-                                            ?.firstOrNull() as? PlaylistItem
-                                    requireCurrentSession(requestSession)
+                                        withPlaylistLookup(requestSession) {
+                                            getPlaylistPageData(
+                                                item.id,
+                                                applyContentFilters = false,
+                                                removeUnavailablePlaylistOnNotFound = false,
+                                            ).sections["header"]
+                                                ?.firstOrNull() as? PlaylistItem
+                                        }
                                     CachedPlaylistCount(
-                                        now,
+                                        Clock.System.now().toEpochMilliseconds(),
                                         item.songCount,
                                         detail?.songCount?.takeIf { parseDisplayCount(it) != null },
                                         detail?.author,
@@ -2656,6 +2675,18 @@ class YouTubeRepository(
             playlistEditability.entries.removeAll { it.key.first != requestSession || now - it.value.first >= 5 * 60_000L }
             playlistEditability[key]?.let { return it.second }
         }
+        val editable = withPlaylistLookup(requestSession) { fetchPlaylistEditability(playlistId, requestSession) } ?: return null
+        synchronized(playlistLibraryLock) {
+            playlistEditability[key] = Clock.System.now().toEpochMilliseconds() to editable
+            while (playlistEditability.size > 500) playlistEditability.remove(playlistEditability.keys.first())
+        }
+        return editable
+    }
+
+    private suspend fun fetchPlaylistEditability(
+        playlistId: String,
+        requestSession: InnerTube.SessionSnapshot,
+    ): Boolean? {
         val response =
             try {
                 innerTube.browse(
@@ -2696,12 +2727,6 @@ class YouTubeRepository(
             response
                 .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
                 .hasPlaylistEditControls()
-        }.also { editable ->
-            requireCurrentSession(requestSession)
-            synchronized(playlistLibraryLock) {
-                playlistEditability[key] = now to editable
-                while (playlistEditability.size > 500) playlistEditability.remove(playlistEditability.keys.first())
-            }
         }
     }
 
