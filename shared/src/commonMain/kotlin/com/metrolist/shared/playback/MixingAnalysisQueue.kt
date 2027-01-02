@@ -182,11 +182,13 @@ class MixingAnalysisQueue(
                 if (pending[id] !== entry) continue
                 if (task.isCancelled && ((urgent() ?: edited()) !== first || (first == null && !ahead))) continue
                 val outcome = if (task.isCancelled) Outcome.FAILED else task.await()
+                // Refresh an edited pair as soon as the full grid arrives, even if vocals have to wait.
+                if (entry.partial && id in focused && (outcome == Outcome.DONE || outcome == Outcome.VOCALS_PENDING)) {
+                    MixingTransitionChanges.notifyAnalyzed(id)
+                }
                 when (outcome) {
                     Outcome.DONE -> {
                         done += id
-                        // Only an edited pair is worth another render. Any other one keeps the mix it may already have armed.
-                        if (entry.partial && id in focused) MixingTransitionChanges.notifyAnalyzed(id)
                     }
 
                     Outcome.PARTIAL, Outcome.VOCALS_PENDING -> {
