@@ -1276,10 +1276,8 @@
     <string name="remove_dislike">Ne plus masquer</string>
     <string name="remove_from_device">Supprimer de l'appareil</string>
     <string name="remove_from_favorites">Retirer des favoris</string>
-    <string name="remove_from_recent_question">Supprimer des éléments récents ?</string>
     <string name="remove_from_saved_episodes">Retirer des épisodes sauvegardés</string>
     <string name="remove_recent_search_description">Supprimer &quot;%1$s&quot; des recherches récentes ?</string>
-    <string name="remove_recent_search_item_description">Supprimer &quot;%1$s&quot; des recherches récentes ?</string>
     <string name="remove_recent_search_question">Supprimer les recherches récentes ?</string>
     <string name="remove_recent_search_action">Supprimer la recherche récente</string>
     <string name="remove_recent_search_item_action">Supprimer des recherches récentes</string>
