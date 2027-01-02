@@ -67,7 +67,7 @@ Use Temurin 25 as described in [Development](development.md#set-up-a-checkout). 
 
 Release APKs omit AGP's `version-control-info.textproto`. A commit that changes only store metadata or docs therefore builds the same APK as the release tag, and the F-Droid recipe can point at it.
 
-The recipe in `scripts/fdroid_rebuild.sh` must match the build block of `metadata/com.metrolist.music.yml` in fdroiddata. It needs no source patches. Set `submodules: true` for Metroproto and libopus, install `openjdk-25-jdk-headless` with `sudo`, set `ndk: 30.0.16248370` and run `sdkmanager 'cmake;4.1.2'` in `prebuild` for the libopus build. Add `shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin` to `rm` before scanning. This [dictionary fixture](test-fixtures.md#glyphmind-dictionary-downloads) is only used by JVM tests.
+The recipe in `scripts/fdroid_rebuild.sh` must match the build block of `metadata/com.metrolist.music.yml` in fdroiddata. It needs no source patches. Set `submodules: true` for Metroproto and libopus, install `openjdk-25-jdk-headless` with `sudo`, set `ndk: 30.0.16248370` and run `sdkmanager 'cmake;4.4.5'` in `prebuild` for the libopus build. Add `shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin` to `rm` before scanning. This [dictionary fixture](test-fixtures.md#glyphmind-dictionary-downloads) is only used by JVM tests.
 
 For a signed FOSS APK without publishing a release, dispatch `gh workflow run build-android.yml --ref <branch> -f variant=foss`. Download `Metrolist-foss.apk` from the run's `android-build` artifact.
 

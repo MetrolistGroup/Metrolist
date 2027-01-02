@@ -1,6 +1,6 @@
 # Romanization and language detection
 
-Metrolist uses [Glyphmind 0.4.0](https://github.com/nyxiereal/glyphmind/releases/tag/0.4.0) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
+Metrolist uses [Glyphmind 0.4.2](https://github.com/nyxiereal/glyphmind/releases/tag/0.4.2) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
 
 ## Display and timing
 
@@ -50,4 +50,4 @@ Metrolist's `GlyphmindDictionaryWiringTest` runs on desktop and Android host tes
 
 The bundled upstream `NOTICE.md` and `LICENSE` stay at `files/licenses/glyphmind/`; the retained third-party texts sit in its `licenses/` subdirectory, matching the notice. Shared JAR verification checks those references and packaged files; release verification checks the retained files in the final package.
 
-The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.4.0` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.
+The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.4.2` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.
