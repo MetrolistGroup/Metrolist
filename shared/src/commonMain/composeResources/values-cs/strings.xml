@@ -1297,10 +1297,8 @@
     <string name="remove_dislike">Odebrat z Nelíbí se mi</string>
     <string name="remove_from_device">Odstranit ze zařízení</string>
     <string name="remove_from_favorites">Odstranit z oblíbených</string>
-    <string name="remove_from_recent_question">Odstranit z nedávných?</string>
     <string name="remove_from_saved_episodes">Odstranit z uložených epizod</string>
     <string name="remove_recent_search_description">Odstranit %1$s z nedávného vyhledávání?</string>
-    <string name="remove_recent_search_item_description">Odstranit %1$s z nedávného vyhledávání?</string>
     <string name="remove_recent_search_question">Odstranit nedávné vyhledávání?</string>
     <string name="remove_recent_search_action">Odstranit nedávné vyhledávání</string>
     <string name="remove_recent_search_item_action">Odstranit z nedávného vyhledávání</string>
