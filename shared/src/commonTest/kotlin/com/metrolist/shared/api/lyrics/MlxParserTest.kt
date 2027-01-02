@@ -188,6 +188,39 @@ class MlxParserTest {
     }
 
     @Test
+    fun repeatedHeadersKeepTheirOwnExplicitEndTimes() {
+        val lines = MlxParser.parse("[00:10.00~00:12.00][00:40.00~00:42.00]Hello").lines
+
+        assertEquals(listOf(10_000L, 40_000L), lines.map { it.time })
+        assertEquals(listOf(12_000L, 42_000L), lines.map { it.endTime })
+    }
+
+    @Test
+    fun repeatedHeadersInferOnlyMissingEndTimes() {
+        val missingFirstEnd = MlxParser.parse("[00:10][00:40~00:42]Hello").lines
+        val missingSecondEnd = MlxParser.parse("[00:10~00:12][00:40]Hello").lines
+
+        assertEquals(listOf(40_000L, 42_000L), missingFirstEnd.map { it.endTime })
+        assertEquals(listOf(12_000L, 50_000L), missingSecondEnd.map { it.endTime })
+    }
+
+    @Test
+    fun offsetShiftsSingleAndRepeatedHeaderRanges() {
+        val lines =
+            MlxParser
+                .parse(
+                    """
+                    [offset:+500]
+                    [00:01~00:03]First
+                    [00:10~00:12][00:40~00:43]Hello
+                    """.trimIndent(),
+                ).lines
+
+        assertEquals(listOf(1_500L, 10_500L, 40_500L), lines.map { it.time })
+        assertEquals(listOf(3_500L, 12_500L, 43_500L), lines.map { it.endTime })
+    }
+
+    @Test
     fun duplicateTimestampsMatchAuxiliaryLinesByOccurrence() {
         val document =
             MlxParser.parse(
