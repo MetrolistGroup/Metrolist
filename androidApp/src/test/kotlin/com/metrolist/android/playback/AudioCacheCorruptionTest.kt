@@ -111,22 +111,32 @@ class AudioCacheCorruptionTest {
                 assertNotNull(database.dao().cachedAudio("downloaded"))
                 assertTrue(downloadFile.exists())
                 assertNull(resource("downloaded"))
+                assertFalse(manager.isDownloaded("downloaded"))
+                assertTrue(manager.downloadedIds(listOf("downloaded")).isEmpty())
                 val saved = checkNotNull(database.dao().cachedAudio("downloaded"))
                 database.dao().upsert(saved.copy(cachedAt = 3))
                 assertNotNull(resource("downloaded"))
-                downloadFile.writeBytes(invalidVarint.copyOf(1500))
-                assertNull(resource("downloaded"))
-                assertNotNull(database.dao().cachedAudio("downloaded"))
-                assertTrue(downloadFile.exists())
+
+                // Changing the size of the padding leaves a complete container.
+                for (length in listOf(1500, 2500)) {
+                    val edited = truncated.copyOf(length)
+                    val padding = length - 13
+                    edited[11] = (0x40 or (padding shr 8)).toByte()
+                    edited[12] = padding.toByte()
+                    downloadFile.writeBytes(edited)
+                    assertNotNull(resource("downloaded"))
+                    assertTrue(manager.isDownloaded("downloaded"))
+                    assertTrue("downloaded" in manager.downloadedIds(listOf("downloaded")))
+                    assertFalse(manager.removeCorruptCache(checkNotNull(resource("downloaded")), eof))
+                    assertNotNull(resource("downloaded"))
+                }
 
                 // A short read of a complete Void element must not evict the cache.
-                cacheFile.writeBytes(
-                    truncated.apply {
-                        this[11] = 0x47
-                        this[12] = 0xf3.toByte()
-                    },
-                )
+                cacheFile.writeBytes(downloadFile.readBytes())
                 database.dao().upsert(entry.copy(cachedAt = 4))
+                assertNull(resource("cached"))
+                assertFalse(manager.isCached("cached"))
+                database.dao().upsert(entry.copy(cachedAt = 5, fileSize = cacheFile.length()))
                 assertFalse(manager.removeCorruptCache(checkNotNull(resource("cached")), eof))
                 assertNotNull(resource("cached"))
                 cacheFile.writeBytes(truncated.copyOf(1500))

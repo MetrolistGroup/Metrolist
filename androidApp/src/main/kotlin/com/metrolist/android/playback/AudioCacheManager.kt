@@ -322,7 +322,7 @@ class AudioCacheManager(
     ): Boolean =
         withContext(Dispatchers.IO) {
             val entry = database.dao().cachedAudio(songId) ?: return@withContext false
-            entry.kind == KIND_DOWNLOAD && downloadAvailable(entry.filePath, readSpanProbe = readSpanProbe)
+            entry.kind == KIND_DOWNLOAD && availableForPlayback(entry, readSpanProbe)
         }
 
     suspend fun hasCachedAudio(songId: String): Boolean = isCached(songId)
@@ -334,8 +334,13 @@ class AudioCacheManager(
             candidates
                 .chunked(900)
                 .flatMap { database.dao().cachedAudioCandidates(it, KIND_DOWNLOAD) }
-                .filter { downloadAvailable(it.filePath, readSpanProbe = true) }
-                .mapTo(mutableSetOf()) { it.songId }
+                .filter {
+                    if (rejectedAudio.containsKey(it.songId)) {
+                        isDownloaded(it.songId, readSpanProbe = true)
+                    } else {
+                        downloadAvailable(it.filePath, readSpanProbe = true)
+                    }
+                }.mapTo(mutableSetOf()) { it.songId }
         }
 
     suspend fun cachedSongIds(
@@ -509,6 +514,12 @@ class AudioCacheManager(
 
     private fun CachedAudioEntity.modifiedAt(): Long = if (isContentUri(filePath)) 0L else File(filePath).lastModified()
 
+    private fun CachedAudioEntity.isManagedCache(): Boolean {
+        if (kind != KIND_CACHE || isContentUri(filePath)) return false
+        val directory = File(filePath).parentFile
+        return directory == internalDirectory(KIND_CACHE) || directory == sharedMediaDirectory(KIND_CACHE)
+    }
+
     private fun availableForPlayback(
         entry: CachedAudioEntity,
         readSpanProbe: Boolean,
@@ -516,8 +527,29 @@ class AudioCacheManager(
     ): Boolean {
         if (rejectedAudio[entry.songId]?.matches(entry, size, entry.modifiedAt()) == true) return false
         if (size < 0L) return isContentUri(entry.filePath) && audioAvailable(entry.filePath, readSpanProbe)
-        return size >= MIN_AUDIO_BYTES && (entry.fileSize <= 0L || size == entry.fileSize) &&
+        // Tags and artwork can change the length of a user's download.
+        return size >= MIN_AUDIO_BYTES && (entry.fileSize <= 0L || size == entry.fileSize || !entry.isManagedCache()) &&
             (isContentUri(entry.filePath) || File(entry.filePath).canRead())
+    }
+
+    private fun CachedAudioEntity.missingPrivateCache(): Boolean {
+        val file = File(filePath)
+        val directory = internalDirectory(KIND_CACHE)
+        return kind == KIND_CACHE && file.parentFile == directory && directory.list()?.contains(file.name) == false
+    }
+
+    private fun canReplaceCache(entry: CachedAudioEntity?): Boolean {
+        if (entry == null) return true
+        if (entry.kind != KIND_CACHE) return false
+        val size = audioSize(entry.filePath, readSpanProbe = true)
+        if (size < 0L) return entry.missingPrivateCache()
+        return !availableForPlayback(entry, readSpanProbe = true, size = size) &&
+            (isContentUri(entry.filePath) || File(entry.filePath).canRead())
+    }
+
+    private fun canPromoteCache(entry: CachedAudioEntity): Boolean {
+        val size = audioSize(entry.filePath, readSpanProbe = true)
+        return size == entry.fileSize && availableForPlayback(entry, readSpanProbe = true, size = size)
     }
 
     suspend fun getCachedPlaybackResource(
@@ -530,8 +562,12 @@ class AudioCacheManager(
             val entry = database.dao().cachedAudio(songId) ?: return@withContext null
             val fileSize = audioSize(entry.filePath, readSpanProbe = readSpanProbe)
             if (!availableForPlayback(entry, readSpanProbe, fileSize)) {
-                if (entry.kind == KIND_CACHE && fileSize in 1L until entry.fileSize) {
+                if (fileSize in 1L until entry.fileSize && entry.isManagedCache()) {
                     rejectStoredAudio(StoredAudioSnapshot(entry, fileSize, entry.modifiedAt()), verifyContainer = true)
+                } else if (fileSize < 0L && entry.missingPrivateCache()) {
+                    storageLock.song(songId) {
+                        if (database.dao().cachedAudio(songId) == entry && entry.missingPrivateCache()) removeEntry(entry)
+                    }
                 }
                 return@withContext null
             }
@@ -677,11 +713,7 @@ class AudioCacheManager(
         }
         if (removedAtInstance != null) manuallyRemovedCacheSongs.remove(targetSong.id, removedAtInstance)
         val existing = database.dao().cachedAudio(targetSong.id)
-        if (existing != null &&
-            (existing.kind == KIND_DOWNLOAD || audioAvailable(existing.filePath, readSpanProbe = true))
-        ) {
-            return@withContext
-        }
+        if (!canReplaceCache(existing)) return@withContext
 
         synchronized(activeDownloads) {
             if (!activeDownloads.add(targetSong.id)) return@withContext
@@ -760,6 +792,8 @@ class AudioCacheManager(
 
     suspend fun removeDownload(songId: String): Boolean = removeAudio(songId, KIND_DOWNLOAD)
 
+    internal suspend fun removeCancelledDownload(saved: StoredAudioSnapshot) = removeAudio(saved.entry.songId, KIND_DOWNLOAD, saved)
+
     suspend fun removeCorruptCache(
         resource: PlaybackResource,
         error: Throwable,
@@ -791,7 +825,8 @@ class AudioCacheManager(
             if (verifyContainer) {
                 try {
                     val size = RandomAccessFile(file, "r").use { it.length() }
-                    if (size <= 0L || (size >= entry.fileSize && hasIntactAudioContainer(file))) return@song false
+                    val truncated = size < entry.fileSize && entry.isManagedCache()
+                    if (size <= 0L || (!truncated && hasIntactAudioContainer(file))) return@song false
                 } catch (_: IOException) {
                     return@song false
                 } catch (_: SecurityException) {
@@ -799,12 +834,7 @@ class AudioCacheManager(
                 }
                 if (!saved.matches(entry, file.length(), entry.modifiedAt())) return@song false
             }
-            if (entry.kind == KIND_CACHE &&
-                (file.parentFile == internalDirectory(KIND_CACHE) || file.parentFile == sharedMediaDirectory(KIND_CACHE)) &&
-                deleteEntry(entry)
-            ) {
-                return@song true
-            }
+            if (entry.isManagedCache() && deleteEntry(entry)) return@song true
             rejectedAudio[entry.songId] = saved
             false
         }
@@ -822,11 +852,13 @@ class AudioCacheManager(
     private suspend fun removeAudio(
         songId: String,
         kind: String,
+        expected: StoredAudioSnapshot? = null,
     ): Boolean =
         withContext(Dispatchers.IO) {
             val removed =
                 storageLock.song(songId) {
                     val entry = database.dao().cachedAudio(songId)?.takeIf { it.kind == kind } ?: return@song false
+                    if (expected != null && !expected.matches(entry, audioSize(entry.filePath), entry.modifiedAt())) return@song false
                     deleteEntry(entry)
                 }
             if (kind == KIND_DOWNLOAD) storageLock.all { pruneDownloadedArtwork() }
@@ -1261,7 +1293,7 @@ class AudioCacheManager(
         withContext(Dispatchers.IO) {
             storageLock.song(song.id) {
                 val entry = database.dao().cachedAudio(song.id)
-                if (entry?.kind != KIND_CACHE || audioSize(entry.filePath) != entry.fileSize) return@song false
+                if (entry?.kind != KIND_CACHE || !canPromoteCache(entry)) return@song false
                 val resource = cachedPlaybackResource(song, entry, entry.fileSize)
                 storeAudioFile(song, resource, KIND_DOWNLOAD, control, onProgress, promoteCache = true)
                 true
@@ -1282,23 +1314,13 @@ class AudioCacheManager(
         promoteCache: Boolean = false,
     ) {
         val existing = database.dao().cachedAudio(song.id)
-        if (existing?.kind == kind) {
-            val available =
-                if (kind == KIND_DOWNLOAD) {
-                    downloadAvailable(existing.filePath, readSpanProbe = true)
-                } else {
-                    audioAvailable(existing.filePath, readSpanProbe = true)
-                }
-            if (available) {
-                if (kind == KIND_DOWNLOAD) {
-                    val url = existing.thumbnailUrl ?: song.thumbnail
-                    if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
-                    downloadedArtwork.retain(url)
-                }
-                return
-            }
+        if (kind == KIND_CACHE && !canReplaceCache(existing)) return
+        if (existing?.kind == KIND_DOWNLOAD && availableForPlayback(existing, readSpanProbe = true)) {
+            val url = existing.thumbnailUrl ?: song.thumbnail
+            if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
+            downloadedArtwork.retain(url)
+            return
         }
-        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD) return
 
         val cacheDir = audioDirectory(kind)
         val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
@@ -1326,7 +1348,7 @@ class AudioCacheManager(
                                 promoteCache ||
                                     canReuseCachedAudio(resource, format?.itag, format?.mimeType, format?.codecs, existing.fileSize)
                             ) &&
-                            audioSize(existing.filePath, readSpanProbe = true) == existing.fileSize
+                            canPromoteCache(existing)
                     check(reuseCache || !promoteCache) { "Cached audio is no longer complete" }
                     val downloadedMimeType =
                         if (reuseCache) {
@@ -1409,8 +1431,10 @@ class AudioCacheManager(
             val publish: suspend () -> String = {
                 val extension = extensionForMimeType(storedMimeType)
                 val baseName = if (kind == KIND_DOWNLOAD && (isShared(kind) || isCustom(kind))) downloadFileBaseName(song) else safeId
+                // A repaired download gets a new file. Leave the user's copy in shared storage alone.
+                val previous = existing?.takeIf { it.isManagedCache() || File(it.filePath).parentFile == internalDirectory(KIND_DOWNLOAD) }
                 val storedPath =
-                    publishStoredAudio(existing, {
+                    publishStoredAudio(previous, {
                         if (kind == KIND_DOWNLOAD && isShared(kind)) {
                             publishSharedAudio(
                                 sourceFile,
@@ -1433,26 +1457,33 @@ class AudioCacheManager(
                         }
                     }) { path ->
                         val now = System.currentTimeMillis()
-                        val storedBytes = audioSize(path).takeIf { it >= 0 } ?: sourceBytes
+                        val size = audioSize(path)
+                        val storedBytes = size.takeIf { it >= 0 } ?: sourceBytes
                         val artist = song.artists.joinToString(", ") { it.name }.ifBlank { getString(Res.string.unknown_artist) }
+                        val stored =
+                            CachedAudioEntity(
+                                songId = song.id,
+                                title = song.title,
+                                artist = artist,
+                                album = song.album?.name,
+                                thumbnailUrl = song.thumbnail,
+                                filePath = path,
+                                mimeType = storedMimeType,
+                                fileSize = storedBytes,
+                                cachedAt = now,
+                                lastAccessedAt = now,
+                                cacheLocation = audioLocation(kind),
+                                kind = kind,
+                            )
+                        val newDownload =
+                            if (control != null && kind == KIND_DOWNLOAD && existing?.kind != KIND_DOWNLOAD) {
+                                StoredAudioSnapshot(stored, size, stored.modifiedAt())
+                            } else {
+                                null
+                            }
                         database.withDatabaseTransaction {
                             database.dao().upsertHistorySong(song)
-                            database.dao().upsert(
-                                CachedAudioEntity(
-                                    songId = song.id,
-                                    title = song.title,
-                                    artist = artist,
-                                    album = song.album?.name,
-                                    thumbnailUrl = song.thumbnail,
-                                    filePath = path,
-                                    mimeType = storedMimeType,
-                                    fileSize = storedBytes,
-                                    cachedAt = now,
-                                    lastAccessedAt = now,
-                                    cacheLocation = audioLocation(kind),
-                                    kind = kind,
-                                ),
-                            )
+                            database.dao().upsert(stored)
                             resource.toCachedFormatEntity(song.id, storedMimeType, storedBytes)?.let { database.dao().upsert(it) }
                             if (kind == KIND_DOWNLOAD) {
                                 database.dao().updateDownloadedInfo(song.id, true, Clock.System.now().toLocalDateTime(TimeZone.UTC))
@@ -1461,6 +1492,9 @@ class AudioCacheManager(
                                 database.dao().updateCachedInfo(song.id, true)
                             }
                         }
+                        rejectedAudio.remove(song.id)
+                        // Cancelling a repair must never remove the previous download or its replacement.
+                        control?.newDownload = newDownload
                     }
                 storedPath
             }
@@ -1468,6 +1502,7 @@ class AudioCacheManager(
                 if (kind == KIND_CACHE) {
                     storageLock.all {
                         if (!cacheMayPublish() || database.dao().cachedAudio(song.id) != existing) return@all null
+                        if (!canReplaceCache(existing)) return@all null
                         check(sourceBytes <= maxBytes) { "Audio exceeds cache budget" }
                         evictIfNeeded(sourceBytes, completedTemporaryBytes = sourceBytes, storageLocked = true)
                         publish()
@@ -2191,6 +2226,7 @@ class AudioDownloadControl(
     private enum class State { ACTIVE, PAUSED, CANCELLED }
 
     private val state = MutableStateFlow(State.ACTIVE)
+    internal var newDownload: StoredAudioSnapshot? = null
     val isPaused: Boolean get() = state.value == State.PAUSED
     val isCancelled: Boolean get() = state.value == State.CANCELLED || canDownload?.invoke() == false
 
