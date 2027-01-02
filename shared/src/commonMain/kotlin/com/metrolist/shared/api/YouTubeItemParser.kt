@@ -673,7 +673,7 @@ internal object YouTubeItemParser {
             if (endpoint?.browseId() == null && (" • " in text || " · " in text)) {
                 text.split(" • ", " · ").forEach { rawPart ->
                     val part = rawPart.trim()
-                    if (part.isNotBlank() && part.isPodcastDateText()) {
+                    if (isPodcastOrEpisode && part.isNotBlank() && part.isPodcastDateText()) {
                         collector.markMetadataSeen()
                     } else {
                         collector.classify(part, null)

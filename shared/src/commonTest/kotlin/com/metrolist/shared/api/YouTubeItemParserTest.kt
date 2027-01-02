@@ -843,5 +843,29 @@ class YouTubeItemParserTest {
         }
     }
 
+    @Test
+    fun combinedSongBylinePreservesDateLikeArtistAndAlbum() {
+        val song =
+            assertIs<SongItem>(
+                YouTubeItemParser.parseItem(
+                    renderer(
+                        """
+                        {
+                          "flexColumns": [
+                            {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Track"}]}}},
+                            {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Today • A record"}]}}}
+                          ],
+                          "playlistItemData": {"videoId": "song-date-artist"}
+                        }
+                        """,
+                    ),
+                ),
+            )
+        assertEquals("Today", song.artists.single().name)
+        assertNull(song.artists.single().id)
+        assertEquals("A record", song.album?.name)
+        assertNull(song.album?.id)
+    }
+
     private fun renderer(json: String) = Json.parseToJsonElement(json.trimIndent()).jsonObject
 }
