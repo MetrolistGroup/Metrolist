@@ -5,7 +5,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.WindowState
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -75,6 +74,10 @@ object ComposeTrayManager {
 
     /** The saved miniplayer stays closed after a hidden start until the window or the miniplayer is requested. */
     internal val miniplayerVisible: Boolean get() = PlayerState.showMiniplayer && !miniplayerDeferred.value
+    private val nativeIconPath by lazy {
+        if (OsUtil.isWindows) IconResources.toTempFile("logo.ico") else IconResources.toTempFile("logo.png", ".png")
+    }
+    internal val canHideToTray: Boolean get() = OsUtil.isMac || nativeIconPath != null
     private val trayEnabled = mutableStateOf(true)
     private var trayDisposed = CompletableDeferred(Unit)
 
@@ -93,7 +96,6 @@ object ComposeTrayManager {
 
     fun initialize(onQuit: () -> Unit) {
         this.onQuit = onQuit
-        trayDisposed = CompletableDeferred()
         trayEnabled.value = true
     }
 
@@ -326,14 +328,7 @@ object ComposeTrayManager {
                 )
             }
         } else {
-            val iconPath =
-                remember {
-                    if (OsUtil.isWindows) {
-                        IconResources.toTempFile("logo.ico")
-                    } else {
-                        IconResources.toTempFile("logo.png", ".png")
-                    }
-                }
+            val iconPath = nativeIconPath ?: return
             // The composable Nucleus overloads query the native theme detector without a fallback.
             @Suppress("DEPRECATION")
             NativeTray(
@@ -388,6 +383,7 @@ object ComposeTrayManager {
             )
         }
         DisposableEffect(Unit) {
+            trayDisposed = CompletableDeferred()
             onDispose { trayDisposed.complete(Unit) }
         }
     }
