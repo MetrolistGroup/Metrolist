@@ -1095,10 +1095,8 @@
     <string name="remove_dislike">Poista reaktio</string>
     <string name="remove_from_device">Poista laitteelta</string>
     <string name="remove_from_favorites">Poista suosikeista</string>
-    <string name="remove_from_recent_question">Poista viimeisimmistä?</string>
     <string name="remove_from_saved_episodes">Poista tallennetuista jaksoista</string>
     <string name="remove_recent_search_description">Poista %1$s viimeisimmistä hauistasi?</string>
-    <string name="remove_recent_search_item_description">Poista %1$s viimeisimmistä hauistasi?</string>
     <string name="remove_recent_search_question">Poista viimeaikainen haku?</string>
     <string name="remove_recent_search_action">Poista viimeaikainen haku</string>
     <string name="remove_recent_search_item_action">Poista viimeaikaisista hauistasi</string>
