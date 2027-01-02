@@ -635,16 +635,21 @@ internal object YouTubeItemParser {
                 it.matches(yearRegex)
             }
 
+        // Position of the ambiguous link that supplied the artist, so it is never reused as the album.
+        var artistLinkIndex = -1
         if (artists.isEmpty()) {
-            val linkedCreator =
-                ambiguousLinks.firstOrNull { (id, _) ->
+            val linkedCreatorIndex =
+                ambiguousLinks.indexOfFirst { (id, _) ->
                     id.startsWith("UC") ||
                         id.startsWith("FEmusic_library_privately_owned_artist") ||
                         id.startsWith("MPSP")
                 }
-            if (linkedCreator != null) {
+            if (linkedCreatorIndex >= 0) {
+                artistLinkIndex = linkedCreatorIndex
+                val linkedCreator = ambiguousLinks[linkedCreatorIndex]
                 artists += ArtistTiny(linkedCreator.first, linkedCreator.second)
             } else if (ambiguousLinks.isNotEmpty() && names.isEmpty()) {
+                artistLinkIndex = 0
                 val candidate = ambiguousLinks[0]
                 val artistId = candidate.first.takeUnless { it.isAlbumBrowseId() }
                 artists += ArtistTiny(artistId, candidate.second)
@@ -654,7 +659,11 @@ internal object YouTubeItemParser {
         }
 
         if (album == null) {
-            val albumCandidate = ambiguousLinks.firstOrNull { (_, name) -> artists.none { it.name == name } }
+            val albumCandidate =
+                ambiguousLinks
+                    .filterIndexed { index, (id, _) ->
+                        index != artistLinkIndex && !id.startsWith("MPSP") && artists.none { it.id == id }
+                    }.firstOrNull()
             if (albumCandidate != null) {
                 album = AlbumTiny(albumCandidate.first, albumCandidate.second)
             } else {

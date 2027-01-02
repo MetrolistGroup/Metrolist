@@ -248,12 +248,13 @@ internal class YouTubeSearchOperations(
                                             ),
                                     ) to "Top result related",
                                 )
-                            } else if (ytItem is EpisodeItem && ytItem.author == null && cardItem is PodcastItem) {
+                            } else if (ytItem is EpisodeItem && cardItem is PodcastItem) {
+                                // Every related episode gets the enclosing show ID; the author is only filled when missing.
                                 allItems.add(
                                     ytItem.copy(
                                         author =
-                                            ArtistTiny(
-                                                id = if (cardItem.author != null) cardItem.channelId else cardItem.id,
+                                            ytItem.author ?: ArtistTiny(
+                                                id = cardItem.channelId,
                                                 name = cardItem.author ?: cardItem.title,
                                                 thumbnail = cardItem.thumbnail,
                                             ),

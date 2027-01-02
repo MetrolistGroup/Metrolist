@@ -142,11 +142,26 @@ internal object YouTubePodcastEpisodeParser {
                         ?.get("text")
                         ?.let(::runText)
                     ?: return null
+
             fun extractArtists(runs: JsonArray?): List<ArtistTiny> =
                 runs
                     ?.mapNotNull { run ->
                         val runObject = run as? JsonObject ?: return@mapNotNull null
                         val name = runObject["text"]?.let(::stringValue)?.trim().orEmpty()
+                        val browseEndpoint =
+                            runObject["navigationEndpoint"]
+                                ?.jsonObject
+                                ?.get("browseEndpoint")
+                                ?.jsonObject
+                        val channelId = browseEndpoint?.get("browseId")?.let(::stringValue)
+                        val channelPageType =
+                            browseEndpoint
+                                ?.get("browseEndpointContextSupportedConfigs")
+                                ?.jsonObject
+                                ?.get("browseEndpointContextMusicConfig")
+                                ?.jsonObject
+                                ?.get("pageType")
+                                ?.let(::stringValue)
                         val lower = name.lowercase()
                         val isDate =
                             name.matches(
@@ -154,18 +169,19 @@ internal object YouTubePodcastEpisodeParser {
                                     "(?i)^(?:today|yesterday|just now|\\d+\\s+(?:minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)\\s+ago|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,\\s*\\d{4})?|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})$",
                                 ),
                             ) || name.matches(yearRegex)
-                        val isType = lower == "episode" || lower == "podcast"
-                        if (name.isBlank() || name == "•" || name == "·" || name == "|" || isDate || isType) return@mapNotNull null
-                        ArtistTiny(
-                            runObject["navigationEndpoint"]
-                                ?.jsonObject
-                                ?.get("browseEndpoint")
-                                ?.jsonObject
-                                ?.get("browseId")
-                                ?.let(::stringValue),
-                            name,
-                        )
+                        // Only an unlinked run is a type label; a creator named "Podcast" or "Episode" keeps its channel.
+                        val isCreatorLink =
+                            channelId != null &&
+                                (
+                                    channelId.startsWith("UC") ||
+                                        channelPageType == "MUSIC_PAGE_TYPE_ARTIST" ||
+                                        channelPageType == "MUSIC_PAGE_TYPE_USER_CHANNEL"
+                                )
+                        val isTypeLabel = !isCreatorLink && (lower == "episode" || lower == "podcast")
+                        if (name.isBlank() || name == "•" || name == "·" || name == "|" || isDate || isTypeLabel) return@mapNotNull null
+                        ArtistTiny(channelId, name)
                     }.orEmpty()
+
             val subtitleRuns =
                 renderer["secondSubtitle"]?.jsonObject?.get("runs")?.jsonArray
                     ?: renderer["secondarySubtitle"]?.jsonObject?.get("runs")?.jsonArray

@@ -1629,7 +1629,12 @@ private fun TopResultCard(
                                                 }
 
                                                 Text(
-                                                    text = stringResource(Res.string.song_type),
+                                                    text =
+                                                        if (mainItem.isPodcast) {
+                                                            text.episode
+                                                        } else {
+                                                            stringResource(Res.string.song_type)
+                                                        },
                                                     style = subtitleStyle,
                                                     color = subtitleColor,
                                                 )

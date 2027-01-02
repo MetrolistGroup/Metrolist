@@ -236,12 +236,15 @@ fun YTItem.isAvailableOffline(cachedSongIds: Set<String>): Boolean =
 fun List<SongItem>.withDownloadsPlayable(downloadedSongIds: Set<String>): List<SongItem> =
     map { if (it.isUnavailable && it.id in downloadedSongIds) it.copy(isUnavailable = false) else it }
 
+/** A podcast show ID is not an artist: keep the name for display, drop the ID so artist navigation never opens a show. */
+private fun ArtistTiny.withoutPodcastShowId(): ArtistTiny = if (id.isPodcastBrowseId()) copy(id = null) else this
+
 fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
     SongItem(
         id = id,
         title = title,
         thumbnail = thumbnail,
-        artists = listOfNotNull(author),
+        artists = listOfNotNull(author?.withoutPodcastShowId()),
         album = podcastId?.let { AlbumTiny(it, podcastTitle ?: author?.name.orEmpty()) },
         duration = duration,
         musicVideoType = "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",

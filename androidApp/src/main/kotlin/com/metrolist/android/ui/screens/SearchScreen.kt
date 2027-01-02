@@ -674,6 +674,8 @@ fun SearchScreen(
 
     PopupContent(showEpisodeMenu) { episode ->
         val song = episode.toSongItem()
+        // Podcast episodes keep a YouTube Music link even when song.link is the chosen share format.
+        val episodeLink = ShareUrls.youtubeMusicSong(episode.id)
         SongMenu(
             song = song,
             isLiked = SongLikeState.isLikedAsState(song.id),
@@ -683,7 +685,10 @@ fun SearchScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                context.shareText(ShareUrls.song(song.id), shareSongText)
+                context.shareText(episodeLink, shareSongText)
+            },
+            onAltShare = {
+                context.copyToClipboard(shareSongText, episodeLink)
             },
             onGoToAlbum = episode.podcastId?.let { podcastId -> { navigator.navigate(Screen.Podcast(podcastId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
