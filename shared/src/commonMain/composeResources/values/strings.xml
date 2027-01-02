@@ -2742,15 +2742,11 @@
     <string name="remove_from_device">Remove from device</string>
     <!-- Translators: Imperative action label for remove from favorites in the multiple app screens. -->
     <string name="remove_from_favorites">Remove from favorites</string>
-    <!-- Translators: Confirmation prompt for remove from recent in the Home and browse screens. -->
-    <string name="remove_from_recent_question">Remove from recent?</string>
     <!-- Translators: Confirmation message about remove from saved episodes in the podcast screen and media item menu. -->
     <string name="remove_from_saved_episodes">Remove from saved episodes</string>
     <!-- Translators: Imperative action label for remove from speed dial in the search. -->
     <!-- Translators: Supporting text beneath the remove recent search option in the Home and browse screens. %1$s is the search query. -->
     <string name="remove_recent_search_description">Remove &quot;%1$s&quot; from recent searches?</string>
-    <!-- Translators: Supporting text beneath the remove recent search item option in the Home and browse screens. %1$s is the search query. -->
-    <string name="remove_recent_search_item_description">Remove &quot;%1$s&quot; from recent searches?</string>
     <!-- Translators: Confirmation prompt for remove recent search in the Home and browse screens. -->
     <string name="remove_recent_search_question">Remove recent search?</string>
     <!-- Translators: Imperative action label for remove recent search in the Home and browse screens. -->

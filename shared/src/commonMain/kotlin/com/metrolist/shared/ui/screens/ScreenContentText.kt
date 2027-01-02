@@ -72,11 +72,8 @@ import com.metrolist.shared.generated.resources.recent_from_searches
 import com.metrolist.shared.generated.resources.recent_searches
 import com.metrolist.shared.generated.resources.recently_played
 import com.metrolist.shared.generated.resources.recommended
-import com.metrolist.shared.generated.resources.remove_from_recent_question
 import com.metrolist.shared.generated.resources.remove_recent_search_action
 import com.metrolist.shared.generated.resources.remove_recent_search_description
-import com.metrolist.shared.generated.resources.remove_recent_search_item_action
-import com.metrolist.shared.generated.resources.remove_recent_search_item_description
 import com.metrolist.shared.generated.resources.remove_recent_search_question
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.save
@@ -379,14 +376,11 @@ fun searchContentText() =
         clearSection = { title -> stringResource(Res.string.clear_section, title) },
         removeRecentSearchQuestion = stringResource(Res.string.remove_recent_search_question),
         removeRecentSearchDescription = { item -> stringResource(Res.string.remove_recent_search_description, item) },
-        removeFromRecentQuestion = stringResource(Res.string.remove_from_recent_question),
-        removeRecentItemDescription = { title -> stringResource(Res.string.remove_recent_search_item_description, title) },
         clearRecentSearchesQuestion = stringResource(Res.string.clear_recent_searches_question),
         deleteAllRecentSearchesQuestion = stringResource(Res.string.delete_all_recent_searches_question),
         clearRecentFromSearchesQuestion = stringResource(Res.string.clear_recent_from_searches_question),
         deleteAllRecentFromSearchesQuestion = stringResource(Res.string.delete_all_recent_from_searches_question),
         removeRecentSearchAction = stringResource(Res.string.remove_recent_search_action),
-        removeRecentSearchItemAction = stringResource(Res.string.remove_recent_search_item_action),
         delete = stringResource(Res.string.delete),
         cancel = stringResource(Res.string.cancel),
         useSuggestion = stringResource(Res.string.use_suggestion),
