@@ -2027,7 +2027,7 @@ fun MobileApp(
                                         onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                         onEdit = { playlistEditor.show(it) },
                                         onSongMenu = { song, title ->
-                                            menuItem = MobileMenuSelection(song, queuePlaylist = queuePlaylist(route.id, title))
+                                            menuItem = MobileMenuSelection(song, queuePlaylist = title?.let { queuePlaylist(route.id, it) })
                                         },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )

@@ -410,7 +410,9 @@ fun PlayerMenu(
                                             isGuest = isGuest,
                                             onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song.toSongItem()) } },
                                             onAddToPlaylist = {
-                                                currentSong?.toSongItem()?.let { song ->
+                                                // The queue item says which playlist it was played from; the UI model drops that.
+                                                val queued = playerConnection?.currentSong?.value?.takeIf { it.id == currentSong?.id }
+                                                (queued ?: currentSong?.toSongItem())?.let { song ->
                                                     addToPlaylist(listOf(song))
                                                     onDismiss()
                                                 }

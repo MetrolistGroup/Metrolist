@@ -82,7 +82,8 @@ internal class DesktopPlaybackHistory(
 
     @Synchronized
     fun updateMetadata(song: SongItem) {
-        if (song.id == currentSongId) currentSong = song.copy(queuePlaylist = currentSong?.queuePlaylist)
+        if (song.id != currentSongId) return
+        currentSong = song.copy(queuePlaylist = currentSong?.queuePlaylist, sourcePlaylistId = currentSong?.sourcePlaylistId)
     }
 
     @Synchronized

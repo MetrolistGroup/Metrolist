@@ -2022,6 +2022,7 @@ class ExoPlaybackPlayer(
         val base =
             song.copy(
                 queuePlaylist = current.queuePlaylist,
+                sourcePlaylistId = current.sourcePlaylistId,
                 originalQueueItemId = current.originalQueueItemId ?: song.originalQueueItemId,
                 playlistOccurrenceId = current.playlistOccurrenceId ?: song.playlistOccurrenceId,
             )

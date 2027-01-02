@@ -88,6 +88,10 @@ internal class DesktopPlaybackLibrary(
             repository().playlistContainsSong(playlistId, songId)
         }
     },
+    // Source playlists are never local, so only YouTube Music answers, fresh and online.
+    private val confirmedPlaylistMembership: suspend (String, Set<String>) -> Boolean? = { playlistId, songIds ->
+        repository().confirmedPlaylistMembership(playlistId, songIds)
+    },
     private val removeSong: suspend (String, SongItem) -> Result<Unit> = { playlistId, song ->
         removeSongFromStoredPlaylist(database(), repository(), playlistId, song)
     },
@@ -95,6 +99,10 @@ internal class DesktopPlaybackLibrary(
     var userPlaylists by mutableStateOf<List<PlaylistItem>>(emptyList())
         private set
     var userPlaylistMembership by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    // Playlists the song was played from that YouTube says no longer contain it, such as after an edit on another device.
+    var userPlaylistMembershipMissing by mutableStateOf<Set<String>>(emptySet())
         private set
     var isUserPlaylistsLoading by mutableStateOf(false)
         private set
@@ -149,8 +157,17 @@ internal class DesktopPlaybackLibrary(
         isUserPlaylistsLoading = true
         userPlaylists = emptyList()
         userPlaylistMembership = emptySet()
+        userPlaylistMembershipMissing = emptySet()
 
         fun isCurrent() = generation == playlistRequestGeneration && showAddToPlaylistSongs == songs
+
+        // A song played from a YouTube Music playlist is in it, so that row shows checked before YouTube answers.
+        val sourceId = songs.singleOrNull()?.sourcePlaylistId?.removePrefix("VL")
+
+        fun knownIn(rows: List<PlaylistItem>) =
+            rows
+                .map { it.id.removePrefix("VL") }
+                .filterTo(mutableSetOf()) { it == sourceId && !it.startsWith("LP") }
         fetchUserPlaylistsJob =
             scope.launch {
                 try {
@@ -159,6 +176,7 @@ internal class DesktopPlaybackLibrary(
                             loadPlaylists(signedIn) { local ->
                                 if (isCurrent()) {
                                     userPlaylists = local
+                                    userPlaylistMembership = knownIn(local)
                                     isUserPlaylistsLoading = false
                                 }
                             }
@@ -166,32 +184,48 @@ internal class DesktopPlaybackLibrary(
                     if (!isCurrent()) return@launch
                     userPlaylists = playlists.distinctPlaylistItems()
                     isUserPlaylistsLoading = false
+                    val knownIds = knownIn(userPlaylists)
+                    userPlaylistMembership = knownIds
                     val permits = Semaphore(4)
                     val selectedIds = songs.mapTo(mutableSetOf(), SongItem::id)
                     val membership =
                         userPlaylists
                             .map { playlist ->
                                 async {
-                                    val contains =
+                                    val contains: Boolean? =
                                         try {
                                             permits.withPermit {
                                                 // A single song needs no full membership list; remote lookups stop at the first match.
                                                 val single = selectedIds.singleOrNull()
-                                                if (single != null) {
-                                                    playlistContainsSong(playlist.id, single)
-                                                } else {
-                                                    playlistSongIds(playlist.id).containsAll(selectedIds)
+                                                when {
+                                                    // Only a fresh online answer may take back a source playlist; anything less keeps it.
+                                                    playlist.id.removePrefix("VL") in knownIds -> {
+                                                        confirmedPlaylistMembership(playlist.id, selectedIds)
+                                                    }
+
+                                                    single != null -> {
+                                                        playlistContainsSong(playlist.id, single)
+                                                    }
+
+                                                    else -> {
+                                                        playlistSongIds(playlist.id).containsAll(selectedIds)
+                                                    }
                                                 }
                                             }
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (_: Exception) {
-                                            false
+                                            null
                                         }
                                     val id = playlist.id.removePrefix("VL")
                                     // Publish each match as it arrives so slow lookups never hold back the others.
-                                    if (contains && isCurrent()) userPlaylistMembership = userPlaylistMembership + id
-                                    if (contains) id else null
+                                    if (contains == true && isCurrent()) userPlaylistMembership = userPlaylistMembership + id
+                                    // A failed lookup keeps a known membership; only YouTube's answer corrects it.
+                                    if (contains == false && id in knownIds && isCurrent()) {
+                                        userPlaylistMembership = userPlaylistMembership - id
+                                        userPlaylistMembershipMissing = userPlaylistMembershipMissing + id
+                                    }
+                                    if (contains == true || (contains == null && id in knownIds)) id else null
                                 }
                             }.awaitAll()
                             .filterNotNull()
@@ -200,8 +234,9 @@ internal class DesktopPlaybackLibrary(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
+                    // The rows already shown keep the source playlist checked when the online list fails.
                     if (isCurrent()) {
-                        userPlaylistMembership = emptySet()
+                        userPlaylistMembership = knownIn(userPlaylists) - userPlaylistMembershipMissing
                     }
                 } finally {
                     if (isCurrent()) isUserPlaylistsLoading = false

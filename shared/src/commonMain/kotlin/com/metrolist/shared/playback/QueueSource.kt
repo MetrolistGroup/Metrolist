@@ -13,7 +13,7 @@ fun String?.isAutoMixQueueSource(): Boolean = this == QUEUE_SOURCE_AUTO_MIX
 
 fun String?.isRecommendationGeneratedQueueSource(): Boolean = isRecommendedQueueSource() || isAutoMixQueueSource()
 
-fun SongItem.asManuallyAddedQueueItem(): SongItem = copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY)
+fun SongItem.asManuallyAddedQueueItem(): SongItem = copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY, sourcePlaylistId = null)
 
 /** The index after the songs the user queued right behind the current one. */
 internal fun List<SongItem>.queuedSongsEnd(currentIndex: Int): Int {
@@ -39,10 +39,11 @@ fun queuePlaylist(
     return if (playlistId == null && name == null) null else QueuePlaylist(playlistId, name)
 }
 
-fun SongItem.fromPlaylist(playlist: QueuePlaylist?): SongItem = if (playlist == null) this else copy(queuePlaylist = playlist)
+fun SongItem.fromPlaylist(playlist: QueuePlaylist?): SongItem =
+    if (playlist == null) this else copy(queuePlaylist = playlist, sourcePlaylistId = playlist.id)
 
 fun List<SongItem>.fromPlaylist(playlist: QueuePlaylist?): List<SongItem> =
-    if (playlist == null) this else map { it.copy(queuePlaylist = playlist) }
+    if (playlist == null) this else map { it.copy(queuePlaylist = playlist, sourcePlaylistId = playlist.id) }
 
 fun List<SongItem>.fromPlaylist(
     id: String?,

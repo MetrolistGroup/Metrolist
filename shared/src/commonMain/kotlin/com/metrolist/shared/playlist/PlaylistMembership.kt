@@ -3,6 +3,7 @@ package com.metrolist.shared.playlist
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -11,11 +12,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
+// YouTube Music playlists the single song was played from: they contain it before YouTube is read.
+internal fun queueSourcePlaylistIds(
+    songs: List<SongItem>,
+    playlists: List<PlaylistEntity>,
+): Set<String> {
+    val sourceId = songs.singleOrNull()?.sourcePlaylistId?.removePrefix("VL") ?: return emptySet()
+    return playlists.filter { remotePlaylistId(it, it.id) == sourceId }.mapTo(mutableSetOf()) { it.id }
+}
+
+// Starts from knownIds, which stay until their lookup says the songs are missing; a failed lookup keeps them.
 internal fun storedPlaylistMembership(
     database: MusicDatabase,
     repository: YouTubeRepository,
     playlists: List<PlaylistEntity>,
     songIds: Set<String>,
+    knownIds: Set<String> = emptySet(),
 ): Flow<Set<String>> =
     channelFlow {
         if (songIds.isEmpty()) return@channelFlow
@@ -36,12 +48,17 @@ internal fun storedPlaylistMembership(
         val permits = Semaphore(4)
         playlists.forEach { playlist ->
             launch {
-                val containsSongs =
+                val containsSongs: Boolean? =
                     try {
                         val remoteId = remotePlaylistId(playlist, playlist.id)
                         when {
                             remoteId == null -> {
                                 playlist.id in localMembership
+                            }
+
+                            // Only a fresh online answer may take back a source playlist; anything less keeps it.
+                            playlist.id in knownIds -> {
+                                permits.withPermit { repository.confirmedPlaylistMembership(remoteId, songIds) }
                             }
 
                             else -> {
@@ -57,9 +74,13 @@ internal fun storedPlaylistMembership(
                     } catch (error: CancellationException) {
                         throw error
                     } catch (_: Exception) {
-                        false
+                        null
                     }
-                if (containsSongs) send(playlist.id)
+                if (containsSongs != null && (containsSongs || playlist.id in knownIds)) send(playlist.id to containsSongs)
             }
         }
-    }.runningFold(emptySet()) { membership, playlistId -> membership + playlistId }
+    }.runningFold<Pair<String, Boolean>, Set<String>>(
+        if (songIds.isEmpty()) emptySet() else knownIds,
+    ) { membership, (playlistId, containsSongs) ->
+        if (containsSongs) membership + playlistId else membership - playlistId
+    }

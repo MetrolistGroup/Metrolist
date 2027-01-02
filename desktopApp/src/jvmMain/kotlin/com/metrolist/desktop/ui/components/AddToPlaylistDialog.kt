@@ -131,6 +131,12 @@ fun AddToPlaylistDialog() {
     LaunchedEffect(songs, AuthState.isSignedIn) {
         PlayerState.fetchUserPlaylists(songs, AuthState.isSignedIn)
     }
+    LaunchedEffect(PlayerState.userPlaylistMembershipMissing) {
+        // An uncheck of a playlist without the song has nothing to remove, so its removal error goes too.
+        val missing = { id: String -> id.removePrefix("VL") in PlayerState.userPlaylistMembershipMissing }
+        deselectedIds = deselectedIds.filterNotTo(mutableSetOf(), missing)
+        failedIds = failedIds.filterNotTo(mutableSetOf(), missing)
+    }
 
     fun dismiss() {
         if (addInProgress) return
@@ -238,7 +244,10 @@ fun AddToPlaylistDialog() {
                                     addSelected()
                                 } else {
                                     addInProgress = false
-                                    if (id != null) failedIds = failedIds + id
+                                    // A playlist confirmed missing during its removal had nothing to remove, so it keeps no error.
+                                    if (id != null && id.removePrefix("VL") !in PlayerState.userPlaylistMembershipMissing) {
+                                        failedIds = failedIds + id
+                                    }
                                 }
                             },
                         )

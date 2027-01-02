@@ -71,6 +71,8 @@ data class SongItem(
     val downloadedAt: Long? = null,
     // Only the local queue snapshot persists playback origin. It stays out of shared song payloads.
     @Transient val queuePlaylist: QueuePlaylist? = null,
+    // The playlist this queue item was loaded from, so the song is known to be in it. Songs queued by hand never carry it.
+    @Transient val sourcePlaylistId: String? = null,
 ) : YTItem()
 
 val SongItem.artworkExplicitness: Boolean?

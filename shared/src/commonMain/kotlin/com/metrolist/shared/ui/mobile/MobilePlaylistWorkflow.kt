@@ -53,12 +53,18 @@ internal class MobilePlaylistWorkflow(
 
     // The latest membership, applied once the workflow is idle so updates that arrive while busy are not lost.
     private var containing: List<PlaylistEntity> = emptyList()
+
+    // Playlists the song was played from that YouTube says no longer contain it, such as after an edit on another device.
+    private var missing: Set<String> = emptySet()
     val removableIds: Set<String> get() = removable.mapTo(mutableSetOf()) { it.id }
     val selectedIds: Set<String>
         get() = selectedPlaylists.mapTo(mutableSetOf()) { it.id } + (removableIds - deselectedIds)
     private val removals: List<PlaylistEntity> get() = removable.filter { it.id in deselectedIds }
     var failedIds by mutableStateOf<Set<String>>(emptySet())
         private set
+
+    // An addition that failed, so clearing removal errors leaves its message.
+    private var additionFailed = false
 
     fun select(song: SongItem) = select(listOf(song))
 
@@ -70,7 +76,9 @@ internal class MobilePlaylistWorkflow(
         removable = emptyList()
         deselectedIds = emptySet()
         containing = emptyList()
+        missing = emptySet()
         failedIds = emptySet()
+        additionFailed = false
         failed = false
     }
 
@@ -95,16 +103,27 @@ internal class MobilePlaylistWorkflow(
         if (failedIds.isNotEmpty()) failed = true
     }
 
-    fun showContainingPlaylists(playlists: List<PlaylistEntity>) {
+    fun showContainingPlaylists(
+        playlists: List<PlaylistEntity>,
+        missingIds: Set<String> = missing,
+    ) {
         containing = playlists
+        missing = missingIds
         if (busy || songs.size != 1) return
         // Membership reloads start empty and fill in, so a known playlist leaves only when its removal succeeds.
         val known = removableIds
         // A YouTube Music playlist can only lose the song while the account can still edit it.
         val remoteEditable = canCreateRemote()
         removable =
-            removable +
+            removable.filterNot { it.id in missingIds } +
             playlists.filter { it.isEditable && (it.isLocal || it.browseId == null || remoteEditable) && it.id !in known }
+        // An uncheck of a playlist without the song has nothing to remove, so its removal error goes too.
+        deselectedIds = deselectedIds - missingIds
+        if (failedIds.any { it in missingIds }) {
+            failedIds = failedIds - missingIds
+            // The create dialog's error belongs to the creation.
+            if (failedIds.isEmpty() && !creating && !additionFailed) failed = false
+        }
         val ids = removableIds
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids }
     }
@@ -182,6 +201,7 @@ internal class MobilePlaylistWorkflow(
 
     private suspend fun finishSelected(applyRemovals: Boolean) {
         if (applyRemovals) failedIds = emptySet()
+        additionFailed = false
         failed = failedIds.isNotEmpty()
         try {
             val destinations = selectedPlaylists.map { PlaylistDestination(it.id, it.name, it.isLocal || it.browseId == null) }
@@ -194,8 +214,10 @@ internal class MobilePlaylistWorkflow(
             }
         } catch (error: CancellationException) {
             currentCoroutineContext().ensureActive()
+            additionFailed = true
             failed = true
         } catch (_: Exception) {
+            additionFailed = true
             failed = true
         }
     }
