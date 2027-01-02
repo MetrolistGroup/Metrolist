@@ -683,7 +683,6 @@
     <string name="device_connect_summary">अपने स्थानीय नेटवर्क पर विश्वसनीय उपकरणों को जोड़ें। कनेक्शन एन्क्रिप्टेड होते हैं।</string>
     <string name="device_connect_enable">सक्रिय करें</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">साइन आउट: स्वीकृत करने से पहले दोनों डिवाइस पर पेयरिंग कोड की तुलना करें</string>
     <string name="copy_logs">लॉग्स कॉपी करें</string>
     <string name="device_connect_name_label">उपकरण का नाम</string>
     <string name="device_connect_name_hint">आपके नेटवर्क पर अन्य उपयोगकर्ताओं के लिए यह डिवाइस कैसे दिखेगा</string>
