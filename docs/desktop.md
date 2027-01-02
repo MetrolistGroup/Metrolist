@@ -139,6 +139,8 @@ Launching with `--minimized` starts Metrolist in the tray on every platform, for
 
 The native tray uses the packaged PNG on Linux and ICO on Windows through the library's file-path overload. Its Painter overload queries the native theme detector again, which can crash the tray after the startup observer has caught a native linkage failure. The app keeps the configured theme and the last detected system appearance when that observer is unavailable.
 
+If Metrolist cannot extract the tray icon, it ignores `--minimized` and minimizes the window to the taskbar when close to tray is enabled. On Windows, a missing playback icon disables the thumbnail toolbar for that window.
+
 With the system window frame off, macOS keeps a decorated window and extends the app under a transparent title bar. `DesktopWindow` sets the `apple.awt.*` root pane properties for this in `SwingWindow`'s `init`, before AWT creates the native window. Do not set them later: AWT then changes the style mask of a visible window, and one restored to fullscreen never enters it and gets stuck with an opaque title bar.
 
 On macOS, Metrolist uses Compose Multiplatform's stock `Tray` backed by OpenJDK's `java.awt.SystemTray` (`CTrayIcon`) to avoid AWT/AppKit event loop deadlocks. On macOS, left-clicking opens the native status bar menu, and right-clicking triggers the window toggle action when `desktopTrayToggleOnClick` is enabled. Template rendering is explicitly enabled via the `apple.awt.enableTemplateImages` system property so macOS automatically adapts icon contrast to the menu bar appearance. Native macOS images register `CTrayIcon` and `CMenuItem` callbacks for JNI accessibility.

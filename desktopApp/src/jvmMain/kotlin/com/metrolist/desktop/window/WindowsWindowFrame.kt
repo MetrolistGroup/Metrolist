@@ -94,6 +94,7 @@ import dev.nucleusframework.launcher.windows.ThumbnailToolbarButton
 import dev.nucleusframework.launcher.windows.WindowsThumbnailToolbar
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.io.path.createTempFile
 import kotlin.time.Duration.Companion.milliseconds
 
 val MinimizeIcon: ImageVector =
@@ -406,10 +407,12 @@ fun FrameWindowScope.WindowsWindowFrame(
             )
         }
 
-    val previousIcon = remember { TaskbarIconSource.FromFile(IconResources.toTempFile("previous.ico")) }
-    val playIcon = remember { TaskbarIconSource.FromFile(IconResources.toTempFile("play.ico")) }
-    val pauseIcon = remember { TaskbarIconSource.FromFile(IconResources.toTempFile("pause.ico")) }
-    val nextIcon = remember { TaskbarIconSource.FromFile(IconResources.toTempFile("next.ico")) }
+    fun taskbarIcon(resource: String) = IconResources.toTempFile(resource)?.let { TaskbarIconSource.FromFile(it) }
+
+    val previousIcon = remember { taskbarIcon("previous.ico") }
+    val playIcon = remember { taskbarIcon("play.ico") }
+    val pauseIcon = remember { taskbarIcon("pause.ico") }
+    val nextIcon = remember { taskbarIcon("next.ico") }
 
     val previousTooltip by rememberUpdatedState(stringResource(Res.string.previous))
     val playTooltip by rememberUpdatedState(stringResource(Res.string.play))
@@ -482,6 +485,7 @@ fun FrameWindowScope.WindowsWindowFrame(
         pauseTooltip,
         nextTooltip,
     ) {
+        if (previousIcon == null || playIcon == null || pauseIcon == null || nextIcon == null) return@LaunchedEffect
         val paused = !PlayerState.isPlaying || PlayerState.isPlaybackLoading
         taskbar.setButtons(
             listOf(
@@ -1055,28 +1059,28 @@ object IconResources {
     fun toTempFile(
         resourcePath: String,
         suffix: String = ".ico",
-    ): String {
+    ): String? {
         cache[resourcePath]?.let { return it }
 
-        val stream =
-            Thread
-                .currentThread()
-                .contextClassLoader
-                .getResourceAsStream(resourcePath)
-                ?: error("Classpath resource not found: $resourcePath")
-
-        val file =
-            kotlin.io.path
-                .createTempFile(prefix = "icon-", suffix = suffix)
-                .toFile()
-                .apply { deleteOnExit() }
-
-        stream.use { input ->
-            file.outputStream().use { output -> input.copyTo(output) }
+        return try {
+            val stream =
+                IconResources::class.java.getResourceAsStream("/$resourcePath")
+                    ?: Thread.currentThread().contextClassLoader?.getResourceAsStream(resourcePath)
+            if (stream == null) {
+                AppLogger.warning("IconResources", "Classpath resource not found: $resourcePath")
+                return null
+            }
+            val file =
+                stream.use { input ->
+                    val temp = createTempFile(prefix = "icon-", suffix = suffix).toFile()
+                    temp.deleteOnExit()
+                    temp.outputStream().use { output -> input.copyTo(output) }
+                    temp
+                }
+            file.absolutePath.also { cache[resourcePath] = it }
+        } catch (error: Exception) {
+            AppLogger.warning("IconResources", "Failed to extract $resourcePath", error)
+            null
         }
-
-        val path = file.absolutePath
-        cache[resourcePath] = path
-        return path
     }
 }
