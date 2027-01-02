@@ -1443,6 +1443,7 @@ fun MobileApp(
                                     onRetryLoadMore = searchViewModel::retryLoadMoreFilteredResults,
                                     onRemoveHistoryItem = searchViewModel::removeSearchHistoryItem,
                                     onRecentItemClick = ::openItem,
+                                    onRecentVideoItemClick = ::openItem,
                                     onRecentItemLongClick = { item ->
                                         menuItem =
                                             MobileMenuSelection(
