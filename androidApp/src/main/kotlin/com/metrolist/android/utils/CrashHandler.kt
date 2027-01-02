@@ -9,6 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Process
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import com.metrolist.android.BuildConfig
 import com.metrolist.android.ui.screens.CrashActivity
 import com.metrolist.shared.crash.CrashReport
@@ -22,7 +25,22 @@ object CrashHandler {
     const val ACTION_LOGS = "com.metrolist.music.action.CRASH_LOGS"
     const val EXTRA_FAILED_PROCESS = "failed_process"
 
-    fun store(context: Context) = FileCrashStore(File(context.filesDir, "crashes"))
+    private fun directory(context: Context) = File(context.filesDir, "crashes")
+
+    fun store(context: Context) = FileCrashStore(directory(context))
+
+    internal fun pendingReportId(context: Context): String? {
+        val directory = directory(context)
+        // File.mkdirs() loses ENOSPC when the crash directory doesn't exist yet.
+        if (!directory.isDirectory) {
+            try {
+                Os.mkdir(directory.path, OsConstants.S_IRWXU)
+            } catch (error: ErrnoException) {
+                if (error.errno != OsConstants.EEXIST || !directory.isDirectory) throw error
+            }
+        }
+        return FileCrashStore(directory).pendingReportId()
+    }
 
     fun record(
         context: Context,

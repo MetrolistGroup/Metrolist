@@ -14,7 +14,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.database.sqlite.SQLiteFullException
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -170,16 +169,7 @@ class App :
             super.attachBaseContext(base)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) WebView.setDataDirectorySuffix("potoken")
         } else if (process == base.packageName) {
-            recovery =
-                StartupRecovery(CrashHandler.store(base).pendingReportId()) {
-                    infrastructureReady = false
-                    // Saving a crash report also needs disk space.
-                    if (it is SQLiteFullException) {
-                        StartupRecovery.Failure.StorageFull
-                    } else {
-                        StartupRecovery.Failure.Report(CrashHandler.record(base, it))
-                    }
-                }
+            recovery = StartupRecovery(base) { infrastructureReady = false }
             var context = base
             recovery.run { context = AppLocale.wrap(base) }
             super.attachBaseContext(context)
