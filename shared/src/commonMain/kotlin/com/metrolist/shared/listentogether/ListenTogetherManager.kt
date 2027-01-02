@@ -727,6 +727,7 @@ class ListenTogetherManager(
             pingJob?.cancel()
             pingJob = null
             reconnectAttempts = 0
+            restartDelayMs = null
             // A saved room that could not be restored stays failed. Any other state would block new rooms.
             _connectionState.value =
                 if (hasPersistedSession) ListenTogetherConnectionState.ERROR else ListenTogetherConnectionState.DISCONNECTED
@@ -1426,6 +1427,7 @@ class ListenTogetherManager(
                         connectJob = null
                         reconnectJob = null
                         ++connectionGeneration
+                        restartDelayMs = null
                         pendingAction = null
                         _joinRequestPending.value = false
                         _joinRequestSubmitted.value = false
@@ -1460,6 +1462,8 @@ class ListenTogetherManager(
                 awaitingRoomResponse = false
                 _joinRequestSubmitted.value = false
             }
+            val announcedDelay = restartDelayMs
+            restartDelayMs = null
             val shouldReconnect = sessionToken != null || _isInRoom.value || pendingAction != null
             if (!shouldReconnect || reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
                 clearRoomRequest()
@@ -1467,8 +1471,6 @@ class ListenTogetherManager(
                 emitFailure(ListenTogetherText.CONNECTION_FAILED)
                 return
             }
-            val announcedDelay = restartDelayMs
-            restartDelayMs = null
             if (announcedDelay == null) reconnectAttempts++
             val attempt = reconnectAttempts.coerceAtLeast(1)
             val delayMs = (announcedDelay ?: reconnectDelayMillis(attempt)).coerceAtLeast(0L)
@@ -1724,6 +1726,7 @@ class ListenTogetherManager(
                     val session = socket
                     socket = null
                     ++connectionGeneration
+                    restartDelayMs = null
                     _roomAuthenticated.value = false
                     pingJob?.cancel()
                     clearRoomRequest()
