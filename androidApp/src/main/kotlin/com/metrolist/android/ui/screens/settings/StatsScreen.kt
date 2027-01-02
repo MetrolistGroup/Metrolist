@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -52,6 +53,7 @@ import com.metrolist.shared.ui.screens.StatisticsItem
 import com.metrolist.shared.ui.screens.StatisticsScreen
 import com.metrolist.shared.ui.screens.StatisticsUiState
 import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
+import com.metrolist.shared.ui.statistics.StatisticsArtistPhotos
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.statisticsMediaItem
@@ -99,7 +101,10 @@ fun StatsScreen(
         AndroidWrappedScreen(onBack = { showWrapped = false })
         return
     }
-    val uiState by viewModel.uiState.collectAsState()
+    val loadedState by viewModel.uiState.collectAsState()
+    val artistPhotos = remember { StatisticsArtistPhotos() }
+    var artistLookupGeneration by remember { mutableIntStateOf(0) }
+    val uiState = loadedState.copy(topArtists = artistPhotos.applyTo(loadedState.topArtists))
     val playItem = rememberStatisticsPlaybackAction()
     val itemJob = remember { mutableStateOf<Job?>(null) }
     val openItemMenu = rememberStatisticsItemMenu(uiState, viewModel, itemJob)
@@ -126,7 +131,10 @@ fun StatsScreen(
             ),
         onPeriodSelected = { viewModel.setPeriod(it) },
         onDateRangeSelected = { viewModel.setPeriod(uiState.period, it) },
-        onRefresh = viewModel::refreshStats,
+        onRefresh = {
+            artistLookupGeneration++
+            viewModel.refreshStats()
+        },
         onModeSelected = viewModel::setMode,
         onPlayTracks = rememberStatisticsQueuePlayback(viewModel),
         onOpenDetail = { detail ->
@@ -138,6 +146,8 @@ fun StatsScreen(
         onNavigateBack = onNavigateBack,
         bottomContentPadding = LocalMiniPlayerBottomInset.current,
         onOpenWrapped = { showWrapped = true },
+        artistLookupGeneration = artistLookupGeneration,
+        onArtistVisible = { item -> item.statisticsIndex()?.let(uiState.topArtists::getOrNull)?.let { artistPhotos.load(it) } },
     )
 }
 
@@ -152,7 +162,9 @@ fun StatsDetailScreen(
     onOpenArtist: (String) -> Unit,
     viewModel: StatsViewModel = koinViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val loadedState by viewModel.uiState.collectAsState()
+    val artistPhotos = remember { StatisticsArtistPhotos() }
+    val uiState = loadedState.copy(topArtists = artistPhotos.applyTo(loadedState.topArtists))
     val selectedPeriod = remember(period) { StatsPeriod.entries.firstOrNull { it.name == period } ?: StatsPeriod.WEEK }
     val selectedDetail = remember(detail) { StatisticsDetail.entries.firstOrNull { it.name == detail } ?: StatisticsDetail.TRACKS }
     val playItem = rememberStatisticsPlaybackAction()
@@ -184,6 +196,7 @@ fun StatsDetailScreen(
         onItemClick = rememberStatisticsItemClick(uiState, playItem, onOpenAlbum, onOpenArtist, itemJob),
         isLoading = uiState.isLoading,
         errorMessage = if (uiState.loadFailed) stringResource(Res.string.statistics_load_failed) else null,
+        onArtistVisible = { item -> item.statisticsIndex()?.let(uiState.topArtists::getOrNull)?.let { artistPhotos.load(it) } },
     )
 }
 
@@ -230,7 +243,7 @@ private fun HistoryAlbumStatistic.toStatisticsItem(index: Int) =
 @Composable
 private fun HistoryArtistStatistic.toStatisticsItem(index: Int) =
     StatisticsItem(
-        id = "artist:$index:$name",
+        id = "artist:$index:$rankingKey",
         title = name,
         rankedTitle = "${index + 1}. $name",
         subtitle = statisticsPlayCountDuration(playCount, playTimeMs),
