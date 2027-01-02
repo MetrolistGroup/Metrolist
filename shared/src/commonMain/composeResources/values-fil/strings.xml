@@ -572,7 +572,6 @@
     <string name="device_connect_summary">Mag-pair ng mga trusted devices sa iyong local network. Ang mga connection ay naka-encrypt.</string>
     <string name="device_connect_enable">Paganahin</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Naka-sign out: ikumpara ang pairing code sa dalawang device bago mag-approve</string>
     <string name="copy_logs">Kopyahin ang logs</string>
     <string name="device_connect_name_label">Pangalan ng device</string>
     <string name="device_connect_name_hint">Paano nakikita ng iba ang device na ito sa iyong network</string>
