@@ -19,7 +19,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -147,8 +146,6 @@ fun HomeScreen() {
             onLoadMore = HomeState::loadMoreSections,
             shelves = if (uiState.isContentLoading) emptyList() else null,
             onArtistClick = ArtistState::fetchArtistData,
-            currentSongId = remember { derivedStateOf { PlayerState.currentTrack?.id } },
-            isPlaying = remember { derivedStateOf { PlayerState.isPlaying } },
             listState = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),

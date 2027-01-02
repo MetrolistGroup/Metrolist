@@ -211,7 +211,10 @@ fun BoxScope.SongThumbnailPlayOverlay(
     isActive: Boolean,
     isPlaying: Boolean,
 ) {
-    NowPlayingBarsOverlay(isActive, isPlaying)
+    if (!isActive) return
+    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
+        NowPlayingBars(isPlaying, Color.White)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -219,7 +222,6 @@ fun BoxScope.SongThumbnailPlayOverlay(
 fun BoxScope.SongThumbnailPlayingIndicator(
     isActive: Boolean,
     isPlaying: Boolean,
-    shape: Shape,
 ) {
     AnimatedVisibility(
         visible = isActive,
@@ -227,7 +229,7 @@ fun BoxScope.SongThumbnailPlayingIndicator(
         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = Modifier.matchParentSize(),
     ) {
-        Box(Modifier.fillMaxSize().clip(shape)) {
+        Box(Modifier.fillMaxSize()) {
             Box(
                 modifier =
                     Modifier
@@ -248,16 +250,5 @@ fun BoxScope.SongThumbnailPlayingIndicator(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun BoxScope.NowPlayingBarsOverlay(
-    isActive: Boolean,
-    isPlaying: Boolean,
-) {
-    if (!isActive) return
-    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
-        NowPlayingBars(isPlaying, Color.White)
     }
 }

@@ -1268,11 +1268,6 @@ fun MobileApp(
                                                     selectTab(MobileRoute.Library)
                                                 },
                                                 onArtistClick = { open(MobileRoute.Artist(it, "")) },
-                                                currentSongId =
-                                                    remember(
-                                                        playbackController,
-                                                    ) { derivedStateOf { playerState.currentSong?.id } },
-                                                isPlaying = remember(playbackController) { derivedStateOf { playerState.isPlaying } },
                                                 isItemEnabled = isHomeItemEnabled,
                                                 contentPadding = PaddingValues(bottom = playerContentPadding),
                                                 listState = homeListState,

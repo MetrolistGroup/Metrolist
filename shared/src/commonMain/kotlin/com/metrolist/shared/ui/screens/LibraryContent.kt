@@ -16,7 +16,6 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1113,7 +1112,6 @@ private fun LibraryItem(
     isCurrent: Boolean,
     isPlaying: Boolean,
 ) {
-    val artworkOverlay: (@Composable BoxScope.() -> Unit)? = null
     val subtitle =
         when (item) {
             is SongItem -> {
@@ -1176,7 +1174,6 @@ private fun LibraryItem(
                 icon = null,
                 artistId = artistId,
                 artworkModifier = artworkModifier,
-                artworkOverlay = artworkOverlay,
                 artworkAspectRatio = item.thumbnailAspectRatio,
                 isCurrent = isCurrent,
                 isPlaying = isPlaying,
@@ -1205,7 +1202,6 @@ private fun LibraryItem(
                     icon = null,
                     artistId = artistId,
                     artworkModifier = artworkModifier,
-                    artworkOverlay = artworkOverlay,
                     artworkAspectRatio = item.thumbnailAspectRatio,
                     isCurrent = isCurrent,
                     isPlaying = isPlaying,

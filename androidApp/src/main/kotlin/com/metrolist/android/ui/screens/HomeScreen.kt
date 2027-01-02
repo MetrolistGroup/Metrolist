@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -150,8 +149,6 @@ fun HomeScreen(
     val startupPresentation = LocalStartupPresentation.current
     SideEffect { startupPresentation?.homeCacheReady = !loadedState.isRestoringCache }
     val playerConnection = LocalPlayerConnection.current
-    val currentSong = playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
-    val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val database: MusicDatabase = koinInject()
     val scope = rememberCoroutineScope()
     val networkState by PlaybackNetworkStateStore.state.collectAsStateWithLifecycle()
@@ -309,7 +306,6 @@ fun HomeScreen(
             { songs -> currentPlayerConnection?.playQueue(songs, queueTitle = currentSharedText.quickPicks) }
         }
     val onShowSurpriseMenu: () -> Unit = remember { { showSpeedDialSurpriseMenu = true } }
-    val currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } }
 
     val homeContent: @Composable () -> Unit = {
         val layoutTrackModifier =
@@ -334,8 +330,6 @@ fun HomeScreen(
             onArtistClick = onNavigateToArtist,
             isItemEnabled = isHomeItemEnabled,
             onShowSurpriseMenu = onShowSurpriseMenu,
-            currentSongId = currentSongId,
-            isPlaying = isPlaying,
             speedDialSurpriseAtEndOfFirstPage = true,
             listState = listState,
             contentPadding =
