@@ -1,11 +1,6 @@
 package com.metrolist.shared.playback.automix
 
-import com.metrolist.shared.playback.AnalysisDeferredException
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
-import com.metrolist.shared.utils.Logger
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import org.metrolist.beatweave.learned.BeatThisBackend
 import org.metrolist.beatweave.learned.BeatThisFrontend
 import org.metrolist.beatweave.learned.BeatThisLogits
@@ -19,21 +14,7 @@ private val vocalModel =
         "78f21fdbf68fcfd2cb20c4a5b9a9d19b3b222b08d77dedf13b704824bafd6832",
     )
 
-internal suspend fun loadVocalModel(): MixVocalModel? {
-    val bytes =
-        try {
-            vocalModel.bytes()
-        } catch (_: AnalysisDeferredException) {
-            return null
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            currentCoroutineContext().ensureActive()
-            Logger.w("Automix", "Vocal model unavailable", error)
-            return null
-        }
-    return MixVocalModel(bytes)
-}
+internal suspend fun loadVocalModel(): MixVocalModel? = vocalModel.optionalBytes()?.let(::MixVocalModel)
 
 /** Keep only the outer spectrograms. */
 internal class VocalWindows(

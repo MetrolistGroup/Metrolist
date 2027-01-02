@@ -61,6 +61,7 @@ internal fun MixVocalModel.analyzeVocals(
 
 internal suspend fun BeatThisBackend.transitionPulse(
     mono: MonoPcm,
+    barModel: MixBarModel?,
     checkCancelled: () -> Unit,
 ): TransitionPulse? {
     val duration = mono.size.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
@@ -80,14 +81,18 @@ internal suspend fun BeatThisBackend.transitionPulse(
         val start = if (tail) frames - CHUNK + BORDER - shift else shift - BORDER
         val input = frontend.window(mono, start, checkCancelled)
         val backend = if (inner) this else windows
-        val (beats, bars) = BeatThisAnalyzer.postprocess(backend.infer(input, CHUNK))
+        val logits = backend.infer(input, CHUNK)
+        val (peaks, downbeats) = BeatThisAnalyzer.postprocess(logits)
+        val beats = peaks.map { it.seconds }
+        val bars = barModel?.refine(logits, beats, downbeats) ?: downbeats
         checkCancelled()
         val origin = start * step
         val range = origin + 0.5..origin + 29.5
-        return beats.map { origin + it.seconds }.filter { it in range } to bars.map { origin + it }.filter { it in range }
+        return beats.map { origin + it }.filter { it in range } to bars.map { origin + it }.filter { it in range }
     }
 
-    val pulse = transitionPulse(duration, edge(false), edge(true), modelId) { edge(it, inner = true) } ?: return null
+    val detector = if (barModel == null) modelId else "$modelId+bars1"
+    val pulse = transitionPulse(duration, edge(false), edge(true), detector) { edge(it, inner = true) } ?: return null
     return pulse.copy(vocals = windows.envelope(mono.size, checkCancelled))
 }
 

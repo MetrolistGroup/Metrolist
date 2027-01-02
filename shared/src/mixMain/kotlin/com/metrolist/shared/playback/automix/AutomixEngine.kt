@@ -39,6 +39,15 @@ private val edgeModel =
         "c7c636a87767d020d3c6bb02f07f7afc38292d0bd045ae827c0d6b1ed275f678",
     )
 
+private val barModel =
+    DownbeatModel(
+        "metrolist-bars-1",
+        "bars.mbm",
+        11_144,
+        "d0915e25d42bd9496010dccbddc8e7b2430a1d572ee08e30bfcceb9f070a25ed",
+        release = "bars-v1",
+    )
+
 /**
  * A rendered transition on the outgoing track's own timeline: the outgoing player plays [pcm]
  * (S16LE stereo at [sampleRate]) in place of its frames [startFrame, endFrame), then the incoming
@@ -74,7 +83,8 @@ class AutomixEngine {
     ): TransitionPulse? {
         if (mono.size <= 60 * AUTOMIX_ANALYSIS_SAMPLE_RATE) return null
         val model = MixBeatModel(edgeModel.bytes(), edgeModel.id)
-        return model.transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() }
+        val bars = barModel.optionalBytes()?.let(::MixBarModel)
+        return model.transitionPulse(mono, bars) { if (isCancelled()) throw MixCancelledException() }
     }
 
     /** The beats of a whole song. Called by the single analysis worker. */
