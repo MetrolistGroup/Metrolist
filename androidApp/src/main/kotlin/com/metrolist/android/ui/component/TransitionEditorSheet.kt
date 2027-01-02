@@ -5,6 +5,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,7 +30,8 @@ fun TransitionEditorSheet(
     onClose: () -> Unit,
 ) {
     val playerConnection = LocalPlayerConnection.current
-    val guard = rememberSaveable(ids, saver = TransitionDiscardGuard.Saver) { TransitionDiscardGuard() }
+    // rememberSaveable inputs reset a live draft but don't identify it during restoration.
+    val guard = key(ids) { rememberSaveable(saver = TransitionDiscardGuard.Saver) { TransitionDiscardGuard() } }
 
     // A refresh can separate the pair while the sheet has unsaved edits.
     var retained by remember(ids) { mutableStateOf<TransitionEditorTarget?>(null) }
