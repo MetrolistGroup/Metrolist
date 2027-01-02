@@ -59,6 +59,14 @@ object LibraryDeletionTracker {
         persist()
     }
 
+    fun clearDeletedPlaylist(id: String) =
+        synchronized(lock) {
+            ensureLoaded()
+            if (deletedKeysWithTimestamp.remove("playlist:${id.removePrefix("VL")}") != null) {
+                persist()
+            }
+        }
+
     fun trackDeletedSong(id: String) =
         synchronized(lock) {
             ensureLoaded()
@@ -95,23 +103,25 @@ object LibraryDeletionTracker {
             items.filterNot { isDeleted(it, now) }
         }
 
-    fun reconcile(currentRemoteKeys: Set<String>) =
-        synchronized(lock) {
-            ensureLoaded()
-            if (deletedKeysWithTimestamp.isEmpty()) return@synchronized
-            val iterator = deletedKeysWithTimestamp.entries.iterator()
-            var changed = false
-            while (iterator.hasNext()) {
-                val entry = iterator.next()
-                if (entry.key !in currentRemoteKeys) {
-                    iterator.remove()
-                    changed = true
-                }
-            }
-            if (changed) {
-                persist()
+    fun reconcile(
+        currentRemoteKeys: Set<String>,
+        reconciledBeforeMs: Long = Long.MAX_VALUE,
+    ) = synchronized(lock) {
+        ensureLoaded()
+        if (deletedKeysWithTimestamp.isEmpty()) return@synchronized
+        val iterator = deletedKeysWithTimestamp.entries.iterator()
+        var changed = false
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.value < reconciledBeforeMs && entry.key !in currentRemoteKeys) {
+                iterator.remove()
+                changed = true
             }
         }
+        if (changed) {
+            persist()
+        }
+    }
 
     fun clear() =
         synchronized(lock) {
