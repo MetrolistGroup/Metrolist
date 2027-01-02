@@ -137,6 +137,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
@@ -158,7 +159,6 @@ import kotlin.time.Duration.Companion.seconds
 internal const val SMALL_RESPONSE_LIMIT = 2 * 1024 * 1024
 internal const val PLAYER_NEXT_RESPONSE_LIMIT = 4 * 1024 * 1024
 internal const val FEED_RESPONSE_LIMIT = 16 * 1024 * 1024
-private const val PLAYLIST_EDITABILITY_CONCURRENCY = 6
 private const val FEED_DECODE_CONCURRENCY = 2
 private const val COUNTERPART_CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
 
@@ -180,6 +180,9 @@ internal var responseDecodeDispatcher: CoroutineDispatcher = Dispatchers.Default
 
 // InnerTube already holds the response bytes. Limit how many also hold the text and JSON tree at once.
 private val feedDecodes = Semaphore(FEED_DECODE_CONCURRENCY)
+
+// InnerTube buffers each page before the decode limit applies, so serialize background playlist requests.
+private val playlistLookupMutex = Mutex()
 
 internal suspend inline fun <reified T> HttpResponse.bodyLimited(maxBytes: Int): T =
     if (maxBytes == FEED_RESPONSE_LIMIT) {
@@ -2451,58 +2454,64 @@ class YouTubeRepository(
 
     private val playlistCounts = mutableMapOf<Pair<InnerTube.SessionSnapshot, String>, CachedPlaylistCount>()
 
+    private suspend fun <T> withPlaylistLookup(
+        session: InnerTube.SessionSnapshot,
+        lookup: suspend () -> T,
+    ): T =
+        playlistLookupMutex.withLock {
+            currentCoroutineContext().ensureActive()
+            requireCurrentSession(session)
+            lookup().also {
+                currentCoroutineContext().ensureActive()
+                requireCurrentSession(session)
+            }
+        }
+
     suspend fun resolveMissingPlaylistCounts(
         items: List<YTItem>,
         onResolved: suspend (PlaylistItem) -> Unit = {},
-    ): List<YTItem> =
-        coroutineScope {
-            val requestSession = innerTube.sessionSnapshot()
-            val now = Clock.System.now().toEpochMilliseconds()
-            synchronized(playlistLibraryLock) {
-                playlistCounts.entries.removeAll { it.key.first != requestSession || now - it.value.resolvedAt >= 5 * 60_000L }
-            }
-            items.chunked(PLAYLIST_EDITABILITY_CONCURRENCY).flatMap { batch ->
-                batch
-                    .map { item ->
-                        async {
-                            if (item !is PlaylistItem || parseDisplayCount(item.songCount) != null) return@async item
-                            val key = requestSession to item.id
-                            val cached =
-                                synchronized(playlistLibraryLock) { playlistCounts[key] }
-                                    ?.takeIf { it.sourceCount == item.songCount }
-                            val resolved =
-                                cached ?: try {
-                                    requireCurrentSession(requestSession)
-                                    val detail =
-                                        getPlaylistPageData(
-                                            item.id,
-                                            applyContentFilters = false,
-                                            removeUnavailablePlaylistOnNotFound = false,
-                                        ).sections["header"]
-                                            ?.firstOrNull() as? PlaylistItem
-                                    requireCurrentSession(requestSession)
-                                    CachedPlaylistCount(
-                                        now,
-                                        item.songCount,
-                                        detail?.songCount?.takeIf { parseDisplayCount(it) != null },
-                                        detail?.author,
-                                    ).also { synchronized(playlistLibraryLock) { playlistCounts[key] = it } }
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    null
-                                }
-                            item.copy(songCount = resolved?.count ?: item.songCount, author = item.author ?: resolved?.author)
-                        }
-                    }.awaitAll()
-                    .also { resolved ->
-                        requireCurrentSession(requestSession)
-                        resolved.zip(batch).forEach { (item, original) ->
-                            if (item is PlaylistItem && item != original) onResolved(item)
-                        }
-                    }
-            }
+    ): List<YTItem> {
+        val requestSession = innerTube.sessionSnapshot()
+        val now = Clock.System.now().toEpochMilliseconds()
+        synchronized(playlistLibraryLock) {
+            playlistCounts.entries.removeAll { it.key.first != requestSession || now - it.value.resolvedAt >= 5 * 60_000L }
         }
+        return items
+            .map { item ->
+                currentCoroutineContext().ensureActive()
+                if (item !is PlaylistItem || parseDisplayCount(item.songCount) != null) return@map item
+                val key = requestSession to item.id
+                val cached =
+                    synchronized(playlistLibraryLock) { playlistCounts[key] }
+                        ?.takeIf { it.sourceCount == item.songCount }
+                val resolved =
+                    cached ?: try {
+                        val detail =
+                            withPlaylistLookup(requestSession) {
+                                getPlaylistPageData(
+                                    item.id,
+                                    applyContentFilters = false,
+                                    removeUnavailablePlaylistOnNotFound = false,
+                                ).sections["header"]
+                                    ?.firstOrNull() as? PlaylistItem
+                            }
+                        CachedPlaylistCount(
+                            Clock.System.now().toEpochMilliseconds(),
+                            item.songCount,
+                            detail?.songCount?.takeIf { parseDisplayCount(it) != null },
+                            detail?.author,
+                        ).also { synchronized(playlistLibraryLock) { playlistCounts[key] = it } }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                requireCurrentSession(requestSession)
+                val updated = item.copy(songCount = resolved?.count ?: item.songCount, author = item.author ?: resolved?.author)
+                if (updated != item) onResolved(updated)
+                updated
+            }.also { requireCurrentSession(requestSession) }
+    }
 
     suspend fun getUserPlaylistsResult(): LibraryItemsResult {
         val session = innerTube.sessionSnapshot()
@@ -2548,28 +2557,12 @@ class YouTubeRepository(
                 val result = getAllBrowseItems("FEmusic_liked_playlists", requestSession = requestSession, includeRecommendations = false)
                 val unresolvedIds = mutableSetOf<String>()
                 val items =
-                    coroutineScope {
-                        result.items
-                            .chunked(PLAYLIST_EDITABILITY_CONCURRENCY)
-                            .flatMap { batch ->
-                                batch
-                                    .map { item ->
-                                        async {
-                                            if (item is PlaylistItem && item.isUserPlaylist()) {
-                                                item.withResolvedEditability(requestSession).let { item to it }
-                                            } else {
-                                                item to null
-                                            }
-                                        }
-                                    }.awaitAll()
-                            }.map { (item, resolution) ->
-                                if (resolution == null) {
-                                    item
-                                } else {
-                                    if (!resolution.resolved) unresolvedIds += item.id
-                                    resolution.playlist
-                                }
-                            }
+                    result.items.map { item ->
+                        currentCoroutineContext().ensureActive()
+                        if (item !is PlaylistItem || !item.isUserPlaylist()) return@map item
+                        val resolution = item.withResolvedEditability(requestSession)
+                        if (!resolution.resolved) unresolvedIds += item.id
+                        resolution.playlist
                     }
                 requireCurrentSession(requestSession)
                 return LibraryItemsResult(items, result.complete, unresolvedIds).also(request::complete)
@@ -2656,6 +2649,18 @@ class YouTubeRepository(
             playlistEditability.entries.removeAll { it.key.first != requestSession || now - it.value.first >= 5 * 60_000L }
             playlistEditability[key]?.let { return it.second }
         }
+        val editable = withPlaylistLookup(requestSession) { fetchPlaylistEditability(playlistId, requestSession) } ?: return null
+        synchronized(playlistLibraryLock) {
+            playlistEditability[key] = Clock.System.now().toEpochMilliseconds() to editable
+            while (playlistEditability.size > 500) playlistEditability.remove(playlistEditability.keys.first())
+        }
+        return editable
+    }
+
+    private suspend fun fetchPlaylistEditability(
+        playlistId: String,
+        requestSession: InnerTube.SessionSnapshot,
+    ): Boolean? {
         val response =
             try {
                 innerTube.browse(
@@ -2696,12 +2701,6 @@ class YouTubeRepository(
             response
                 .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
                 .hasPlaylistEditControls()
-        }.also { editable ->
-            requireCurrentSession(requestSession)
-            synchronized(playlistLibraryLock) {
-                playlistEditability[key] = now to editable
-                while (playlistEditability.size > 500) playlistEditability.remove(playlistEditability.keys.first())
-            }
         }
     }
 
