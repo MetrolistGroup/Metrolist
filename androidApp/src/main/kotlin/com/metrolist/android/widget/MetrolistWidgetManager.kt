@@ -73,6 +73,49 @@ internal val WidgetKind.receiver: Class<out AppWidgetProvider>
             WidgetKind.PLAYLISTS -> PlaylistWidgetReceiver::class.java
         }
 
+internal object InstalledWidgetCache {
+    private val lock = Any()
+
+    @Volatile var generation: Long = 0L
+        private set
+
+    @Volatile var hasPlaybackWidgets: Boolean? = null
+        private set
+
+    @Volatile var hasAnyWidgets: Boolean? = null
+        private set
+
+    fun invalidate() {
+        synchronized(lock) {
+            hasPlaybackWidgets = null
+            hasAnyWidgets = null
+            generation++
+        }
+    }
+
+    fun storePlaybackWidgets(
+        expectedGeneration: Long,
+        value: Boolean,
+    ) {
+        synchronized(lock) {
+            if (generation == expectedGeneration) {
+                hasPlaybackWidgets = value
+            }
+        }
+    }
+
+    fun storeAnyWidgets(
+        expectedGeneration: Long,
+        value: Boolean,
+    ) {
+        synchronized(lock) {
+            if (generation == expectedGeneration) {
+                hasAnyWidgets = value
+            }
+        }
+    }
+}
+
 class MetrolistWidgetManager(
     private val context: Context,
     private val playlistWidgetManager: PlaylistWidgetManager,
@@ -120,8 +163,36 @@ class MetrolistWidgetManager(
 
     private suspend fun publishWidgets(block: suspend () -> Unit) = updateMutex.withLock { withContext(Dispatchers.IO) { block() } }
 
+    internal fun hasActivePreviews(): Boolean = previewCount.value > 0
+
+    internal fun hasInstalledPlaybackWidgetsOrNull(): Boolean? = InstalledWidgetCache.hasPlaybackWidgets
+
+    internal fun hasInstalledPlaybackWidgets(): Boolean {
+        InstalledWidgetCache.hasPlaybackWidgets?.let { return it }
+        val expectedGeneration = InstalledWidgetCache.generation
+        val manager = getAppWidgetManager() ?: return false
+        val hasPlayback = WidgetKind.entries.any { widgetIds(manager, it).isNotEmpty() }
+        InstalledWidgetCache.storePlaybackWidgets(expectedGeneration, hasPlayback)
+        return hasPlayback
+    }
+
+    internal fun hasInstalledAnyWidgets(): Boolean {
+        InstalledWidgetCache.hasAnyWidgets?.let { return it }
+        val expectedGeneration = InstalledWidgetCache.generation
+        val manager = getAppWidgetManager() ?: return false
+        val hasAny =
+            hasInstalledPlaybackWidgets() ||
+                manager.getAppWidgetIds(ComponentName(context, RecognizerWidgetReceiver::class.java)).isNotEmpty()
+        InstalledWidgetCache.storeAnyWidgets(expectedGeneration, hasAny)
+        return hasAny
+    }
+
     @Synchronized
     internal fun refreshProgressDemand() {
+        if (!hasInstalledPlaybackWidgets()) {
+            progressDemand.value = false
+            return
+        }
         val manager = getAppWidgetManager() ?: return
         progressDemand.value =
             WidgetKind.entries.any { kind ->
@@ -199,21 +270,38 @@ class MetrolistWidgetManager(
         controls: WidgetControls = WidgetControls(),
         songId: String? = null,
         playbackInstanceId: Long = 0,
-    ) = publishWidgets {
-        publishedPlayback = null
-        lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
-        lastControls = controls.copy(isLiked = isLiked)
-        mutableRevision.value++
-        renderPlaybackWidgets()
-        try {
-            playlistWidgetManager.updateWidgets(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition, controls)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Timber.w(error, "Failed to update playlist widgets")
+    ) {
+        val hasPlayback =
+            InstalledWidgetCache.hasPlaybackWidgets
+                ?: withContext(Dispatchers.IO) { hasInstalledPlaybackWidgets() }
+        if (!hasPlayback) {
+            progressDemand.value = false
+            if (hasActivePreviews()) {
+                lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
+                lastControls = controls.copy(isLiked = isLiked)
+                publishedPlayback = songId to playbackInstanceId
+                mutableRevision.value++
+            } else {
+                publishedPlayback = null
+            }
+            return
         }
-        publishedPlayback = songId to playbackInstanceId
-        refreshProgressDemand()
+        publishWidgets {
+            publishedPlayback = null
+            lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
+            lastControls = controls.copy(isLiked = isLiked)
+            mutableRevision.value++
+            renderPlaybackWidgets()
+            try {
+                playlistWidgetManager.updateWidgets(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition, controls)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Timber.w(error, "Failed to update playlist widgets")
+            }
+            publishedPlayback = songId to playbackInstanceId
+            refreshProgressDemand()
+        }
     }
 
     private suspend fun renderPlaybackWidgets() =
@@ -280,6 +368,10 @@ class MetrolistWidgetManager(
         }
 
     internal suspend fun refreshWidgetsTheme() {
+        val hasAny =
+            InstalledWidgetCache.hasAnyWidgets
+                ?: withContext(Dispatchers.IO) { hasInstalledAnyWidgets() }
+        if (!hasAny) return
         publishWidgets {
             if (MusicService.isRunning) {
                 renderPlaybackWidgets()

@@ -3424,7 +3424,11 @@ class MusicService :
                         widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
                         widgetPlaybackRequested(player.wantsPlaybackState, castManager.state),
                     ) { (song, liked), requested -> Triple(song, liked, requested) },
-                    combine(player.queueSnapshots, _shuffleModeEnabled) { _, _ -> },
+                    combine(
+                        player.queueSnapshots,
+                        _shuffleModeEnabled,
+                        widgetManager.previewCount.map { it > 0 }.distinctUntilChanged(),
+                    ) { _, _, _ -> },
                     _repeatMode,
                     AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
                     combine(
@@ -3443,8 +3447,21 @@ class MusicService :
         }
     }
 
+    private suspend fun shouldUpdatePlaybackWidgets(): Boolean =
+        widgetManager.hasActivePreviews() ||
+            (
+                widgetManager.hasInstalledPlaybackWidgetsOrNull()
+                    ?: withContext(Dispatchers.IO) { widgetManager.hasInstalledPlaybackWidgets() }
+            )
+
     private fun updateWidgetsNow() {
-        serviceScope.launch { updateWidgetsSnapshot() }
+        serviceScope.launch {
+            if (!shouldUpdatePlaybackWidgets()) return@launch
+            val currentSong = player.currentSong.value
+            val isLiked = currentSong?.let { SongLikeState.isLiked(it.id) } == true
+            val playbackRequested = media3Player?.playWhenReady == true
+            updateWidgetsSnapshot(currentSong, isLiked, playbackRequested)
+        }
     }
 
     private suspend fun updateWidgetsSnapshot(
@@ -3452,6 +3469,7 @@ class MusicService :
         isLiked: Boolean = currentSong?.let { SongLikeState.isLiked(it.id) } == true,
         playbackRequested: Boolean = media3Player?.playWhenReady == true,
     ) {
+        if (!shouldUpdatePlaybackWidgets()) return
         val state =
             playbackWidgetState(
                 song = currentSong?.let(SongMetadataState::apply),

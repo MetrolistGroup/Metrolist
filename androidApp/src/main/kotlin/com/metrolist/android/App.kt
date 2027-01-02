@@ -59,6 +59,7 @@ import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.createAppImageLoader
 import com.metrolist.android.utils.isAndroidCrashReportingAvailable
 import com.metrolist.android.utils.isAndroidTv
+import com.metrolist.android.widget.InstalledWidgetCache
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.RecognizerWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgets
@@ -265,6 +266,7 @@ class App :
     private var widgetThemeObservationStarted = false
 
     private fun refreshWidgetsAfterRestore() {
+        InstalledWidgetCache.invalidate()
         val manager = AppWidgetManager.getInstance(this) ?: return
         (WidgetKind.entries.map { it.receiver } + RecognizerWidgetReceiver::class.java).forEach { receiver ->
             val component = ComponentName(this, receiver)

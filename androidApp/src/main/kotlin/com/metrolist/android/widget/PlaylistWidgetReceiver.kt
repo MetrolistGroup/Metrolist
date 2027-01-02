@@ -23,10 +23,12 @@ class PlaylistWidgetReceiver :
     private val widgetManager: MetrolistWidgetManager by inject()
 
     override fun onEnabled(context: Context) {
+        InstalledWidgetCache.invalidate()
         refreshObservation(context)
     }
 
     override fun onDisabled(context: Context) {
+        InstalledWidgetCache.invalidate()
         refreshObservation(context)
     }
 
@@ -42,6 +44,7 @@ class PlaylistWidgetReceiver :
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
+        InstalledWidgetCache.invalidate()
         requestWidgetRefresh(context)
     }
 
@@ -49,6 +52,7 @@ class PlaylistWidgetReceiver :
         context: Context,
         appWidgetIds: IntArray,
     ) {
+        InstalledWidgetCache.invalidate()
         requestWidgetRefresh(context)
     }
 

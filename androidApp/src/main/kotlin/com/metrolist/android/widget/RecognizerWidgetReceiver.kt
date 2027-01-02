@@ -38,12 +38,31 @@ import org.koin.core.component.inject
 import timber.log.Timber
 
 class RecognizerWidgetReceiver : AppWidgetProvider() {
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        InstalledWidgetCache.invalidate()
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        InstalledWidgetCache.invalidate()
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
+        InstalledWidgetCache.invalidate()
         refresh(context)
+    }
+
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) {
+        super.onDeleted(context, appWidgetIds)
+        InstalledWidgetCache.invalidate()
     }
 
     override fun onAppWidgetOptionsChanged(
