@@ -118,6 +118,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.blood.bloodAccentDrips
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -512,7 +513,17 @@ fun PlayerPrimaryControls(
                 modifier =
                     Modifier
                         .height(buttonHeight)
-                        .pointerHoverIcon(PointerIcon.Hand)
+                        .bloodAccentDrips(
+                            seed = 6.2f,
+                            dripLength = if (isCompact) 5.dp else 8.dp,
+                            count = 3,
+                            color =
+                                if (usesAdaptiveMonochromePlayerControls()) {
+                                    playerAccentContainerColor()
+                                } else {
+                                    centerButtonContainerColor
+                                },
+                        ).pointerHoverIcon(PointerIcon.Hand)
                         .playerControlAlpha()
                         .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                         .then(

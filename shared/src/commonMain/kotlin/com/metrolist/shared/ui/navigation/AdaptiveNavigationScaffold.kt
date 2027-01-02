@@ -87,6 +87,7 @@ import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.drag_to_reorder_x
+import com.metrolist.shared.ui.components.blood.bloodActiveIndicator
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -667,10 +668,21 @@ private fun <T> SlimNavigationBarContent(
                 selected = selected,
                 onClick = { onSelect(item.key) },
                 icon = {
-                    Icon(
-                        imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = item.label,
-                    )
+                    Box(
+                        modifier =
+                            Modifier
+                                .bloodActiveIndicator(
+                                    selected = selected,
+                                    seed = (item.label.hashCode() and 0xFF) / 10f + 2.3f,
+                                    dripLength = 6.dp,
+                                ).padding(horizontal = 10.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.icon,
+                            contentDescription = item.label,
+                        )
+                    }
                 },
                 label = null,
                 iconPosition =

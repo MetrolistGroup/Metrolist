@@ -6482,4 +6482,12 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <!-- Translators: Setting toggle for animated dripping blood visual effects in Appearance settings. -->
+    <string name="blood_effects_title">Blood effects</string>
+    <!-- Translators: Supporting description for the Blood effects toggle in Appearance settings. -->
+    <string name="blood_effects_description">Show animated dripping blood on the logo, top bar, navigation indicators, and screen transitions. Pauses automatically when reduced motion is enabled.</string>
+    <!-- Translators: Setting toggle for the dark horror crimson theme palette in Appearance settings. -->
+    <string name="blood_horror_theme_title">Blood horror theme</string>
+    <!-- Translators: Supporting description for the Blood horror theme toggle in Appearance settings. -->
+    <string name="blood_horror_theme_description">Apply the dark crimson horror color palette across the app and player.</string>
 </resources>

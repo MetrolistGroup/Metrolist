@@ -91,6 +91,8 @@ import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
+import com.metrolist.shared.ui.components.blood.BloodPalette
+import com.metrolist.shared.ui.components.blood.bloodAccentDrips
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaMenuModel
@@ -487,6 +489,7 @@ private fun HomeFloatingActions(
         ) {
             SmallFloatingActionButton(
                 onClick = onRecognizeMusic,
+                modifier = Modifier.bloodAccentDrips(seed = 8.1f, dripLength = 4.dp, count = 2, color = BloodPalette.Primary),
                 shape = RoundedCornerShape(8.dp),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -498,6 +501,7 @@ private fun HomeFloatingActions(
             }
             FloatingActionButton(
                 onClick = onShuffle,
+                modifier = Modifier.bloodAccentDrips(seed = 4.7f, dripLength = 6.dp, count = 2, color = BloodPalette.Primary),
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Icon(

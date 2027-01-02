@@ -142,6 +142,9 @@ import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
+import com.metrolist.shared.ui.components.blood.BloodPalette
+import com.metrolist.shared.ui.components.blood.bloodAccentDrips
+import com.metrolist.shared.ui.components.blood.rememberBloodVisualsEnabled
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.CrossfadeArtwork
@@ -742,7 +745,13 @@ internal fun MiniPlayerCard(
                     translationX = dragOffset.value.x
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
-                }.clip(RoundedCornerShape(cornerRadius))
+                }.bloodAccentDrips(
+                    seed = 5.4f,
+                    dripLength = 6.dp,
+                    count = 4,
+                    enabled = !useDesktopLayout,
+                    color = BloodPalette.Primary,
+                ).clip(RoundedCornerShape(cornerRadius))
                 .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = !isTv }
                 .testTag("mini_player_card")
@@ -848,7 +857,16 @@ internal fun MiniPlayerCard(
             )
 
             if (!isModern && !useDesktopLayout) {
-                val progressColor = MaterialTheme.colorScheme.primary
+                val bloodVisuals = rememberBloodVisualsEnabled()
+                val progressColor = if (bloodVisuals) BloodPalette.Accent else MaterialTheme.colorScheme.primary
+                val progressBrush =
+                    remember(bloodVisuals, progressColor) {
+                        if (bloodVisuals) {
+                            Brush.horizontalGradient(listOf(BloodPalette.DeepBlood, BloodPalette.Primary, BloodPalette.Bright))
+                        } else {
+                            Brush.horizontalGradient(listOf(progressColor, progressColor))
+                        }
+                    }
                 Box(
                     modifier =
                         Modifier
@@ -869,7 +887,11 @@ internal fun MiniPlayerCard(
                                     )
                                 }
                                 drawProgress(bufferedProgress(), progressColor.copy(alpha = 0.38f))
-                                drawProgress(progress(), progressColor)
+                                val filledWidth = size.width * progress().coerceIn(0f, 1f)
+                                drawRect(
+                                    brush = progressBrush,
+                                    size = Size(filledWidth, size.height),
+                                )
                             },
                 )
             }

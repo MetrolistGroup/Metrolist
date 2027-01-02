@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.components.blood.bloodAccentDrips
 
 private val FloatingBarElementSize = 48.dp
 private val FloatingBarElementShadow = 4.dp
@@ -104,7 +105,11 @@ fun FloatingTopAppBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.weight(1f).height(FloatingBarElementSize),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(FloatingBarElementSize)
+                    .bloodAccentDrips(seed = 2.9f, dripLength = 9.dp, count = 5),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,

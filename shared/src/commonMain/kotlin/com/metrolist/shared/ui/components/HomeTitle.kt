@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -43,6 +44,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.logo_foreground
+import com.metrolist.shared.ui.components.blood.BloodPalette
+import com.metrolist.shared.ui.components.blood.drawBloodEdgeDrips
+import com.metrolist.shared.ui.components.blood.rememberBloodDripEnabled
+import com.metrolist.shared.ui.components.blood.rememberBloodDripState
+import com.metrolist.shared.ui.components.blood.rememberBloodVisualsEnabled
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
@@ -140,7 +146,10 @@ private fun SeasonalLogo(
 ) {
     val logo = painterResource(Res.drawable.logo_foreground)
     val colorScheme = MaterialTheme.colorScheme
-    val tint = colorScheme.primary
+    val bloodVisuals = rememberBloodVisualsEnabled() && season == null
+    val bloodAnimated = rememberBloodDripEnabled() && bloodVisuals
+    val bloodState = rememberBloodDripState(seed = 1.7f, moves = bloodAnimated)
+    val tint = if (bloodVisuals) BloodPalette.Accent else colorScheme.primary
     val onDark = LocalContentColor.current.luminance() > 0.5f
     val snow = if (onDark) LightIce else DarkIce
     val sparks = listOf(colorScheme.primary, colorScheme.tertiary, if (onDark) LightGold else DarkGold)
@@ -155,7 +164,59 @@ private fun SeasonalLogo(
         }
     }
     val hat = remember { hatPath() }
-    Canvas(modifier) {
+    Canvas(
+        modifier.drawWithCache {
+            val dripPath = Path()
+            val shinePath = Path()
+            val crestPath =
+                Path().apply {
+                    moveTo(size.width * 0.24f, size.height * 0.22f)
+                    cubicTo(
+                        size.width * 0.36f,
+                        size.height * 0.14f,
+                        size.width * 0.64f,
+                        size.height * 0.14f,
+                        size.width * 0.76f,
+                        size.height * 0.23f,
+                    )
+                    cubicTo(
+                        size.width * 0.66f,
+                        size.height * 0.31f,
+                        size.width * 0.56f,
+                        size.height * 0.24f,
+                        size.width * 0.48f,
+                        size.height * 0.30f,
+                    )
+                    cubicTo(
+                        size.width * 0.39f,
+                        size.height * 0.36f,
+                        size.width * 0.32f,
+                        size.height * 0.26f,
+                        size.width * 0.24f,
+                        size.height * 0.22f,
+                    )
+                    close()
+                }
+            onDrawBehind {
+                if (bloodVisuals) {
+                    drawBloodEdgeDrips(
+                        into = dripPath,
+                        shine = shinePath,
+                        left = size.width * 0.20f,
+                        right = size.width * 0.80f,
+                        edgeY = size.height * 0.74f,
+                        maxLength = size.height * 0.42f,
+                        count = 3,
+                        seed = 1.7f,
+                        timeMs = bloodState.time.floatValue,
+                        color = BloodPalette.Primary,
+                        drops = bloodAnimated,
+                    )
+                    drawPath(crestPath, BloodPalette.DriedHem, alpha = 0.72f)
+                }
+            }
+        },
+    ) {
         when (season) {
             HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
             HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)

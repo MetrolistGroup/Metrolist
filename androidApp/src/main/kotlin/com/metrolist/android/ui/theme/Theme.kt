@@ -33,6 +33,7 @@ import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
+import com.metrolist.shared.ui.components.blood.bloodHorrorColorScheme
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.AppMotionProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
@@ -59,16 +60,29 @@ fun MetrolistTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    SystemBarIconContrast(darkTheme)
+    val bloodHorror = Settings.shared.bloodHorrorThemeEnabled
+    val effectiveDarkTheme = darkTheme || bloodHorror
+    SystemBarIconContrast(effectiveDarkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
 
-    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
+    val baseColorScheme =
+        if (bloodHorror) {
+            remember(pureBlack, darkTheme) { bloodHorrorColorScheme(pureBlack && darkTheme) }
+        } else {
+            rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
+        }
     val playerDarkColorScheme =
-        if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
+        if (bloodHorror) {
+            baseColorScheme
+        } else if (darkTheme) {
+            baseColorScheme
+        } else {
+            rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
+        }
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
+        remember(baseColorScheme, pureBlack, darkTheme, bloodHorror) {
+            if (!bloodHorror && darkTheme && pureBlack) {
                 baseColorScheme.pureBlack()
             } else {
                 baseColorScheme

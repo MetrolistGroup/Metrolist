@@ -329,6 +329,10 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
+import com.metrolist.shared.ui.components.blood.BloodCrossingOverlay
+import com.metrolist.shared.ui.components.blood.BloodDripEffect
+import com.metrolist.shared.ui.components.blood.BloodPalette
+import com.metrolist.shared.ui.components.blood.LocalBloodDripsActive
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.components.showSwipeFeedback
@@ -1489,6 +1493,7 @@ fun MetrolistApp(
                             LocalFloatingNavBar provides useFloatingNavBar,
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
+                            LocalBloodDripsActive provides !isPlayerExpanded,
                             LocalSwipeFeedback provides onSwipeFeedback,
                             LocalImmersiveContent provides immersiveContent,
                         ) {
@@ -1725,33 +1730,48 @@ fun MetrolistApp(
                                                         actions = topBarActions,
                                                     )
                                                 } else {
-                                                    TopAppBar(
-                                                        expandedHeight = TabTopBarHeight,
-                                                        navigationIcon = {
-                                                        },
-                                                        title = topBarTitle,
-                                                        subtitle = topBarSubtitle,
-                                                        actions = topBarActions,
-                                                        scrollBehavior = topAppBarScrollBehavior,
-                                                        colors =
-                                                            TopAppBarDefaults.topAppBarColors(
-                                                                containerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                scrolledContainerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            ),
-                                                    )
+                                                    Box(modifier = Modifier.fillMaxWidth()) {
+                                                        TopAppBar(
+                                                            expandedHeight = TabTopBarHeight,
+                                                            navigationIcon = {
+                                                            },
+                                                            title = topBarTitle,
+                                                            subtitle = topBarSubtitle,
+                                                            actions = topBarActions,
+                                                            scrollBehavior = topAppBarScrollBehavior,
+                                                            colors =
+                                                                TopAppBarDefaults.topAppBarColors(
+                                                                    containerColor =
+                                                                        if (pureBlack) {
+                                                                            Color.Black
+                                                                        } else {
+                                                                            MaterialTheme.colorScheme.surfaceContainer
+                                                                        },
+                                                                    scrolledContainerColor =
+                                                                        if (pureBlack) {
+                                                                            Color.Black
+                                                                        } else {
+                                                                            MaterialTheme.colorScheme.surfaceContainer
+                                                                        },
+                                                                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                                                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                ),
+                                                        )
+                                                        BloodDripEffect(
+                                                            modifier =
+                                                                Modifier
+                                                                    .align(Alignment.BottomCenter)
+                                                                    .fillMaxWidth()
+                                                                    .height(2.dp),
+                                                            seed = 2.4f,
+                                                            cellWidth = 30.dp,
+                                                            maxDripLength = 12.dp,
+                                                            topColor = BloodPalette.Bright,
+                                                            midColor = BloodPalette.Primary,
+                                                            bottomColor = BloodPalette.DeepBlood,
+                                                        )
+                                                    }
                                                 }
                                             }
                                         },
@@ -2109,6 +2129,11 @@ fun MetrolistApp(
                             )
                         }
                     }
+
+                    BloodCrossingOverlay(
+                        transitionKey = navigationState.topLevelRoute,
+                        modifier = Modifier.fillMaxSize().zIndex(90f),
+                    )
 
                     PlaylistSnackbarHost(
                         hostState = snackbarHostState,

@@ -45,6 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.components.blood.BloodPalette
+import com.metrolist.shared.ui.components.blood.bloodActiveIndicator
+import com.metrolist.shared.ui.components.blood.rememberBloodVisualsEnabled
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.theme.spatialMotion
 
@@ -128,21 +131,34 @@ private fun <T> FloatingNavigationBar(
 
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
+            val bloodVisuals = rememberBloodVisualsEnabled()
             val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                when {
+                    selected && bloodVisuals -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0f)
+                    selected -> MaterialTheme.colorScheme.secondaryContainer
+                    else -> MaterialTheme.colorScheme.surfaceContainer
+                },
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                when {
+                    selected && bloodVisuals -> BloodPalette.TextPrimary
+                    selected -> MaterialTheme.colorScheme.onSecondaryContainer
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
                 label = "floatingSearchContent",
             )
             Surface(
                 onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+                modifier =
+                    Modifier
+                        .size(FloatingBarHeight)
+                        .bloodActiveIndicator(selected = selected, seed = 9.4f, dripLength = 7.dp)
+                        .then(itemModifier(separateItem.key)),
                 shape = CircleShape,
                 color = container,
                 contentColor = content,
-                shadowElevation = FloatingBarShadow,
+                shadowElevation = if (selected && bloodVisuals) 0.dp else FloatingBarShadow,
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     Icon(
@@ -162,19 +178,32 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val bloodVisuals = rememberBloodVisualsEnabled()
     val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
+        if (selected && !bloodVisuals) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f)
+        },
         label = "floatingItemIndicator",
     )
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        when {
+            selected && bloodVisuals -> BloodPalette.TextPrimary
+            selected -> MaterialTheme.colorScheme.onSecondaryContainer
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
         label = "floatingItemContent",
     )
     Row(
         modifier =
             modifier
                 .height(FloatingItemHeight)
-                .clip(CircleShape)
+                .bloodActiveIndicator(
+                    selected = selected,
+                    seed = (item.label.hashCode() and 0xFF) / 10f + 1.1f,
+                    dripLength = 8.dp,
+                ).clip(CircleShape)
                 .background(indicator)
                 .focusOutline(CircleShape)
                 .selectable(

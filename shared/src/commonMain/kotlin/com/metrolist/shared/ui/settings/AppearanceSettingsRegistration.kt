@@ -136,11 +136,23 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(
             }
             val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
             switch(
+                id = "bloodHorrorTheme",
+                title = stringResource(Res.string.blood_horror_theme_title),
+                description = stringResource(Res.string.blood_horror_theme_description),
+                checked = settings.bloodHorrorThemeEnabled,
+            ) { settings.bloodHorrorThemeEnabled = it }
+            switch(
+                id = "bloodEffects",
+                title = stringResource(Res.string.blood_effects_title),
+                description = stringResource(Res.string.blood_effects_description),
+                checked = settings.bloodEffectsEnabled,
+            ) { settings.bloodEffectsEnabled = it }
+            switch(
                 id = "materialYou",
                 title = stringResource(Res.string.material_you),
                 description = stringResource(Res.string.material_you_description),
                 checked = settings.materialYouEnabled,
-                enabled = !matugenActive,
+                enabled = !matugenActive && !settings.bloodHorrorThemeEnabled,
             ) { settings.materialYouEnabled = it }
             if (!settings.materialYouEnabled && !matugenActive) {
                 custom(
@@ -164,7 +176,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(
                 title = stringResource(Res.string.song_artwork_colors),
                 description = stringResource(Res.string.song_artwork_colors_description),
                 checked = settings.dynamicTheme,
-                enabled = settings.materialYouEnabled && !matugenActive,
+                enabled = settings.materialYouEnabled && !matugenActive && !settings.bloodHorrorThemeEnabled,
             ) { settings.dynamicTheme = it }
             choice(
                 id = "paletteStyle",
@@ -173,7 +185,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(
                 choices = paletteChoices,
                 selectedChoiceId = settings.themePaletteStyle.name,
                 description = stringResource(Res.string.settings_palette_style_summary),
-                enabled = !matugenActive,
+                enabled = !matugenActive && !settings.bloodHorrorThemeEnabled,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(

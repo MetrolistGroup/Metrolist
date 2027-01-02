@@ -34,6 +34,7 @@ import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.score.Score
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.ThemePaletteStyle
+import com.metrolist.shared.ui.components.blood.bloodHorrorColorScheme
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.settings.IosAppearanceProvider
 import com.metrolist.shared.utils.Logger
@@ -97,14 +98,24 @@ fun MetrolistTheme(
     playerDarkColorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val baseColorScheme = colorScheme ?: rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
+    val bloodHorror = Settings.shared.bloodHorrorThemeEnabled
+    val baseColorScheme =
+        when {
+            bloodHorror -> bloodHorrorColorScheme(pureBlack && darkTheme)
+            colorScheme != null -> colorScheme
+            else -> rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
+        }
     val darkPlayerColorScheme =
-        playerDarkColorScheme
-            ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
+        when {
+            bloodHorror -> bloodHorrorColorScheme(pureBlack && darkTheme)
+            playerDarkColorScheme != null -> playerDarkColorScheme
+            darkTheme && colorScheme == null -> baseColorScheme
+            else -> rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
+        }
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
+        remember(baseColorScheme, pureBlack, darkTheme, bloodHorror) {
+            if (!bloodHorror && darkTheme && pureBlack) {
                 baseColorScheme.pureBlack()
             } else {
                 baseColorScheme

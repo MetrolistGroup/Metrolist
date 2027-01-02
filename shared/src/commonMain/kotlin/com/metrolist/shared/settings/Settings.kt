@@ -446,6 +446,8 @@ class Settings(
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
     var matugenTheme by preference(MatugenThemeKey, false)
+    var bloodEffectsEnabled by preference(BloodEffectsEnabledKey, true)
+    var bloodHorrorThemeEnabled by preference(BloodHorrorThemeEnabledKey, true)
 
     var appFont by preference(FontOption.SYSTEM)
     var androidCustomFontFile by preference(AndroidCustomFontFileKey, "")
