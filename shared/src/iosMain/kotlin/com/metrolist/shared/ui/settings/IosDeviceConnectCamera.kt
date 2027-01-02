@@ -30,6 +30,10 @@ import platform.AVFoundation.AVCaptureMetadataOutputObjectsDelegateProtocol
 import platform.AVFoundation.AVCaptureOutput
 import platform.AVFoundation.AVCaptureSession
 import platform.AVFoundation.AVCaptureSessionRuntimeErrorNotification
+import platform.AVFoundation.AVCaptureVideoOrientationLandscapeLeft
+import platform.AVFoundation.AVCaptureVideoOrientationLandscapeRight
+import platform.AVFoundation.AVCaptureVideoOrientationPortrait
+import platform.AVFoundation.AVCaptureVideoOrientationPortraitUpsideDown
 import platform.AVFoundation.AVCaptureVideoPreviewLayer
 import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
 import platform.AVFoundation.AVMediaTypeVideo
@@ -39,6 +43,10 @@ import platform.AVFoundation.requestAccessForMediaType
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
+import platform.UIKit.UIInterfaceOrientationLandscapeLeft
+import platform.UIKit.UIInterfaceOrientationLandscapeRight
+import platform.UIKit.UIInterfaceOrientationPortrait
+import platform.UIKit.UIInterfaceOrientationPortraitUpsideDown
 import platform.UIKit.UIView
 import platform.darwin.NSObject
 import platform.darwin.dispatch_get_main_queue
@@ -61,8 +69,8 @@ internal fun IosDeviceConnectCamera(onResult: (String?) -> Unit) {
                 }
             }
         }
-    UIKitView(
-        factory = {
+    val camera =
+        remember(session) {
             object : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
                 val preview = AVCaptureVideoPreviewLayer.layerWithSession(session)
 
@@ -75,9 +83,21 @@ internal fun IosDeviceConnectCamera(onResult: (String?) -> Unit) {
                 override fun layoutSubviews() {
                     super.layoutSubviews()
                     preview.frame = bounds
+                    val connection = preview.connection ?: return
+                    if (!connection.supportsVideoOrientation) return
+                    connection.videoOrientation =
+                        when (window?.windowScene?.interfaceOrientation) {
+                            UIInterfaceOrientationPortrait -> AVCaptureVideoOrientationPortrait
+                            UIInterfaceOrientationPortraitUpsideDown -> AVCaptureVideoOrientationPortraitUpsideDown
+                            UIInterfaceOrientationLandscapeLeft -> AVCaptureVideoOrientationLandscapeLeft
+                            UIInterfaceOrientationLandscapeRight -> AVCaptureVideoOrientationLandscapeRight
+                            else -> return
+                        }
                 }
             }
-        },
+        }
+    UIKitView(
+        factory = { camera },
         modifier = Modifier.fillMaxWidth().aspectRatio(1f),
     )
     LaunchedEffect(session) {
@@ -92,6 +112,7 @@ internal fun IosDeviceConnectCamera(onResult: (String?) -> Unit) {
         session.automaticallyConfiguresApplicationAudioSession = false
         if (!session.canAddInput(input)) return@LaunchedEffect result(null)
         session.addInput(input)
+        camera.setNeedsLayout()
         if (!session.canAddOutput(output)) return@LaunchedEffect result(null)
         session.addOutput(output)
         if (AVMetadataObjectTypeQRCode !in output.availableMetadataObjectTypes) return@LaunchedEffect result(null)

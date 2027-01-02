@@ -478,7 +478,7 @@ class DeviceConnectManager
                 for (address in listOf(host) + (invite.hosts - host)) {
                     if (identityProvider() != identity || !settings.deviceConnectEnabled) return@launch
                     val endpoint = if (':' in address) "[$address]:${invite.port}" else "$address:${invite.port}"
-                    val opened =
+                    val reachedPeer =
                         connectTo(
                             address,
                             invite.port,
@@ -490,7 +490,7 @@ class DeviceConnectManager
                             invite = invite,
                             scanIdentity = identity,
                         )
-                    if (opened) return@launch
+                    if (reachedPeer) return@launch
                 }
                 reportDirectConnectionFailure()
             }
@@ -1212,7 +1212,7 @@ class DeviceConnectManager
                 link.start()
                 ownsSlot = false
                 logInfo("Outgoing connection to $safeName ($host:$port) opened.")
-                return true
+                return link.awaitInvitePeer()
             } catch (e: Exception) {
                 if (ownsSlot) connectionSlots.release()
                 if (e is CancellationException) {
@@ -1402,6 +1402,7 @@ class DeviceConnectManager
             private var handshakeTimeoutJob: Job? = null
             private var pairingTimeoutJob: Job? = null
             private val done = CompletableDeferred<Unit>()
+            private val inviteHello = scannedInvite?.let { CompletableDeferred<Boolean>() }
 
             private val sendMutex = Mutex()
             private val playbackOutbox = DeviceConnectPlaybackOutbox(scope, ::encodeAndSendPlayback, { close() })
@@ -1442,6 +1443,9 @@ class DeviceConnectManager
                 get() = "[$connectionId]"
 
             suspend fun awaitClosed() = done.await()
+
+            // Only a matching HELLO ends address fallback. Pairing decisions stay with that session.
+            suspend fun awaitInvitePeer(): Boolean = inviteHello?.await() ?: true
 
             fun start() {
                 logInfo("$logTag ${if (isIncoming) "incoming" else "outgoing"} session started; sending HELLO commitment.")
@@ -1743,6 +1747,7 @@ class DeviceConnectManager
                         return
                     }
                 peerHello = hello
+                inviteHello?.complete(true)
                 transcriptHash = transcript
                 outboundKey = deviceConnectTrafficKey(shared, transcript, localRole)
                 inboundKey = deviceConnectTrafficKey(shared, transcript, peerRole)
@@ -2527,7 +2532,7 @@ class DeviceConnectManager
                 logInfo("$logTag session closed.")
                 val id = device.id
                 if (!isIncoming && (expectedPeerId == null || directAddress != null) && device.state != PeerState.CONNECTED &&
-                    !intentionalClosure
+                    !intentionalClosure && (inviteHello == null || inviteHello.isCompleted)
                 ) {
                     reportDirectConnectionFailure()
                 }
@@ -2583,6 +2588,7 @@ class DeviceConnectManager
                     }
                     rebuildPeers()
                 }
+                inviteHello?.complete(intentionalClosure)
                 if (!done.isCompleted) done.complete(Unit)
             }
 

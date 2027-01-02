@@ -4,7 +4,7 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 
 internal actual fun getDeviceConnectLanAddresses(): List<String> =
-    deviceConnectLanAddresses().filterNot { it.isLinkLocalAddress }.mapNotNull { it.hostAddress }
+    deviceConnectLanAddresses().filterNot { it.isLinkLocalAddress }.mapNotNull { it.hostAddress?.substringBefore('%') }
 
 internal fun isDeviceConnectLanAddress(address: InetAddress): Boolean =
     !address.isLoopbackAddress && !address.isMulticastAddress && isDeviceConnectLanHost(address.hostAddress.orEmpty())
