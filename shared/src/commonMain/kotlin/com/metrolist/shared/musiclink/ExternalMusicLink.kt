@@ -42,7 +42,45 @@ private val appleId = Regex("(?:id)?(\\d+)")
 /** Finds the first supported link in [text], which may be a whole share message. */
 fun parseExternalMusicLink(text: String): ExternalMusicLink? {
     if (linkMarkers.none { text.contains(it, ignoreCase = true) }) return null
-    return text.split(whitespace).firstNotNullOfOrNull { word -> parseLink(word.trim('"', '\'', '<', '>', '(', ')', ',')) }
+    return text.split(whitespace).firstNotNullOfOrNull { word -> parseLink(cleanLinkWord(word)) }
+}
+
+// Sentence punctuation around a link is not part of it, but punctuation inside an explicit
+// Markdown or angle-bracket delimiter is, as in <https://spotify.link/AbC123.>.
+private fun cleanLinkWord(word: String): String {
+    if ("](" in word) {
+        val destination = markdownDestination(word.substringAfter("]("))
+        // A Markdown destination may itself be angle-delimited, as in [text](<url>).
+        return if (destination.length >= 2 && destination.startsWith('<') && destination.endsWith('>')) {
+            destination.substring(1, destination.lastIndex)
+        } else {
+            destination
+        }
+    }
+    if ('<' in word && '>' in word && word.indexOf('<') < word.lastIndexOf('>')) {
+        return word.substring(word.indexOf('<') + 1, word.lastIndexOf('>')).trim('<', '>')
+    }
+    return word.trim('"', '\'', '<', '>', '(', ')', ',', '.', ';', ':', '!', '?', '[', ']', '{', '}', '“', '”', '‘', '’')
+}
+
+// The destination ends at the parenthesis that matches the Markdown opening one, so a
+// sentence parenthesis after the link stays out and balanced pairs inside the URL stay in.
+private fun markdownDestination(target: String): String {
+    if (target.startsWith('<')) {
+        val end = target.indexOf('>')
+        if (end >= 0) return target.substring(0, end + 1)
+    }
+    var depth = 1
+    var index = 0
+    while (index < target.length) {
+        when (target[index]) {
+            '\\' -> index++
+            '(' -> depth++
+            ')' -> if (--depth == 0) return target.substring(0, index)
+        }
+        index++
+    }
+    return if (')' in target) target.substringBeforeLast(')') else target
 }
 
 private fun parseLink(word: String): ExternalMusicLink? {

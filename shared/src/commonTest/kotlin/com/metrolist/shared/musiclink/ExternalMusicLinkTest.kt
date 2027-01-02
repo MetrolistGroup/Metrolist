@@ -22,6 +22,10 @@ class ExternalMusicLinkTest {
             "https://open.spotify.com/embed/track/$spotifyId",
             "spotify:track:$spotifyId",
             "Listen to this: https://open.spotify.com/track/$spotifyId, it is good",
+            "Listen to this: https://open.spotify.com/track/$spotifyId.",
+            "[Starboy](https://open.spotify.com/track/$spotifyId)",
+            "[Starboy](<https://open.spotify.com/track/$spotifyId>)",
+            "([Starboy](https://open.spotify.com/track/$spotifyId)).",
             "metrolist://open?url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F$spotifyId",
         ).forEach { assertEquals(song, parseExternalMusicLink(it), it) }
         assertEquals(
@@ -29,6 +33,10 @@ class ExternalMusicLinkTest {
             parseExternalMusicLink("https://open.spotify.com/user/someone/playlist/$spotifyId"),
         )
         assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123"), parseExternalMusicLink("https://spotify.link/AbC123"))
+        assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123"), parseExternalMusicLink("(https://spotify.link/AbC123)."))
+        assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123."), parseExternalMusicLink("<https://spotify.link/AbC123.>"))
+        assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/AbC123."), parseExternalMusicLink("[Starboy](<https://spotify.link/AbC123.>)"))
+        assertEquals(ExternalMusicLink.SpotifyShort("https://spotify.link/Ab(C)123"), parseExternalMusicLink("([Starboy](https://spotify.link/Ab(C)123))."))
     }
 
     @Test
@@ -39,6 +47,8 @@ class ExternalMusicLinkTest {
             "https://music.apple.com/jp/album/夜に駆ける/1490256978" to
                 ExternalMusicLink.AppleMusic(MusicLinkType.ALBUM, "1490256978", "jp"),
             "https://music.apple.com/de/song/starboy/1440870379" to
+                ExternalMusicLink.AppleMusic(MusicLinkType.SONG, "1440870379", "de"),
+            "Try this one: https://music.apple.com/de/song/starboy/1440870379!" to
                 ExternalMusicLink.AppleMusic(MusicLinkType.SONG, "1440870379", "de"),
             "https://itunes.apple.com/gb/artist/queen/id3296287" to
                 ExternalMusicLink.AppleMusic(MusicLinkType.ARTIST, "3296287", "gb"),
