@@ -785,7 +785,9 @@ class MusicService :
                 scope = serviceScope,
                 musicVideoResolver = musicVideoResolver,
                 streamResolver = streamResolver,
-                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
+                fetchPlaybackResource = { song, wantVideo ->
+                    fetchPlaybackResource(song, wantVideo, videoSelected = true).resource
+                },
                 onError = ::showPlaybackErrorToast,
                 hasCachedAudio = audioCacheManager::hasCachedAudio,
             )
@@ -3992,12 +3994,15 @@ class MusicService :
         song: SongItem,
         wantVideo: Boolean = song.isVideoSong,
         readSpanProbe: Boolean = false,
+        videoSelected: Boolean = false,
         onVideoFailure: ((Throwable) -> Unit)? = null,
     ): PlaybackFetchResult =
         withContext(Dispatchers.IO) {
             val connected = PlaybackNetworkStateStore.current.connected
-            // Video mode stays on across songs, but a plain song has no video of its own, so its saved file wins.
-            val skipSavedAudio = wantVideo && connected && (song.isVideoSong || song.isPodcast)
+            // Video mode stays on across songs, so a download or a plain song's saved file wins until the user switches to video.
+            val skipSavedAudio =
+                wantVideo && connected && (song.isVideoSong || song.isPodcast) &&
+                    (videoSelected || !audioCacheManager.isDownloaded(song.id, readSpanProbe))
             cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song, readSpanProbe = readSpanProbe) }
                 ?.let { return@withContext PlaybackFetchResult(resource = it) }
             if (

@@ -60,6 +60,8 @@ If desktop cannot decode `downloads.json`, it saves the original bytes beside th
 
 Android song-mode playback, preloading and returning from video mode keep the selected recording when its cached or downloaded audio is available, skipping the online counterpart lookup so cached playback starts immediately. Users can still switch between Video and Song mode manually.
 
+Video mode on Android stays on across songs. While online, a downloaded music video or podcast episode still starts from its saved audio, and switching to video in the player streams the picture. Audio that only sits in the song cache gives way to the video stream.
+
 Android and desktop downloaded collections can filter by a library playlist before search and sorting. Selection, playback and removal operate on visible results. Playlist download state uses stored membership, including entries the user has not opened in the current session.
 
 Remote playlist download refreshes store every page of unfiltered membership. Offline playlist pages read those stored entries and list only songs with available audio, or every stored song when none has any. They never send a request. Failed and offline refreshes keep the previous membership.
