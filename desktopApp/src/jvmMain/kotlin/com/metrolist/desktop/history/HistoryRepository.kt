@@ -179,14 +179,8 @@ internal fun StoredHistoryRow.toHistoryEntry() =
     )
 
 data class HistoryStat(
-    val songId: String,
-    val title: String,
-    val artists: String,
-    val album: String?,
-    val thumbnailUrl: String?,
+    val song: SongItem,
     val playCount: Int,
-    val lastPlayedAt: Long,
-    val duration: Long?,
 )
 
 object HistoryRepository {
@@ -277,9 +271,9 @@ object HistoryRepository {
     ): List<HistoryStat> =
         run {
             initialize()
-            database.historySongStatistics(sinceMs, untilMs).take(limit).map {
-                HistoryStat(it.songId, it.title, it.artists, it.album, it.thumbnailUrl, it.playCount, it.lastPlayedAt, it.duration)
-            }
+            val groups = database.historySongStatistics(sinceMs, untilMs).take(limit)
+            val counts = groups.associate { it.songId to it.playCount }
+            database.statisticsSongs(groups).map { HistoryStat(it, counts.getValue(it.id)) }
         }
 
     suspend fun updateHistoryEntry(

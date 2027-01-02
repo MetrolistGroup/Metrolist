@@ -7,6 +7,7 @@ package com.metrolist.shared.widget
 
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.WidgetSong
+import com.metrolist.shared.db.downloadedCollectionSongs
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.historySong
 import com.metrolist.shared.db.recentVisibleHistory
@@ -125,7 +126,7 @@ private suspend fun MusicDatabase.widgetBuiltinSongs(
         }
 
         BuiltinPlaylist.DOWNLOADED -> {
-            dao.downloadedSongsByCreateDateAsc().first().map { it.toSongItem() }
+            downloadedCollectionSongs()
         }
 
         BuiltinPlaylist.TOP -> {

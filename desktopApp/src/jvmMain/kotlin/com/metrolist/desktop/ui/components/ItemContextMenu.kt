@@ -92,7 +92,6 @@ import com.metrolist.desktop.storage.playlistDownloadProgress
 import com.metrolist.desktop.storage.playlistDownloadState
 import com.metrolist.desktop.ui.screens.availablePlaylistDownloads
 import com.metrolist.desktop.ui.screens.cachedPlaylistSongs
-import com.metrolist.desktop.ui.screens.topPlaylistSongs
 import com.metrolist.desktop.utils.exportCollection
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
@@ -1135,7 +1134,7 @@ private suspend fun loadMediaSongs(
                 }
 
                 "top100" -> {
-                    PlayerState.topSongs.ifEmpty { HistoryRepository.getMostPlayed(100) }.topPlaylistSongs()
+                    PlayerState.topSongs.ifEmpty { HistoryRepository.getMostPlayed(100) }.map { it.song }
                 }
 
                 "uploaded" -> {

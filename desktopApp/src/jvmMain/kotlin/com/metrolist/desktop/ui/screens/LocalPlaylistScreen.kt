@@ -185,22 +185,10 @@ private fun LikedPlaylistScreen() {
     }
 }
 
-internal fun List<HistoryStat>.topPlaylistSongs(): List<SongItem> =
-    map { stat ->
-        SongItem(
-            id = stat.songId,
-            duration = stat.duration,
-            title = stat.title,
-            artists = stat.artists.split(", ").map { ArtistTiny(id = null, name = it) },
-            thumbnail = stat.thumbnailUrl ?: "https://img.youtube.com/vi/${stat.songId}/maxresdefault.jpg",
-            album = null,
-        )
-    }
-
 @Composable
 private fun TopPlaylistScreen() {
     val stats = PlayerState.topSongs
-    val songs = remember(stats) { stats.topPlaylistSongs() }
+    val songs = remember(stats) { stats.map(HistoryStat::song) }
 
     LocalPlaylistLayout(
         type = "top100",

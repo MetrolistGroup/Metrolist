@@ -86,10 +86,12 @@ import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.utils.shareText
+import com.metrolist.android.viewmodels.AutoPlaylistQueue
 import com.metrolist.android.viewmodels.LibraryViewModel
-import com.metrolist.android.viewmodels.loadOrderedCachedSongs
+import com.metrolist.android.viewmodels.loadCachedPlaylist
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.downloadedCollectionSongs
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.refreshUploadedSongs
@@ -363,7 +365,7 @@ fun LibraryScreen(
         }
     }
 
-    suspend fun loadAutoPlaylistSongs(type: String): List<SongItem> {
+    suspend fun loadAutoPlaylist(type: String): AutoPlaylistQueue {
         val songs =
             when (type) {
                 "liked" -> {
@@ -377,15 +379,11 @@ fun LibraryScreen(
                 }
 
                 "downloaded" -> {
-                    database
-                        .dao()
-                        .downloadedSongsByCreateDateAsc()
-                        .first()
-                        .map { it.toSongItem() }
+                    database.downloadedCollectionSongs()
                 }
 
                 "cached" -> {
-                    loadOrderedCachedSongs(database)
+                    return loadCachedPlaylist(database)
                 }
 
                 "top100" -> {
@@ -412,16 +410,19 @@ fun LibraryScreen(
                     emptyList()
                 }
             }
-        return BlockedContent.filterSongs(songs)
+        return AutoPlaylistQueue(songs, playlistMixId(type))
     }
+
+    suspend fun loadAutoPlaylistSongs(type: String) = BlockedContent.filterSongs(loadAutoPlaylist(type).songs)
 
     fun withAutoPlaylistSongs(
         playlist: LibraryAutoPlaylist,
-        action: (List<SongItem>) -> Unit,
+        action: (List<SongItem>, String?) -> Unit,
     ) {
         scope.launch {
-            val songs = runCatching { loadAutoPlaylistSongs(playlist.type) }.getOrDefault(emptyList())
-            if (songs.isNotEmpty()) action(songs.fromPlaylist(id = null, title = playlist.title))
+            val queue = runCatching { loadAutoPlaylist(playlist.type) }.getOrNull() ?: return@launch
+            val songs = BlockedContent.filterSongs(queue.songs)
+            if (songs.isNotEmpty()) action(songs.fromPlaylist(id = null, title = playlist.title), queue.mixingOrigin)
         }
     }
 
@@ -429,7 +430,7 @@ fun LibraryScreen(
         playlist: LibraryAutoPlaylist,
         playNext: Boolean,
     ) {
-        withAutoPlaylistSongs(playlist) { songs ->
+        withAutoPlaylistSongs(playlist) { songs, _ ->
             playerConnection?.addToQueue(songs, playNext)
         }
     }
@@ -632,22 +633,13 @@ fun LibraryScreen(
                     playlist = playlistItem,
                     onDismiss = { menuItem = null },
                     onPlay = {
-                        withAutoPlaylistSongs(
-                            autoPlaylist,
-                        ) {
-                            playerConnection?.playQueue(
-                                it,
-                                queueTitle = autoPlaylist.title,
-                                finite = true,
-                                mixingOrigin = playlistMixId(playlistItem.id),
-                            )
+                        withAutoPlaylistSongs(autoPlaylist) { songs, origin ->
+                            playerConnection?.playQueue(songs, queueTitle = autoPlaylist.title, finite = true, mixingOrigin = origin)
                         }
                     },
                     onShuffle = {
-                        withAutoPlaylistSongs(
-                            autoPlaylist,
-                        ) {
-                            playerConnection?.shuffleQueue(it, queueTitle = autoPlaylist.title, finite = true)
+                        withAutoPlaylistSongs(autoPlaylist) { songs, _ ->
+                            playerConnection?.shuffleQueue(songs, queueTitle = autoPlaylist.title, finite = true)
                         }
                     },
                     onPlayNext = { queueAutoPlaylist(autoPlaylist, playNext = true) },

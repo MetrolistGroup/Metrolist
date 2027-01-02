@@ -205,19 +205,15 @@ internal fun MobileAlbumScreen(
 
             fun occurrenceKey(song: SongItem): String = occurrenceKeys[song.id]?.firstOrNull { it.first === song }?.second ?: song.id
 
-            var searchQuery by remember(page.album.id) { mutableStateOf("") }
-
             fun playAlbum(
                 queue: List<SongItem>,
                 index: Int = 0,
             ) {
-                val origin = mixingQueueOrigin(albumMixId(page.album.id).takeIf { searchQuery.isBlank() }, queue, page.songs)
+                val origin = mixingQueueOrigin(albumMixId(page.album.id), queue, page.songs)
                 playbackController.playQueue(queue.fromOrderedPlaylist(null, page.album.title, origin), index)
             }
 
             AlbumContent(
-                searchQuery = searchQuery,
-                onSearchQueryChange = { searchQuery = it },
                 header =
                     if (loader.failed) {
                         {
