@@ -97,7 +97,6 @@ import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.remove_recent_search_item_action
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.share_podcast
-import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.generated.resources.voice_search_prompt
 import com.metrolist.shared.generated.resources.voice_search_unavailable
@@ -158,7 +157,6 @@ fun SearchScreen(
 ) {
     val voiceSearchPromptText = stringResource(Res.string.voice_search_prompt)
     val voiceSearchUnavailableText = stringResource(Res.string.voice_search_unavailable)
-    val shareSongText = stringResource(Res.string.share_song)
     val albumLinkText = stringResource(Res.string.album_link)
     val artistLinkText = stringResource(Res.string.artist_link)
     val playlistLinkText = stringResource(Res.string.playlist_link)
@@ -398,6 +396,7 @@ fun SearchScreen(
             is ArtistItem -> showArtistMenu = item
             is PlaylistItem -> showPlaylistMenu = item
             is PodcastItem -> showPodcastMenu = item
+            is EpisodeItem -> showSongMenu = SongMenuSelection(item.toSongItem())
             else -> Unit
         }
     }
@@ -642,10 +641,9 @@ fun SearchScreen(
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
-            onShare = {
-                context.shareText(ShareUrls.song(song.id), shareSongText)
-            },
-            onGoToAlbum = song.album?.id?.let { albumId -> { navigator.navigate(Screen.Album(albumId)) } },
+            onGoToAlbum =
+                song.podcastId?.let { id -> { navigator.navigate(Screen.Podcast(id)) } }
+                    ?: song.album?.id?.let { id -> { navigator.navigate(Screen.Album(id)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
             onRemove =
                 if (selection.isRecent) {

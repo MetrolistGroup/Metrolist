@@ -1,6 +1,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.models.response.PlayerResponse
+import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.toSongItem
 import kotlinx.serialization.json.Json
@@ -349,6 +350,62 @@ class NewPodcastEpisodeParserTest {
             assertEquals("episode-id", song.id)
             assertEquals(2_813_000L, song.playbackPositionMs)
             assertEquals(39, song.playbackProgressPercent)
+        }
+    }
+
+    @Test
+    fun fallbackEpisodeParserPreservesCreatorsNamedPodcastOrEpisode() {
+        fun parseFallbackCreator(subtitleRuns: String): ArtistTiny {
+            val response =
+                Json
+                    .parseToJsonElement(
+                        """
+                        {
+                          "contents": {
+                            "twoColumnBrowseResultsRenderer": {
+                              "secondaryContents": {
+                                "sectionListRenderer": {
+                                  "contents": [{
+                                    "musicShelfRenderer": {
+                                      "contents": [{
+                                        "musicMultiRowListItemRenderer": {
+                                          "videoId": "ep-fallback",
+                                          "title": {"runs": [{"text": "Episode title"}]},
+                                          "secondSubtitle": {"runs": [$subtitleRuns]}
+                                        }
+                                      }]
+                                    }
+                                  }]
+                                }
+                              }
+                            }
+                          }
+                        }
+                        """.trimIndent(),
+                    ).jsonObject
+            val episode = YouTubePodcastEpisodeParser.parseNewPodcastEpisodes(response).single()
+            assertEquals("ep-fallback", episode.id)
+            return episode.artists.single()
+        }
+
+        for (creatorName in listOf("Podcast", "Episode")) {
+            val linked =
+                parseFallbackCreator(
+                    """
+                    {"text": "Episode"}, {"text": " • "}, {"text": "Podcast"}, {"text": " • "},
+                    {"text": "$creatorName", "navigationEndpoint": {"browseEndpoint": {"browseId": "UCcreator"}}}
+                    """,
+                )
+            assertEquals(ArtistTiny("UCcreator", creatorName), linked)
+
+            val unlinkedAfterLabel =
+                parseFallbackCreator(
+                    """{"text": "Episode"}, {"text": " • "}, {"text": "Jan 1"}, {"text": " • "}, {"text": "$creatorName"}""",
+                )
+            assertEquals(ArtistTiny(null, creatorName), unlinkedAfterLabel)
+
+            val soleUnlinked = parseFallbackCreator("""{"text": "$creatorName"}""")
+            assertEquals(ArtistTiny(null, creatorName), soleUnlinked)
         }
     }
 }

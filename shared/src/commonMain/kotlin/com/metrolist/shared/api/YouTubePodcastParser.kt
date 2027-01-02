@@ -2,6 +2,7 @@ package com.metrolist.shared.api
 
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.browseId
+import com.metrolist.shared.api.YouTubeResponseParser.browsePageType
 import com.metrolist.shared.api.YouTubeResponseParser.pageTitle
 import com.metrolist.shared.api.YouTubeResponseParser.parseBrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.primarySectionList
@@ -159,6 +160,20 @@ internal object YouTubePodcastParser {
                     ?.jsonArray
                     ?.firstOrNull()
                     ?.jsonObject
+                    ?: candidate["subtitle"]
+                        ?.jsonObject
+                        ?.get("runs")
+                        ?.jsonArray
+                        ?.firstOrNull { run ->
+                            val endpoint = run.jsonObject["navigationEndpoint"]?.jsonObject
+                            val id = endpoint.browseId()
+                            id != null &&
+                                (
+                                    id.startsWith("UC") ||
+                                        endpoint.browsePageType() == "MUSIC_PAGE_TYPE_ARTIST" ||
+                                        endpoint.browsePageType() == "MUSIC_PAGE_TYPE_USER_CHANNEL"
+                                )
+                        }?.jsonObject
             }
         val podcastAuthor =
             authorRun

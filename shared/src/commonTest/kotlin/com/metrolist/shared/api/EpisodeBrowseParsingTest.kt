@@ -1,16 +1,29 @@
 package com.metrolist.shared.api
 
+import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.EpisodeItem
+import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EpisodeBrowseParsingTest {
@@ -33,14 +46,17 @@ class EpisodeBrowseParsingTest {
 
     @Test
     fun episodeDetailRowsWithWatchEndpointsKeepTheirEpisodeTypeAndOccurrence() {
-        val episode =
-            assertIs<EpisodeItem>(
-                parseEpisode("MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE", responsive = true, playable = true),
-            )
+        for (pageType in listOf("MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE", "")) {
+            val episode =
+                assertIs<EpisodeItem>(
+                    parseEpisode(pageType, responsive = true, playable = true),
+                )
 
-        assertEquals("episode-one", episode.id)
-        assertEquals("saved-entry", episode.playlistSetVideoId)
-        assertTrue(episode.toSongItem().isPodcast)
+            assertEquals("episode-one", episode.id)
+            assertEquals("saved-entry", episode.playlistSetVideoId)
+            assertEquals("MPSPshow", episode.podcastId)
+            assertTrue(episode.toSongItem().isPodcast)
+        }
     }
 
     @Test
@@ -65,8 +81,343 @@ class EpisodeBrowseParsingTest {
                   "secondSubtitle": {"runs": [{"text": "Show", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]}
                 }}""",
                 ).jsonObject
-        assertEquals("MPSPshow", assertIs<EpisodeItem>(YouTubeItemParser.parseItem(multiRow)).podcastId)
+        val parsedMultiRow = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(multiRow))
+        assertEquals("MPSPshow", parsedMultiRow.podcastId)
+        assertNull(parsedMultiRow.author?.id)
     }
+
+    @Test
+    fun episodeConversionClearsPodcastAuthorIdWhilePreservingPodcastId() {
+        val song =
+            EpisodeItem(
+                id = "ep-1",
+                title = "Episode",
+                thumbnail = null,
+                author = ArtistTiny("MPSPshow", "Show"),
+                podcastId = null,
+            ).toSongItem()
+
+        assertEquals("Show", song.artists.single().name)
+        assertNull(song.artists.single().id)
+        assertEquals("MPSPshow", song.podcastId)
+        assertEquals("MPSPshow", song.album?.id)
+    }
+
+    @Test
+    fun unlinkedEpisodeCreatorPreservedWhenLinkedShowIsPresent() {
+        val withCreatorAndShow =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Episode"},
+                            {"text": " • "},
+                            {"text": "Jan 1"},
+                            {"text": " • "},
+                            {"text": "45 min"},
+                            {"text": " • "},
+                            {"text": "Creator"},
+                            {"text": " • "},
+                            {"text": "Show", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}
+                          ]}}}
+                        ],
+                        "navigationEndpoint": {"browseEndpoint": {
+                          "browseId": "MPEDep-creator",
+                          "browseEndpointContextSupportedConfigs": {
+                            "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                          }
+                        }}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsed = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(withCreatorAndShow))
+        assertEquals("Creator", parsed.author?.name)
+        assertNull(parsed.author?.id)
+        assertEquals("MPSPshow", parsed.podcastId)
+        assertEquals(2700L, parsed.duration)
+
+        val noDateEpisode =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Episode"},
+                            {"text": " • "},
+                            {"text": "45 min"},
+                            {"text": " • "},
+                            {"text": "Creator"}
+                          ]}}}
+                        ],
+                        "playlistItemData": {"videoId": "ep-nodate"},
+                        "navigationEndpoint": {"browseEndpoint": {"browseId": "MPEDep-nodate"}}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedNoDate = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(noDateEpisode))
+        assertEquals("Creator", parsedNoDate.author?.name)
+        assertNull(parsedNoDate.author?.id)
+        assertEquals(2700L, parsedNoDate.duration)
+
+        val creatorNamedEpisode =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Episode"},
+                            {"text": " • "},
+                            {"text": "Episode"}
+                          ]}}}
+                        ],
+                        "navigationEndpoint": {"browseEndpoint": {
+                          "browseId": "MPEDep-named",
+                          "browseEndpointContextSupportedConfigs": {
+                            "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                          }
+                        }}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedNamed = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(creatorNamedEpisode))
+        assertEquals("Episode", parsedNamed.author?.name)
+        assertNull(parsedNamed.author?.id)
+
+        val podcastWithEpisodeCountOnly =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Show title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Podcast"},
+                            {"text": " • "},
+                            {"text": "24 episodes"}
+                          ]}}}
+                        ],
+                        "navigationEndpoint": {"browseEndpoint": {
+                          "browseId": "MPSPshow-count",
+                          "browseEndpointContextSupportedConfigs": {
+                            "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE"}
+                          }
+                        }}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedPodcast = assertIs<PodcastItem>(YouTubeItemParser.parseItem(podcastWithEpisodeCountOnly))
+        assertNull(parsedPodcast.author)
+        assertEquals("24 episodes", parsedPodcast.episodeCount)
+    }
+
+    @Test
+    fun playableMpedRowsPreserveCreatorNamesAndViewCount() {
+        for (creatorName in listOf("24 Hours", "Episode", "Podcast")) {
+            val row =
+                Json
+                    .parseToJsonElement(
+                        """
+                        {
+                          "musicResponsiveListItemRenderer": {
+                            "flexColumns": [
+                              {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                              {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "$creatorName"}]}}}
+                            ],
+                            "playlistItemData": {"videoId": "ep-unflagged"},
+                            "navigationEndpoint": {"browseEndpoint": {"browseId": "MPEDep-unflagged"}}
+                          }
+                        }
+                        """.trimIndent(),
+                    ).jsonObject
+            val episode = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(row))
+            assertEquals("ep-unflagged", episode.id)
+            assertEquals(creatorName, episode.author?.name)
+            assertNull(episode.author?.id)
+            assertNull(episode.duration)
+        }
+
+        val withViews =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Episode title"}]}}},
+                          {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                            {"text": "Creator"},
+                            {"text": " • "},
+                            {"text": "1K views"}
+                          ]}}}
+                        ],
+                        "playlistItemData": {"videoId": "ep-views"},
+                        "navigationEndpoint": {"browseEndpoint": {"browseId": "MPEDep-views"}}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val episodeWithViews = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(withViews))
+        assertEquals("Creator", episodeWithViews.author?.name)
+        assertEquals("1K views", episodeWithViews.viewCountText)
+
+        val multiRowMped =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicMultiRowListItemRenderer": {
+                        "title": {"runs": [{"text": "Multi-row episode"}]},
+                        "onTap": {"watchEndpoint": {"videoId": "ep-multi-mped"}},
+                        "navigationEndpoint": {"browseEndpoint": {"browseId": "MPEDep-multi-mped"}},
+                        "secondSubtitle": {"runs": [
+                          {"text": "Creator"},
+                          {"text": " • "},
+                          {"text": "1K views"},
+                          {"text": " • "},
+                          {"text": "Show", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}
+                        ]}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedMultiRow = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(multiRowMped))
+        assertEquals("ep-multi-mped", parsedMultiRow.id)
+        assertEquals("Creator", parsedMultiRow.author?.name)
+        assertNull(parsedMultiRow.author?.id)
+        assertEquals("1K views", parsedMultiRow.viewCountText)
+        assertEquals("MPSPshow", parsedMultiRow.podcastId)
+    }
+
+    @Test
+    fun podcastCardsKeepCreatorsSeparateFromTypeLabelsAndEpisodeCounts() {
+        fun parseCard(vararg parts: String): PodcastItem {
+            val runs = parts.joinToString(",") { """{"text":"$it"}""" }
+            val card =
+                Json
+                    .parseToJsonElement(
+                        """
+                        {
+                          "title": {"runs": [{"text": "Show Title", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]},
+                          "subtitle": {"runs": [$runs]}
+                        }
+                        """.trimIndent(),
+                    ).jsonObject
+            return assertIs<PodcastItem>(YouTubeSearchParser.parseCardShelfItem(card))
+        }
+
+        assertEquals("Unlinked Creator", parseCard("Unlinked Creator").author)
+        val numericAuthor = parseCard("24 Hours")
+        assertEquals("24 Hours", numericAuthor.author)
+        assertNull(numericAuthor.episodeCount)
+        assertNull(parseCard("Podcast").author)
+
+        val countOnly = parseCard("Podcast", " • ", "24 episodes")
+        assertNull(countOnly.author)
+        assertEquals("24 episodes", countOnly.episodeCount)
+
+        val withoutType = parseCard("Creator • 24 episodes")
+        assertEquals("Creator", withoutType.author)
+        assertEquals("24 episodes", withoutType.episodeCount)
+
+        val localized = parseCard("팟캐스트", " · ", "제작자", " · ", "24개 에피소드")
+        assertEquals("제작자", localized.author)
+        assertEquals("24개 에피소드", localized.episodeCount)
+    }
+
+    @Test
+    fun topResultPodcastCardEnrichesRelatedEpisodesWithoutExposingPodcastIdAsArtist() =
+        runTest {
+            val previousSettings = Settings.sharedOverrideForTest()
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            val client =
+                HttpClient(
+                    MockEngine {
+                        respond(
+                            """
+                            {
+                              "contents": {
+                                "sectionListRenderer": {
+                                  "contents": [
+                                    {
+                                      "musicCardShelfRenderer": {
+                                        "title": {"runs": [{"text": "Show Title", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]},
+                                        "subtitle": {"runs": [{"text": "Podcast"}]},
+                                        "contents": [
+                                          {
+                                            "musicResponsiveListItemRenderer": {
+                                              "flexColumns": [
+                                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Ep without author"}]}}}
+                                              ],
+                                              "navigationEndpoint": {"browseEndpoint": {
+                                                "browseId": "MPEDep1",
+                                                "browseEndpointContextSupportedConfigs": {
+                                                  "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                                                }
+                                              }}
+                                            }
+                                          },
+                                          {
+                                            "musicResponsiveListItemRenderer": {
+                                              "flexColumns": [
+                                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Ep with author"}]}}},
+                                                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [
+                                                  {"text": "Guest Host", "navigationEndpoint": {"browseEndpoint": {"browseId": "UCguest"}}}
+                                                ]}}}
+                                              ],
+                                              "navigationEndpoint": {"browseEndpoint": {
+                                                "browseId": "MPEDep2",
+                                                "browseEndpointContextSupportedConfigs": {
+                                                  "browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PODCAST_EPISODE_DETAIL_PAGE"}
+                                                }
+                                              }}
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                            """.trimIndent(),
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            try {
+                val summary = YouTubeSearchOperations(tube).getSearchSummary("show", recordSearchHistory = false)
+                val topItems = summary!!.summaries.single().items
+                assertIs<PodcastItem>(topItems[0])
+                val ep1 = assertIs<EpisodeItem>(topItems[1])
+                assertEquals("Show Title", ep1.author?.name)
+                assertNull(ep1.author?.id)
+                assertEquals("MPSPshow", ep1.podcastId)
+
+                val ep2 = assertIs<EpisodeItem>(topItems[2])
+                assertEquals(ArtistTiny("UCguest", "Guest Host"), ep2.author)
+                assertEquals("MPSPshow", ep2.podcastId)
+            } finally {
+                tube.close()
+                client.close()
+                Settings.replaceSharedForTest(previousSettings)
+            }
+        }
 
     private fun parseEpisode(
         pageType: String,

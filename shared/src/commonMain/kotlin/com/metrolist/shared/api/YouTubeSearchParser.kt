@@ -31,7 +31,9 @@ internal object YouTubeSearchParser {
                 if (nav != null) put("navigationEndpoint", nav)
                 cardShelf["thumbnail"]?.jsonObject?.let { put("thumbnail", it) }
                 cardShelf["subtitle"]?.jsonObject?.let {
-                    put("subtitle", if (nav?.findFirstObject("watchEndpoint") != null) it.withoutCardTypeLabel() else it)
+                    // Podcast metadata needs the full subtitle to distinguish creators from counts and durations.
+                    val stripType = nav?.findFirstObject("watchEndpoint") != null && !nav.rendererFlags().podcastEpisode
+                    put("subtitle", if (stripType) it.withoutCardTypeLabel() else it)
                 }
                 cardShelf["badges"]?.let { put("badges", it) }
                 cardShelf["subtitleBadges"]?.let { put("subtitleBadges", it) }
