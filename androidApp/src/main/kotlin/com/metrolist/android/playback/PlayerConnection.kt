@@ -91,6 +91,8 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
+import java.io.IOException
+import java.util.concurrent.ExecutionException
 
 val LocalPlayerConnection = staticCompositionLocalOf<PlayerConnection?> { null }
 
@@ -625,11 +627,20 @@ class PlayerConnection(
     ) {
         scope.launch(Dispatchers.IO) {
             val consumed =
-                MusicService.consumePersistedPlayWhenReady(
-                    expectedWriterRevision = expectedWriterRevision,
-                    expectedStateRevision = expectedStateRevision,
-                    shouldCommit = { musicService == null && !bindingRequested },
-                )
+                try {
+                    MusicService.consumePersistedPlayWhenReady(
+                        expectedWriterRevision = expectedWriterRevision,
+                        expectedStateRevision = expectedStateRevision,
+                        shouldCommit = { musicService == null && !bindingRequested },
+                    )
+                } catch (error: ExecutionException) {
+                    val cause = error.cause
+                    if (cause is CancellationException) throw cause
+                    if (cause !is IOException) throw error
+                    // Leave the dismissal pending so the service can save it after restore.
+                    Timber.w(cause, "Could not clear the saved playback resume flag")
+                    return@launch
+                }
             if (consumed) {
                 withContext(Dispatchers.Main) {
                     if (musicService == null && !bindingRequested && !MusicService.running.value) {
