@@ -185,14 +185,14 @@ internal object YouTubeItemParser {
         val metadata =
             extractMetadata(
                 secondSubtitleRuns ?: secondTitleRuns,
-                isPodcastOrEpisode = isPodcastEpisode,
+                isPodcastEpisode = isPodcastEpisode,
                 allowTextDuration = allowTextDuration,
             )
         val fallbackMetadata =
             if (metadata.artists.isEmpty() && secondSubtitleRuns != null && secondTitleRuns != null) {
                 extractMetadata(
                     secondTitleRuns,
-                    isPodcastOrEpisode = isPodcastEpisode,
+                    isPodcastEpisode = isPodcastEpisode,
                     allowTextDuration = allowTextDuration,
                 )
             } else {
@@ -300,7 +300,7 @@ internal object YouTubeItemParser {
             val metadata =
                 extractMetadata(
                     JsonArray(metadataRuns),
-                    isPodcastOrEpisode = isPodcastEpisode,
+                    isPodcastEpisode = isPodcastEpisode,
                     allowTextDuration = isPodcastEpisode && fixedDuration == null,
                 )
             val artists = metadata.artists
@@ -326,11 +326,12 @@ internal object YouTubeItemParser {
                 item["subtitle"].runs()?.takeIf { it.isNotEmpty() }
                     ?: flexColumns.getOrNull(1).flexColumnRuns()
             val isEpisode = isEpisodeBrowse(browseId, pageType)
-            val isPodcastOrEpisode = isEpisode || isPodcastShowBrowse(browseId, pageType)
+            val isPodcastShow = !isEpisode && isPodcastShowBrowse(browseId, pageType)
             val metadata =
                 extractMetadata(
                     subtitleRuns,
-                    isPodcastOrEpisode = isPodcastOrEpisode,
+                    isPodcastEpisode = isEpisode,
+                    isPodcastShow = isPodcastShow,
                     allowTextDuration = isEpisode,
                 )
             val subtitle = subtitleRuns.subtitleText()
@@ -372,11 +373,12 @@ internal object YouTubeItemParser {
         val playlistSetVideoId = endpoint.watchEndpoint()?.string("playlistSetVideoId")
         val subtitleRuns = item["subtitle"].runs()
         val isPodcastEpisode = item.rendererFlags().podcastEpisode || isEpisodeBrowse(browseId, pageType)
-        val isPodcastOrEpisode = isPodcastEpisode || isPodcastShowBrowse(browseId, pageType)
+        val isPodcastShow = !isPodcastEpisode && isPodcastShowBrowse(browseId, pageType)
         val metadata =
             extractMetadata(
                 subtitleRuns,
-                isPodcastOrEpisode = isPodcastOrEpisode,
+                isPodcastEpisode = isPodcastEpisode,
+                isPodcastShow = isPodcastShow,
                 allowTextDuration = isPodcastEpisode,
             )
         val thumbnail = item.musicThumbnail()
@@ -440,6 +442,7 @@ internal object YouTubeItemParser {
                 thumbnail,
                 artists.firstOrNull(),
                 duration = duration,
+                viewCountText = playCountText,
                 podcastId = podcastId,
                 isUnavailable = isUnavailable(renderer, title, duration),
                 playlistSetVideoId = playlistSetVideoId,
@@ -595,8 +598,10 @@ internal object YouTubeItemParser {
         }
 
     private class MetadataCollector(
-        private val isPodcastOrEpisode: Boolean,
+        private val isPodcastEpisode: Boolean,
+        private val isPodcastShow: Boolean,
         private val allowTextDuration: Boolean,
+        private val hasMultipleTokens: Boolean,
     ) {
         val artists = mutableListOf<ArtistTiny>()
         val ambiguousLinks = mutableListOf<Pair<String, String>>()
@@ -606,9 +611,11 @@ internal object YouTubeItemParser {
         var playCountText: String? = null
         var type: String? = null
         private var hasSeenToken = false
+        private var hasSeenDate = false
 
-        fun markMetadataSeen() {
+        fun markDateSeen() {
             hasSeenToken = true
+            hasSeenDate = true
         }
 
         fun classify(
@@ -632,9 +639,13 @@ internal object YouTubeItemParser {
                 return
             }
             val lower = text.lowercase()
+            val hasPriorContent =
+                hasSeenDate || artists.isNotEmpty() || ambiguousLinks.isNotEmpty() || unlinked.isNotEmpty() ||
+                    album != null || playCountText != null
             when {
                 lower in setOf("song", "video", "album", "single", "ep", "playlist") ||
-                    (isPodcastOrEpisode && isLeadingToken && lower in setOf("podcast", "episode")) -> type = text
+                    (isLeadingToken && isPodcastShow && lower == "podcast") ||
+                    (isLeadingToken && isPodcastEpisode && hasMultipleTokens && lower == "episode") -> type = text
 
                 lower.contains("views") ||
                     lower.contains("plays") ||
@@ -644,6 +655,7 @@ internal object YouTubeItemParser {
                 parseDurationSeconds(text) != null -> duration = parseDurationSeconds(text)
 
                 allowTextDuration &&
+                    hasPriorContent &&
                     text.any(Char::isWhitespace) &&
                     parseTextDuration(text) != null -> duration = parseTextDuration(text)
 
@@ -660,28 +672,40 @@ internal object YouTubeItemParser {
 
     internal fun extractMetadata(
         runs: JsonArray?,
-        isPodcastOrEpisode: Boolean = false,
+        isPodcastEpisode: Boolean = false,
+        isPodcastShow: Boolean = false,
         allowTextDuration: Boolean = false,
     ): Metadata {
-        val collector = MetadataCollector(isPodcastOrEpisode = isPodcastOrEpisode, allowTextDuration = allowTextDuration)
-        runs?.forEach { element ->
-            val run = element.jsonObject
-            val text = run.string("text")?.trim().orEmpty()
-            if (text.isMetadataSeparator()) return@forEach
-            val endpoint = run["navigationEndpoint"]?.jsonObject
-            if (endpoint.browseId() == null && text.isPodcastDateText()) {
-                collector.markMetadataSeen()
-                return@forEach
-            }
-            if (endpoint?.browseId() == null && (" • " in text || " · " in text)) {
-                text.split(" • ", " · ").forEach { rawPart ->
-                    val part = rawPart.trim()
-                    if (isPodcastOrEpisode && part.isNotBlank() && part.isPodcastDateText()) {
-                        collector.markMetadataSeen()
+        val isPodcastOrEpisode = isPodcastEpisode || isPodcastShow
+        val tokens =
+            buildList {
+                runs?.forEach { element ->
+                    val run = element.jsonObject
+                    val text = run.string("text")?.trim().orEmpty()
+                    if (text.isBlank() || text.isMetadataSeparator()) return@forEach
+                    val endpoint = run["navigationEndpoint"]?.jsonObject
+                    if (endpoint?.browseId() == null && (" • " in text || " · " in text)) {
+                        text.split(" • ", " · ").forEach { rawPart ->
+                            val part = rawPart.trim()
+                            if (part.isNotBlank() && !part.isMetadataSeparator()) {
+                                add(Triple(part, null, true))
+                            }
+                        }
                     } else {
-                        collector.classify(part, null)
+                        add(Triple(text, endpoint, false))
                     }
                 }
+            }
+        val collector =
+            MetadataCollector(
+                isPodcastEpisode = isPodcastEpisode,
+                isPodcastShow = isPodcastShow,
+                allowTextDuration = allowTextDuration,
+                hasMultipleTokens = tokens.size > 1,
+            )
+        tokens.forEach { (text, endpoint, fromSplit) ->
+            if (endpoint.browseId() == null && (!fromSplit || isPodcastOrEpisode) && text.isPodcastDateText()) {
+                collector.markDateSeen()
             } else {
                 collector.classify(text, endpoint)
             }
