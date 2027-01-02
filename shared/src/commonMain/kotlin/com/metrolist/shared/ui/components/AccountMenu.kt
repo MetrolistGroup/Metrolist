@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
@@ -67,13 +68,17 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.account_downloading_nightly_update
+import com.metrolist.shared.generated.resources.account_downloading_update
 import com.metrolist.shared.generated.resources.account_login_with_token
 import com.metrolist.shared.generated.resources.account_login_with_token_hint
 import com.metrolist.shared.generated.resources.account_logout_confirm
 import com.metrolist.shared.generated.resources.account_logout_message
 import com.metrolist.shared.generated.resources.account_menu_license
 import com.metrolist.shared.generated.resources.account_menu_title
+import com.metrolist.shared.generated.resources.account_nightly_update_available
 import com.metrolist.shared.generated.resources.account_sign_in
+import com.metrolist.shared.generated.resources.account_update_available
 import com.metrolist.shared.generated.resources.account_user_icon
 import com.metrolist.shared.generated.resources.action_logout
 import com.metrolist.shared.generated.resources.cancel
@@ -576,6 +581,48 @@ private fun AccountMenuHero(
                     contentDescription = stringResource(Res.string.action_logout),
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun AccountMenuUpdateBanner(
+    version: String,
+    isNightly: Boolean,
+    isDownloading: Boolean,
+    onClick: () -> Unit,
+    focusModifier: @Composable (Shape) -> Modifier = { Modifier },
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
+    Surface(shape = shape, color = colorScheme.surfaceContainer) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .then(focusModifier(shape))
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                MetrolistIcons.Outlined.Upgrade,
+                contentDescription = null,
+                tint = colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                when {
+                    isDownloading && isNightly -> stringResource(Res.string.account_downloading_nightly_update)
+                    isDownloading -> stringResource(Res.string.account_downloading_update, version)
+                    isNightly -> stringResource(Res.string.account_nightly_update_available)
+                    else -> stringResource(Res.string.account_update_available, version)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
