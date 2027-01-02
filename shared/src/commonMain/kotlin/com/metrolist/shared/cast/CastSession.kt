@@ -36,22 +36,22 @@ data class CastMedia(
         song.album?.name,
         queueEntry,
     )
-}
 
-internal fun CastMedia.forReceiver(
-    url: String,
-    contentLengthBytes: Long? = resource.contentLengthBytes,
-): ReceiverMedia =
-    ReceiverMedia(
-        url,
-        requireNotNull(resource.mimeType).substringBefore(';').trim(),
-        contentLengthBytes,
-        durationMs,
-        title,
-        artworkUrl,
-        artist,
-        album,
-    )
+    internal fun forReceiver(
+        url: String,
+        contentLengthBytes: Long? = resource.contentLengthBytes,
+    ): ReceiverMedia =
+        ReceiverMedia(
+            url,
+            requireNotNull(resource.mimeType).substringBefore(';').trim(),
+            contentLengthBytes,
+            durationMs,
+            title,
+            artworkUrl,
+            artist,
+            album,
+        )
+}
 
 internal data class CastSessionState(
     val connected: Boolean = false,
