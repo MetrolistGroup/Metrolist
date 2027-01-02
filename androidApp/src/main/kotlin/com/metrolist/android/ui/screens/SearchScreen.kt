@@ -108,6 +108,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
