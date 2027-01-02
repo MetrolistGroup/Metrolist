@@ -1856,7 +1856,6 @@ private fun TopResultItem(
                 SongThumbnailPlayingIndicator(
                     isActive = isCurrentSong,
                     isPlaying = isPlaying,
-                    shape = RoundedCornerShape(6.dp),
                 )
             }
         }

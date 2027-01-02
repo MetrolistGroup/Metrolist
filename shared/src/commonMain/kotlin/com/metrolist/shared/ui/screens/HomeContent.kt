@@ -47,7 +47,6 @@ import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -114,7 +113,6 @@ import com.metrolist.shared.ui.components.VideoShelf
 import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.carouselArtworkShape
-import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
@@ -211,8 +209,6 @@ fun HomeContent(
     onSpeedDialItemLongClick: ((YTItem) -> Unit)? = onItemLongClick,
     onSpeedDialItemSecondaryClick: ((YTItem) -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean = { true },
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -226,10 +222,6 @@ fun HomeContent(
     shelfCache: HomeShelfCache? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
-    val activeSongId =
-        remember(currentSongId) {
-            derivedStateOf<String?> { null }
-        }
     val localShelfCache = remember { HomeShelfCache() }
     val offlineMode by PlaybackNetworkStateStore.blocked.collectAsState()
     val scrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
@@ -276,8 +268,6 @@ fun HomeContent(
                 onSpeedDialItemLongClick = onSpeedDialItemLongClick,
                 onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
                 onArtistClick = onArtistClick,
-                currentSongId = activeSongId,
-                isPlaying = isPlaying,
                 isItemEnabled = isItemEnabled,
                 onShowSurpriseMenu = onShowSurpriseMenu,
                 onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
@@ -430,8 +420,6 @@ fun LazyListScope.renderHomeShelves(
     onSpeedDialItemLongClick: ((YTItem) -> Unit)?,
     onSpeedDialItemSecondaryClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean = { true },
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
@@ -519,8 +507,6 @@ fun LazyListScope.renderHomeShelves(
                             onItemClick,
                             onItemLongClick,
                             onArtistClick,
-                            currentSongId,
-                            isPlaying,
                             isItemEnabled,
                             isWide,
                         )
@@ -556,8 +542,6 @@ fun LazyListScope.renderHomeShelves(
                         onSpeedDialItemLongClick = onSpeedDialItemLongClick,
                         onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
                         onArtistClick = onArtistClick,
-                        currentSongId = currentSongId,
-                        isPlaying = isPlaying,
                         isItemEnabled = isItemEnabled,
                         onShowSurpriseMenu = onShowSurpriseMenu,
                         onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
@@ -586,8 +570,6 @@ internal fun DefaultHomeShelf(
     onSpeedDialItemLongClick: ((YTItem) -> Unit)?,
     onSpeedDialItemSecondaryClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean = { true },
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
@@ -620,8 +602,6 @@ internal fun DefaultHomeShelf(
                     onItemClick = onVideoItemClick,
                     onItemLongClick = onItemLongClick,
                     isWide = isWide,
-                    currentSongId = currentSongId,
-                    isPlaying = isPlaying,
                     isItemEnabled = isItemEnabled,
                     onArtistClick = onArtistClick,
                     state = state,
@@ -636,8 +616,6 @@ internal fun DefaultHomeShelf(
                     onItemClick,
                     onItemLongClick,
                     onArtistClick,
-                    currentSongId,
-                    isPlaying,
                     isItemEnabled,
                     isWide,
                 )
@@ -665,8 +643,6 @@ internal fun DefaultHomeShelf(
                     onItemClick,
                     onItemLongClick,
                     onArtistClick,
-                    currentSongId,
-                    isPlaying,
                     isItemEnabled,
                     isWide,
                     contentWidth,
@@ -683,8 +659,6 @@ internal fun DefaultHomeShelf(
                     onItemClick,
                     onItemLongClick,
                     onArtistClick,
-                    currentSongId,
-                    isPlaying,
                     isItemEnabled,
                     isWide,
                 )
@@ -772,8 +746,6 @@ private fun HomeCarouselShelf(
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
@@ -805,8 +777,6 @@ private fun HomeCarouselShelf(
                 onItemClick,
                 onItemLongClick,
                 onArtistClick,
-                currentSongId,
-                isPlaying,
                 carouselItemDrawInfo,
                 Modifier.maskClip(carouselArtworkShape(item)),
                 Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
@@ -825,13 +795,10 @@ private fun CarouselItem(
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)?,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     carouselItemDrawInfo: CarouselItemDrawInfo? = null,
     artworkModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
-    val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
     Box(modifier.then(if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth()).clipToBounds()) {
         val enabled = !item.isUnavailable && isItemEnabled(item)
         YTGridItem(
@@ -842,8 +809,6 @@ private fun CarouselItem(
             onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
             onShowMenu = onItemLongClick,
             onArtistClick = onArtistClick.takeIf { enabled },
-            isCurrent = playback.isCurrent,
-            isPlaying = playback.isPlaying,
             enabled = enabled,
             imageSize = imageSize,
             fillWidth = carouselItemDrawInfo != null,
@@ -863,8 +828,6 @@ private fun HomeGridShelf(
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
     contentWidth: Dp? = null,
@@ -877,8 +840,6 @@ private fun HomeGridShelf(
             onItemClick,
             onItemLongClick,
             onArtistClick,
-            currentSongId,
-            isPlaying,
             isItemEnabled,
             isWide,
         )
@@ -927,8 +888,6 @@ private fun HomeGridShelf(
                     onItemClick,
                     onItemLongClick,
                     onArtistClick,
-                    currentSongId,
-                    isPlaying,
                 )
             } else {
                 GridShelfItem(
@@ -939,8 +898,6 @@ private fun HomeGridShelf(
                     onItemClick,
                     onItemLongClick,
                     onArtistClick,
-                    currentSongId,
-                    isPlaying,
                 )
             }
         }
@@ -964,10 +921,7 @@ private fun GridShelfItem(
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)?,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
 ) {
-    val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
     Box(Modifier.width(itemWidth).clipToBounds()) {
         val enabled = !item.isUnavailable && isItemEnabled(item)
         YTListItem(
@@ -977,8 +931,6 @@ private fun GridShelfItem(
             onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
             contentPadding = PaddingValues(0.dp),
             onArtistClick = onArtistClick.takeIf { enabled },
-            isCurrent = playback.isCurrent,
-            isPlaying = playback.isPlaying,
             enabled = enabled,
             clickableMetadata = isWide && !LocalIsTv.current,
         )
@@ -1157,8 +1109,6 @@ private fun HomeListShelf(
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
@@ -1172,8 +1122,6 @@ private fun HomeListShelf(
                 onItemClick,
                 onItemLongClick,
                 onArtistClick,
-                currentSongId,
-                isPlaying,
                 isItemEnabled,
                 isWide,
             )
@@ -1187,12 +1135,9 @@ private fun HomeListItem(
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: ((YTItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)?,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean,
 ) {
-    val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
     val enabled = !item.isUnavailable && isItemEnabled(item)
     YTListItem(
         item = item,
@@ -1200,8 +1145,6 @@ private fun HomeListItem(
         onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
         onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
         onArtistClick = onArtistClick.takeIf { enabled },
-        isCurrent = playback.isCurrent,
-        isPlaying = playback.isPlaying,
         enabled = enabled,
         clickableMetadata = isWide && !LocalIsTv.current,
     )

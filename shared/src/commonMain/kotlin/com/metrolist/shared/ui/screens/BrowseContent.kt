@@ -82,6 +82,7 @@ import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.images.ImageLoadingPlaceholder
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -214,7 +215,7 @@ fun BrowseContent(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                ImageLoadingPlaceholder(Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)))
+                                ImageLoadingPlaceholder(Modifier.size(48.dp).clip(gridCellShape()))
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     val density = LocalDensity.current
@@ -240,7 +241,7 @@ fun BrowseContent(
                             }
                             items(12) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ImageLoadingPlaceholder(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(4.dp)))
+                                    ImageLoadingPlaceholder(Modifier.fillMaxWidth().aspectRatio(1f).clip(gridCellShape()))
                                     ImageLoadingPlaceholder(Modifier.fillMaxWidth(0.8f).height(16.dp))
                                     ImageLoadingPlaceholder(Modifier.fillMaxWidth(0.5f).height(12.dp))
                                 }

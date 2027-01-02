@@ -17,7 +17,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -80,7 +79,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.GridCaptionSafeSpace
-import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_type
@@ -1156,7 +1154,6 @@ fun GridCard(
     iconModifier: Modifier = Modifier,
     cover: DrawableResource? = null,
     localArtwork: List<String>? = null,
-    artworkOverlay: (@Composable BoxScope.() -> Unit)? = null,
     artworkAspectRatio: Float = 1f,
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
@@ -1176,10 +1173,8 @@ fun GridCard(
                 cover = cover,
                 localArtwork = localArtwork,
                 iconSize = 56.dp,
-                cornerRadius = 12.dp,
-                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(12.dp),
+                shape = artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
                 iconModifier = iconModifier,
-                overlay = artworkOverlay,
                 isPlaylistArtwork = isPlaylistArtwork,
                 isCurrent = isCurrent,
                 isPlaying = isPlaying,
@@ -1222,7 +1217,6 @@ fun ListCard(
     iconModifier: Modifier = Modifier,
     cover: DrawableResource? = null,
     localArtwork: List<String>? = null,
-    artworkOverlay: (@Composable BoxScope.() -> Unit)? = null,
     artworkAspectRatio: Float = 1f,
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
@@ -1240,10 +1234,8 @@ fun ListCard(
             iconSize = 24.dp,
             cover = cover,
             localArtwork = localArtwork,
-            cornerRadius = ThumbnailCornerRadius,
             shape = artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
             iconModifier = iconModifier,
-            overlay = artworkOverlay,
             isPlaylistArtwork = isPlaylistArtwork,
             isCurrent = isCurrent,
             isPlaying = isPlaying,
@@ -1293,12 +1285,10 @@ fun Artwork(
     icon: ImageVector?,
     modifier: Modifier,
     iconSize: Dp,
-    cornerRadius: Dp,
-    shape: Shape = RoundedCornerShape(cornerRadius),
+    shape: Shape,
     iconModifier: Modifier = Modifier,
     cover: DrawableResource? = null,
     localArtwork: List<String>? = null,
-    overlay: (@Composable BoxScope.() -> Unit)? = null,
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
@@ -1348,7 +1338,6 @@ fun Artwork(
                 }
             }
         }
-        overlay?.invoke(this)
     }
 }
 
