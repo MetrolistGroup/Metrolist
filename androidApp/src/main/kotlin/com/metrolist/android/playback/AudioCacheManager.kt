@@ -542,7 +542,11 @@ class AudioCacheManager(
         if (entry == null) return true
         if (entry.kind != KIND_CACHE) return false
         val size = audioSize(entry.filePath, readSpanProbe = true)
-        if (size < 0L) return entry.missingPrivateCache()
+        if (size < 0L) {
+            if (!entry.isManagedCache()) return audioMissing(entry.filePath)
+            val file = File(entry.filePath)
+            return file.parentFile?.list()?.contains(file.name) == false
+        }
         return !availableForPlayback(entry, readSpanProbe = true, size = size) &&
             (isContentUri(entry.filePath) || File(entry.filePath).canRead())
     }
@@ -1432,7 +1436,12 @@ class AudioCacheManager(
                 val extension = extensionForMimeType(storedMimeType)
                 val baseName = if (kind == KIND_DOWNLOAD && (isShared(kind) || isCustom(kind))) downloadFileBaseName(song) else safeId
                 // A repaired download gets a new file. Leave the user's copy in shared storage alone.
-                val previous = existing?.takeIf { it.isManagedCache() || File(it.filePath).parentFile == internalDirectory(KIND_DOWNLOAD) }
+                val previous =
+                    existing?.takeIf {
+                        it.isManagedCache() ||
+                            File(it.filePath).parentFile == internalDirectory(KIND_DOWNLOAD) ||
+                            LegacyAudioFile.fromPath(context, it.filePath) != null
+                    }
                 val storedPath =
                     publishStoredAudio(previous, {
                         if (kind == KIND_DOWNLOAD && isShared(kind)) {
