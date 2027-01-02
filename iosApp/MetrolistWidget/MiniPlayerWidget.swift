@@ -129,31 +129,25 @@ struct MiniPlayerWidgetView: View {
         HStack(spacing: 8) {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                 HStack(spacing: 0) {
-                    ForEach(group, id: \.self) { button($0, grouped: group.count > 1) }
-                }
-                .background {
-                    if group.count > 1 {
-                        Capsule().fill(theme.onPrimary)
-                    }
+                    ForEach(group, id: \.self) { button($0, segment: WidgetSegment($0, in: group)) }
                 }
             }
         }
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    private func button(_ command: PlaybackCommand, grouped: Bool) -> some View {
+    private func button(_ command: PlaybackCommand, segment: WidgetSegment?) -> some View {
         let isPlay = command == .playPause
         let isLiked = command == .like && snapshot?.isLiked == true
         // A liked song colors only its heart, like in the app.
         let isOn = command != .like && command.isOn(snapshot)
         let foreground = isPlay ? theme.onPrimary : isLiked ? theme.error : isOn ? theme.onTertiaryContainer : theme.primary
         return PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: foreground, iconScale: 0.45) {
-            if isPlay {
-                Circle().fill(theme.primary)
-            } else if isOn {
-                Circle().fill(theme.tertiaryContainer)
-            } else if !grouped {
-                Circle().fill(theme.onPrimary)
+            let container = isPlay ? theme.primary : isOn ? theme.tertiaryContainer : theme.onPrimary
+            if let segment {
+                segment.selected(isOn).fill(container)
+            } else {
+                Circle().fill(container)
             }
         }
         .frame(width: Self.buttonSize, height: Self.buttonSize)

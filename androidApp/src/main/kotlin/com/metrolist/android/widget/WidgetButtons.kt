@@ -13,8 +13,12 @@ import androidx.compose.ui.graphics.Color
 import com.metrolist.android.R
 import com.metrolist.shared.widget.WidgetControl
 import com.metrolist.shared.widget.WidgetControlGroups
+import kotlin.math.roundToInt
 
 internal const val BUTTON_GAP_DP = 6
+
+/** Half of the 2dp between connected buttons, like ButtonGroupDefaults.ConnectedSpaceBetween. */
+private const val SEGMENT_INSET_DP = 1
 private const val WIDE_PLAY_UNIT_DP = 44
 private const val DISABLED_ALPHA = 97
 
@@ -22,11 +26,13 @@ private const val DISABLED_ALPHA = 97
 internal enum class WidgetButtonSize(
     val layout: Int,
     private val minWidth: Int,
+    /** Whether the buttons are too low for the usual inner corners of a connected group. */
+    val smallCorners: Boolean = false,
 ) {
-    SMALL(R.layout.widget_button_small, 32),
-    MEDIUM(R.layout.widget_button_medium, 40),
+    SMALL(R.layout.widget_button_small, 32, smallCorners = true),
+    MEDIUM(R.layout.widget_button_medium, 40, smallCorners = true),
     LARGE(R.layout.widget_button_large, 48),
-    MINI(R.layout.widget_button_mini, 36),
+    MINI(R.layout.widget_button_mini, 36, smallCorners = true),
     FILL(R.layout.widget_button_fill, 36),
     ROUND(R.layout.widget_button_round, 38),
     TRANSPORT(R.layout.widget_button_round, 28),
@@ -68,9 +74,9 @@ internal class WidgetButtonColors(
 }
 
 /**
- * Replaces the children of [containerId] with [groups]. Buttons in one group share a background, and
- * [iconPadding] in px sizes the icons of [WidgetButtonSize.SCALED]. [groupInset] in px keeps its shared backgrounds as tall as
- * the buttons that stand alone.
+ * Replaces the children of [containerId] with [groups]. Buttons in one group form a Material connected
+ * button group: each has its own background, with full outer and small inner corners. [iconPadding] in px sizes the icons of
+ * [WidgetButtonSize.SCALED], and [groupInset] in px keeps its connected buttons as tall as the ones that stand alone.
  */
 internal fun RemoteViews.bindWidgetButtons(
     context: Context,
@@ -93,8 +99,8 @@ internal fun RemoteViews.bindWidgetButtons(
         group.forEachIndexed { index, control ->
             val wide = widePlay && control == WidgetControl.PLAY_PAUSE
             val button = RemoteViews(context.packageName, if (wide) R.layout.widget_button_fill_wide else size.layout)
-            button.bindGroupBackground(context, index, group.size, size, schemes, colors)
-            button.bindButton(context, control, grouped = group.size > 1, controls, schemes, size, colors)
+            val segment = WidgetSegment(index, group.size, groupInset).takeIf { group.size > 1 }
+            button.bindButton(context, control, segment, controls, schemes, size, colors)
             if (wide) {
                 button.setViewVisibility(R.id.widget_button_label, if (showPlayLabel) View.VISIBLE else View.GONE)
                 button.setTextViewText(R.id.widget_button_label, context.getString(control.label(controls)))
@@ -102,39 +108,57 @@ internal fun RemoteViews.bindWidgetButtons(
             }
             if (size == WidgetButtonSize.SCALED) {
                 button.setViewPadding(R.id.widget_button_icon, iconPadding, iconPadding, iconPadding, iconPadding)
-                button.setViewPadding(R.id.widget_button_group, 0, groupInset, 0, groupInset)
             }
             addView(containerId, button)
         }
     }
 }
 
-private fun RemoteViews.bindGroupBackground(
+/** The place of a button in its connected group, with the px to keep free above and below it. */
+private class WidgetSegment(
+    val index: Int,
+    val count: Int,
+    val verticalInset: Int,
+)
+
+private fun RemoteViews.bindSegment(
     context: Context,
-    index: Int,
-    count: Int,
+    segment: WidgetSegment,
     size: WidgetButtonSize,
-    schemes: WidgetColorSchemes,
-    colors: WidgetButtonColors,
+    selected: Boolean,
 ) {
-    if (count < 2) return
     val column = size == WidgetButtonSize.COLUMN
-    setViewVisibility(R.id.widget_button_group, View.VISIBLE)
+    val first = segment.index == 0
+    val last = segment.index == segment.count - 1
     setImageViewResource(
         R.id.widget_button_group,
-        when (index) {
-            0 -> if (column) R.drawable.widget_group_top else R.drawable.widget_group_start
-            count - 1 -> if (column) R.drawable.widget_group_bottom else R.drawable.widget_group_end
+        when {
+            // A selected button in a connected group is fully round.
+            selected -> R.drawable.widget_play_pill_bg
+
+            first -> if (column) R.drawable.widget_group_top else R.drawable.widget_group_start
+
+            last -> if (column) R.drawable.widget_group_bottom else R.drawable.widget_group_end
+
+            size.smallCorners -> R.drawable.widget_group_middle_small
+
             else -> R.drawable.widget_group_middle
         },
     )
-    setWidgetTint(context, R.id.widget_button_group, schemes, colors.container)
+    val inset = (SEGMENT_INSET_DP * context.resources.displayMetrics.density).roundToInt()
+    val before = if (first) 0 else inset
+    val after = if (last) 0 else inset
+    if (column) {
+        setViewPadding(R.id.widget_button_group, 0, before, 0, after)
+    } else {
+        setViewPadding(R.id.widget_button_group, before, segment.verticalInset, after, segment.verticalInset)
+    }
 }
 
 private fun RemoteViews.bindButton(
     context: Context,
     control: WidgetControl,
-    grouped: Boolean,
+    segment: WidgetSegment?,
     controls: WidgetControls,
     schemes: WidgetColorSchemes,
     size: WidgetButtonSize,
@@ -158,11 +182,16 @@ private fun RemoteViews.bindButton(
             quiet -> { scheme -> scheme.onPrimaryContainer }
             isPlay -> { scheme -> scheme.onPrimary }
             active -> { scheme -> scheme.onTertiary }
-            grouped && colors.plain -> { scheme -> scheme.onSecondaryContainer }
+            segment != null && colors.plain -> { scheme -> scheme.onSecondaryContainer }
             else -> colors.content
         }
 
-    if (isPlay || active || (!grouped && !colors.plain)) {
+    setViewVisibility(R.id.widget_button_group, if (segment != null) View.VISIBLE else View.GONE)
+    if (segment != null) {
+        setViewVisibility(R.id.widget_button_shape, View.GONE)
+        bindSegment(context, segment, size, selected = active && !isPlay)
+        setWidgetTint(context, R.id.widget_button_group, schemes, container)
+    } else if (isPlay || active || !colors.plain) {
         setViewVisibility(R.id.widget_button_shape, View.VISIBLE)
         when {
             size == WidgetButtonSize.FILL -> {

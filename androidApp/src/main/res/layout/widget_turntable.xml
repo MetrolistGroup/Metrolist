@@ -53,6 +53,7 @@
         <ImageView
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:layout_marginStart="2dp"
             android:background="@drawable/widget_group_end"
             android:importantForAccessibility="no"
             android:padding="12dp"

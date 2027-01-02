@@ -3,5 +3,9 @@
     <dimen name="widget_background_radius">24dp</dimen>
     <dimen name="widget_inner_radius">16dp</dimen>
     <dimen name="widget_group_inner_radius">8dp</dimen>
+    <dimen name="widget_group_inner_radius_small">6dp</dimen>
+    <!-- Android shrinks both radii by the same factor until they fit, so the inner corners end up at a sixth of the button height. -->
+    <dimen name="widget_segment_outer_radius">96dp</dimen>
+    <dimen name="widget_segment_inner_radius">32dp</dimen>
     <dimen name="widget_button_gap">6dp</dimen>
 </resources>

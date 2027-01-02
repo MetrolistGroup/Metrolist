@@ -12,7 +12,8 @@
     <ImageView
         android:id="@+id/widget_button_group"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="30dp"
+        android:layout_gravity="center"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/widget_group_middle"

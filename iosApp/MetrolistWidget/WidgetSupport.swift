@@ -381,6 +381,45 @@ struct CookieShape: Shape {
     }
 }
 
+/// The background of one button in a Material connected button group: full outer corners, small inner corners and a 2pt gap.
+@available(iOS 17.0, *)
+struct WidgetSegment: Shape {
+    private let isFirst: Bool
+    private let isLast: Bool
+    /// A selected button in a connected group is fully round.
+    private var isSelected = false
+
+    /// Nil for a button that stands alone.
+    init?(_ command: PlaybackCommand, in group: [PlaybackCommand]) {
+        guard group.count > 1 else { return nil }
+        isFirst = command == group.first
+        isLast = command == group.last
+    }
+
+    func selected(_ isSelected: Bool) -> WidgetSegment {
+        var segment = self
+        segment.isSelected = isSelected
+        return segment
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // The gap comes out of the buttons, so a group is as wide as the same buttons without one.
+        let leading: CGFloat = isFirst ? 0 : 1
+        let trailing: CGFloat = isLast ? 0 : 1
+        let frame = CGRect(x: rect.minX + leading, y: rect.minY, width: max(0, rect.width - leading - trailing), height: rect.height)
+        let outer = min(frame.width, frame.height) / 2
+        let inner = isSelected ? outer : outer / 3
+        let start = isFirst ? outer : inner
+        let end = isLast ? outer : inner
+        return UnevenRoundedRectangle(
+            topLeadingRadius: start,
+            bottomLeadingRadius: start,
+            bottomTrailingRadius: end,
+            topTrailingRadius: end
+        ).path(in: frame)
+    }
+}
+
 /// Stored artwork filling the offered frame, or a themed note when there is none.
 @available(iOS 17.0, *)
 struct ArtworkView: View {
