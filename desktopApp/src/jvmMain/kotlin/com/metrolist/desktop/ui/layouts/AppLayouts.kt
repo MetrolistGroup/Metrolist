@@ -95,6 +95,7 @@ import com.metrolist.desktop.ui.components.VideoMiniViewer
 import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
 import com.metrolist.desktop.ui.components.transitionEditorSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
+import com.metrolist.shared.deviceconnect.FollowedDeviceBar
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.desktop_navigation_together
 import com.metrolist.shared.generated.resources.done
@@ -389,10 +390,13 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
             }
         }
 
-        if (!playerInTopBar && PlayerState.currentTrack != null) {
+        if (PlayerState.currentTrack != null) {
             DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
                 PlayerControlColors {
-                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                    Column {
+                        if (!playerInTopBar) StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                        FollowedDeviceBar(onClick = UiState::toggleDeviceConnectPanel)
+                    }
                 }
             }
         }

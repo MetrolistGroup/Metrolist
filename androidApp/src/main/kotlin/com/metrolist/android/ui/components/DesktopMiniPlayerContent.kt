@@ -43,6 +43,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.window.core.layout.WindowSizeClass
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.shared.deviceconnect.miniPlayerSubtitle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.mute
 import com.metrolist.shared.generated.resources.pause
@@ -127,7 +128,7 @@ internal fun DesktopMiniPlayerContent(
                         Text(song.title, modifier = marqueeModifier, color = contentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(
-                        song.artists.displayNames(),
+                        miniPlayerSubtitle(song.artists.displayNames()),
                         modifier = marqueeModifier,
                         color = secondaryContentColor,
                         style = MaterialTheme.typography.bodySmall,

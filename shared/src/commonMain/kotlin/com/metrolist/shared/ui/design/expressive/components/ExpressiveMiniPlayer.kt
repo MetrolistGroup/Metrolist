@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.deviceconnect.miniPlayerSubtitle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.pause
@@ -309,7 +310,7 @@ fun ExpressiveMiniPlayer(
                         modifier = marquee,
                     )
                     Text(
-                        text = song.artists.displayNames(),
+                        text = miniPlayerSubtitle(song.artists.displayNames()),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
                         color = onContainer.dimmed(0.7f),
                         maxLines = 1,

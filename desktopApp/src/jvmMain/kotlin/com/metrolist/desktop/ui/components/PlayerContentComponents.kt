@@ -82,6 +82,7 @@ import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.deviceconnect.FollowedDeviceButton
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.cd_playback_position
@@ -902,6 +903,10 @@ fun PlayerCoreContent(
                         if (showsMoreButton) PlayerMoreMenu(playerMenu, dialogs, buttonHeight, overflowActions)
                     }
                     if (isClassic) Box(Modifier.playerControlAlpha()) { ClassicPlayerBottomBar(dialogs) }
+                    FollowedDeviceButton(
+                        modifier = Modifier.align(Alignment.Start).padding(top = 4.dp).playerControlAlpha(),
+                        onClick = { dialogs.showCast = true },
+                    )
                 }
             }
 

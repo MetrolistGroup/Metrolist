@@ -57,6 +57,7 @@ import com.metrolist.shared.generated.resources.device_connect_default_device_de
 import com.metrolist.shared.generated.resources.device_connect_enable
 import com.metrolist.shared.generated.resources.device_connect_grant_permission
 import com.metrolist.shared.generated.resources.device_connect_pair_hint
+import com.metrolist.shared.generated.resources.device_connect_this_device_label
 import com.metrolist.shared.generated.resources.disconnect_cast
 import com.metrolist.shared.generated.resources.listen_together_connected
 import com.metrolist.shared.generated.resources.no_compatible_devices
@@ -161,6 +162,46 @@ fun ConnectedDevicesContent(
                 }
             }
             DeviceSectionTitle(stringResource(Res.string.available_devices))
+            // Local playback is a choice only while another device plays.
+            val localRows = if (activeCast != null || activePeer != null) 1 else 0
+            val count = localRows + availableCast.size + availablePeers.size
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (localRows > 0) {
+                    ConnectedDeviceRow(
+                        stringResource(Res.string.device_connect_this_device_label),
+                        deviceState?.localDeviceName.orEmpty().ifBlank { stringResource(Res.string.app_name) },
+                        MetrolistIcons.Outlined.Devices,
+                        0,
+                        count,
+                        onClick = {
+                            if (activePeer != null) deviceState?.localDeviceId?.let(onTransferTo)
+                            if (activeCast != null) onDisconnectCast()
+                        },
+                    )
+                }
+                availableCast.forEachIndexed { index, device ->
+                    ConnectedDeviceRow(
+                        device.name,
+                        protocolName(device.protocol),
+                        MetrolistIcons.Outlined.Cast,
+                        localRows + index,
+                        count,
+                        enabled = castState.status != CastConnectionStatus.CONNECTING,
+                        onClick = { onDeviceClick(device) },
+                    )
+                }
+                availablePeers.forEachIndexed { index, peer ->
+                    ConnectedDeviceRow(
+                        peer.name,
+                        stringResource(Res.string.app_name),
+                        MetrolistIcons.Outlined.Devices,
+                        localRows + availableCast.size + index,
+                        count,
+                        enabled = !castState.isConnected && castState.status != CastConnectionStatus.CONNECTING,
+                        onClick = { onTransferTo(peer.id) },
+                    )
+                }
+            }
             if (availableCast.isEmpty() && availablePeers.isEmpty()) {
                 Text(
                     stringResource(Res.string.no_other_devices_nearby),
@@ -168,32 +209,6 @@ fun ConnectedDevicesContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    val count = availableCast.size + availablePeers.size
-                    availableCast.forEachIndexed { index, device ->
-                        ConnectedDeviceRow(
-                            device.name,
-                            protocolName(device.protocol),
-                            MetrolistIcons.Outlined.Cast,
-                            index,
-                            count,
-                            enabled = castState.status != CastConnectionStatus.CONNECTING,
-                            onClick = { onDeviceClick(device) },
-                        )
-                    }
-                    availablePeers.forEachIndexed { index, peer ->
-                        ConnectedDeviceRow(
-                            peer.name,
-                            stringResource(Res.string.app_name),
-                            MetrolistIcons.Outlined.Devices,
-                            index + availableCast.size,
-                            count,
-                            enabled = !castState.isConnected && castState.status != CastConnectionStatus.CONNECTING,
-                            onClick = { onTransferTo(peer.id) },
-                        )
-                    }
-                }
             }
         }
         castState.error

@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.deviceconnect.FollowedDeviceButton
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.close
@@ -615,6 +616,7 @@ private fun FullscreenControlsOverlay(
                             )
                         }
                     }
+                    FollowedDeviceButton(color = Color.White)
                 }
             }
         }

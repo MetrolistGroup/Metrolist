@@ -6,7 +6,7 @@ Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/ko
 
 Android, desktop and iOS expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices.
 
-Connection and pairing changes update the open settings page. Activate a paired device's row to forget it, including with a TV remote. Choose the playback target in the player device picker; pairing alone does not move audio.
+Connection and pairing changes update the open settings page. Activate a paired device's row to forget it, including with a TV remote. Choose the playback target in the player device picker; pairing alone does not move audio. While a device follows another, its player and mini player name the device that plays. In the player the name is a button below the playback controls, and on desktop also a strip along the bottom of the window. Both open the device picker, where This device moves playback back. App roots provide that name through `LocalFollowedDeviceName`. The desktop miniplayer window does not show it.
 
 A failed start retains the enable preference and offers retry. Discovery failures remain distinct from empty results. Discovery retries and automatic connections to offline paired devices back off from 30 seconds to 10 minutes. A discovered endpoint and a saved address of the same device have separate delays. Delays reset after authentication, after a network change and when the user rescans or opens the Device Connect settings or the device picker. The first endpoint failure logs a warning; repeats log at debug level. Desktop uses the system hostname unless a custom device name is set.
 

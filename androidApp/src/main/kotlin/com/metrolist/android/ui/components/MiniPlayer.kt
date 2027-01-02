@@ -111,6 +111,7 @@ import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
 import com.metrolist.shared.constants.classicMiniPlayerHeight
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.deviceconnect.miniPlayerSubtitle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.mute
@@ -1058,7 +1059,7 @@ private fun ModernMiniPlayerContent(
             }
 
             Text(
-                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                text = miniPlayerSubtitle(currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) }),
                 color = secondaryContentColor,
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
@@ -1155,7 +1156,7 @@ private fun VintageMiniPlayerContent(
             }
 
             Text(
-                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                text = miniPlayerSubtitle(currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) }),
                 color = secondaryContentColor,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,

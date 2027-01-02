@@ -181,6 +181,8 @@ import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
+import com.metrolist.shared.deviceconnect.FollowedDeviceButton
+import com.metrolist.shared.deviceconnect.LocalOpenDevicePicker
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.album_art
@@ -1962,6 +1964,8 @@ fun PlayerScreen(
 
             CompositionLocalProvider(
                 LocalPlayerTrackArtwork provides trackPresentation.artwork,
+                // Following a device already requires local network access, so this skips the cast setting and permission checks.
+                LocalOpenDevicePicker provides remember { { showDeviceConnectSheet = true } },
                 LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { staticFullscreenArtwork },
                 LocalPlayerArtworkPrefetchUrls provides if (isScreenVisible) artworkPrefetchUrls else emptyList(),
                 LocalPlayerContentActive provides contentActive,
@@ -3451,6 +3455,7 @@ fun PlayerScreen(
                                                 }
                                             }
                                         }
+                                        if (!compactLyrics) FollowedDeviceButton(Modifier.padding(top = 4.dp))
                                     }
                                 }
 
