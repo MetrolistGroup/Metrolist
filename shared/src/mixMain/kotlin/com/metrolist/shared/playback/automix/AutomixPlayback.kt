@@ -257,10 +257,12 @@ actual object Automix {
     ) = MixingAnalysisQueue(
         scope = scope,
         fullAnalysisHasVocals = dao::fullAnalysisHasVocals,
-        analyze = analyze@{ song, urgent, full, isWanted, publish ->
+        analyze = analyze@{ song, urgent, full, vocalsOnly, isWanted, publish ->
             val device = platform ?: return@analyze null
             val saved = dao.songAnalysis(song.id)?.takeIf { it.isPartial || it.waveform != null }
-            if (!full && saved != null) {
+            if (vocalsOnly && saved == null) throw AnalysisDeferredException()
+            if (vocalsOnly && saved?.vocals != null) return@analyze saved
+            if (!full && !vocalsOnly && saved != null) {
                 saved
             } else {
                 // A heat change also interrupts a pending download or native inference.
@@ -275,7 +277,7 @@ actual object Automix {
                             if (reason != null) return@transformLatest
                             if (!isWanted()) throw AnalysisDeferredException()
                             val result =
-                                analyzeSong(song.id, urgent, full, saved, publish) {
+                                analyzeSong(song.id, urgent, full, vocalsOnly, saved, publish) {
                                     if (!isWanted()) throw AnalysisDeferredException()
                                     source(song, urgent)
                                 }
@@ -321,6 +323,7 @@ actual object Automix {
         songId: String,
         urgent: Boolean,
         full: Boolean,
+        vocalsOnly: Boolean,
         saved: SongAnalysisEntity?,
         publish: suspend (SongAnalysisEntity) -> Unit,
         source: suspend () -> MixFile?,
@@ -335,7 +338,6 @@ actual object Automix {
             }
 
             if (cancelled()) throw CancellationException()
-            val vocalsOnly = saved != null && !saved.isPartial
             val file = source()
             if (file == null) {
                 // Songs nothing is waiting for are never downloaded, only analyzed once they are cached.

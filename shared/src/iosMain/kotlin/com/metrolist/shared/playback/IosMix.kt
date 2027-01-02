@@ -34,7 +34,7 @@ internal class IosMix(
     scope: CoroutineScope,
     private val player: MusicPlayer,
     private val dao: DatabaseDao,
-    private val resolve: suspend (SongItem) -> PlaybackResource?,
+    private val resolve: suspend (SongItem, localOnly: Boolean) -> PlaybackResource?,
 ) {
     private class AudioCopy(
         val path: String,
@@ -151,7 +151,9 @@ internal class IosMix(
                 val files = NSFileManager.defaultManager
                 source.copy?.takeIf { files.fileExistsAtPath(it.path) }?.let { return@withLock it.preview() }
                 val cached = known ?: player.mixResource(song.id)
-                val resource = cached ?: if (localOnly) return@withLock null else resolve(song) ?: return@withLock null
+                val resource =
+                    cached?.takeIf { !localOnly || NSURL.URLWithString(it.url)?.isFileURL() == true }
+                        ?: resolve(song, localOnly) ?: return@withLock null
                 NSURL.URLWithString(resource.url)?.takeIf { it.isFileURL() }?.path?.let {
                     return@withLock MixPreviewSource(it, resource.normalizationGain())
                 }

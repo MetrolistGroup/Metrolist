@@ -55,6 +55,7 @@ class MixingAnalysisQueue(
         song: SongItem,
         urgent: Boolean,
         full: Boolean,
+        vocalsOnly: Boolean,
         isWanted: () -> Boolean,
         publish: suspend (SongAnalysisEntity) -> Unit,
     ) -> SongAnalysisEntity?,
@@ -74,6 +75,7 @@ class MixingAnalysisQueue(
         // The analysis task rechecks the current owners when a paused download resumes.
         @Volatile var playlists = emptySet<String>()
         var partial = false
+        var needsVocals = false
         var deferred = false
         var retryGeneration = 0
         var backingOff = false
@@ -99,7 +101,7 @@ class MixingAnalysisQueue(
         }
     }
 
-    private enum class Outcome { DONE, PARTIAL, VOCALS_PENDING, DEFERRED, FAILED, UNSUPPORTED }
+    private enum class Outcome { DONE, PARTIAL, MISSING_VOCALS, VOCALS_PENDING, DEFERRED, FAILED, UNSUPPORTED }
 
     // Only the worker mutates the queue, even while the decoder runs or a download waits.
     private val requests = Channel<() -> Unit>(Channel.UNLIMITED)
@@ -154,13 +156,17 @@ class MixingAnalysisQueue(
     private fun nextAhead() =
         priority.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable } } ?: pending.values.firstOrNull { it.runnable }
 
+    // Even with ahead analysis disabled, the playing pair can use vocals from cached audio.
+    private fun vocalRetry() = priority.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable && it.needsVocals } }
+
     private val worker =
         scope.launch {
             while (isActive) {
                 while (true) (requests.tryReceive().getOrNull() ?: break).invoke()
                 val quick = urgent()
                 val first = quick ?: edited()
-                val entry = first ?: if (ahead) nextAhead() else null
+                val retryVocals = first == null && !ahead
+                val entry = first ?: if (retryVocals) vocalRetry() else nextAhead()
                 if (entry == null) {
                     requests.receive().invoke()
                     continue
@@ -171,16 +177,23 @@ class MixingAnalysisQueue(
                     continue
                 }
                 val generation = entry.retryGeneration
-                val task = async { runAnalysis(entry, urgent = first != null, full = quick == null) }
+
+                fun preempted(): Boolean {
+                    if ((urgent() ?: edited()) !== first) return true
+                    if (retryVocals) return ahead || vocalRetry() !== entry
+                    return first == null && !ahead
+                }
+
+                val task = async { runAnalysis(entry, urgent = first != null, full = quick == null && !retryVocals) }
                 while (!task.isCompleted) {
                     select<Unit> {
                         task.onJoin {}
                         requests.onReceive { it() }
                     }
-                    if (pending[id] !== entry || (urgent() ?: edited()) !== first || (first == null && !ahead)) task.cancelAndJoin()
+                    if (pending[id] !== entry || preempted()) task.cancelAndJoin()
                 }
                 if (pending[id] !== entry) continue
-                if (task.isCancelled && ((urgent() ?: edited()) !== first || (first == null && !ahead))) continue
+                if (task.isCancelled && preempted()) continue
                 val outcome = if (task.isCancelled) Outcome.FAILED else task.await()
                 // Refresh an edited pair as soon as the full grid arrives, even if vocals have to wait.
                 if (entry.partial && id in focused && (outcome == Outcome.DONE || outcome == Outcome.VOCALS_PENDING)) {
@@ -188,11 +201,13 @@ class MixingAnalysisQueue(
                 }
                 when (outcome) {
                     Outcome.DONE -> {
+                        pending.remove(id)
                         done += id
                     }
 
-                    Outcome.PARTIAL, Outcome.VOCALS_PENDING -> {
+                    Outcome.PARTIAL, Outcome.MISSING_VOCALS, Outcome.VOCALS_PENDING -> {
                         entry.partial = true
+                        entry.needsVocals = outcome != Outcome.PARTIAL
                         entry.deferred = outcome == Outcome.VOCALS_PENDING && generation == entry.retryGeneration
                         entry.failures = 0
                     }
@@ -213,6 +228,7 @@ class MixingAnalysisQueue(
                             }
                             continue
                         }
+                        pending.remove(id)
                         unavailable += id
                         if (outcome == Outcome.FAILED) {
                             launch {
@@ -223,7 +239,6 @@ class MixingAnalysisQueue(
                         onFailed(entry.song)
                     }
                 }
-                if (outcome != Outcome.PARTIAL && outcome != Outcome.VOCALS_PENDING) pending.remove(id)
                 entry.complete()
                 entry.waiters.clear()
             }
@@ -240,17 +255,18 @@ class MixingAnalysisQueue(
             val hasVocals = fullAnalysisHasVocals(song.id)
             if (hasVocals == true) return Outcome.DONE
             // A null result means the song still needs a full beat grid.
-            vocalsOnly = hasVocals == false
-            if (vocalsOnly && !entry.partial) return Outcome.PARTIAL
+            vocalsOnly = hasVocals == false || (!full && entry.partial)
+            if (vocalsOnly && !entry.partial) return Outcome.MISSING_VOCALS
             val analysis =
-                analyze(song, urgent && !vocalsOnly, full, { entry.playlists.any(isWanted) }) { pulse ->
+                analyze(song, urgent && !vocalsOnly, full, vocalsOnly, { entry.playlists.any(isWanted) }) { pulse ->
                     store(pulse)
                     // Let playback render as soon as both grids exist, even if key detection is still running.
                     requests.send { entry.complete() }
                 } ?: return if (vocalsOnly) Outcome.DEFERRED else Outcome.FAILED
+            if (vocalsOnly && analysis.vocals == null) return Outcome.DEFERRED
             store(analysis)
             return when {
-                !full && analysis.isPartial -> Outcome.PARTIAL
+                !full && analysis.isPartial -> if (analysis.vocals == null) Outcome.MISSING_VOCALS else Outcome.PARTIAL
                 analysis.vocals == null -> Outcome.VOCALS_PENDING
                 else -> Outcome.DONE
             }
