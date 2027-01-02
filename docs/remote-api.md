@@ -12,7 +12,7 @@ To add an operation, add an `ApiOperation` to the list of its area and call the 
 
 ## Playback adapters
 
-HTTP and MCP share one `RemotePlayer` per API host. Use it for user commands, including explicit pause and resume. It resolves queue entry IDs on the player thread and checks the selection generation after song lookups. Its snapshot reads the live queue, speed and timer without waiting for a screen to collect state. Cast position, duration, volume and play state belong to the matching queue entry.
+HTTP and MCP share one `RemotePlayer` per API host. Use it for user commands, including explicit pause and resume. It resolves queue entry IDs on the player thread and checks the selection generation after song lookups. Its snapshot reads the live queue, speed and timer without waiting for a screen to collect state. Cast position, duration, volume and play state belong to the matching queue entry. After a cast command, the API waits up to 300 ms for a receiver update. A slower receiver can still report the old state in that reply.
 
 The Kotlin interfaces live in `shared.playback.remote`. `RemotePlayback` reads status and controls playback, position in milliseconds and volume between 0 and 1. `VariableSpeedPlayback` adds speed and `QueuePlayback` adds skips. [Device Connect](device-connect.md) and [Listen Together](listen-together.md) apply incoming commands through their own implementations. Routing those commands back through the user controls would send them to the peer again.
 

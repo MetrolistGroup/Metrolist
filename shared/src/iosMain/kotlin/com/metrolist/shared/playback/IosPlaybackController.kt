@@ -177,6 +177,7 @@ internal class IosPlaybackController(
     internal val castOwnsPlayback: Boolean get() = castManager.state.value.status != CastConnectionStatus.DISCONNECTED
     override val supportsCasting: Boolean get() = IosCastNetwork.provider != null
     override val castingRequiresForeground = true
+    override val castUpdates = castManager.state
     override val playbackVolume: StateFlow<Float>
         get() = effectivePlaybackVolume
     override val canSkipNext: Boolean

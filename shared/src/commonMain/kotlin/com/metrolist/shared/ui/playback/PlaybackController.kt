@@ -94,6 +94,7 @@ interface PlaybackController {
     val positionFlow: StateFlow<Long>? get() = null
     val bufferedPositionFlow: StateFlow<Long>? get() = null
     val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
+    val castUpdates: StateFlow<CastState>? get() = null
     val playbackVolume: StateFlow<Float>? get() = null
 
     fun setPlaybackVolume(volume: Float) = Unit

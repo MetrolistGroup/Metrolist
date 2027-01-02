@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.remote
 
+import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.cast.forQueueEntry
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
@@ -9,7 +10,10 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 
 data class RemotePlayerState(
     val currentSong: SongItem?,
@@ -54,13 +58,42 @@ class RemotePlayer(
 
     override suspend fun status(): PlaybackStatus = snapshot().status
 
-    override suspend fun setPlaying(playing: Boolean) = onPlayer { if (playing) resumePlayback() else pausePlayback() }
+    private suspend fun command(
+        confirmed: (CastState, CastState) -> Boolean,
+        applyCommand: PlaybackController.() -> Unit,
+    ) {
+        val updates = player.castUpdates
+        val before =
+            onPlayer {
+                val cast = updates?.value
+                applyCommand()
+                cast
+            }
+        if (updates == null || before == null || !before.isConnected) return
+        // Cast commands return before the receiver reports its state. Never invent an acknowledgement.
+        withTimeoutOrNull(300L) {
+            updates.first { current ->
+                !current.isConnected || current.device != before.device ||
+                    current.mediaGeneration != before.mediaGeneration || confirmed(before, current)
+            }
+        }
+    }
 
-    suspend fun toggle() = onPlayer { togglePlayPause() }
+    override suspend fun setPlaying(playing: Boolean) =
+        command({ _, current -> current.isPlaying == playing }) {
+            if (playing) resumePlayback() else pausePlayback()
+        }
 
-    override suspend fun skipToNext() = onPlayer { skipToNext() }
+    suspend fun toggle() = command({ before, current -> before.isPlaying != current.isPlaying }) { togglePlayPause() }
 
-    override suspend fun skipToPrevious() = onPlayer { skipToPrevious() }
+    override suspend fun skipToNext() = command(::trackChanged) { skipToNext() }
+
+    override suspend fun skipToPrevious() = command(::trackChanged) { skipToPrevious() }
+
+    private fun trackChanged(
+        before: CastState,
+        current: CastState,
+    ) = before.queueEntry?.key != current.queueEntry?.key || before.seekGeneration != current.seekGeneration
 
     override suspend fun seekTo(positionMs: Long) = configure(positionMs = positionMs)
 
@@ -74,14 +107,19 @@ class RemotePlayer(
         shuffle: Boolean? = null,
         repeat: RepeatMode? = null,
         positionMs: Long? = null,
-    ): Unit =
-        onPlayer {
-            if (volume != null && volume.isFinite()) setPlaybackVolume(volume.coerceIn(0f, 1f))
+    ) {
+        val level = volume?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
+        command({ before, current ->
+            (level == null || abs(current.volume - level) < 0.005f) &&
+                (positionMs == null || current.seekGeneration != before.seekGeneration)
+        }) {
+            if (level != null) setPlaybackVolume(level)
             if (speed != null && speed.isFinite()) setPlaybackSpeed(speed.coerceIn(0.5f, 2f))
             if (shuffle != null && shuffle != currentPlaybackState().isShuffled) toggleShuffle()
             if (repeat != null) setRepeatMode(repeat)
             if (positionMs != null) seekTo(positionMs.coerceAtLeast(0L))
         }
+    }
 
     suspend fun startRadio(song: SongItem) = onPlayer { startRadio(song) }
 
