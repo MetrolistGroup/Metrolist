@@ -1181,7 +1181,7 @@ fun AutoPlaylistScreen(
             onAddToQueue = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
             onLike = { SongLikeState.toggleLike(song) },
             onGoToArtist = onArtistClick,
-            onGoToAlbum = song.album?.id?.let { albumId -> onAlbumClick?.let { open -> { open(albumId) } } },
+            onGoToAlbum = (song.podcastId ?: song.album?.id)?.let { albumId -> onAlbumClick?.let { open -> { open(albumId) } } },
             onRemove =
                 if (currentType == "cached") {
                     {

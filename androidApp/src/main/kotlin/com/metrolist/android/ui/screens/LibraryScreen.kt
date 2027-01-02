@@ -662,7 +662,7 @@ fun LibraryScreen(
                     onAddToQueue = { playerConnection?.addToQueue(item) },
                     onLike = { SongLikeState.toggleLike(item) },
                     onShare = { context.shareText(ShareUrls.song(item.id), shareSongText) },
-                    onGoToAlbum = item.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                    onGoToAlbum = (item.podcastId ?: item.album?.id)?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onGoToArtist = onNavigateToArtist,
                     onHideFromLibrary = hideFromLibrary,
                 )

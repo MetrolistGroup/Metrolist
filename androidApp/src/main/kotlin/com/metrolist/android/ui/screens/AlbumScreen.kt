@@ -501,7 +501,7 @@ fun AlbumScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onDownload = { downloadSongs(listOf(song)) },
-            onGoToAlbum = song.album?.id?.let { albumId -> { onAlbumClick(albumId) } },
+            onGoToAlbum = (song.podcastId ?: song.album?.id)?.let { albumId -> { onAlbumClick(albumId) } },
             onGoToArtist = onArtistClick,
         )
     }

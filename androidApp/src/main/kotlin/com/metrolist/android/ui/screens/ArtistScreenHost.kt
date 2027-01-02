@@ -346,7 +346,7 @@ fun ArtistScreenHost(
                     onPlayNext = { playerConnection?.addToQueue(song, true) },
                     onAddToQueue = { playerConnection?.addToQueue(song) },
                     onLike = { SongLikeState.toggleLike(song) },
-                    onGoToAlbum = { song.album?.id?.let { onNavigateToAlbum(it, null) } },
+                    onGoToAlbum = { (song.podcastId ?: song.album?.id)?.let { onNavigateToAlbum(it, null) } },
                     onGoToArtist = onNavigateToArtist,
                 )
             }

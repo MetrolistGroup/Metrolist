@@ -2069,7 +2069,7 @@ fun QueueScreen(
                     onLike = {
                         viewModel.toggleLikeQueueEntry(menuEntryKey)
                     },
-                    onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                    onGoToAlbum = (song.podcastId ?: song.album?.id)?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onGoToArtist = onNavigateToArtist,
                     onShare = {
                         viewModel.shareSong(song)

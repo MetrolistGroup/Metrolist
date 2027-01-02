@@ -156,7 +156,7 @@ internal fun HomeItemMenu(
                         if (item is EpisodeItem) {
                             item.podcastId?.let { podcastId -> { onNavigateToPodcast(podcastId) } }
                         } else {
-                            song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } }
+                            (song.podcastId ?: song.album?.id)?.let { albumId -> { onNavigateToAlbum(albumId) } }
                         },
                     onGoToArtist = onNavigateToArtist,
                     onShowInfo = { detailsSong = song },

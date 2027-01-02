@@ -294,6 +294,7 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
@@ -2092,7 +2093,7 @@ fun MetrolistApp(
                                 },
                                 onNavigateToAlbum = { albumId ->
                                     playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.Album(albumId))
+                                    navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId))
                                 },
                                 onNavigateToArtist = { artistId ->
                                     playerBottomSheetState.collapseSoft()
@@ -2673,7 +2674,7 @@ fun getEntryProvider(
         entry<Screen.Home>(metadata = navTabMetadata) {
             HomeScreen(
                 floatingActionsBottomInset = floatingActionsBottomInset,
-                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                onNavigateToAlbum = { albumId -> navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
@@ -2708,7 +2709,7 @@ fun getEntryProvider(
                 section = section.section,
                 title = section.title,
                 onBackClick = { navigator.goBack() },
-                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                onNavigateToAlbum = { albumId -> navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
@@ -2726,7 +2727,7 @@ fun getEntryProvider(
                 startVideo = browse.startVideo,
                 artistId = browse.artistId,
                 onBackClick = { navigator.goBack() },
-                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                onNavigateToAlbum = { albumId -> navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
@@ -2741,7 +2742,7 @@ fun getEntryProvider(
                 viewModel = libraryViewModel,
                 floatingActionsBottomInset = floatingActionsBottomInset,
                 scrollToTopEvents = libraryScrollToTopEvents,
-                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                onNavigateToAlbum = { albumId -> navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
@@ -2895,7 +2896,7 @@ fun getEntryProvider(
                         thumbnailHint = playlist.thumbnailHint,
                         onBackClick = { navigator.goBack() },
                         onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-                        onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                        onAlbumClick = { albumId -> navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId)) },
                     )
                 }
             }
@@ -2914,7 +2915,7 @@ fun getEntryProvider(
                 type = autoPlaylist.type,
                 onBackClick = { navigator.goBack() },
                 onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-                onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                onAlbumClick = { albumId -> navigator.navigate(if (albumId.isPodcastBrowseId()) Screen.Podcast(albumId) else Screen.Album(albumId)) },
                 onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
             )
         }

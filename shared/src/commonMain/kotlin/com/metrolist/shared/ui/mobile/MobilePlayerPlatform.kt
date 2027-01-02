@@ -304,7 +304,7 @@ internal class MobilePlayerPlatform(
                     downloadState = downloadState(isDownloaded),
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownloadSongs(listOf(song)) },
                     onGoToArtist = onNavigateToArtist,
-                    onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                    onGoToAlbum = (song.podcastId ?: song.album?.id)?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onShare = viewModel::shareSong,
                     onAltShare = { viewModel.copySongLink() },
                     isPlayerMenu = true,

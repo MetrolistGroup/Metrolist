@@ -2466,10 +2466,14 @@ fun MobileApp(
                                 onNavigateToAlbum = { albumId ->
                                     showPlayer = false
                                     open(
-                                        MobileRoute.Album(
-                                            albumId,
-                                            playerState.currentSong?.album?.name ?: (playerState.currentSong?.title ?: ""),
-                                        ),
+                                        if (albumId.isPodcastBrowseId()) {
+                                            MobileRoute.Podcast(albumId, playerState.currentSong?.album?.name ?: "")
+                                        } else {
+                                            MobileRoute.Album(
+                                                albumId,
+                                                playerState.currentSong?.album?.name ?: (playerState.currentSong?.title ?: ""),
+                                            )
+                                        },
                                     )
                                 },
                             )

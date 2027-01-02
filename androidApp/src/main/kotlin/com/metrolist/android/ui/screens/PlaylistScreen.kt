@@ -1389,7 +1389,7 @@ fun PlaylistScreen(
                 onAddToQueue = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylist)) },
                 onLike = { SongLikeState.toggleLike(song) },
                 onDownload = { downloadSongs(listOf(song)) },
-                onGoToAlbum = song.album?.id?.let { albumId -> { onAlbumClick(albumId) } },
+                onGoToAlbum = (song.podcastId ?: song.album?.id)?.let { albumId -> { onAlbumClick(albumId) } },
                 onGoToArtist = onArtistClick,
                 onRemove = if (isEditablePlaylist) ({ viewModel.removeSong(song) }) else null,
                 removeLabel = stringResource(Res.string.remove_from_playlist),

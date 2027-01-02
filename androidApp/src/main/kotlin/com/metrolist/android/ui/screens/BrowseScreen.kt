@@ -195,7 +195,7 @@ fun BrowseScreen(
             onShare = {
                 context.shareText(ShareUrls.song(song.id), shareSongText)
             },
-            onGoToAlbum = { song.album?.id?.let(onNavigateToAlbum) },
+            onGoToAlbum = { (song.podcastId ?: song.album?.id)?.let(onNavigateToAlbum) },
             onGoToArtist = onNavigateToArtist,
         )
     }
