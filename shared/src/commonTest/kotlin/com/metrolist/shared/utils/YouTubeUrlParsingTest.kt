@@ -190,6 +190,10 @@ class YouTubeUrlParsingTest {
         assertTrue(isListenTogetherUrl("metrolist://party?r=listentogetherid"))
         assertNull(extractListenTogetherRoomCode("https://example.com/party?r=listentogetherid"))
         assertNull(extractListenTogetherRoomCode("not a url"))
+        // A word that only starts with party or listen is not a room link, as on the https form.
+        assertNull(extractListenTogetherRoomCode("metrolist://partyXYZ"))
+        assertNull(extractListenTogetherRoomCode("metrolist://listen12"))
+        assertNull(extractListenTogetherRoomCode("https://metrolist.cc/partyXYZ"))
     }
 
     @Test
