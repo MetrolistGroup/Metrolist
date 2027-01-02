@@ -59,7 +59,6 @@ import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -184,6 +183,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
+import com.metrolist.shared.ui.components.rememberFlingSafePullToRefreshState
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
@@ -383,7 +383,7 @@ private fun ArtistScreenLayout(
                 snapshotFlow { isLoadingNow }.first { !it }
                 userRefreshing = false
             }
-            val refreshState = rememberPullToRefreshState()
+            val refreshState = rememberFlingSafePullToRefreshState()
             PullToRefreshBox(
                 isRefreshing = userRefreshing,
                 onRefresh = {
