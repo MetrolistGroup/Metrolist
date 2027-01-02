@@ -647,7 +647,8 @@ private fun IntArray.downsampled(
 
 private fun blurRadiusAt(row: Float): Float {
     if (row <= BLUR_START) return 0f
-    return BLUR_RADII.last() * ((row - BLUR_START) / (BLUR_END - BLUR_START)).coerceAtMost(1f).pow(BLUR_CURVE)
+    if (row >= BLUR_END) return BLUR_RADII.last()
+    return BLUR_RADII.last() * ((row - BLUR_START) / (BLUR_END - BLUR_START)).pow(BLUR_CURVE)
 }
 
 /**
@@ -667,7 +668,12 @@ internal suspend fun renderBleedRows(
 ): IntArray {
     val rows = lastRow - firstRow + 1
     val radii = FloatArray(rows) { blurRadiusAt(position(firstRow + it)) }
-    val upper = IntArray(rows) { BLUR_RADII.indexOfFirst { level -> level >= radii[it] } }
+    val upper =
+        IntArray(rows) { row ->
+            var level = 0
+            while (level < BLUR_RADII.lastIndex && BLUR_RADII[level] < radii[row]) level++
+            level
+        }
     val lower = IntArray(rows) { max(upper[it] - 1, 0) }
     // A level only feeds the rows between its neighbours, so blur just those rows rather than the whole region.
     val usedFirst = IntArray(upper.max() + 1) { Int.MAX_VALUE }
@@ -702,7 +708,12 @@ internal suspend fun renderBleedRows(
     for (row in 0 until rows) {
         val low = lower[row]
         val high = upper[row]
-        val mix = if (high == low) 0f else (radii[row] - BLUR_RADII[low]) / (BLUR_RADII[high] - BLUR_RADII[low])
+        val mix =
+            when {
+                high == low -> 0f
+                radii[row] >= BLUR_RADII[high] -> 1f
+                else -> (radii[row] - BLUR_RADII[low]) / (BLUR_RADII[high] - BLUR_RADII[low])
+            }
         val lowerLevel = levels[low]
         val upperLevel = levels[high]
         val lowerStart = (firstRow + row - usedFirst[low]) * width
