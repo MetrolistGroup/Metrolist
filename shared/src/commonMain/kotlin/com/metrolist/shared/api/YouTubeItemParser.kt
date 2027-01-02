@@ -175,12 +175,19 @@ internal object YouTubeItemParser {
             durationText.runs()?.firstNotNullOfOrNull { parseDurationSeconds(it.jsonObject.string("text")) }
                 ?: parseDurationSeconds(durationDisplayText)
                 ?: item.fixedColumnDuration()
-        val metadataRuns =
+        val secondSubtitleRuns =
             item["secondSubtitle"].runs()?.takeIf { it.isNotEmpty() }
                 ?: item["secondarySubtitle"].runs()?.takeIf { it.isNotEmpty() }
-                ?: item["secondTitle"].runs()
-        val metadata = extractMetadata(metadataRuns)
-        val artists = metadata.artists
+        val secondTitleRuns = item["secondTitle"].runs()?.takeIf { it.isNotEmpty() }
+        val metadata = extractMetadata(secondSubtitleRuns ?: secondTitleRuns)
+        val fallbackMetadata =
+            if (metadata.artists.isEmpty() && secondSubtitleRuns != null && secondTitleRuns != null) {
+                extractMetadata(secondTitleRuns)
+            } else {
+                null
+            }
+        val artists = metadata.artists.ifEmpty { fallbackMetadata?.artists.orEmpty() }
+        val podcastId = metadata.podcastId ?: fallbackMetadata?.podcastId
         val thumbnail = item.musicThumbnail()
         val flags = item.rendererFlags()
         return if (flags.podcastEpisode) {
@@ -191,7 +198,7 @@ internal object YouTubeItemParser {
                 title,
                 thumbnail,
                 artists.firstOrNull(),
-                podcastId = metadata.podcastId,
+                podcastId = podcastId,
                 publishDateText = date,
                 duration = duration ?: textDuration ?: metadata.duration,
                 viewCountText = views,
@@ -510,7 +517,8 @@ internal object YouTubeItemParser {
                     browseId,
                     title,
                     thumbnail,
-                    author = subtitle,
+                    author = artists.firstOrNull()?.name,
+                    episodeCount = countText,
                     channelId = artists.firstOrNull { it.id?.startsWith("UC") == true }?.id,
                 )
             }
@@ -579,7 +587,7 @@ internal object YouTubeItemParser {
             }
             val lower = text.lowercase()
             when {
-                lower in setOf("song", "video", "album", "single", "ep", "playlist") -> type = text
+                lower in setOf("song", "video", "album", "single", "ep", "playlist", "podcast", "episode") -> type = text
 
                 lower.contains("views") ||
                     lower.contains("plays") ||
@@ -587,6 +595,8 @@ internal object YouTubeItemParser {
                     lower.contains("audience") -> playCountText = text
 
                 parseDurationSeconds(text) != null -> duration = parseDurationSeconds(text)
+
+                text.any(Char::isWhitespace) && parseTextDuration(text) != null -> duration = parseTextDuration(text)
 
                 text.firstOrNull()?.isDigit() == true &&
                     (
@@ -607,8 +617,8 @@ internal object YouTubeItemParser {
             if (text.isMetadataSeparator()) return@forEach
             val endpoint = run["navigationEndpoint"]?.jsonObject
             if (endpoint.browseId() == null && text.isPodcastDateText()) return@forEach
-            if (endpoint?.browseId() == null && " • " in text) {
-                text.split(" • ").forEach { collector.classify(it.trim(), null) }
+            if (endpoint?.browseId() == null && (" • " in text || " · " in text)) {
+                text.split(" • ", " · ").forEach { collector.classify(it.trim(), null) }
             } else {
                 collector.classify(text, endpoint)
             }
@@ -626,10 +636,16 @@ internal object YouTubeItemParser {
             }
 
         if (artists.isEmpty()) {
-            if (ambiguousLinks.isNotEmpty() && names.isEmpty()) {
-                val candidate =
-                    ambiguousLinks.firstOrNull { (id, _) -> id.startsWith("UC") || id.startsWith("FEmusic_library_privately_owned_artist") }
-                        ?: ambiguousLinks[0]
+            val linkedCreator =
+                ambiguousLinks.firstOrNull { (id, _) ->
+                    id.startsWith("UC") ||
+                        id.startsWith("FEmusic_library_privately_owned_artist") ||
+                        id.startsWith("MPSP")
+                }
+            if (linkedCreator != null) {
+                artists += ArtistTiny(linkedCreator.first, linkedCreator.second)
+            } else if (ambiguousLinks.isNotEmpty() && names.isEmpty()) {
+                val candidate = ambiguousLinks[0]
                 val artistId = candidate.first.takeUnless { it.isAlbumBrowseId() }
                 artists += ArtistTiny(artistId, candidate.second)
             } else if (names.isNotEmpty()) {
@@ -638,13 +654,7 @@ internal object YouTubeItemParser {
         }
 
         if (album == null) {
-            val usedAmbiguousForArtist = artists.any { it.name == ambiguousLinks.firstOrNull()?.second }
-            val albumCandidate =
-                if (usedAmbiguousForArtist) {
-                    ambiguousLinks.getOrNull(1)
-                } else {
-                    ambiguousLinks.firstOrNull()
-                }
+            val albumCandidate = ambiguousLinks.firstOrNull { (_, name) -> artists.none { it.name == name } }
             if (albumCandidate != null) {
                 album = AlbumTiny(albumCandidate.first, albumCandidate.second)
             } else {

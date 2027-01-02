@@ -142,22 +142,20 @@ internal object YouTubePodcastEpisodeParser {
                         ?.get("text")
                         ?.let(::runText)
                     ?: return null
-            val subtitleRuns =
-                renderer["secondSubtitle"]?.jsonObject?.get("runs")?.jsonArray
-                    ?: renderer["secondarySubtitle"]?.jsonObject?.get("runs")?.jsonArray
-                    ?: renderer["secondTitle"]?.jsonObject?.get("runs")?.jsonArray
-            val artists =
-                subtitleRuns
+            fun extractArtists(runs: JsonArray?): List<ArtistTiny> =
+                runs
                     ?.mapNotNull { run ->
                         val runObject = run as? JsonObject ?: return@mapNotNull null
                         val name = runObject["text"]?.let(::stringValue)?.trim().orEmpty()
+                        val lower = name.lowercase()
                         val isDate =
                             name.matches(
                                 Regex(
                                     "(?i)^(?:today|yesterday|just now|\\d+\\s+(?:minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)\\s+ago|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,\\s*\\d{4})?|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})$",
                                 ),
                             ) || name.matches(yearRegex)
-                        if (name.isBlank() || name == "•" || name == "|" || isDate) return@mapNotNull null
+                        val isType = lower == "episode" || lower == "podcast"
+                        if (name.isBlank() || name == "•" || name == "·" || name == "|" || isDate || isType) return@mapNotNull null
                         ArtistTiny(
                             runObject["navigationEndpoint"]
                                 ?.jsonObject
@@ -168,6 +166,14 @@ internal object YouTubePodcastEpisodeParser {
                             name,
                         )
                     }.orEmpty()
+            val subtitleRuns =
+                renderer["secondSubtitle"]?.jsonObject?.get("runs")?.jsonArray
+                    ?: renderer["secondarySubtitle"]?.jsonObject?.get("runs")?.jsonArray
+            val secondTitleRuns = renderer["secondTitle"]?.jsonObject?.get("runs")?.jsonArray
+            val artists =
+                extractArtists(subtitleRuns).ifEmpty {
+                    extractArtists(secondTitleRuns)
+                }
             val durationText =
                 renderer["fixedColumns"]
                     ?.jsonArray
