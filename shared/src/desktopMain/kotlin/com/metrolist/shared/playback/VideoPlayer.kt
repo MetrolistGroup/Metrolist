@@ -744,6 +744,7 @@ actual class VideoPlayer actual constructor(
                                     while (frame == null &&
                                         isRunning &&
                                         !isPaused &&
+                                        !hasPendingSeek() &&
                                         (System.currentTimeMillis() - startWaitMs) < MAX_WAIT_MS
                                     ) {
                                         val streamFailure =
@@ -759,6 +760,8 @@ actual class VideoPlayer actual constructor(
                                         frame = g.grabFrame(false, true, false, false, false)
                                     }
                                 }
+                                // At the end of the file no frame arrives until the pending seek runs.
+                                if (frame == null && isRunning && hasPendingSeek()) continue
                                 if (frame == null) {
                                     val streamErr =
                                         (playbackSource as? PlaybackPositionInput)
@@ -1164,6 +1167,8 @@ actual class VideoPlayer actual constructor(
                 positionProvider()
             }
         }
+
+    private fun hasPendingSeek(): Boolean = synchronized(clockLock) { pendingSeekMs != null }
 
     private fun waitForAudioClock(frameMs: Long): Boolean =
         synchronized(clockLock) {
