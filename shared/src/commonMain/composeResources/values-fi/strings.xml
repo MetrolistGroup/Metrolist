@@ -835,7 +835,6 @@
     <string name="device_connect_summary">Yhdistä luotetut laitteet lähiverkossasi. Yhteydet ovat salattuja.</string>
     <string name="device_connect_enable">Ota käyttöön</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Et ole kirjautunut: Vertaa kahden laitteen liittämiskoodeja ennen hyväksymistä</string>
     <string name="copy_logs">Kopioi lokit</string>
     <string name="device_connect_name_label">Laitteen nimi</string>
     <string name="device_connect_name_hint">Näin tämä laite näkyy muille tässä verkossa oleville</string>
