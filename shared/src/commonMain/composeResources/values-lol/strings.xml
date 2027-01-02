@@ -928,7 +928,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Turn on</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">U iz signed out. Compare teh pairin code on both devicez before approvin.</string>
     <string name="copy_logs">Copy logz</string>
     <string name="device_connect_name_label">Device naem</string>
     <string name="device_connect_name_hint">How othrz see dis device on ur network</string>
