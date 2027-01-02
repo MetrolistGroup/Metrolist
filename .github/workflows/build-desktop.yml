@@ -176,7 +176,7 @@ jobs:
 
       - name: Test sign executables
         id: sign-binaries
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: 1baed3ef-0499-4574-8f98-a921c8022d71
@@ -204,7 +204,7 @@ jobs:
 
       - name: Test sign MSIX bundle
         id: sign-bundle
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: 1baed3ef-0499-4574-8f98-a921c8022d71

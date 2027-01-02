@@ -18,7 +18,7 @@ jobs:
       GRADLE_USER_HOME: /home/builder/.gradle
     steps:
       - name: Install Arch build tools
-        run: pacman -Syu --needed --noconfirm git jdk21-openjdk docker python
+        run: pacman -Syu --needed --noconfirm git docker python
 
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -87,7 +87,6 @@ jobs:
             GITHUB_WORKSPACE="$GITHUB_WORKSPACE" \
             JAVA_HOME="$JAVA_HOME" \
             PATH="$JAVA_HOME/bin:/usr/bin" \
-            GRADLE_OPTS="-Dorg.gradle.java.installations.paths=$JAVA_HOME,/usr/lib/jvm/java-21-openjdk" \
             JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$GITHUB_WORKSPACE/build/aur-tmp" \
             TMPDIR="$GITHUB_WORKSPACE/build/aur-tmp" \
             bash -c 'cd "$GITHUB_WORKSPACE/aur" && makepkg --nodeps --noconfirm --noprogress'
