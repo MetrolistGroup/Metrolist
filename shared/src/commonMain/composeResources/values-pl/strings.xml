@@ -1303,10 +1303,8 @@
     <string name="remove_dislike">Usuń z nielubianych</string>
     <string name="remove_from_device">Usuń z urządzenia</string>
     <string name="remove_from_favorites">Usuń z ulubionych</string>
-    <string name="remove_from_recent_question">Usunąć z ostatnich?</string>
     <string name="remove_from_saved_episodes">Usuń z zapisanych odcinków</string>
     <string name="remove_recent_search_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
-    <string name="remove_recent_search_item_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
     <string name="remove_recent_search_question">Usunąć z historii wyszukiwania?</string>
     <string name="remove_recent_search_action">Usuń z ostatnich wyszukiwań</string>
     <string name="remove_recent_search_item_action">Usuń z ostatnich wyszukiwań</string>
