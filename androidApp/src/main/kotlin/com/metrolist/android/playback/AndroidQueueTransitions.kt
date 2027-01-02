@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -429,6 +430,7 @@ internal class AndroidQueueTransitions(
                 player.currentPlaybackResource,
                 PlaybackNetworkStateStore.state.map { it.connected },
             ) { resource, connected -> cacheableAudioResource(resource)?.takeIf { connected && it.isDirectFile } }
+                .flowOn(Dispatchers.IO)
                 .distinctUntilChanged()
                 .collectLatest { resource ->
                     if (resource == null) return@collectLatest
