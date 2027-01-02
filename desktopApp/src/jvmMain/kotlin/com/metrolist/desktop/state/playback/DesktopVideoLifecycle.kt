@@ -180,7 +180,12 @@ internal class DesktopVideoLifecycle(
 
     fun setVideoResource(resource: PlaybackResource?) {
         videoPlaybackResource = resource
+        resource?.musicVideoId?.let { setCounterpart(it, resource.counterpartPositionMap()) }
     }
+
+    // A retry or cache hit can select a different video than the earlier lookup.
+    private fun PlaybackResource.counterpartPositionMap(): CounterpartPositionMap? =
+        musicVideoPositionMap ?: mvPositionMap.takeIf { mvVideoId == musicVideoId }
 
     suspend fun resolveCounterpartForLyrics(song: SongItem): Pair<String?, CounterpartPositionMap?> {
         if (status().song?.id != song.id) return null to null
@@ -274,8 +279,11 @@ internal class DesktopVideoLifecycle(
                         if (status().canonicalMedia() && mediaId != song.id) return@launch
                         val wasAvailable = isVideoAvailable
                         val oldUrl = videoPlaybackResource?.videoUrl
+                        withContext(Dispatchers.Main) {
+                            if (current()) setVideoResource(resource)
+                        }
+                        if (!current()) return@launch
                         val wantsVideo = UiState.showVideoViewer || UiState.showVideoFullscreen
-                        videoPlaybackResource = resource
                         val ready =
                             if (wantsVideo && shouldSwitchToCounterpartAudio(song.id, resource)) {
                                 switchToVideoAudio(song, resource).also { switched ->
@@ -340,13 +348,13 @@ internal class DesktopVideoLifecycle(
         if (originalAudioPlayback?.songId == song.id && player.currentPlaybackResource.value?.musicVideoId == resource.musicVideoId) {
             return true
         }
+        val positionMap = resource.counterpartPositionMap()
         var original =
             originalAudioPlayback?.takeIf { it.songId == song.id }
-                ?: originalAudioResource(song.id, originalResource)?.let { OriginalAudioPlayback(song.id, it, mvPositionMap) }
+                ?: originalAudioResource(song.id, originalResource)?.let { OriginalAudioPlayback(song.id, it, positionMap) }
                 ?: return false
         val playbackSong = player.currentSong.value?.takeIf { it.id == song.id } ?: return false
         val playbackInstanceId = player.currentPlaybackInstanceId
-        val positionMap = mvPositionMap
         val switched =
             withContext(Dispatchers.IO) {
                 player.playRecovered(
@@ -425,7 +433,11 @@ internal class DesktopVideoLifecycle(
                             player.currentPlaybackInstanceId,
                         )
                 if (!current()) return@launch
-                val resolvedVideo = musicVideoResolver.resolveMusicVideo(song) as? MusicVideoResult.Found
+                val positionMap =
+                    resource.counterpartPositionMap()
+                        ?: (musicVideoResolver.resolveMusicVideo(song) as? MusicVideoResult.Found)
+                            ?.takeIf { it.videoId == resource.musicVideoId }
+                            ?.positionMap
                 if (!current()) return@launch
                 val original = originalAudioResource(song.id, fetchSource(song, false)) ?: return@launch
                 withContext(Dispatchers.Main) {
@@ -436,10 +448,10 @@ internal class DesktopVideoLifecycle(
                     ) {
                         return@withContext
                     }
-                    originalAudioPlayback = OriginalAudioPlayback(song.id, original, resolvedVideo?.positionMap)
-                    resolvedVideo?.takeIf { it.videoId == resource.musicVideoId }?.let {
-                        mvVideoId = it.videoId
-                        mvPositionMap = it.positionMap
+                    originalAudioPlayback = OriginalAudioPlayback(song.id, original, positionMap)
+                    if (positionMap != null) {
+                        mvVideoId = resource.musicVideoId
+                        mvPositionMap = positionMap
                     }
                     if (!UiState.showVideoViewer && !UiState.showVideoFullscreen) {
                         restoreOriginalAudioSource()
