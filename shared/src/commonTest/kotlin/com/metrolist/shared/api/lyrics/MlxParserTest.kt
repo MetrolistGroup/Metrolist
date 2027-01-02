@@ -1,6 +1,11 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.model.LyricsTimingKind
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -164,21 +169,32 @@ class MlxParserTest {
     fun jsonStructuralBudgetsRejectExcessLinesWordsAndLineText() {
         fun document(lines: String) = """{"version":2,"lines":[$lines]}"""
         val line = """{"text":"line"}"""
-        assertEquals(5000, MlxParser.parse(document(List(5000) { line }.joinToString(","))).lines.size)
-        assertTrue(MlxParser.parse(document(List(5001) { line }.joinToString(","))).lines.isEmpty())
+        val maxLines = MlxParser.MAX_LINES
+        assertEquals(maxLines, MlxParser.parse(document(List(maxLines) { line }.joinToString(","))).lines.size)
+        assertTrue(MlxParser.parse(document(List(maxLines + 1) { line }.joinToString(","))).lines.isEmpty())
         val word = """{"text":"x","startMs":0,"endMs":1}"""
-        val words = List(10000) { word }.joinToString(",")
+        val wordsPerLine = 10_000
+        val lineCount = MlxParser.MAX_WORD_MARKERS / wordsPerLine
+        val words = List(wordsPerLine) { word }.joinToString(",")
         for (field in listOf("words", "backgroundWords", "romanizedWords")) {
             val wordLine = """{"$field":[$words]}"""
-            assertEquals(2, MlxParser.parse(document("$wordLine,$wordLine")).lines.size)
+            val atBudget = List(lineCount) { wordLine }.joinToString(",")
+            assertEquals(lineCount, MlxParser.parse(document(atBudget)).lines.size)
             val extraWord = """{"$field":[$word]}"""
-            assertTrue(MlxParser.parse(document("$wordLine,$wordLine,$extraWord")).lines.isEmpty())
+            assertTrue(MlxParser.parse(document("$atBudget,$extraWord")).lines.isEmpty())
         }
-        val mixedWords = List(7000) { word }.joinToString(",")
-        val mixedLines = listOf("words", "backgroundWords", "romanizedWords").joinToString(",") { """{"$it":[$mixedWords]}""" }
-        assertTrue(MlxParser.parse(document(mixedLines)).lines.isEmpty())
+        val mixedPerField = 10_000
+        val mixedWords = List(mixedPerField) { word }.joinToString(",")
+        val mixedLine =
+            listOf("words", "backgroundWords", "romanizedWords").joinToString(",") { """{"$it":[$mixedWords]}""" }
+        val extraMixed = """{"words":[${List(MlxParser.MAX_WORD_MARKERS % (mixedPerField * 3) + 1) { word }.joinToString(",")}]}"""
+        val mixedGroups = MlxParser.MAX_WORD_MARKERS / (mixedPerField * 3)
+        val mixedDoc = List(mixedGroups) { mixedLine }.joinToString(",") + "," + extraMixed
+        assertTrue(MlxParser.parse(document(mixedDoc)).lines.isEmpty())
+        val plainWordLine = """{"words":[$words]}"""
         val backgroundFallback = """{"backgroundText":"background","words":[$words]}"""
-        assertTrue(MlxParser.parse(document("$backgroundFallback,$backgroundFallback")).lines.isEmpty())
+        val fallbackDoc = (List(lineCount - 1) { plainWordLine } + backgroundFallback).joinToString(",")
+        assertTrue(MlxParser.parse(document(fallbackDoc)).lines.isEmpty())
         for (field in listOf("text", "backgroundText", "romanizedText", "translatedText")) {
             assertEquals(1, MlxParser.parse(document("""{"$field":"${"x".repeat(16384)}"}""")).lines.size)
             assertTrue(MlxParser.parse(document("""{"$field":"${"x".repeat(16385)}"}""")).lines.isEmpty())
@@ -186,6 +202,72 @@ class MlxParserTest {
         val combined = """{"text":"${"x".repeat(10000)}","backgroundText":"${"x".repeat(10000)}"}"""
         assertTrue(MlxParser.parse(document(combined)).lines.isEmpty())
     }
+
+    @Test
+    fun longPodcastCaptionsIgnoreSeparatorEventsAndParsePastOldLineLimit() =
+        runTest {
+            val cueCount = 5_500
+            val longSegment = "word ".repeat(512)
+            val events =
+                buildString {
+                    append("""{"events":[""")
+                    for (index in 0 until cueCount) {
+                        if (index > 0) append(',')
+                        val startMs = index * 1_000L
+                        append("""{"tStartMs":$startMs,"dDurationMs":500,"segs":[{"utf8":"\n"}],"aAppend":1},""")
+                        if (index == 0) {
+                            append("""{"tStartMs":0,"dDurationMs":900,"segs":[""")
+                            append("""{"utf8":"first "},{"utf8":"$longSegment","tOffsetMs":100},{"utf8":"last","tOffsetMs":800}]}""")
+                        } else {
+                            append("""{"tStartMs":$startMs,"dDurationMs":900,"segs":[{"utf8":"line $index"}]}""")
+                        }
+                    }
+                    append("]}")
+                }
+            val playerJson =
+                buildJsonObject {
+                    put(
+                        "captions",
+                        buildJsonObject {
+                            put(
+                                "playerCaptionsTracklistRenderer",
+                                buildJsonObject {
+                                    put(
+                                        "captionTracks",
+                                        buildJsonArray {
+                                            add(
+                                                buildJsonObject {
+                                                    put("baseUrl", "https://www.youtube.com/api/timedtext?v=test")
+                                                    put("languageCode", "en")
+                                                },
+                                            )
+                                        },
+                                    )
+                                },
+                            )
+                        },
+                    )
+                }
+            val api =
+                object : YouTubeLyricsApi {
+                    override suspend fun watchNext(videoId: String): JsonObject = JsonObject(emptyMap())
+
+                    override suspend fun browse(browseId: String): JsonObject = JsonObject(emptyMap())
+
+                    override suspend fun player(videoId: String): JsonObject = playerJson
+
+                    override suspend fun transcript(videoId: String): List<YouTubeTranscriptCue> = emptyList()
+
+                    override suspend fun getText(url: String): String = events
+                }
+            val mlx = requireNotNull(YouTubeSubtitleLyricsProvider(api).getLyricsOrNull("podcast1234"))
+            val parsed = MlxParser.parse(mlx).lines
+            assertEquals(cueCount, parsed.size)
+            assertEquals("first ${longSegment}last", parsed.first().text)
+            assertTrue(parsed.first().words.isNullOrEmpty())
+            assertEquals("line ${cueCount - 1}", parsed.last().text)
+            assertEquals((cueCount - 1) * 1_000L, parsed.last().time)
+        }
 
     @Test
     fun duplicateTimestampsMatchAuxiliaryLinesByOccurrence() {

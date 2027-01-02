@@ -18,9 +18,9 @@ import meow.nyx.glyphmind.containsJapaneseKanji
 
 object MlxParser {
     private const val MAX_DOCUMENT_CHARS = 8 * 1024 * 1024
-    internal const val MAX_LINES = 5_000
+    internal const val MAX_LINES = 25_000
     internal const val MAX_LINE_CHARS = 16 * 1024
-    internal const val MAX_WORD_MARKERS = 20_000
+    internal const val MAX_WORD_MARKERS = 100_000
 
     private val SECTION_HEADER = """^\[([a-zA-Z_]+)\]$""".toRegex()
     private val SECTION_NAMES =
