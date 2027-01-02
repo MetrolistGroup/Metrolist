@@ -844,13 +844,20 @@
     <string name="import_from_file">从文件导入</string>
     <string name="wizard_no_models">未找到型号</string>
     <string name="wizard_multiple_variants">有多个变体版本可供选择</string>
+    <string name="equalizer_invalid_profile">此文件不是参数均衡器配置文件</string>
+    <string name="equalizer_autoeq_unavailable">无法加载 AutoEQ 配置文件</string>
     <string name="queue_current_playing">当前曲目、正在播放</string>
     <string name="queue_current_paused">当前曲目、已暂停</string>
     <string name="lyrics_timing_unsynced">未同步歌词</string>
     <string name="lyrics_timing_line_synced">逐行同步歌词</string>
     <string name="lyrics_timing_word_synced">逐字同步歌词</string>
+    <string name="lyrics_providers_loading">正在搜索歌词来源…</string>
+    <string name="use_rounded_rect_play_button">圆角矩形播放按钮</string>
     <string name="monochrome_player_controls">单色播放器控制按钮</string>
     <string name="monochrome_player_controls_description">在深色模式下使用白色按钮，在浅色模式下使用黑色按钮，而不是主题颜色</string>
+    <string name="player_actions_at_bottom">播放器操作置于底部</string>
+    <string name="player_actions_at_bottom_description">将收起、投放和视频移至底部控制区，便于拇指操作</string>
+    <string name="artwork">封面</string>
     <!-- Settings: Updates -->
     <string name="updates_title">应用更新</string>
     <string name="updates_check">检查更新</string>
@@ -868,6 +875,7 @@
     <string name="updates_changelogs">更新日志</string>
     <string name="updates_last_check">上次成功更新检查</string>
     <string name="updates_pending_title">待更新</string>
+    <string name="updates_downloading_title">正在下载更新</string>
     <string name="updates_installing_title">安装更新</string>
     <string name="updates_installing_description">下载并安装更新</string>
     <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
@@ -907,6 +915,7 @@
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">设备连接</string>
     <string name="device_connect_summary">在本地网络上配对受信任的设备。连接已加密。</string>
+    <string name="device_connect_beta">测试版</string>
     <string name="device_connect_enable">启用</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
     <string name="device_connect_signed_out_pairing">您已退出登录。请在批准之前比较两台设备上的配对码。</string>
@@ -930,6 +939,7 @@
     <string name="device_connect_pair_code_accessibility">配对码：%1$s</string>
     <string name="device_connect_waiting_peer">正在等待其他设备…</string>
     <string name="device_connect_forget">忘记</string>
+    <string name="device_connect_forget_failed">无法保存设备已被忘记的状态。请重新打开 Metrolist 并检查该设备是否已取消配对。</string>
     <string name="device_connect_forget_message">此设备必须再次配对才能重新连接。</string>
     <string name="device_connect_offline">离线</string>
     <string name="device_connect_device_type_android_phone">Android 手机</string>
@@ -937,6 +947,10 @@
     <string name="device_connect_device_type_unknown">未知设备</string>
     <string name="device_connect_picker_title">连接到设备</string>
     <string name="device_connect_available">可用</string>
+    <string name="device_connect_server_port_label">固定服务器端口</string>
+    <string name="device_connect_server_port_hint">输入 1024 至 65535，或 0 表示自动。</string>
+    <string name="device_connect_server_port_auto">自动（随机）</string>
+    <string name="device_connect_server_port_auto_active">自动（%1$d）</string>
     <!-- Crash report -->
     <!-- Side Menu -->
     <string name="side_menu_welcome">欢迎使用 Metrolist</string>
@@ -946,10 +960,41 @@
     <string name="add_a_song">添加歌曲</string>
     <string name="added_song">已添加 %1$s</string>
     <string name="add_to_favorites">添加到收藏</string>
+    <string name="ai_default_json_array_prompt">默认精确 JSON 数组提示词</string>
+    <string name="ai_prompt">提示词</string>
+    <string name="ai_prompt_line_count_description">可选。使用 {lineCount} 在提示词中插入输入的确切行数。</string>
+    <string name="ai_provider_group_gateways">网关</string>
+    <string name="ai_provider_group_direct">直连提供商</string>
+    <string name="ai_provider_group_custom">自定义端点</string>
+    <string name="ai_provider_group_services">翻译服务</string>
+    <string name="ai_connection">连接</string>
+    <string name="ai_models">模型</string>
+    <string name="ai_openrouter_oauth_active">已使用 OpenRouter 登录。在您保持登录状态时，应用会忽略下方的 API 密钥。</string>
+    <string name="ai_model_same_as_translation">与翻译模型相同</string>
+    <string name="ai_model_search">搜索模型</string>
+    <string name="ai_model_recommended">推荐用于歌词</string>
+    <string name="ai_model_others">其他模型，未经歌词测试</string>
+    <string name="ai_model_show_all">显示所有模型</string>
+    <string name="ai_model_custom_id">使用自定义模型 ID</string>
+    <string name="ai_model_price">每 1M token 输入 %1$s / 输出 %2$s</string>
+    <string name="ai_model_free">免费</string>
+    <string name="ai_model_speed">~%1$s token/秒</string>
+    <string name="ai_model_load_failed">无法加载模型</string>
+    <string name="ai_model_api_key_needed">添加 API 密钥以加载模型列表</string>
+    <string name="ai_model_none_found">没有与您的搜索匹配的模型</string>
+    <string name="ai_provider_default">提供商默认</string>
+    <string name="ai_provider_compatible">%1$s 兼容</string>
+    <string name="ai_provider_keyless">%1$s（免密钥）</string>
     <string name="openrouter_auth_instruction">粘贴 OpenRouter 在浏览器中显示的授权码。</string>
     <string name="openrouter_auth_code">授权码</string>
     <string name="openrouter_sign_in_title">浏览器登录</string>
     <string name="openrouter_sign_in_description">在浏览器中登录，或在下方输入 API 密钥</string>
+    <string name="ai_test_connection">测试连接</string>
+    <string name="ai_test_connection_running">正在测试…</string>
+    <string name="ai_test_connection_description">使用当前设置发送示例歌词请求</string>
+    <string name="ai_test_connection_success">连接成功。</string>
+    <string name="ai_test_connection_failed">连接失败。请检查您的凭据和模型。</string>
+    <string name="ai_test_missing_credentials">测试前请先添加凭据。</string>
     <string name="openrouter_signed_in_description">已登录。在您保持登录状态时，应用会忽略您的 API 密钥。</string>
     <string name="ai_translation_enable">翻译歌词</string>
     <string name="device_language">设备语言</string>
