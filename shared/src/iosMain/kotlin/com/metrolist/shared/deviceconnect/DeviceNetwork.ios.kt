@@ -17,6 +17,7 @@ import platform.darwin.freeifaddrs
 import platform.darwin.getifaddrs
 import platform.darwin.ifaddrs
 import platform.posix.AF_INET
+import platform.posix.AF_INET6
 import platform.posix.IFF_LOOPBACK
 import platform.posix.IFF_POINTOPOINT
 import platform.posix.IFF_UP
@@ -25,7 +26,7 @@ import platform.posix.NI_NUMERICHOST
 import platform.posix.getnameinfo
 import platform.posix.sockaddr
 
-internal actual fun getLocalIpV4Addresses(): List<String> =
+internal actual fun getDeviceConnectLanAddresses(): List<String> =
     memScoped {
         val head = alloc<CPointerVar<ifaddrs>>()
         if (getifaddrs(head.ptr) != 0) return@memScoped emptyList()
@@ -33,9 +34,10 @@ internal actual fun getLocalIpV4Addresses(): List<String> =
             generateSequence(head.value) { it.pointed.ifa_next }
                 .map { it.pointed }
                 .filter { (it.ifa_flags.toInt() and (IFF_UP or IFF_LOOPBACK or IFF_POINTOPOINT)) == IFF_UP }
-                .mapNotNull { it.ifa_addr?.takeIf { address -> address.pointed.sa_family.toInt() == AF_INET } }
+                .mapNotNull { it.ifa_addr }
+                .filter { it.pointed.sa_family.toInt() == AF_INET || it.pointed.sa_family.toInt() == AF_INET6 }
                 .mapNotNull(::numericHost)
-                .filter(::isDeviceConnectLanHost)
+                .filter { isDeviceConnectLanHost(it) && '%' !in it }
                 .distinct()
                 .toList()
         } finally {

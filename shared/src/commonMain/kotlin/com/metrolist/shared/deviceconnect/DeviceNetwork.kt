@@ -2,11 +2,11 @@
  * Metrolist Project (C) 2026
  * Licensed under GPL-3.0 | See git history for contributors
  *
- * Resolve the device's own LAN IPv4 address (used to advertise the local server).
+ * Resolve the device's own LAN addresses for discovery and QR invitations.
  */
 
 package com.metrolist.shared.deviceconnect
 
-internal expect fun getLocalIpV4Addresses(): List<String>
+internal expect fun getDeviceConnectLanAddresses(): List<String>
 
-fun getLocalIpV4Address(): String? = getLocalIpV4Addresses().firstOrNull()
+fun getLocalIpV4Address(): String? = getDeviceConnectLanAddresses().firstOrNull { ':' !in it }

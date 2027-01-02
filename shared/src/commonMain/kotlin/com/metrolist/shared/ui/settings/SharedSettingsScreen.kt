@@ -729,7 +729,7 @@ private fun SettingsPageList(
         groups
             .firstOrNull()
             ?.items
-            ?.singleOrNull()
+            ?.firstOrNull()
             ?.takeIf { it.control == SettingsControl.MAIN_SWITCH }
     val highlightedGroupIndex =
         groups.indexOfFirst { group -> group.items.any { it.id == highlightedItemId } }.let { index ->

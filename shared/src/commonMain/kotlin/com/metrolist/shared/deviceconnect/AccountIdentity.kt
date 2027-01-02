@@ -5,7 +5,7 @@
  * Account identity for DeviceConnect.
  *
  * Account scope is a public filter, never authentication. Updated peers authorize
- * new pairings through mutual SAS approval and reconnect with saved pair secrets.
+ * new pairings through mutual code approval or a QR invitation. Saved pair secrets authorize reconnects.
  * Credential-derived proofs are retained only for legacy peers; neither the
  * credential nor the raw account identifier is transmitted.
  */

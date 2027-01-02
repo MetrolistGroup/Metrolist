@@ -78,6 +78,156 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
+    fun signedPhonePairsByInviteAndReceiverFollowsPlaybackWithoutApproval() =
+        runBlocking {
+            val account = signedIdentity("phone")
+            for (receiverIdentity in listOf(anonymousIdentity(), account.copy(secret = "second-login"))) {
+                val phoneSettings = Settings(MapSettings())
+                val receiverSettings = Settings(MapSettings())
+                val phone = manager(phoneSettings, { account }, LEFT_INFO)
+                val receiver = inviteReceiver(receiverSettings, { receiverIdentity })
+                val initial = playingState()
+                val output = MemoryPlaybackPort(DcLocalPlaybackState())
+                try {
+                    receiver.enable(null)
+                    phone.remote.attach(MemoryPlaybackPort(initial))
+                    receiver.remote.attach(output)
+                    val payload = checkNotNull(receiver.createPairingInvite())
+                    val invite = checkNotNull(DeviceConnectInvite.parse(payload))
+                    connect(phone, receiver, invite = invite)
+                    phone.awaitConnectedAndPaired(RIGHT_ID)
+                    receiver.awaitConnectedAndPaired(LEFT_ID)
+                    assertNull(receiver.pairingInvite.value)
+                    withTimeout(TEST_TIMEOUT_MS.milliseconds) { output.state.first { it.queue == initial.queue } }
+                    assertFalse(output.audioOutputEnabled.value)
+                    val grant = checkNotNull(DevicePairStore(receiverSettings).find(LEFT_ID, receiverIdentity))
+                    assertEquals(account.fingerprint, grant.invitePeerFingerprint)
+                    assertFalse(grant.secret.contentEquals(invite.secret))
+                    for (settings in listOf(phoneSettings, receiverSettings)) {
+                        assertFalse(settings.deviceConnectPairedDevices.contains(invite.secret.toBase64()))
+                    }
+                } finally {
+                    release(phone, receiver)
+                }
+
+                val restartedPhone = manager(phoneSettings, { account.copy(secret = "renewed") }, LEFT_INFO)
+                val restartedReceiver = manager(receiverSettings, { receiverIdentity }, RIGHT_INFO)
+                try {
+                    // Either peer can initiate a saved reconnect.
+                    connect(restartedReceiver, restartedPhone, expectedPeerId = LEFT_ID)
+                    restartedPhone.awaitConnectedAndPaired(RIGHT_ID)
+                    restartedReceiver.awaitConnectedAndPaired(LEFT_ID)
+                } finally {
+                    release(restartedPhone, restartedReceiver)
+                }
+                val otherPhone = manager(phoneSettings, { signedIdentity("other") }, LEFT_INFO)
+                val originalReceiver = manager(receiverSettings, { receiverIdentity }, RIGHT_INFO)
+                try {
+                    connect(otherPhone, originalReceiver).awaitClosed()
+                    assertEquals(emptyList(), otherPhone.state.value.pairedDevices)
+                    assertEquals(emptyList(), originalReceiver.state.value.pairingRequests)
+                } finally {
+                    release(otherPhone, originalReceiver)
+                }
+            }
+        }
+
+    @Test
+    fun onlyAValidInviteProofCanConsumeTheCurrentCodeOnce() =
+        runBlocking {
+            val clock = TestTimeSource()
+            var identity = anonymousIdentity()
+            val receiver = inviteReceiver(Settings(MapSettings()), { identity }, clock)
+
+            suspend fun scan(
+                payload: String,
+                account: AccountIdentitySnapshot,
+                accepted: Boolean = false,
+            ) {
+                val phone = manager(Settings(MapSettings()), { account }, LEFT_INFO)
+                try {
+                    val link = connect(phone, receiver, invite = checkNotNull(DeviceConnectInvite.parse(payload)))
+                    if (accepted) {
+                        phone.awaitConnectedAndPaired(RIGHT_ID)
+                        receiver.awaitConnectedAndPaired(LEFT_ID)
+                    } else {
+                        link.awaitClosed()
+                        assertEquals(emptyList(), phone.state.value.pairedDevices)
+                        assertEquals(emptyList(), receiver.state.value.pairingRequests)
+                    }
+                } finally {
+                    phone.release()
+                    receiver.awaitSessionClosed(LEFT_ID)
+                }
+            }
+            val account = signedIdentity("phone")
+            try {
+                receiver.enable(null)
+                val old = checkNotNull(receiver.createPairingInvite())
+                val current = checkNotNull(receiver.createPairingInvite())
+                scan(old, account)
+                scan(current, anonymousIdentity())
+                scan(current, account.copy(resolved = false))
+                assertTrue(receiver.pairingInvite.value == current)
+                receiver.cancelPairingInvite()
+                scan(current, account)
+                val expired = checkNotNull(receiver.createPairingInvite())
+                clock += DEVICE_CONNECT_PAIRING_TIMEOUT_MILLIS.milliseconds
+                scan(expired, account)
+                assertNull(receiver.pairingInvite.value)
+                val revoked = checkNotNull(receiver.createPairingInvite())
+                identity = signedIdentity("receiver")
+                receiver.refreshPairingState()
+                assertNull(receiver.pairingInvite.value)
+                scan(revoked, identity)
+                val valid = checkNotNull(receiver.createPairingInvite())
+                scan(valid, account)
+                assertEquals(emptyList(), receiver.state.value.pairedDevices)
+                scan(valid, identity, accepted = true)
+                scan(valid, identity)
+                receiver.createPairingInvite()
+                receiver.disable()
+                assertNull(receiver.pairingInvite.value)
+            } finally {
+                receiver.release()
+            }
+        }
+
+    @Test
+    fun racingInvitesSaveOnlyOneAuthenticatedDirectEndpoint() =
+        runBlocking {
+            assumeNotNull(getLocalIpV4Address())
+            val first = manager(Settings(MapSettings()), { signedIdentity("first") }, LEFT_INFO)
+            val second = manager(Settings(MapSettings()), { signedIdentity("second") }, IMPOSTOR_INFO)
+            val receiver = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
+            try {
+                receiver.enable(null)
+                first.enable(null)
+                second.enable(null)
+                val payload = checkNotNull(receiver.createPairingInvite())
+                assertFalse(receiver.pairWithInvite(payload))
+                assertTrue(first.pairWithInvite(payload))
+                assertTrue(second.pairWithInvite(payload))
+                val results =
+                    listOf(first, second).map { phone ->
+                        phone.awaitState { state ->
+                            state.directConnectionFailed ||
+                                (state.isConnectedTo(RIGHT_ID) && state.pairedDevices.singleOrNull()?.directEndpoint != null)
+                        }
+                    }
+                val accepted = results.single { it.isConnectedTo(RIGHT_ID) }
+                val endpoint = accepted.pairedDevices.single().directEndpoint
+                assertEquals(receiver.state.value.serverPort, endpoint?.port)
+                assertTrue(results.single { it.directConnectionFailed }.pairedDevices.isEmpty())
+                receiver.awaitConnectedAndPaired(accepted.localDeviceId)
+                assertEquals(1, receiver.state.value.pairedDevices.size)
+                assertNull(receiver.pairingInvite.value)
+            } finally {
+                release(first, second, receiver)
+            }
+        }
+
+    @Test
     fun savedAddressReconnectsAfterRestartAndNeverPairsADifferentDevice() =
         runBlocking {
             val host = getLocalIpV4Address()
@@ -1947,14 +2097,27 @@ private fun manager(
         dispatcher = dispatcher,
     )
 
+private fun inviteReceiver(
+    settings: Settings,
+    identity: () -> AccountIdentitySnapshot,
+    clock: TestTimeSource = TestTimeSource(),
+) = DeviceConnectManager(
+    settings,
+    identity,
+    { RIGHT_INFO },
+    localAddressProvider = { setOf("192.168.10.3") },
+    pairingTimeSource = clock,
+)
+
 private suspend fun connect(
     left: DeviceConnectManager,
     right: DeviceConnectManager,
     link: MemoryLink = MemoryLink(),
     expectedPeerId: String = RIGHT_ID,
+    invite: DeviceConnectInvite? = null,
 ): MemoryLink =
     link.also {
-        left.attachChannelForTest(link.left, isIncoming = false, expectedPeerId = expectedPeerId)
+        left.attachChannelForTest(link.left, isIncoming = false, expectedPeerId = expectedPeerId, scannedInvite = invite)
         right.attachChannelForTest(link.right, isIncoming = true)
     }
 

@@ -123,6 +123,7 @@ internal data class DevicePair(
     val secret: ByteArray,
     val peerDeviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
     val directEndpoint: DeviceConnectEndpoint? = null,
+    val invitePeerFingerprint: String? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -138,6 +139,7 @@ internal data class DevicePair(
         if (!secret.contentEquals(other.secret)) return false
         if (peerDeviceType != other.peerDeviceType) return false
         if (directEndpoint != other.directEndpoint) return false
+        if (invitePeerFingerprint != other.invitePeerFingerprint) return false
 
         return true
     }
@@ -151,6 +153,7 @@ internal data class DevicePair(
         result = 31 * result + secret.contentHashCode()
         result = 31 * result + peerDeviceType.hashCode()
         result = 31 * result + directEndpoint.hashCode()
+        result = 31 * result + invitePeerFingerprint.hashCode()
         return result
     }
 }
@@ -172,6 +175,7 @@ private data class StoredDevicePair(
     val peerDeviceType: String = DeviceConnectDeviceType.UNKNOWN.wireName,
     val usageCount: Long = 0,
     val directAddress: String? = null,
+    val invitePeerFingerprint: String? = null,
 )
 
 internal class DevicePairStore(
@@ -197,6 +201,7 @@ internal class DevicePairStore(
         identity: AccountIdentitySnapshot,
         secret: ByteArray,
         peerDeviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
+        invitePeerFingerprint: String? = null,
     ) {
         require(isValidDeviceId(peerDeviceId)) { "invalid peer device id" }
         require(identity.resolved) { "unresolved account identity" }
@@ -218,6 +223,7 @@ internal class DevicePairStore(
                 secret = secret.toBase64(),
                 usageCount = existing?.usageCount ?: 0,
                 directAddress = existing?.directAddress,
+                invitePeerFingerprint = invitePeerFingerprint,
                 peerDeviceType =
                     if (peerDeviceType == DeviceConnectDeviceType.UNKNOWN) {
                         existing?.peerDeviceType ?: DeviceConnectDeviceType.UNKNOWN.wireName
@@ -417,6 +423,7 @@ private fun StoredDevicePair.toDevicePair(): DevicePair? =
             secret = decodedSecret,
             peerDeviceType = DeviceConnectDeviceType.fromWireName(peerDeviceType),
             directEndpoint = directAddress?.let(::parseDeviceConnectEndpoint),
+            invitePeerFingerprint = invitePeerFingerprint,
         )
     }.getOrNull()
 
@@ -468,9 +475,10 @@ internal fun deviceConnectCodePairingTranscript(
                 if (identity.supportsCodePairing) 1 else 0,
             ),
         )
+    val purpose = if (initiator.pairingWithInvite) "invite-pairing" else "mutual-code-pairing"
     return DeviceCrypto.sha256(
         lengthPrefixed(
-            "$DEVICE_CONNECT_TRANSCRIPT_LABEL/mutual-code-pairing".encodeToByteArray(),
+            "$DEVICE_CONNECT_TRANSCRIPT_LABEL/$purpose".encodeToByteArray(),
             helloTranscript,
             metadata(initiator),
             metadata(responder),

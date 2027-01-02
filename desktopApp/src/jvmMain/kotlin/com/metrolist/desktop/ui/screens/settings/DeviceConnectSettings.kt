@@ -9,7 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
+import com.metrolist.desktop.state.app.UiState
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.settings.DeviceConnectQr
+import com.metrolist.shared.ui.settings.DeviceConnectQrCode
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
 import kotlinx.coroutines.launch
 
@@ -21,8 +24,13 @@ internal fun rememberDeviceConnectSettingsHost(): DeviceConnectSettingsHost {
         if (Settings.shared.deviceConnectEnabled) manager.refreshPairingState()
     }
     return DeviceConnectSettingsHost(
-        state = manager.state,
-        playbackState = manager.remote.state,
+        manager = manager,
+        qr =
+            DeviceConnectQr.Receiver(
+                signingIn = UiState.showSignIn || UiState.showTokenLogin,
+                onSignIn = { UiState.showSignIn = true },
+                code = { DeviceConnectQrCode(it) },
+            ),
         onEnabledChange = { enabled ->
             if (enabled) scope.launch { manager.enable(Unit) } else manager.disable()
         },

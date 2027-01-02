@@ -11,12 +11,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.deviceconnect.DcSyncState
+import com.metrolist.shared.deviceconnect.AccountIdentity
 import com.metrolist.shared.deviceconnect.DeviceConnectDirectConnection
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackStatus
@@ -25,12 +30,12 @@ import com.metrolist.shared.deviceconnect.deviceConnectPeerStatus
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 
 data class DeviceConnectSettingsHost(
-    val state: StateFlow<DeviceConnectManager.State>,
-    val playbackState: StateFlow<DcSyncState>,
+    val manager: DeviceConnectManager,
+    val qr: DeviceConnectQr,
+    val enableForPairing: suspend () -> Unit = { manager.enable(Unit) },
     val permissionRequired: Boolean = false,
     val onEnabledChange: (Boolean) -> Unit,
     val onRequestPermission: () -> Unit = {},
@@ -52,10 +57,42 @@ private fun parseServerPort(input: String): Int? {
 
 @Composable
 @NonRestartableComposable
-internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSettingsHost) {
+internal fun SettingsUiRegistryBuilder.deviceConnectPage(
+    host: DeviceConnectSettingsHost,
+    requestNetworkAccess: (((Boolean) -> Unit) -> Unit)?,
+) {
     // State changes must rebuild the registry that owns these rows.
-    val state by host.state.collectAsState()
-    val playbackState by host.playbackState.collectAsState()
+    val state by host.manager.state.collectAsState()
+    val playbackState by host.manager.remote.state
+        .collectAsState()
+    val receiver = host.qr as? DeviceConnectQr.Receiver
+    val identity = AccountIdentity.snapshot()
+    val canScan = identity.resolved && !identity.anonymous
+    var showPairing by remember { mutableStateOf(false) }
+    var scanned by remember { mutableStateOf(false) }
+    var awaitingSignIn by rememberSaveable { mutableStateOf(false) }
+    if (awaitingSignIn && receiver != null && !receiver.signingIn) {
+        LaunchedEffect(Unit) {
+            awaitingSignIn = false
+            showPairing = !identity.anonymous
+        }
+    }
+    if (showPairing) {
+        DeviceConnectQrDialog(
+            host = host,
+            requestNetworkAccess = requestNetworkAccess,
+            onSignIn = {
+                showPairing = false
+                awaitingSignIn = true
+                receiver?.onSignIn?.invoke()
+            },
+            onScanAccepted = {
+                scanned = true
+                showPairing = false
+            },
+            onDismiss = { showPairing = false },
+        )
+    }
     val enabled = Settings.shared.deviceConnectEnabled
     val pairedIds = state.pairedDevices.mapTo(mutableSetOf()) { it.deviceId }
     val visiblePeerIds = state.peers.mapTo(mutableSetOf()) { it.id }
@@ -76,6 +113,18 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
                 description = stringResource(Res.string.device_connect_summary),
                 onCheckedChange = host.onEnabledChange,
             )
+            action(
+                id = "deviceConnectQr",
+                title = stringResource(if (receiver != null) Res.string.device_connect_qr_pair else Res.string.device_connect_qr_scan),
+                description =
+                    when {
+                        scanned && state.directConnectionFailed -> stringResource(Res.string.device_connect_qr_failed)
+                        receiver != null || canScan -> null
+                        identity.anonymous -> stringResource(Res.string.device_connect_qr_sign_in_required)
+                        else -> stringResource(Res.string.device_connect_account_unresolved)
+                    },
+                enabled = receiver != null || canScan,
+            ) { showPairing = true }
         }
         group("deviceConnectSettings", stringResource(Res.string.settings), enabled = enabled) {
             text(
@@ -214,7 +263,10 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
                 if (enabled) {
                     Column(Modifier.padding(16.dp)) {
                         if (state.serverRunning) {
-                            DeviceConnectDirectConnection(state, host.onConnectDirect)
+                            DeviceConnectDirectConnection(state, showError = !scanned) {
+                                scanned = false
+                                host.onConnectDirect(it)
+                            }
                         } else {
                             Text(stringResource(Res.string.device_connect_direct_title))
                         }

@@ -290,6 +290,7 @@ import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
 import com.metrolist.shared.ui.screens.toHomeSection
+import com.metrolist.shared.ui.settings.DeviceConnectQr
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
 import com.metrolist.shared.ui.settings.DevtoolsEnabledSwitch
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
@@ -399,6 +400,7 @@ fun MobileApp(
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
     iosSettingsPageContent: @Composable (SettingsPageId, onDownloads: () -> Unit) -> Unit,
     formatHistoryMonth: (Long) -> String,
+    deviceConnectScanner: DeviceConnectQr.Scanner,
     deviceConnectManager: DeviceConnectManager? = null,
     oauthCallbackUrls: Flow<String> = emptyFlow(),
     initialSettingsPage: SettingsPageId? = null,
@@ -415,8 +417,8 @@ fun MobileApp(
     val deviceConnectSettingsHost =
         deviceConnectManager?.let { manager ->
             DeviceConnectSettingsHost(
-                state = manager.state,
-                playbackState = manager.remote.state,
+                manager = manager,
+                qr = deviceConnectScanner,
                 onEnabledChange = { enabled ->
                     if (enabled) scope.launch { manager.enable(Unit) } else manager.disable()
                 },
