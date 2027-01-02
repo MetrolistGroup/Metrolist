@@ -1218,10 +1218,8 @@
     <string name="remove_dislike">Remoov disliek</string>
     <string name="remove_from_device">Remoov frum device</string>
     <string name="remove_from_favorites">Take outta favritz</string>
-    <string name="remove_from_recent_question">Remoov frum recent?</string>
     <string name="remove_from_saved_episodes">Remoov frum saevd episodez</string>
     <string name="remove_recent_search_description">Remoov &quot;%1$s&quot; frum recent serches?</string>
-    <string name="remove_recent_search_item_description">Remoov &quot;%1$s&quot; frum recent serches?</string>
     <string name="remove_recent_search_question">Remoov recent serch?</string>
     <string name="remove_recent_search_action">Remoov recent serch</string>
     <string name="remove_recent_search_item_action">Remoov frum recent serches</string>
