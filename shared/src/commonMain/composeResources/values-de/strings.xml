@@ -802,12 +802,12 @@
     <string name="teal_enable_description">Speichere abgespielte Songs in deinem Atmosphere-Konto für teal.fm</string>
     <string name="teal_now_playing_description">Den aktuell abgespielten Song auf teal.fm anzeigen</string>
     <string name="teal_connect_account">Verbinden Sie Ihr Atmosphere-Konto</string>
-    <string name="teal_connect_description">Melden Sie sich mit Ihrem Benutzernamen und einem App-Passwort an</string>
+    <string name="teal_connect_description">Mit deinem Benutzernamen und einem App-Passwort anmelden</string>
     <string name="teal_connect_title">Mit teal.fm verbinden</string>
     <string name="teal_handle">Benutzername</string>
     <string name="teal_app_password">App-Passwort</string>
     <string name="teal_public_notice">teal.fm speichert deine Wiedergaben in deinem Konto, wo sie für jeden sichtbar sind.</string>
-    <string name="teal_invalid_credentials">Überprüfen Sie Ihren Benutzernamen und Ihr App-Passwort</string>
+    <string name="teal_invalid_credentials">Überprüfe deinen Benutzernamen und dein App-Passwort</string>
     <string name="restore_database_incompatible">Dieses Backup nutzt Datenbankversion %1$d, die App unterstützt jedoch maximal Version %2$d. Aktualisiere Metrolist und versuche es erneut.</string>
     <string name="restore_failed_detail">Backup konnte im Schritt %1$s nicht wiederhergestellt werden.\n\nGrund: %2$s</string>
     <string name="restore_error_unknown">Keine weiteren Details sind verfügbar.</string>
@@ -2589,8 +2589,8 @@
     <string name="csv_column_label">Spalte %1$d</string>
     <string name="csv_named_column">Spalte %1$d : %2$s</string>
     <string name="csv_url_column">YouTube-URL oder ID</string>
-    <string name="csv_mapping_hint">Wähle eine Titel- oder eine YouTube URL-Spalte.
-Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze für jedes Feld eine andere Spalte.</string>
+    <string name="csv_mapping_hint">Eine Titel- oder eine YouTube URL-Spalte auswählen.
+Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Für jedes Feld eine andere Spalte nutzen.</string>
     <string name="display_settings">Bildschirm</string>
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
@@ -2879,6 +2879,7 @@ Ohne Künstler werden nur eindeutige Titelübereinstimmungen importiert. Nutze f
     <string name="listen_together_suggestion_rejected">Dein Songvorschlag wurde abgelehnt</string>
     <string name="listen_together_queue_too_large">Die Warteschlange des Raums ist zu lang. Entferne ein paar Einträge und versuche es erneut.</string>
     <string name="listen_together_track_load_failed">Der Raum-Titel konnte nicht geladen werden</string>
+    <string name="listen_together_session_ended">Der Raum wurde beendet oder dein Platz darin ist abgelaufen</string>
     <string name="listen_together_became_host">Du bist jetzt der Host und steuerst die Wiedergabe im Raum</string>
     <string name="listen_together_participants">Teilnehmer</string>
     <string name="listen_together_submitting_join">Sende deine Beitrittsanfrage…</string>
