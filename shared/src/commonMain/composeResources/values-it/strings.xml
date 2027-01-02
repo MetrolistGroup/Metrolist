@@ -1271,10 +1271,8 @@
     <string name="remove_dislike">Rimuovi non piaciuto</string>
     <string name="remove_from_device">Rimuovi dal dispositivo</string>
     <string name="remove_from_favorites">Rimuovi dai preferiti</string>
-    <string name="remove_from_recent_question">Rimuovere dai recenti?</string>
     <string name="remove_from_saved_episodes">Rimuovi dagli episodi salvati</string>
     <string name="remove_recent_search_description">Rimuovere %1$s dalle ricerche recenti?</string>
-    <string name="remove_recent_search_item_description">Rimuovere %1$s dalle ricerche recenti?</string>
     <string name="remove_recent_search_question">Rimuovere la ricerca recente?</string>
     <string name="remove_recent_search_action">Rimuovi ricerca recente</string>
     <string name="remove_recent_search_item_action">Rimuovi dalle ricerche recenti</string>
