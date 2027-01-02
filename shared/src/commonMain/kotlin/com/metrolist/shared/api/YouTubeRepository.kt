@@ -2948,7 +2948,7 @@ class YouTubeRepository(
             }
             try {
                 requireCurrentSession(session)
-                // View models call this from Main, and signing and encoding the request is not free there.
+                // View models call this from Main. Even a small response can wait on the vote lock.
                 val body =
                     withContext(responseDecodeDispatcher) {
                         val response =
@@ -2961,13 +2961,16 @@ class YouTubeRepository(
                             )
                         if (!response.status.isSuccess()) YtLogger.w(TAG, "Song next status=${response.status.value}")
                         check(response.status.isSuccess()) { "Next request failed with HTTP ${response.status.value}" }
-                        response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+                        val decoded = response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+                        currentCoroutineContext().ensureActive()
+                        requireCurrentSession(session)
+                        if (session.useLoginForBrowse && innerTube.hasSapCookieAuth(session)) {
+                            reconcileSongVotes(decoded, voteRevision)
+                        }
+                        cacheCounterpartsFromNext(session.generation, decoded)
+                        decoded
                     }
                 requireCurrentSession(session)
-                if (session.useLoginForBrowse && innerTube.hasSapCookieAuth(session)) {
-                    reconcileSongVotes(body, voteRevision)
-                }
-                cacheCounterpartsFromNext(session.generation, body)
                 return body.also(request::complete)
             } catch (error: Throwable) {
                 request.completeExceptionally(error)
@@ -3057,11 +3060,12 @@ class YouTubeRepository(
             cachedCounterpart(session.generation, videoId)?.let { return it }
         }
         val response = nextResponse(videoId = videoId, params = params, session = session)
-        return parseMusicVideoCounterpart(response, videoId, ::parsePlaylistPanelItem).also { counterpart ->
-            if (counterpart == null) {
-                YtLogger.d(TAG, "No authoritative music video counterpart in /next response")
-            }
+        val counterpart = withContext(responseDecodeDispatcher) { parseMusicVideoCounterpart(response, videoId, ::parsePlaylistPanelItem) }
+        requireCurrentSession(session)
+        if (counterpart == null) {
+            YtLogger.d(TAG, "No authoritative music video counterpart in /next response")
         }
+        return counterpart
     }
 
     suspend fun startArtistRadio(channelId: String): List<SongItem> {
