@@ -42,7 +42,7 @@ def check_foss(apk: Path) -> None:
 
 
 def collect(apk_dir: Path, destination: Path, version: str, variant: str) -> None:
-    if variant not in VARIANTS or not re.fullmatch(r"\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?(?:\+[0-9A-Za-z.-]+)?", version):
+    if variant not in VARIANTS or not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", version):
         raise ValueError("Invalid Android variant or version")
     gradle_variant, apk_name = VARIANTS[variant]
     metadata = json.loads((apk_dir / "output-metadata.json").read_text())

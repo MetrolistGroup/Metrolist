@@ -850,7 +850,7 @@ compose.desktop {
             }
             packageName = "Metrolist"
             val versionMatch =
-                Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?(?:\+[0-9A-Za-z.-]+)?$""")
+                Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$""")
                     .matchEntire(appVersion)
                     ?: throw GradleException(
                         "appVersion must use MAJOR.MINOR.PATCH with optional alphanumeric suffix and build metadata: $appVersion",
