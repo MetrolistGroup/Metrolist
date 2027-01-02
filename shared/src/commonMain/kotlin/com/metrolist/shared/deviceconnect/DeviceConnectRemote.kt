@@ -637,7 +637,8 @@ class DeviceConnectRemote(
             if (isActive || peerId in ignoredIdleStatePeers || transferBlocked() || !idle) {
                 return declineSession(peerId, snapshot.sessionId)
             }
-            beginControlling(peerId, snapshot.sessionId, null)
+            // Start from the received playback. An empty queue here would close an open player until the state is applied.
+            beginControlling(peerId, snapshot.sessionId, snapshot)
         }
         if (peerId != state.value.targetId) return declineSession(peerId, snapshot.sessionId)
         if (pullAfterConfirmation && awaitingPull) return
