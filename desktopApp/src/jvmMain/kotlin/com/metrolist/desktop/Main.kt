@@ -167,6 +167,7 @@ import com.metrolist.desktop.utils.isDesktopPlatformSupported
 import com.metrolist.desktop.utils.isOmarchy
 import com.metrolist.desktop.utils.openStopOmarchy
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
+import com.metrolist.desktop.utils.reexecLinuxProcess
 import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
@@ -936,12 +937,17 @@ private fun disableNucleusErrorDialog() {
     if (WaylandScale.isNativeWaylandActive()) System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
 }
 
-/** Restarts on XWayland, or explains the failure when no X11 display exists. Returns only when neither applies. */
+/** Restarts on XWayland, or with software rendering when no X11 display exists, or explains the failure. Returns only when none applies. */
 private fun recoverFromWaylandFailure(error: Throwable) {
     synchronized(shutdownRecoveryLock) {
         if (isShuttingDown.get() || !WaylandScale.isNativeWaylandActive()) return
         if (!WaylandScale.hasX11Display()) {
-            if (WaylandFailure.isOpeningWindow) explainWaylandFailure(error) else WaylandFailure.windowSettled()
+            if (WaylandFailure.isOpeningWindow) {
+                retryWithSoftwareRendering(error)
+                explainWaylandFailure(error)
+            } else {
+                WaylandFailure.windowSettled()
+            }
             return
         }
         if (!waylandFallbackAttempted.compareAndSet(false, true)) return
@@ -950,7 +956,7 @@ private fun recoverFromWaylandFailure(error: Throwable) {
         if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
             // Let the launcher keep ownership of the replacement process and terminal signals.
             DesktopCrashRecovery.saveRecoveredFailure(error)
-            Runtime.getRuntime().halt(1)
+            haltAfterLogging(1)
         }
         val result =
             runCatching {
@@ -963,10 +969,27 @@ private fun recoverFromWaylandFailure(error: Throwable) {
             }
         if (result.isSuccess) {
             DesktopCrashRecovery.saveRecoveredFailure(error)
-            Runtime.getRuntime().halt(0)
+            haltAfterLogging(0)
         }
         System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.javaClass?.simpleName}")
     }
+}
+
+/** AppLogger writes stderr in the background, so halting directly would lose the error. */
+private fun haltAfterLogging(status: Int) {
+    val _ = runCatching { AppLogger.flush() }
+    Runtime.getRuntime().halt(status)
+}
+
+private fun retryWithSoftwareRendering(error: Throwable) {
+    if (WaylandScale.usesSoftwareRendering) return
+    System.err.println("[Main] Wayland failed, retrying with software rendering")
+    System.err.println(redactCrashReport(error.stackTraceToString()))
+    DesktopCrashRecovery.saveRecoveredFailure(error)
+    val _ = runCatching { AppLogger.flush() }
+    DesktopSingleInstance.release()
+    runCatching { reexecLinuxProcess(WaylandScale.SOFTWARE_VARIABLE to "1") }
+        .onFailure { System.err.println("[Main] Software rendering retry failed: ${it.javaClass.simpleName}") }
 }
 
 private fun explainWaylandFailure(error: Throwable) {
@@ -986,7 +1009,7 @@ private fun explainWaylandFailure(error: Throwable) {
         result.exceptionOrNull()?.let { System.err.println("[Main] Wayland failure message failed: ${it.javaClass.simpleName}") }
     }
     DesktopSingleInstance.release()
-    Runtime.getRuntime().halt(1)
+    haltAfterLogging(1)
 }
 
 fun main(args: Array<String>) {

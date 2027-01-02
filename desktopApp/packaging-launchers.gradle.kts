@@ -363,7 +363,8 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     fi
     exit "$status"
 fi
-# Without X11 nothing can replace Wayland, so a helper shows a message if the app dies while opening its window.
+# Without X11 nothing can replace Wayland. If the app dies while opening its window, a helper starts it again with
+# software rendering, and shows a message if that fails too.
 # The app keeps this process ID, because Flatpak permissions name its tray item by PID.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ]; then
     status_pipe="$(mktemp -u "${TMPDIR:-/tmp}/metrolist-window.XXXXXX")"
@@ -375,11 +376,16 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${M
             state=
             while IFS= read -r line <&8; do
                 state="$line"
-                [ "$state" = opening ] || break
+                case "$state" in opening|opening-software) ;; *) break ;; esac
             done
             rm -f -- "$status_pipe"
-            [ "$state" = opening ] || exit 0
+            case "$state" in opening|opening-software) ;; *) exit 0 ;; esac
             unset METROLIST_WAYLAND_STATUS_PIPE
+            if [ "$state" = opening ]; then
+                printf '%s\n' 'Metrolist Wayland failed, retrying with software rendering' >&2
+                export METROLIST_WAYLAND_SOFTWARE=1
+                exec "$DIR/Metrolist" "$@" </dev/null 8<&-
+            fi
             export GDK_BACKEND=wayland
             exec "$DIR/Metrolist.bin" --wayland-failed </dev/null 8<&-
         ) &

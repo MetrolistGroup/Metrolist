@@ -36,6 +36,16 @@ import kotlin.math.roundToInt
 object WaylandScale {
     private const val MAX_COMMAND_OUTPUT_CHARS = 64 * 1_024
     private const val MONITOR_REFRESH_NANOS = 60_000_000_000L
+    private val MESA_OVERRIDES =
+        listOf(
+            "MESA_LOADER_DRIVER_OVERRIDE",
+            "MESA_GL_VERSION_OVERRIDE",
+            "MESA_GLES_VERSION_OVERRIDE",
+            "MESA_GLSL_VERSION_OVERRIDE",
+            "MESA_EXTENSION_OVERRIDE",
+        )
+    private val EGL_VENDOR_DIRECTORIES =
+        listOf("/etc/glvnd/egl_vendor.d", "/usr/share/glvnd/egl_vendor.d", "/run/opengl-driver/share/glvnd/egl_vendor.d")
     private val TRUSTED_EXECUTABLE_DIRECTORIES = listOf("/usr/bin", "/bin", "/usr/local/bin")
     private val LOG_FILE: File = File(XdgUtils.getXdgCacheHome(), "metrolist/wayland_scale.log")
     private var applied = false
@@ -67,6 +77,8 @@ object WaylandScale {
             value: String,
             overwrite: Int,
         ): Int
+
+        fun unsetenv(name: String): Int
     }
 
     @Suppress("FunctionName")
@@ -132,6 +144,27 @@ object WaylandScale {
 
     fun isNativeWaylandActive(): Boolean = nativeWaylandActive
 
+    const val SOFTWARE_VARIABLE = "METROLIST_WAYLAND_SOFTWARE"
+
+    val usesSoftwareRendering: Boolean get() = System.getenv(SOFTWARE_VARIABLE) == "1"
+
+    /**
+     * Selects Mesa's CPU renderer before Nucleus loads EGL. Driver and version overrides in the user's environment
+     * outrank LIBGL_ALWAYS_SOFTWARE, so they have to go. Only this process changes; a relaunch keeps the original values.
+     */
+    private fun configureSoftwareRendering() {
+        val libc = Native.load("c", LibC::class.java)
+        MESA_OVERRIDES.forEach(libc::unsetenv)
+        libc.setenv("LIBGL_ALWAYS_SOFTWARE", "1", 1)
+        libc.setenv("GALLIUM_DRIVER", "llvmpipe", 1)
+        // Other vendors' EGL libraries ignore Mesa's variables.
+        val vendorDirectories = System.getenv("__EGL_VENDOR_LIBRARY_DIRS")?.split(':') ?: EGL_VENDOR_DIRECTORIES
+        vendorDirectories
+            .map { File(it, "50_mesa.json") }
+            .firstOrNull(File::isFile)
+            ?.let { libc.setenv("__EGL_VENDOR_LIBRARY_FILENAMES", it.path, 1) }
+    }
+
     /** Must match the display checks in the Linux launchers. */
     fun hasX11Display(): Boolean =
         !System.getenv("DISPLAY").isNullOrBlank() ||
@@ -169,6 +202,7 @@ object WaylandScale {
         environment.remove("METROLIST_WAYLAND_ATTEMPT_FILE")
         if (resetWaylandFallback) {
             environment.remove(WaylandFailure.STATUS_PIPE_VARIABLE)
+            environment.remove(SOFTWARE_VARIABLE)
             environment.remove("METROLIST_WAYLAND_FALLBACK")?.let { original ->
                 if (original.isEmpty()) environment.remove("METROLIST_USE_WAYLAND") else environment["METROLIST_USE_WAYLAND"] = original
             }
@@ -211,6 +245,7 @@ object WaylandScale {
             gdkBackendOverridden = true
             updateJavaEnv("GDK_BACKEND", "wayland")
         }
+        if (usesSoftwareRendering) configureSoftwareRendering()
         // Tao aborts on GTK initialization failure, so check it before entering its native loop.
         check(gtk.gtk_init_check(null, null) != 0) {
             "Failed to initialize GTK on Wayland"

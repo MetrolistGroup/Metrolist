@@ -18,9 +18,9 @@ import java.io.RandomAccessFile
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Explains a window that never opened on Wayland when no X11 display can take over. The Linux launchers start a
- * helper that reads [STATUS_PIPE_VARIABLE]. The pipe closes with this process, so the helper also notices driver
- * crashes, and it then starts the app with [ARGUMENT].
+ * Handles a window that never opened on Wayland when no X11 display can take over: the app retries once with software
+ * rendering, then explains the failure. The Linux launchers start a helper that reads [STATUS_PIPE_VARIABLE]. The pipe
+ * closes with this process, so the helper also notices driver crashes. It then retries, or starts the app with [ARGUMENT].
  */
 internal object WaylandFailure {
     const val ARGUMENT = "--wayland-failed"
@@ -44,7 +44,7 @@ internal object WaylandFailure {
         if (settled.get() || openingThread != null) return
         if (!WaylandScale.isNativeWaylandActive() || WaylandScale.hasX11Display()) return
         openingThread = Thread.currentThread()
-        report("opening")
+        report(if (WaylandScale.usesSoftwareRendering) "opening-software" else "opening")
     }
 
     /** The window drew its frames, or the app stops for a reason other than Wayland. */
