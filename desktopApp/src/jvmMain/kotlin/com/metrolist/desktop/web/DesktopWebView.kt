@@ -31,9 +31,11 @@ internal fun DesktopWebView(
     modifier: Modifier = Modifier,
     reportFailure: Boolean = true,
 ) {
-    val failure by DesktopWebViewAvailability.shared.creationFailure.collectAsState()
+    val availability = DesktopWebViewAvailability.shared
+    val loaded = remember { availability.loadWry().isSuccess }
+    val failure by availability.creationFailure.collectAsState()
     when {
-        failure == null -> WebView(state = state, navigator = navigator, modifier = modifier)
+        loaded && failure == null -> WebView(state = state, navigator = navigator, modifier = modifier)
         reportFailure -> DesktopWebViewError()
     }
 }

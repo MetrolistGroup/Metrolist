@@ -27,6 +27,10 @@ import kotlinx.coroutines.withContext
 
 internal suspend fun DesktopPageBoundTokenRuntime.runWindowsTokenWebView(dataDirectory: String) =
     withContext(Dispatchers.Main) {
+        DesktopWebViewAvailability.shared.loadWry().onFailure {
+            failInitialization(it)
+            return@withContext
+        }
         // An AWT parent links the toolkit and WebView2 input queues and can deadlock IME candidate positioning.
         val user32 = User32.INSTANCE
         val parent = user32.CreateWindowEx(0, "STATIC", null, WinUser.WS_POPUP, 0, 0, 1, 1, null, null, null, null)
