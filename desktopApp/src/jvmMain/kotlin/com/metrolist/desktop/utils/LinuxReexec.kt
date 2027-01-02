@@ -22,7 +22,7 @@ internal fun reexecLinuxProcess(variable: Pair<String, String>) {
     val libc = Native.load(Platform.C_LIBRARY_NAME, LinuxProcess::class.java)
     // Descriptors this process opened (jars, sockets) must not leak into the new image. Pipes stay, because closing an
     // inherited one tells its reader that the app is gone: the AppImage runtime unmounts, and the launchers' helper retries.
-    val statusPipe = System.getenv(WaylandFailure.STATUS_PIPE_VARIABLE)
+    val statusPipe = System.getenv(WaylandFailure.STATUS_PIPE_VARIABLE)?.let { File(it).canonicalPath }
     File("/proc/self/fd")
         .list()
         .orEmpty()
