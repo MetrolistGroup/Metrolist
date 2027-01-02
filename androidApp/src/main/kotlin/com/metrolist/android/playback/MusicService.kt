@@ -2751,13 +2751,22 @@ class MusicService :
             var resolveBudget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
             val resolveTimeoutMessage = getString(Res.string.playback_unable_to_play_queued_track)
 
-            suspend fun resolveWithinBudget(video: Boolean = wantVideo): PlaybackFetchResult =
-                withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
-                    fetchPlaybackResource(playbackSong, wantVideo = video)
+            suspend fun resolveWithinBudget(
+                video: Boolean = wantVideo,
+                previousFailure: Throwable? = null,
+            ): PlaybackFetchResult {
+                var lastFailure = previousFailure
+                return withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
+                    fetchPlaybackResource(playbackSong, wantVideo = video, onVideoFailure = { lastFailure = it })
                 } ?: PlaybackFetchResult(
                     errorReason = resolveTimeoutMessage,
-                    failure = TimeoutException("Queue stream resolution exceeded its deadline"),
+                    failure =
+                        TimeoutException("Queue stream resolution exceeded its deadline").apply {
+                            // A previous HTTP or decoder error must not change how the player handles this timeout.
+                            lastFailure?.let { addSuppressed(it) }
+                        },
                 )
+            }
             var result =
                 selection.cachedAudio?.let { PlaybackFetchResult(resource = it) }
                     ?: resolveWithinBudget()
@@ -2775,7 +2784,7 @@ class MusicService :
                 result.resource == null &&
                 result.failure != null &&
                 PlaybackNetworkStateStore.current.connected &&
-                resolveBudget.canStart(SystemClock.elapsedRealtime())
+                resolveBudget.canRetryQueueResolution(SystemClock.elapsedRealtime(), QUEUE_RESOLVE_RETRY_DELAY_MS)
             ) {
                 if (!canCommitSelection()) return false
                 val category = PlaybackFailureClassifier.fromThrowable(result.failure)
@@ -2785,16 +2794,21 @@ class MusicService :
                         budget = resolveBudget,
                         nowMs = SystemClock.elapsedRealtime(),
                     )
-                resolveBudget = decision.budget
                 if (decision.action == PlaybackRecoveryAction.NONE) break
 
                 delay(QUEUE_RESOLVE_RETRY_DELAY_MS.milliseconds)
                 if (!canCommitSelection()) return false
+                if (!PlaybackNetworkStateStore.current.connected ||
+                    !resolveBudget.canRetryQueueResolution(SystemClock.elapsedRealtime())
+                ) {
+                    break
+                }
+                resolveBudget = decision.budget
                 result =
                     if (decision.action == PlaybackRecoveryAction.RETRY_SAME_URL ||
                         decision.action == PlaybackRecoveryAction.REBUILD_RENDERER
                     ) {
-                        resolveWithinBudget()
+                        resolveWithinBudget(previousFailure = result.failure)
                     } else {
                         val recovery =
                             withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
@@ -2837,7 +2851,9 @@ class MusicService :
                     playbackSong = fallback.song
                     playbackPosition = fallback.positionMs
                     hints = playbackSong.toAndroidContentHints(wantVideo = false)
-                    result = fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) } ?: resolveWithinBudget(video = false)
+                    result =
+                        fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) }
+                            ?: resolveWithinBudget(video = false, previousFailure = result.failure)
                 }
             }
             errorReason = result.errorReason
@@ -2907,7 +2923,8 @@ class MusicService :
                     playbackPosition = fallback.positionMs
                     hints = playbackSong.toAndroidContentHints(wantVideo = false)
                     val originalAudio =
-                        fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) } ?: resolveWithinBudget(video = false)
+                        fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) }
+                            ?: resolveWithinBudget(video = false, previousFailure = currentFailure)
                     errorReason = originalAudio.errorReason
                     playbackFailure = originalAudio.failure ?: currentFailure
                     resource = originalAudio.resource ?: break
@@ -3975,6 +3992,7 @@ class MusicService :
         song: SongItem,
         wantVideo: Boolean = song.isVideoSong,
         readSpanProbe: Boolean = false,
+        onVideoFailure: ((Throwable) -> Unit)? = null,
     ): PlaybackFetchResult =
         withContext(Dispatchers.IO) {
             val connected = PlaybackNetworkStateStore.current.connected
@@ -4033,6 +4051,7 @@ class MusicService :
             } catch (e: Exception) {
                 Timber.tag(MUSIC_VIDEO_TAG).w(e, "resource resolve failed videoId=%s wantVideo=%s", song.id, wantVideo)
                 if (wantVideo) {
+                    onVideoFailure?.invoke(e)
                     cachedAudioResource(wantVideo = true, videoResolutionFailed = true) {
                         audioCacheManager.getCachedPlaybackResource(song)
                     }?.let { return@withContext PlaybackFetchResult(resource = it) }
