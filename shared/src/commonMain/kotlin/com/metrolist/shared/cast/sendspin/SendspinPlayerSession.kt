@@ -3,9 +3,9 @@ package com.metrolist.shared.cast.sendspin
 import androidx.compose.ui.text.intl.LocaleList
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastError
-import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.cast.castVolumePercent
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -100,8 +100,7 @@ internal class SendspinPlayerSession(
     private val speaker = MutableStateFlow<SpeakerState?>(null)
     private val groupId = DeviceCrypto.secureRandomBytes(SENDSPIN_KEY_SIZE).base64Url()
 
-    private var media: CastMedia? = null
-    private var mediaUrl = ""
+    private var media: ReceiverMedia? = null
     private var isStreamOpen = false
     private var declaresPlayback = false
     private var sent = SentAudio(0)
@@ -122,8 +121,7 @@ internal class SendspinPlayerSession(
         SendspinChannel.accept(socket, store.serverIdentity, store::speakerPsk)
 
     override suspend fun load(
-        mediaUrl: String,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         autoplay: Boolean,
         volume: Float,
@@ -133,7 +131,6 @@ internal class SendspinPlayerSession(
         control.withLock {
             stopPump()
             this.media = media
-            this.mediaUrl = mediaUrl
             anchorPositionMs = positionMs
             mutableState.update {
                 it.copy(
@@ -427,7 +424,7 @@ internal class SendspinPlayerSession(
             }
         }
         sent = SentAudio(hello.bufferCapacity)
-        val next = SendspinHttpInput(mediaUrl).also { input = it }
+        val next = SendspinHttpInput(media.url).also { input = it }
         pump = launchStep { pumpAudio(channel, media, next, encoder, positionMs) }
     }
 
@@ -453,7 +450,7 @@ internal class SendspinPlayerSession(
 
     private suspend fun pumpAudio(
         channel: SendspinChannel,
-        media: CastMedia,
+        media: ReceiverMedia,
         input: SendspinHttpInput,
         encoder: SendspinEncoder,
         startMs: Long,

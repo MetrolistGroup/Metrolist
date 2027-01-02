@@ -2,10 +2,10 @@
 
 package com.metrolist.shared.cast.sendspin
 
-import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.cast.castData
 import com.metrolist.shared.cast.castFileExtension
 import com.metrolist.shared.cast.iosCastFileBudget
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.readValue
@@ -49,7 +49,7 @@ private class AssetSendspinDecoder : SendspinDecoder {
 
     override fun open(
         input: SendspinHttpInput,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         sampleRate: Int,
     ): SendspinPcm {
@@ -59,18 +59,12 @@ private class AssetSendspinDecoder : SendspinDecoder {
 
     private fun copy(
         input: SendspinHttpInput,
-        media: CastMedia,
+        media: ReceiverMedia,
     ): String {
         close()
         val files = NSFileManager.defaultManager
         // AVFoundation picks the container parser from the extension.
-        val extension =
-            castFileExtension(
-                media.resource.mimeType
-                    .orEmpty()
-                    .substringBefore(';')
-                    .trim(),
-            )
+        val extension = castFileExtension(media.mimeType)
         val path = "${NSTemporaryDirectory()}metrolist-sendspin-${NSUUID.UUID().UUIDString}$extension"
         check(files.createFileAtPath(path, null, null))
         try {

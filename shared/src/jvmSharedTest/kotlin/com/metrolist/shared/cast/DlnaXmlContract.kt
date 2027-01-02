@@ -93,7 +93,7 @@ abstract class DlnaXmlContract {
             kitchen.zoneGroupState = zoneGroups(listOf(office, kitchen))
             office.zoneGroupState = kitchen.zoneGroupState
             withSession(kitchen) { session ->
-                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
+                session.load(media().forReceiver(kitchen.mediaUrl), 0L, true, 0.9f, 1L)
                 // Only the coordinator accepts transport and group volume commands.
                 assertFalse("SetAVTransportURI" in kitchen.actions)
                 assertTrue("SetAVTransportURI" in office.actions)
@@ -112,7 +112,7 @@ abstract class DlnaXmlContract {
         withSonosReceivers { kitchen, office ->
             kitchen.zoneGroupState = zoneGroups(listOf(kitchen, office))
             withSession(kitchen) { session ->
-                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
+                session.load(media().forReceiver(kitchen.mediaUrl), 0L, true, 0.9f, 1L)
                 kitchen.zoneGroupState = zoneGroups(listOf(kitchen), listOf(office))
                 kitchen.failures["Pause"] = 500
                 office.trackUri = kitchen.mediaUrl
@@ -126,7 +126,8 @@ abstract class DlnaXmlContract {
         withSonosReceivers { kitchen, _ ->
             kitchen.failures["GetZoneGroupState"] = 403
             withSession(kitchen) { session ->
-                val error = assertFailsWith<SonosUpnpDisabledException> { session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L) }
+                val error =
+                    assertFailsWith<SonosUpnpDisabledException> { session.load(media().forReceiver(kitchen.mediaUrl), 0L, true, 0.9f, 1L) }
                 assertEquals(CastError.SONOS_UPNP_DISABLED, error.castErrorOr(CastError.CONNECTION_FAILED))
             }
         }
@@ -263,7 +264,7 @@ abstract class DlnaXmlContract {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val session = DlnaSession(scope, receiver.location)
             try {
-                session.load("${receiver.baseUrl}/audio?a=1&b=2", media(durationMs), 42_000L, true, 0.9f, 7L)
+                session.load(media(durationMs).forReceiver("${receiver.baseUrl}/audio?a=1&b=2"), 42_000L, true, 0.9f, 7L)
                 assertEquals(listOf("SetAVTransportURI", "Seek", "Play", "GetVolume"), receiver.actions.take(4))
                 assertTrue(
                     receiver.requests

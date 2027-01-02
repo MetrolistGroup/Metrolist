@@ -2,6 +2,9 @@ package com.metrolist.shared.cast
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueEntry
+import com.metrolist.shared.playback.remote.PlaybackReceiver
+import com.metrolist.shared.playback.remote.PlaybackStatus
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.StateFlow
 
@@ -35,6 +38,21 @@ data class CastMedia(
     )
 }
 
+internal fun CastMedia.forReceiver(
+    url: String,
+    contentLengthBytes: Long? = resource.contentLengthBytes,
+): ReceiverMedia =
+    ReceiverMedia(
+        url,
+        requireNotNull(resource.mimeType).substringBefore(';').trim(),
+        contentLengthBytes,
+        durationMs,
+        title,
+        artworkUrl,
+        artist,
+        album,
+    )
+
 internal data class CastSessionState(
     val connected: Boolean = false,
     val isPlaying: Boolean = false,
@@ -50,27 +68,15 @@ internal data class CastSessionState(
     val failure: CastError? = null,
 )
 
-internal interface CastSession {
-    fun close()
+internal interface CastSession : PlaybackReceiver {
+    override suspend fun status(): PlaybackStatus =
+        state.value.run { PlaybackStatus(isPlaying, positionMs, durationMs, volume, isBuffering) }
+
+    override suspend fun setPlaying(playing: Boolean) = if (playing) play() else pause()
 
     val state: StateFlow<CastSessionState>
-
-    suspend fun load(
-        mediaUrl: String,
-        media: CastMedia,
-        positionMs: Long,
-        autoplay: Boolean,
-        volume: Float,
-        mediaGeneration: Long,
-    )
 
     suspend fun play()
 
     suspend fun pause()
-
-    suspend fun seekTo(positionMs: Long)
-
-    suspend fun setVolume(volume: Float)
-
-    suspend fun stop()
 }

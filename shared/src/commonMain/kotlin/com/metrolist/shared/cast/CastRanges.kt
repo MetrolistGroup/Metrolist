@@ -73,3 +73,32 @@ internal fun upstreamRangeLength(
             null
         }
     }
+
+internal data class MediaResponse(
+    val range: ByteRange,
+    val headers: String,
+)
+
+/** HEAD and GET describe the same bytes, including when a proxy repackages the source. */
+internal fun mediaResponse(
+    rangeHeader: String?,
+    contentLength: Long,
+    contentType: String,
+    durationMs: Long,
+    mediaInfoRequested: Boolean,
+): MediaResponse? {
+    require(contentLength > 0L && '\r' !in contentType && '\n' !in contentType)
+    val range =
+        if (rangeHeader == null) ByteRange(0, contentLength - 1) else parseByteRange(rangeHeader, contentLength) ?: return null
+    val headers =
+        buildString {
+            append(if (rangeHeader != null) "HTTP/1.1 206 Partial Content\r\n" else "HTTP/1.1 200 OK\r\n")
+            append("Content-Type: $contentType\r\n")
+            append("Content-Length: ${range.length}\r\n")
+            append("Accept-Ranges: bytes\r\nConnection: close\r\n")
+            appendDlnaHeaders(durationMs, mediaInfoRequested)
+            if (rangeHeader != null) append("Content-Range: bytes ${range.start}-${range.endInclusive}/$contentLength\r\n")
+            append("\r\n")
+        }
+    return MediaResponse(range, headers)
+}

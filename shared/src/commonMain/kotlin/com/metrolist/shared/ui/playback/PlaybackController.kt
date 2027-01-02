@@ -85,6 +85,11 @@ data class PlaybackUiState(
 
 interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
+    val remoteQueueLocked: Boolean get() = false
+
+    /** Main-thread sample for clients that do not collect presentation flows. */
+    fun currentPlaybackState(): PlaybackUiState = state.value
+
     val presentationState: Flow<PlaybackUiState> get() = state
     val positionFlow: StateFlow<Long>? get() = null
     val bufferedPositionFlow: StateFlow<Long>? get() = null
@@ -240,6 +245,14 @@ interface PlaybackController {
         songs: List<SongItem>,
     ) {
         if (playbackReplacementGeneration == expectedGeneration) addToQueue(songs)
+    }
+
+    fun playRemoteQueueEntry(key: Long): Boolean {
+        val index = currentQueueState().entries.indexOfFirst { it.key == key }
+        if (index < 0) return false
+        playQueueIndex(index, backward = false)
+        resumePlayback()
+        return true
     }
 
     fun playQueueIndex(

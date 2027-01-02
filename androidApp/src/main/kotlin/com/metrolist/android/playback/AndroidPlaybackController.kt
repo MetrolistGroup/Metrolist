@@ -38,6 +38,23 @@ class AndroidPlaybackController(
             AndroidDeviceConnect.manager.remote.state,
         ) { cast, inRoom, remote -> !cast.isConnected && !inRoom && remote.sessionId == null }
 
+    override val remoteQueueLocked: Boolean get() = AndroidListenTogetherManager.isGuestPlaybackLocked
+
+    override fun currentPlaybackState(): PlaybackUiState =
+        PlaybackUiState(
+            currentSong = connection.currentSong.value,
+            isPlaying = connection.isPlaying.value,
+            positionMs = connection.currentPositionMs(),
+            durationMs = connection.duration.value,
+            castState = connection.castState.value,
+            isLoading = connection.isPlaybackLoading.value,
+            queueTitle = connection.queueTitle.value,
+            isShuffled = connection.shuffleModeEnabled.value,
+            repeatMode = sharedRepeatMode(connection.repeatMode.value),
+            playbackSpeed = connection.playbackSpeedFlow.value,
+            sleepTimerState = connection.sleepTimerState.value,
+        )
+
     private val baseState =
         combine(
             connection.currentSong,

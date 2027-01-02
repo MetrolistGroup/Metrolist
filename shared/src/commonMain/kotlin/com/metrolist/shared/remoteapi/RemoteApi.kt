@@ -25,6 +25,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.network.OfflineModeException
+import com.metrolist.shared.playback.remote.RemotePlayer
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.remotePlaylistId
@@ -66,6 +67,7 @@ class RemoteApi(
     downloads: ApiDownloads,
     lyrics: LyricsRepository,
 ) {
+    private val remotePlayer = RemotePlayer(playback)
     private val importManager = PlaylistImportManager(database, repository)
 
     val operations: ApiOperations =
@@ -180,8 +182,8 @@ class RemoteApi(
                     handler = ::deletePlaylist,
                 ),
             ) +
-                PlaybackOperations(database, repository, playback) { playlistSongs(requirePlaylist(it)) }.list +
-                LibraryOperations(database, repository, playback, lyrics).list +
+                PlaybackOperations(database, repository, remotePlayer) { playlistSongs(requirePlaylist(it)) }.list +
+                LibraryOperations(database, repository, remotePlayer, lyrics).list +
                 DownloadOperations(database, repository, downloads).list +
                 SettingOperations(Settings.shared).list,
         )

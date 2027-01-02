@@ -335,32 +335,32 @@ private class AndroidListenTogetherPlayback(
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = false)
     }
 
-    override suspend fun skipToNextFromRemote() {
+    override suspend fun skipToNext() {
         currentPlayer?.skipToNextFromRemote()
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
     }
 
-    override suspend fun skipToPreviousFromRemote() {
+    override suspend fun skipToPrevious() {
         currentPlayer?.skipToPreviousFromRemote()
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
     }
 
-    override suspend fun setPlayingFromRemote(playing: Boolean) {
+    override suspend fun setPlaying(playing: Boolean) {
         currentPlayer?.setPlayingFromRemote(playing)
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = false)
     }
 
-    override suspend fun seekToFromRemote(positionMs: Long) {
+    override suspend fun seekTo(positionMs: Long) {
         currentPlayer?.seekToFromRemote(positionMs)
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = false)
     }
 
-    override suspend fun setPlaybackSpeedFromRemote(speed: Float) {
+    override suspend fun setSpeed(speed: Float) {
         currentPlayer?.setPlaybackSpeedFromRemote(speed)
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = false)
     }
 
-    override suspend fun setVolumeFromRemote(volume: Float) {
+    override suspend fun setVolume(volume: Float) {
         currentPlayer?.setVolumeFromRemote(volume)
     }
 }

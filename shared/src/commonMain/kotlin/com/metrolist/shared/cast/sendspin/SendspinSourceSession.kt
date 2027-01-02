@@ -2,8 +2,8 @@ package com.metrolist.shared.cast.sendspin
 
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastError
-import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -84,8 +84,7 @@ internal class SendspinSourceSession(
     private var codeRounds = 0
     private var pairing: ServerPairing? = null
 
-    private var media: CastMedia? = null
-    private var mediaUrl = ""
+    private var media: ReceiverMedia? = null
 
     @Volatile
     private var track: SourceTrack? = null
@@ -121,8 +120,7 @@ internal class SendspinSourceSession(
         }
 
     override suspend fun load(
-        mediaUrl: String,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         autoplay: Boolean,
         volume: Float,
@@ -134,7 +132,6 @@ internal class SendspinSourceSession(
             track?.stop()
             track = null
             this.media = media
-            this.mediaUrl = mediaUrl
             mutableState.update {
                 it.copy(
                     isPlaying = autoplay,
@@ -468,7 +465,7 @@ internal class SendspinSourceSession(
     private suspend fun startTrack(positionMs: Long) {
         track?.stop()
         val media = media ?: return
-        val next = SourceTrack(positionMs, SendspinHttpInput(mediaUrl))
+        val next = SourceTrack(positionMs, SendspinHttpInput(media.url))
         track = next
         next.job =
             launchStep {

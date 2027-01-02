@@ -2,6 +2,8 @@ package com.metrolist.shared.deviceconnect
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.remote.PlaybackStatus
+import com.metrolist.shared.playback.remote.VariableSpeedPlayback
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -123,7 +125,7 @@ data class DcSyncState(
     val error: DcSyncError? = null,
 )
 
-interface DeviceConnectPlaybackPort {
+interface DeviceConnectPlaybackPort : VariableSpeedPlayback {
     fun onRemoteSelection() = Unit
 
     fun onExplicitRadioRequest() = Unit
@@ -149,13 +151,8 @@ interface DeviceConnectPlaybackPort {
         provisional: Boolean = false,
     )
 
-    suspend fun setPlaying(playing: Boolean)
-
-    suspend fun seekTo(positionMs: Long)
-
-    suspend fun setSpeed(speed: Float)
-
-    suspend fun setVolume(volume: Float)
+    override suspend fun status(): PlaybackStatus =
+        snapshot().run { PlaybackStatus(playing, positionMs, durationMs, volume, playing && !ready && playbackError == null) }
 
     suspend fun setAudioOutputEnabled(enabled: Boolean)
 

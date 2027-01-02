@@ -1,6 +1,6 @@
 package com.metrolist.shared.cast.sendspin
 
-import com.metrolist.shared.cast.CastMedia
+import com.metrolist.shared.playback.remote.ReceiverMedia
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -27,7 +27,7 @@ internal interface SendspinDecoder {
      */
     fun open(
         input: SendspinHttpInput,
-        media: CastMedia,
+        media: ReceiverMedia,
         positionMs: Long,
         sampleRate: Int,
     ): SendspinPcm

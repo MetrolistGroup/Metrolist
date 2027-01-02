@@ -4749,7 +4749,7 @@ object PlayerState {
                     if (castManager.state.value.isConnected) {
                         _explicitPlaybackGeneration.updateAndGet { it + 1 }
                         playbackTransitions.setPlaying(false)
-                        castManager.pause()
+                        castManager.setPlaying(false)
                     } else {
                         setPlaybackPlaying(false)
                     }

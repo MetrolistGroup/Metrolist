@@ -57,6 +57,23 @@ class DesktopPlaybackController(
             )
         }.distinctUntilChanged()
 
+    override val remoteQueueLocked: Boolean get() = PlayerState.isListenTogetherGuest()
+
+    override fun currentPlaybackState(): PlaybackUiState =
+        PlaybackUiState(
+            currentSong = PlayerState.player.currentSong.value,
+            isPlaying = PlayerState.player.isPlaying.value,
+            positionMs = PlayerState.player.currentPlaybackPositionMs(),
+            durationMs = PlayerState.player.duration.value,
+            castState = PlayerState.castManager.state.value,
+            isLoading = PlayerState.isPlaybackLoading,
+            queueTitle = PlayerState.currentQueueTitle(),
+            isShuffled = PlayerState.shuffleEnabled,
+            repeatMode = PlayerState.repeatMode,
+            playbackSpeed = PlayerState.player.playbackSpeed(),
+            sleepTimerState = state.value.sleepTimerState,
+        )
+
     private val baseState =
         combine(
             PlayerState.player.currentSong,
@@ -259,6 +276,12 @@ class DesktopPlaybackController(
     }
 
     override fun skipToPrevious() = PlayerState.skipPrevious()
+
+    override fun playRemoteQueueEntry(key: Long): Boolean {
+        if (currentQueueState().entries.none { it.key == key }) return false
+        PlayerState.playQueueOccurrence(key, startPlayingOverride = true)
+        return true
+    }
 
     override fun playQueueIndex(
         index: Int,

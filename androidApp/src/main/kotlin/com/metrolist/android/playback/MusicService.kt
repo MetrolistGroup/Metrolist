@@ -746,7 +746,7 @@ class MusicService :
                 },
                 onVideoSelected = { song -> videoMode.selectVideoForQueue(song) },
                 castState = { castManager.state.value },
-                onRemotePlay = { serviceScope.launch { castManager.play() } },
+                onRemotePlay = { serviceScope.launch { castManager.setPlaying(true) } },
             )
         transitions =
             AndroidQueueTransitions(
@@ -1579,7 +1579,7 @@ class MusicService :
     fun setCastPlayback(playing: Boolean) {
         // A control received while the replacement stream loads supersedes its initial autoplay setting.
         castPlaybackIntent = player.latestQueuePlaybackRequestId to playing
-        serviceScope.launch { if (playing) castManager.play() else castManager.pause() }
+        serviceScope.launch { castManager.setPlaying(playing) }
     }
 
     fun stopCastPlayback() {

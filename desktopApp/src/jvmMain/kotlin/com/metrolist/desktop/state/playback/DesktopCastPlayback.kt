@@ -128,7 +128,7 @@ internal class DesktopCastPlayback(
         requestedPlaying = playing
         transitions.setPlaying(playing)
         return scope.launch {
-            if (playing) manager.play() else manager.pause()
+            manager.setPlaying(playing)
         }
     }
 
