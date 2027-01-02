@@ -220,6 +220,7 @@ data class EpisodeItem(
     val markUnplayedToken: String? = null,
     val markedPlayed: Boolean = false,
     override val isUnavailable: Boolean = false,
+    val podcastTitle: String? = null,
 ) : YTItem() {
     val isPlayed: Boolean
         get() = markedPlayed || (playbackProgressPercent != null && playbackProgressPercent >= 100)
@@ -245,7 +246,7 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
         title = title,
         thumbnail = thumbnail,
         artists = listOfNotNull(author?.withoutPodcastShowId()),
-        album = podcastId?.let { AlbumTiny(it, podcastTitle ?: author?.name.orEmpty()) },
+        album = podcastId?.let { AlbumTiny(it, podcastTitle ?: this.podcastTitle ?: author?.name.orEmpty()) },
         duration = duration,
         musicVideoType = "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
         playlistSetVideoId = playlistSetVideoId,
@@ -394,7 +395,7 @@ data class Chip(
 
 fun String?.isPodcastBrowseId(): Boolean =
     this != null &&
-        (startsWith("FEmusic_podcast") || startsWith("FEmusic_episode") || startsWith("MPSP"))
+        (startsWith("FEmusic_podcast") || startsWith("FEmusic_episode") || startsWith("MPSP") || startsWith("MPED"))
 
 val Chip.isPodcastChip: Boolean
     get() = browseId.isPodcastBrowseId()
@@ -571,6 +572,7 @@ val YTItem.isPodcast: Boolean
 
             is SongItem -> {
                 !podcastId.isNullOrBlank() ||
+                    album?.id.isPodcastBrowseId() ||
                     parseMusicVideoType(musicVideoType) == MusicVideoType.PODCAST_EPISODE
             }
 

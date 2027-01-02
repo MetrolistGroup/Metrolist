@@ -10,7 +10,7 @@ fun SongItem.toEntity() =
         customArtist = customArtist,
         duration = duration?.toInt() ?: -1,
         thumbnailUrl = thumbnail,
-        albumId = album?.id,
+        albumId = podcastId ?: album?.id,
         albumName = album?.name,
         explicit = isExplicit,
         explicitness = artworkExplicitness,
@@ -20,5 +20,5 @@ fun SongItem.toEntity() =
         isLocal = isLocal,
         uploadEntityId = uploadEntityId,
         isVideo = isVideoType(musicVideoType),
-        isEpisode = musicVideoType == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
+        isEpisode = isPodcast,
     )

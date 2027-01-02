@@ -4,6 +4,7 @@ import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcastBrowseId
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
@@ -41,11 +42,11 @@ fun Song.toSongItem(): SongItem {
         uploadEntityId = song.uploadEntityId,
         musicVideoType =
             when {
-                song.isEpisode -> "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
+                song.isEpisode || song.albumId.isPodcastBrowseId() -> "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
                 song.isVideo -> MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
                 else -> null
             },
-        podcastId = song.albumId.takeIf { song.isEpisode },
+        podcastId = song.albumId.takeIf { it.isPodcastBrowseId() },
         explicitness = song.explicitness ?: song.explicit.takeIf { it },
         downloadedAt =
             song.dateDownload

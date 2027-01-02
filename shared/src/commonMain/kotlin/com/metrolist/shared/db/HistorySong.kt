@@ -62,7 +62,7 @@ internal fun mergeHistorySong(
         title = base.title.ifBlank { canonicalTitle },
         duration = base.duration.takeIf { it > 0 } ?: played.duration?.toInt()?.takeIf { it > 0 } ?: -1,
         thumbnailUrl = base.thumbnailUrl?.takeIf { it.isNotBlank() } ?: played.thumbnail,
-        albumId = base.albumId ?: played.album?.id,
+        albumId = played.podcastId ?: base.albumId ?: played.album?.id,
         albumName = base.albumName?.takeIf { it.isNotBlank() } ?: played.album?.name,
         explicit = base.explicit || played.isExplicit,
         explicitness = if (base.explicit || played.isExplicit) true else base.explicitness ?: played.artworkExplicitness,

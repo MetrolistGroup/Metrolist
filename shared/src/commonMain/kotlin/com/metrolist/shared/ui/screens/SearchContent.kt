@@ -102,10 +102,12 @@ import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.search_load_more_failed
 import com.metrolist.shared.generated.resources.search_online_failed
 import com.metrolist.shared.generated.resources.song_type
+import com.metrolist.shared.generated.resources.video_type
 import com.metrolist.shared.generated.resources.youtube_request_failed
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
@@ -118,6 +120,7 @@ import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.filterAvailableSearchFilters
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoShelf
+import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
@@ -1630,10 +1633,10 @@ private fun TopResultCard(
 
                                                 Text(
                                                     text =
-                                                        if (mainItem.isPodcast) {
-                                                            text.episode
-                                                        } else {
-                                                            stringResource(Res.string.song_type)
+                                                        when {
+                                                            mainItem.isPodcast -> text.episode
+                                                            mainItem.isVideoSong -> stringResource(Res.string.video_type)
+                                                            else -> stringResource(Res.string.song_type)
                                                         },
                                                     style = subtitleStyle,
                                                     color = subtitleColor,
@@ -2257,12 +2260,18 @@ private fun quickSearchItemSubtitle(
 ): String {
     val type =
         when (item) {
-            is SongItem -> text.track
-            is AlbumItem -> text.album
+            is SongItem ->
+                when {
+                    item.isPodcast -> text.episode
+                    item.isVideoSong -> text.filterVideos
+                    else -> text.track
+                }
+            is AlbumItem -> item.type ?: text.album
             is ArtistItem -> text.artist
-            is PlaylistItem -> text.playlist
+            is PlaylistItem -> if (item.isPodcast) text.podcast else text.playlist
             is PodcastItem -> text.podcast
             is EpisodeItem -> text.episode
+            is BrowseItem -> if (item.isPodcast) text.podcast else null
             else -> null
         }
     return listOfNotNull(type, searchItemSubtitle(item, text).takeIf { it.isNotBlank() }).joinToString(" ·\u00a0")

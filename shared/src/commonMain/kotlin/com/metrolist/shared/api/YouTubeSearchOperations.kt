@@ -259,6 +259,7 @@ internal class YouTubeSearchOperations(
                                                 thumbnail = cardItem.thumbnail,
                                             ),
                                         podcastId = ytItem.podcastId ?: cardItem.id,
+                                        podcastTitle = ytItem.podcastTitle ?: cardItem.title.takeIf { ytItem.podcastId == null },
                                     ) to "Top result related",
                                 )
                             } else if (ytItem != null) {

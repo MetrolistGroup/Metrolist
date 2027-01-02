@@ -606,13 +606,7 @@ internal object YouTubeResponseParser {
         val card = shelfObj["musicCardShelfRenderer"].asObject()
         if (card != null) {
             val endpoint = card["onTap"].asObject() ?: card.shelfNavigationEndpoint()
-            val parent =
-                parseItem(
-                    buildJsonObject {
-                        card.forEach { (key, value) -> put(key, value) }
-                        endpoint?.let { put("navigationEndpoint", it) }
-                    },
-                )
+            val parent = YouTubeSearchParser.parseCardShelfItem(card)
             val contents = card["contents"].asArray()
             val items = listOfNotNull(parent) + contents.orEmpty().mapNotNull { parseItem(it.asObject()) }
             val header = card["header"].asObject()?.get("musicCardShelfHeaderBasicRenderer").asObject()

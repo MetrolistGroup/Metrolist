@@ -195,6 +195,7 @@ internal object YouTubeRadioParser {
                     duration = durationSec,
                 ),
             explicitness = renderer.hasExplicitBadge(),
+            podcastId = metadata.podcastId,
         )
     }
 }

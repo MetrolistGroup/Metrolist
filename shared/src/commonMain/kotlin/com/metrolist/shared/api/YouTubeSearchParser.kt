@@ -5,6 +5,8 @@ import com.metrolist.shared.api.YouTubeResponseParser.browsePageType
 import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
 import com.metrolist.shared.api.YouTubeResponseParser.parseItem
 import com.metrolist.shared.api.YouTubeResponseParser.searchSections
+import com.metrolist.shared.model.EpisodeItem
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -16,29 +18,68 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object YouTubeSearchParser {
-    internal fun parseCardShelfItem(cardShelf: JsonObject): YTItem? =
-        parseItem(
-            buildJsonObject {
-                cardShelf["title"]?.jsonObject?.let { put("title", it) }
-                val nav =
-                    cardShelf["onTap"]?.jsonObject
-                        ?: cardShelf["title"]
-                            ?.jsonObject
-                            ?.get("runs")
-                            ?.jsonArray
-                            ?.getOrNull(0)
-                            ?.jsonObject
-                            ?.get("navigationEndpoint")
-                            ?.jsonObject
-                if (nav != null) put("navigationEndpoint", nav)
-                cardShelf["thumbnail"]?.jsonObject?.let { put("thumbnail", it) }
-                cardShelf["subtitle"]?.jsonObject?.let {
-                    put("subtitle", if (nav.shouldStripCardTypeLabel()) it.withoutCardTypeLabel() else it)
-                }
-                cardShelf["badges"]?.let { put("badges", it) }
-                cardShelf["subtitleBadges"]?.let { put("subtitleBadges", it) }
-            },
-        )
+    internal fun parseCardShelfItem(cardShelf: JsonObject): YTItem? {
+        val typeLabel = cardShelf["subtitle"]?.jsonObject?.cardTypeLabel()
+        val item =
+            parseItem(
+                buildJsonObject {
+                    cardShelf["title"]?.jsonObject?.let { put("title", it) }
+                    val nav =
+                        cardShelf["onTap"]?.jsonObject
+                            ?: cardShelf["title"]
+                                ?.jsonObject
+                                ?.get("runs")
+                                ?.jsonArray
+                                ?.getOrNull(0)
+                                ?.jsonObject
+                                ?.get("navigationEndpoint")
+                                ?.jsonObject
+                    if (nav != null) put("navigationEndpoint", nav)
+                    cardShelf["thumbnail"]?.jsonObject?.let { put("thumbnail", it) }
+                    cardShelf["subtitle"]?.jsonObject?.let {
+                        put("subtitle", if (nav.shouldStripCardTypeLabel()) it.withoutCardTypeLabel() else it)
+                    }
+                    cardShelf["badges"]?.let { put("badges", it) }
+                    cardShelf["subtitleBadges"]?.let { put("subtitleBadges", it) }
+                },
+            )
+        // The card subtitle type label is stripped before parsing, so restore the kind it named:
+        // an episode card otherwise parses as a plain song and shows the wrong type everywhere.
+        return when {
+            item is SongItem && typeLabel.isEpisodeLabel() ->
+                EpisodeItem(
+                    id = item.id,
+                    title = item.title,
+                    thumbnail = item.thumbnail,
+                    author = item.artists.firstOrNull(),
+                    duration = item.duration,
+                    podcastId = item.podcastId,
+                    playlistSetVideoId = item.playlistSetVideoId,
+                    isUnavailable = item.isUnavailable,
+                )
+
+            item is SongItem && typeLabel.isVideoLabel() ->
+                item.copy(musicVideoType = "MUSIC_VIDEO_TYPE_UGC")
+
+            else -> item
+        }
+    }
+
+    private fun JsonObject.cardTypeLabel(): String? {
+        val runs = get("runs")?.jsonArray ?: return null
+        val text =
+            runs.joinToString("") {
+                it.jsonObject["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            }
+        return text.substringBefore('•').substringBefore('·').trim().takeIf(String::isNotBlank)
+    }
+
+    private fun String?.isEpisodeLabel(): Boolean =
+        this?.lowercase() in
+            setOf("episode", "podcast", "حلقة", "بودكاست", "episodio", "épisode", "folge", "episódio", "puntata", "aflevering", "bölüm", " odcinek".trim(), "эпизод", "выпуск", "エピソード", "에피소드", "集")
+
+    private fun String?.isVideoLabel(): Boolean =
+        this?.lowercase() in setOf("video", "فيديو", "vidéo", "vídeo", "動画", "동영상", "видео")
 
     private fun JsonObject?.shouldStripCardTypeLabel(): Boolean {
         val nav = this ?: return false

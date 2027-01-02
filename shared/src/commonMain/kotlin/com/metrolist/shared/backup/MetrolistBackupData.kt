@@ -12,6 +12,7 @@ import com.metrolist.shared.model.MusicVideoType
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.parseMusicVideoType
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.PortableSetting
 import com.metrolist.shared.settings.PortableSettings
 import kotlinx.serialization.SerializationException
@@ -79,12 +80,12 @@ private fun SongItem.toForeignSong() =
         id = id,
         title = canonicalTitle ?: title,
         artists = (canonicalArtists ?: artists).map { ForeignArtist(it.id, it.name) },
-        albumId = album?.id,
+        albumId = podcastId ?: album?.id,
         albumName = album?.name,
         durationSeconds = duration?.toInt()?.takeIf { it > 0 },
         thumbnailUrl = thumbnail,
         explicit = isExplicit,
         isVideo = isVideoType(musicVideoType),
         isUploaded = isUploaded,
-        isEpisode = parseMusicVideoType(musicVideoType) == MusicVideoType.PODCAST_EPISODE,
+        isEpisode = isPodcast,
     )

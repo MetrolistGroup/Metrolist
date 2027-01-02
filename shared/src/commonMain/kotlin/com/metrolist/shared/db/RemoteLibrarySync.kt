@@ -16,6 +16,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.artworkExplicitness
+import com.metrolist.shared.model.isPodcast
 import kotlinx.datetime.LocalDateTime
 
 internal suspend fun MusicDatabase.syncRemoteLibraryItems(
@@ -84,7 +85,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 title = item.canonicalTitle ?: item.title,
                                 duration = item.duration?.toInt() ?: existing.duration,
                                 thumbnailUrl = item.thumbnail ?: existing.thumbnailUrl,
-                                albumId = item.album?.id ?: existing.albumId,
+                                albumId = item.podcastId ?: item.album?.id ?: existing.albumId,
                                 albumName = item.album?.name ?: existing.albumName,
                                 explicit = item.isExplicit,
                                 explicitness = item.artworkExplicitness,
@@ -92,6 +93,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 libraryAddToken = item.libraryAddToken,
                                 libraryRemoveToken = item.libraryRemoveToken,
                                 isUploaded = existing.isUploaded || item.isUploaded,
+                                isEpisode = existing.isEpisode || item.isPodcast,
                                 isLocal = item.isLocal,
                                 uploadEntityId = item.uploadEntityId ?: existing.uploadEntityId,
                             ) ?: SongEntity(
@@ -99,7 +101,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 title = item.canonicalTitle ?: item.title,
                                 duration = item.duration?.toInt() ?: -1,
                                 thumbnailUrl = item.thumbnail,
-                                albumId = item.album?.id,
+                                albumId = item.podcastId ?: item.album?.id,
                                 albumName = item.album?.name,
                                 explicit = item.isExplicit,
                                 explicitness = item.artworkExplicitness,
@@ -107,6 +109,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 libraryAddToken = item.libraryAddToken,
                                 libraryRemoveToken = item.libraryRemoveToken,
                                 isUploaded = item.isUploaded,
+                                isEpisode = item.isPodcast,
                                 isLocal = item.isLocal,
                                 uploadEntityId = item.uploadEntityId,
                             )

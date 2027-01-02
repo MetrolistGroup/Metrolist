@@ -1061,6 +1061,7 @@ private fun SongSubtitle(
             Text(
                 stringResource(
                     when {
+                        song.isPodcast -> Res.string.episode
                         song.isOfficialMusicVideo -> Res.string.music_video_type
                         song.isVideoSong -> Res.string.video_type
                         else -> Res.string.song_type

@@ -78,6 +78,8 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
+import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playlist.PlaylistCollaboration
@@ -344,7 +346,7 @@ fun songMediaMenuModel(
                     albumNavigationMenuAction(
                         onDismiss,
                         onGoToAlbum.takeIf { navigation.albumId != null },
-                        isPodcast = song.podcastId != null,
+                        isPodcast = song.isPodcast,
                     )?.let(::add)
                     if (isPlayerMenu) detailsAction?.let(::add)
                 },
@@ -381,8 +383,8 @@ internal data class SongMenuNavigation(
 
 internal fun songMenuNavigation(song: SongItem): SongMenuNavigation =
     SongMenuNavigation(
-        artists = song.artists.filter { !it.id.isNullOrBlank() }.distinctBy { it.id },
-        albumId = song.album?.id?.takeIf(String::isNotBlank),
+        artists = song.artists.filter { !it.id.isNullOrBlank() && !it.id.isPodcastBrowseId() }.distinctBy { it.id },
+        albumId = (song.podcastId ?: song.album?.id)?.takeIf(String::isNotBlank),
     )
 
 internal fun <T> songMenuActionGroups(

@@ -190,7 +190,7 @@ internal object YouTubeItemParser {
         val podcastId = metadata.podcastId ?: fallbackMetadata?.podcastId
         val thumbnail = item.musicThumbnail()
         val flags = item.rendererFlags()
-        return if (flags.podcastEpisode) {
+        return if (flags.podcastEpisode || podcastId != null) {
             val (views, date, textDuration) = episodeStats(item)
             val playedMenu = item.episodePlayedMenu()
             EpisodeItem(
@@ -396,7 +396,7 @@ internal object YouTubeItemParser {
         podcastId: String?,
     ): YTItem {
         val flags = renderer.rendererFlags()
-        if (flags.podcastEpisode) {
+        if (flags.podcastEpisode || podcastId != null) {
             val playedMenu = renderer.episodePlayedMenu()
             return EpisodeItem(
                 videoId,
@@ -587,7 +587,7 @@ internal object YouTubeItemParser {
             }
             val lower = text.lowercase()
             when {
-                lower in setOf("song", "video", "album", "single", "ep", "playlist", "podcast", "episode") -> type = text
+                lower in setOf("song", "video", "album", "single", "ep", "playlist", "podcast", "episode", "حلقة", "بودكاست", "أغنية", "فيديو", "ألبوم", "قائمة تشغيل", "فنان", "قناة") -> type = text
 
                 lower.contains("views") ||
                     lower.contains("plays") ||
@@ -642,7 +642,7 @@ internal object YouTubeItemParser {
                 ambiguousLinks.indexOfFirst { (id, _) ->
                     id.startsWith("UC") ||
                         id.startsWith("FEmusic_library_privately_owned_artist") ||
-                        id.startsWith("MPSP")
+                        (id.startsWith("MPSP") && names.isEmpty())
                 }
             if (linkedCreatorIndex >= 0) {
                 artistLinkIndex = linkedCreatorIndex
