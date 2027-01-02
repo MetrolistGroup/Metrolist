@@ -27,11 +27,8 @@ import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 import org.w3c.dom.Element
 import org.w3c.dom.Node
-import java.util.Locale
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.stream.XMLInputFactory
-import javax.xml.stream.XMLStreamConstants
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
@@ -274,52 +271,6 @@ val uploadSentryFiles = sentryAuthToken.isPresent && providers.environmentVariab
 val appVersion = providers.gradleProperty("appVersion").get()
 // Match the version check in isCrashReportingAvailable. Nightlies never initialize Sentry.
 val includeCrashReporting = '+' !in appVersion
-val bundledLanguageXmlFactory =
-    XMLInputFactory.newInstance().apply {
-        setProperty(XMLInputFactory.SUPPORT_DTD, false)
-        setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
-    }
-
-fun catalogHasEntries(catalog: File): Boolean =
-    catalog.inputStream().buffered().use { stream ->
-        val reader = bundledLanguageXmlFactory.createXMLStreamReader(stream)
-        try {
-            while (reader.hasNext()) {
-                if (reader.next() == XMLStreamConstants.START_ELEMENT) {
-                    val name = reader.localName
-                    if (name == "string" || name == "plurals") return true
-                }
-            }
-            false
-        } finally {
-            reader.close()
-        }
-    }
-
-val bundledLanguageTags =
-    rootProject
-        .file("shared/src/commonMain/composeResources")
-        .listFiles()
-        .orEmpty()
-        .asSequence()
-        .filter { it.isDirectory && it.name.startsWith("values-") && it.name != "values-xml" }
-        .filter { directory ->
-            val catalog = File(directory, "strings.xml").takeIf(File::isFile) ?: return@filter false
-            catalogHasEntries(catalog)
-        }.map { directory ->
-            val qualifier = directory.name.removePrefix("values-")
-            val languageTag =
-                if (qualifier.startsWith("b+")) {
-                    qualifier.removePrefix("b+").replace('+', '-')
-                } else {
-                    qualifier.replace(Regex("-r(?=[A-Z]{2}(?:$|-))"), "-")
-                }
-            Locale.forLanguageTag(languageTag).toLanguageTag()
-        }.filter { it.isNotBlank() && it != "und" }
-        .distinct()
-        .sorted()
-        .toList()
-        .also { require(it.isNotEmpty()) { "No bundled language resources were found" } }
 
 sentry {
     // The plugin starts telemetry for the whole build when it configures standardRelease.
@@ -380,7 +331,6 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         // The primitive type makes this a compile-time constant, so foss builds drop the code it guards.
         buildConfigField("boolean", "UPDATER_ENABLED", "true")
-        buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
     // Distribution channels: every build type combines with one store flavor, so the foss APK keeps

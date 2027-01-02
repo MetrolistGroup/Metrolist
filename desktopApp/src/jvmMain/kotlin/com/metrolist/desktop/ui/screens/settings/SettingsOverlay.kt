@@ -42,7 +42,6 @@ import com.metrolist.desktop.spotifyimport.SpotifyLoginDialog
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.desktop.state.appLanguageChoices
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
@@ -112,6 +111,7 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
+import com.metrolist.shared.ui.settings.rememberAppLanguageChoices
 import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
@@ -162,7 +162,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             )
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val systemLocale = Locale.getDefault()
-    val appLanguageChoices = appLanguageChoices()
+    val appLanguageChoices = rememberAppLanguageChoices()
     val deviceLanguageLabel = stringResource(Res.string.device_language)
     val lyricsTargetLanguageChoices =
         listOf(SettingsChoice("device", deviceLanguageLabel)) + appLanguageChoices.filterNot { it.id == GlobalYouTube.SYSTEM }

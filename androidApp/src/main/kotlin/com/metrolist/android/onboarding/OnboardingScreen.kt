@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
-import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.android.utils.isAndroidCrashReportingAvailable
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -66,6 +65,7 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
+import com.metrolist.shared.ui.settings.rememberAppLanguageChoices
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 

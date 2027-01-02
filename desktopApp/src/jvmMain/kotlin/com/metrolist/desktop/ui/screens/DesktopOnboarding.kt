@@ -51,7 +51,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
 import com.metrolist.desktop.state.DesktopLocaleManager
-import com.metrolist.desktop.state.appLanguageChoices
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
@@ -95,6 +94,7 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
+import com.metrolist.shared.ui.settings.rememberAppLanguageChoices
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.Dispatchers
@@ -116,7 +116,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
                 add(OnboardingPage.FINISH)
             }
         }
-    val languages = appLanguageChoices()
+    val languages = rememberAppLanguageChoices()
     var pageIndex by rememberSaveable { mutableStateOf(0) }
     var sendCrashReports by rememberSaveable { mutableStateOf(false) }
     var isWorking by remember { mutableStateOf(false) }

@@ -56,6 +56,8 @@ import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.deviceconnect.buildLocalDeviceInfo
 import com.metrolist.shared.discord.IosDiscordPresenceEffect
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_language_hinglish
+import com.metrolist.shared.generated.resources.app_language_lolcat
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.backup_filename_prefix
 import com.metrolist.shared.generated.resources.crash_continue
@@ -120,6 +122,7 @@ import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.metrolist.shared.ui.settings.PlaylistImportFile
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.settings.bundledLanguageChoices
 import com.metrolist.shared.ui.theme.IosDensityProvider
 import com.metrolist.shared.ui.theme.IosSystemAccessibilityEffect
 import com.metrolist.shared.ui.theme.MetrolistTheme
@@ -785,14 +788,13 @@ private fun MetrolistIOSContent() {
     }
 }
 
-private fun iosContentLocaleChoices(): Pair<List<SettingsChoice>, List<SettingsChoice>> {
+private suspend fun iosContentLocaleChoices(): Pair<List<SettingsChoice>, List<SettingsChoice>> {
     val locale = NSLocale.currentLocale
     val languages =
-        BuildConfig.BUNDLED_LANGUAGE_TAGS
-            .split(',')
-            .filter(String::isNotBlank)
-            .map { code -> SettingsChoice(code, NSLocale(code).displayNameForKey(NSLocaleIdentifier, code) ?: code) }
-            .sortedBy(SettingsChoice::label)
+        bundledLanguageChoices(
+            lolcat = getString(Res.string.app_language_lolcat),
+            hinglish = getString(Res.string.app_language_hinglish),
+        ) { code -> NSLocale(code).displayNameForKey(NSLocaleIdentifier, code) }
     val countries =
         contentCountryCodes
             .asSequence()

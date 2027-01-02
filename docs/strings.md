@@ -8,7 +8,9 @@ Agents and contributors edit only `values/strings.xml`. Never add, remove, renam
 
 Desktop and shared Compose code use `com.metrolist.shared.generated.resources.Res`. Android's `generateAndroidStrings` scans non-test sources in `androidApp/src` and `shared/src/androidMain` for `R.string`, `R.plurals`, `@string` and `@plurals` references. It also reads manifest label references from `androidApp/build.gradle.kts`. It generates only the referenced keys for each locale. Missing referenced base keys fail the build. Do not create platform-local catalogs or translation tables.
 
-Gradle derives bundled language tags from resource directories containing translated entries. Empty catalogs stay in the repository but do not appear in app-language choices. Desktop uses the same generated tags. Hinglish uses `values-b+hi+Latn` and `hi-Latn`; saved `hin` selections migrate to that tag. The Compose qualifiers `id` and `he` use the same packaged files as `in` and `iw`, respectively. Crowdin maps its `id`, `he` and Hinglish (`hi-Latn`) codes to these directories through `languages_mapping` in `crowdin.yml`.
+The shared Gradle module generates one list of language tags for Android, desktop and iOS. It includes every catalog with at least one string or plural. Empty catalogs stay out of the picker. The picker uses each language's native name except for LOLCAT and Hinglish. Some platforms call `lol` Mongo and `hi-Latn` Hindi in Latin script.
+
+Hinglish uses `values-b+hi+Latn` and `hi-Latn`; saved `hin` selections migrate to that tag. The Compose qualifiers `id` and `he` use the same packaged files as `in` and `iw`, respectively. Crowdin maps its `id`, `he` and Hinglish (`hi-Latn`) codes to these directories through `languages_mapping` in `crowdin.yml`.
 
 Content-language and country preferences use the selected code or system locale. UI resource fallback does not authorize a hardcoded content-language default.
 

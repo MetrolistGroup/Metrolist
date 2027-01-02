@@ -342,6 +342,7 @@ val bundledLanguageTags =
         .distinct()
         .sorted()
         .toList()
+        .also { require(it.isNotEmpty()) { "No bundled language resources were found" } }
 
 kotlin {
     android {
