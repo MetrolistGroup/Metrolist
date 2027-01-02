@@ -11,6 +11,7 @@ import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
 import platform.Foundation.NSNetService
@@ -44,8 +45,11 @@ import platform.Network.nw_txt_record_t
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_queue_create
 import platform.posix.sockaddr
 import kotlin.concurrent.Volatile
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 private const val BONJOUR_RESOLVE_TIMEOUT_SECONDS = 5.0
 private const val BONJOUR_RESOLVE_MAX_ATTEMPTS = 3
@@ -55,17 +59,26 @@ private const val BONJOUR_MAX_RESOLVERS = 32
 // kDNSServiceErr_PolicyDenied (TN3179); Kotlin/Native does not expose it.
 private const val DNS_SERVICE_ERR_POLICY_DENIED = -65570
 
-// All state lives on the main queue, where NWBrowser and NSNetService deliver their callbacks.
+// DNS can block startup. Order start and cancel across controller replacements on one serial queue.
+private val browserQueue = dispatch_queue_create("com.metrolist.deviceconnect.browser", null)
+
 actual class DeviceDiscoveryController actual constructor(
     context: Any,
     private val onError: (message: String, throwable: Throwable?) -> Unit,
     private val onClosed: () -> Unit,
     private val onFailure: () -> Unit,
 ) {
+    private class BrowseSession(
+        val onFound: (DiscoveredDevice) -> Unit,
+        val onLost: (DiscoveredDevice) -> Unit,
+    )
+
     @Volatile private var closed = false
+
+    @Volatile private var browseSession: BrowseSession? = null
+
+    // Only browserQueue touches the native browser. Callbacks and resolvers stay on main.
     private var browser: nw_browser_t = null
-    private var onFound: (DiscoveredDevice) -> Unit = {}
-    private var onLost: (DiscoveredDevice) -> Unit = {}
     private val devices = mutableMapOf<String, DiscoveredDevice>()
     private val resolvers = mutableMapOf<String, Resolver>()
     private val pendingServices = linkedMapOf<String, BonjourService>()
@@ -131,31 +144,42 @@ actual class DeviceDiscoveryController actual constructor(
         onLost: (DiscoveredDevice) -> Unit,
     ) {
         dispatch_async(dispatch_get_main_queue()) {
-            if (closed || browser != null) return@dispatch_async
-            this.onFound = onFound
-            this.onLost = onLost
-            val descriptor = nw_browse_descriptor_create_bonjour_service(DeviceConnectManager.SERVICE_TYPE, null)
-            nw_browse_descriptor_set_include_txt_record(descriptor, true)
-            val created = nw_browser_create(descriptor, null)
-            if (created == null) {
-                fail("Failed to create iOS Bonjour browser.")
-                return@dispatch_async
-            }
-            browser = created
-            nw_browser_set_queue(created, dispatch_get_main_queue())
-            nw_browser_set_state_changed_handler(created) { state, error ->
-                // Other waiting errors clear on their own once a network path returns.
-                val denied =
-                    state == nw_browser_state_waiting && error != null && nw_error_get_error_code(error) == DNS_SERVICE_ERR_POLICY_DENIED
-                if (browser === created && (state == nw_browser_state_failed || denied)) {
-                    fail("iOS Bonjour discovery unavailable (error ${error?.let(::nw_error_get_error_code)}).")
+            if (closed || browseSession != null) return@dispatch_async
+            val session = BrowseSession(onFound, onLost)
+            browseSession = session
+            dispatch_async(browserQueue) { startBrowser(session) }
+        }
+    }
+
+    private fun startBrowser(session: BrowseSession) {
+        if (closed || browseSession !== session) return
+        val descriptor = nw_browse_descriptor_create_bonjour_service(DeviceConnectManager.SERVICE_TYPE, null)
+        nw_browse_descriptor_set_include_txt_record(descriptor, true)
+        val created = nw_browser_create(descriptor, null)
+        if (created == null) {
+            dispatch_async(dispatch_get_main_queue()) {
+                if (!closed && browseSession === session) {
+                    browseSession = null
+                    fail("Failed to create iOS Bonjour browser.")
                 }
             }
-            nw_browser_set_browse_results_changed_handler(created) { old, new, _ ->
-                if (browser === created) onBrowseChange(old, new)
-            }
-            nw_browser_start(created)
+            return
         }
+        browser = created
+        nw_browser_set_queue(created, dispatch_get_main_queue())
+        nw_browser_set_state_changed_handler(created) { state, error ->
+            if (closed || browseSession !== session) return@nw_browser_set_state_changed_handler
+            // Other waiting errors clear on their own once a network path returns.
+            val denied =
+                state == nw_browser_state_waiting && error != null && nw_error_get_error_code(error) == DNS_SERVICE_ERR_POLICY_DENIED
+            if (state == nw_browser_state_failed || denied) {
+                fail("iOS Bonjour discovery unavailable (error ${error?.let(::nw_error_get_error_code)}).")
+            }
+        }
+        nw_browser_set_browse_results_changed_handler(created) { old, new, _ ->
+            if (!closed && browseSession === session) onBrowseChange(old, new)
+        }
+        nw_browser_start(created)
     }
 
     private fun fail(message: String) {
@@ -185,17 +209,18 @@ actual class DeviceDiscoveryController actual constructor(
     }
 
     private fun resolvePendingServices() {
-        while (!closed && browser != null && resolvers.size < BONJOUR_MAX_RESOLVERS && pendingServices.isNotEmpty()) {
+        val session = browseSession ?: return
+        while (!closed && resolvers.size < BONJOUR_MAX_RESOLVERS && pendingServices.isNotEmpty()) {
             val service = pendingServices.values.first()
             pendingServices.remove(service.serviceName)
             lateinit var resolver: Resolver
             resolver =
                 Resolver(service) { device ->
-                    if (closed || resolvers[service.serviceName] !== resolver) return@Resolver
+                    if (closed || browseSession !== session || resolvers[service.serviceName] !== resolver) return@Resolver
                     resolvers.remove(service.serviceName)
                     device?.let {
                         devices[service.serviceName] = it
-                        onFound(it)
+                        session.onFound(it)
                     }
                     resolvePendingServices()
                 }
@@ -207,25 +232,34 @@ actual class DeviceDiscoveryController actual constructor(
     private fun forget(serviceName: String) {
         pendingServices.remove(serviceName)
         resolvers.remove(serviceName)?.stop()
-        devices.remove(serviceName)?.let(onLost)
+        devices.remove(serviceName)?.let { browseSession?.onLost?.invoke(it) }
     }
 
     actual suspend fun stopDiscovery() {
-        withContext(Dispatchers.Main) {
-            browser?.let { nw_browser_cancel(it) }
-            browser = null
-            pendingServices.clear()
-            resolvers.values.forEach { it.stop() }
-            resolvers.clear()
-            devices.clear()
+        suspendCoroutine<Unit> { continuation ->
+            // Queue behind any pending start, even when called on main.
+            dispatch_async(dispatch_get_main_queue()) {
+                browseSession = null
+                pendingServices.clear()
+                resolvers.values.forEach { it.stop() }
+                resolvers.clear()
+                devices.clear()
+                dispatch_async(browserQueue) {
+                    browser?.let { nw_browser_cancel(it) }
+                    browser = null
+                    continuation.resume(Unit)
+                }
+            }
         }
     }
 
     actual suspend fun close() {
         closed = true
-        unregisterService()
-        stopDiscovery()
-        onClosed()
+        withContext(NonCancellable) {
+            unregisterService()
+            stopDiscovery()
+            onClosed()
+        }
     }
 }
 
