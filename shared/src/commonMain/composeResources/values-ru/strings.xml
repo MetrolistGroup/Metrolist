@@ -527,7 +527,6 @@
     <string name="app_icon_gradient_light">Градиент (светлая)</string>
     <string name="app_icon_train_black">Поезд (чёрная)</string>
     <string name="app_icon_train_white">Поезд (белая)</string>
-    <string name="app_icon_christmas">Рождество</string>
     <string name="app_icon_palestine">Палестина</string>
     <string name="app_icon_palestine_keffiyeh_soft">Куфия (мягкая)</string>
     <string name="app_icon_palestine_keffiyeh_gray">Куфия (серая)</string>
@@ -2978,6 +2977,7 @@
     <string name="listen_together_suggestion_rejected">Ваше предложение песни отклонено</string>
     <string name="listen_together_queue_too_large">Очередь комнаты слишком велика. Удалите несколько треков и повторите попытку.</string>
     <string name="listen_together_track_load_failed">Не удалось загрузить трек комнаты</string>
+    <string name="listen_together_session_ended">Комната закрыта, или срок вашего участия истёк</string>
     <string name="listen_together_became_host">Теперь вы хост и управляете воспроизведением в комнате</string>
     <string name="listen_together_participants">Участники</string>
     <string name="listen_together_submitting_join">Отправляется запрос на вход…</string>
