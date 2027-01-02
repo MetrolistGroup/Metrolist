@@ -636,7 +636,6 @@
     <string name="device_connect_summary">Pasangkan peranti yang dipercayai pada rangkaian setempat anda. Sambungan disulitkan.</string>
     <string name="device_connect_enable">Dayakan</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Anda telah log keluar. Bandingkan kod gandingan pada kedua-dua peranti sebelum meluluskan.</string>
     <string name="copy_logs">Salin log</string>
     <string name="device_connect_name_label">Nama peranti</string>
     <string name="device_connect_name_hint">Bagaimana peranti ini kelihatan kepada orang lain di rangkaian anda</string>
