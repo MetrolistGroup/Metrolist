@@ -55,8 +55,9 @@ fun Song.toSongItem(): SongItem {
     )
 }
 
+// A track can disappear from the online catalog while its local copy still plays.
 fun SongItem.withStoredDownloadMetadata(stored: Song?): SongItem =
-    stored?.toSongItem()?.copy(thumbnail = thumbnail ?: stored.thumbnailUrl) ?: this
+    stored?.toSongItem()?.copy(thumbnail = thumbnail ?: stored.thumbnailUrl, isUnavailable = isUnavailable) ?: this
 
 fun CachedAudioEntity.toSongItem(stored: Song?): SongItem =
     SongItem(
