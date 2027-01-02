@@ -752,7 +752,6 @@
     <string name="device_connect_summary">Pasangkan perangkat tepercaya di jaringan lokal Anda. Koneksi terenkripsi.</string>
     <string name="device_connect_enable">Aktifkan</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Anda telah keluar. Bandingkan kode pasangan di kedua perangkat sebelum menyetujui.</string>
     <string name="copy_logs">Salin log</string>
     <string name="device_connect_name_label">Nama perangkat</string>
     <string name="device_connect_name_hint">Bagaimana perangkat ini terlihat oleh perangkat lain di jaringanmu</string>
