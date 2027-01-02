@@ -958,7 +958,6 @@
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Ativar</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
-    <string name="device_connect_signed_out_pairing">Você não está em uma conta. Compare o código de emparelhamento em ambos os dispositivos antes de aprovar.</string>
     <string name="copy_logs">Copiar registros</string>
     <string name="device_connect_name_label">Nome do dispositivo</string>
     <string name="device_connect_name_hint">Como este dispositivo aparece para outros na sua rede</string>
