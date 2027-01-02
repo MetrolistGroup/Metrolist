@@ -21,7 +21,10 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
+import com.metrolist.desktop.input.resetDesktopZoom
 import com.metrolist.desktop.input.triggerSearchShortcut
+import com.metrolist.desktop.input.zoomDesktopIn
+import com.metrolist.desktop.input.zoomDesktopOut
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
@@ -42,6 +45,7 @@ import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.menu_about_metrolist
 import com.metrolist.shared.generated.resources.menu_account
+import com.metrolist.shared.generated.resources.menu_actual_size
 import com.metrolist.shared.generated.resources.menu_add_to_playlist
 import com.metrolist.shared.generated.resources.menu_add_to_queue
 import com.metrolist.shared.generated.resources.menu_application_logs
@@ -109,12 +113,15 @@ import com.metrolist.shared.generated.resources.menu_unmute
 import com.metrolist.shared.generated.resources.menu_view
 import com.metrolist.shared.generated.resources.menu_window
 import com.metrolist.shared.generated.resources.menu_zoom
+import com.metrolist.shared.generated.resources.menu_zoom_in
+import com.metrolist.shared.generated.resources.menu_zoom_out
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.tray_quit_metrolist
 import com.metrolist.shared.generated.resources.user
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.settings.DensityScale
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
@@ -212,6 +219,7 @@ fun FrameWindowScope.DesktopMenuBar(
     val infoPainter = rememberMenuPainter(MetrolistIcons.Outlined.Info, iconColor)
 
     val isMac = OsUtil.isMac
+    val currentDensity = DensityScale.fromValue(Settings.shared.densityScaleFactor)
 
     fun menuIcon(painter: Painter): Painter? = if (isMac) null else painter
 
@@ -472,6 +480,25 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.statistics),
                 icon = menuIcon(statsPainter),
                 onClick = { navigateToMainTab(NavigationId.STATISTICS, navigator) },
+            )
+            Separator()
+            Item(
+                text = stringResource(Res.string.menu_actual_size),
+                onClick = ::resetDesktopZoom,
+                shortcut = KeyShortcut(Key.Zero, meta = true),
+                enabled = currentDensity != DensityScale.NATIVE,
+            )
+            Item(
+                text = stringResource(Res.string.menu_zoom_in),
+                onClick = ::zoomDesktopIn,
+                shortcut = KeyShortcut(Key.Equals, meta = true),
+                enabled = currentDensity.larger() != currentDensity,
+            )
+            Item(
+                text = stringResource(Res.string.menu_zoom_out),
+                onClick = ::zoomDesktopOut,
+                shortcut = KeyShortcut(Key.Minus, meta = true),
+                enabled = currentDensity.smaller() != currentDensity,
             )
             Separator()
             Item(

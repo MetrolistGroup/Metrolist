@@ -9,6 +9,7 @@ import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.menu_about_metrolist
+import com.metrolist.shared.generated.resources.menu_actual_size
 import com.metrolist.shared.generated.resources.menu_add_to_playlist
 import com.metrolist.shared.generated.resources.menu_add_to_queue
 import com.metrolist.shared.generated.resources.menu_application_logs
@@ -65,6 +66,8 @@ import com.metrolist.shared.generated.resources.menu_undo
 import com.metrolist.shared.generated.resources.menu_unlove_song
 import com.metrolist.shared.generated.resources.menu_unmute
 import com.metrolist.shared.generated.resources.menu_zoom
+import com.metrolist.shared.generated.resources.menu_zoom_in
+import com.metrolist.shared.generated.resources.menu_zoom_out
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
@@ -262,6 +265,9 @@ object MacMenuBarTemplateHelper {
             Res.string.menu_select_all to "selection.pin.in.out",
             Res.string.menu_minimize to "minus",
             Res.string.menu_zoom to "arrow.up.left.and.arrow.down.right",
+            Res.string.menu_actual_size to "1.magnifyingglass",
+            Res.string.menu_zoom_in to "plus.magnifyingglass",
+            Res.string.menu_zoom_out to "minus.magnifyingglass",
             Res.string.menu_miniplayer to "pip",
             Res.string.menu_switch_account to "arrow.triangle.2.circlepath",
             Res.string.menu_sign_out to "rectangle.portrait.and.arrow.right",

@@ -78,6 +78,7 @@ import com.metrolist.shared.generated.resources.or
 import com.metrolist.shared.generated.resources.press_x_or_esc_to_dismiss
 import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.search_shortcuts
+import com.metrolist.shared.generated.resources.shortcut_actual_size
 import com.metrolist.shared.generated.resources.shortcut_cycle_repeat
 import com.metrolist.shared.generated.resources.shortcut_developer_log
 import com.metrolist.shared.generated.resources.shortcut_dismiss_dialogs
@@ -100,6 +101,7 @@ import com.metrolist.shared.generated.resources.shortcut_toggle_shuffle
 import com.metrolist.shared.generated.resources.shortcut_toggle_video
 import com.metrolist.shared.generated.resources.shortcut_volume_step
 import com.metrolist.shared.generated.resources.shortcut_volume_up_down
+import com.metrolist.shared.generated.resources.shortcut_zoom_in_out
 import com.metrolist.shared.generated.resources.shortcuts_music_video
 import com.metrolist.shared.generated.resources.shortcuts_navigation_interface
 import com.metrolist.shared.generated.resources.shortcuts_playback
@@ -450,6 +452,11 @@ private fun shortcutCategories(
                     ShortcutItem(stringResource(Res.string.shortcut_toggle_queue), listOf(listOf("Q"))),
                     ShortcutItem(stringResource(Res.string.shortcut_toggle_device_connect), listOf(listOf("D"))),
                     ShortcutItem(stringResource(Res.string.shortcut_open_settings), listOf(listOf(modKey, ","))),
+                    ShortcutItem(
+                        stringResource(Res.string.shortcut_zoom_in_out),
+                        listOf(listOf(modKey, "+"), listOf(modKey, "-")),
+                    ),
+                    ShortcutItem(stringResource(Res.string.shortcut_actual_size), listOf(listOf(modKey, "0"))),
                     ShortcutItem(stringResource(Res.string.shortcut_toggle_shortcuts), listOf(listOf(modKey, "`"))),
                     ShortcutItem(stringResource(Res.string.shortcut_developer_log), listOf(listOf(modKey, shiftKey, "L"))),
                     ShortcutItem(stringResource(Res.string.shortcut_dismiss_dialogs), listOf(listOf("Esc"))),

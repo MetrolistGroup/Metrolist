@@ -38,6 +38,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.web.DesktopWebViewAvailability
 import com.metrolist.desktop.window.LocalTaoBackInput
+import com.metrolist.shared.settings.DensityScale
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
@@ -58,6 +59,20 @@ import java.awt.event.MouseEvent
 import java.beans.PropertyChangeListener
 import javax.swing.text.JTextComponent
 import java.awt.event.KeyEvent as AwtKeyEvent
+
+internal fun zoomDesktopIn() {
+    val current = DensityScale.fromValue(Settings.shared.densityScaleFactor)
+    Settings.shared.densityScaleFactor = current.larger().value
+}
+
+internal fun zoomDesktopOut() {
+    val current = DensityScale.fromValue(Settings.shared.densityScaleFactor)
+    Settings.shared.densityScaleFactor = current.smaller().value
+}
+
+internal fun resetDesktopZoom() {
+    Settings.shared.densityScaleFactor = DensityScale.NATIVE.value
+}
 
 internal fun triggerSearchShortcut() {
     if (Settings.shared.floatingSearch) {
@@ -186,6 +201,15 @@ fun DesktopShortcutLayer(
                     if (event.key == Key.F5 && modalActive) return@onPreviewKeyEvent false
                     // AWT drops repeats in ShortcutPressTracker; here a held F5 would restart the load on every repeat.
                     if (event.key == Key.F5 && event.isRepeat) return@onPreviewKeyEvent true
+                    if (!modalActive &&
+                        event.isRepeat &&
+                        isPrimaryModifier(event.isCtrlPressed, event.isMetaPressed) &&
+                        !event.isAltPressed &&
+                        !event.isShiftPressed &&
+                        (event.key == Key.Zero || event.key == Key.NumPad0)
+                    ) {
+                        return@onPreviewKeyEvent true
+                    }
                     val pairingApprovalPending =
                         DesktopDeviceConnect.manager.state.value.pairingRequests
                             .any { it.requiresApproval }
@@ -521,6 +545,29 @@ internal fun handleShortcut(
         return true
     }
 
+    if (primary && !alt) {
+        when {
+            isZoomInShortcut(keyCode) -> {
+                zoomDesktopIn()
+                return true
+            }
+
+            !shift && isMinusShortcut(keyCode) -> {
+                zoomDesktopOut()
+                return true
+            }
+
+            !shift &&
+                (
+                    keyCodeMatches(keyCode, Key.Zero, AwtKeyEvent.VK_0) ||
+                        keyCodeMatches(keyCode, Key.NumPad0, AwtKeyEvent.VK_NUMPAD0)
+                ) -> {
+                resetDesktopZoom()
+                return true
+            }
+        }
+    }
+
     if (keyCodeMatches(keyCode, Key.Escape, AwtKeyEvent.VK_ESCAPE)) {
         cancelLyricsSelection?.let { cancel ->
             cancel()
@@ -731,7 +778,7 @@ internal fun handleShortcut(
             true
         }
 
-        isVolumeDecreaseShortcut(keyCode) -> {
+        isMinusShortcut(keyCode) -> {
             PlayerState.setVolumeLevel((PlayerState.volume - 0.1f).coerceIn(0f, 1f))
             true
         }
@@ -890,7 +937,12 @@ private fun isComposeModalActive(): Boolean =
         PlayerState.showPlayerError ||
         PlayerState.showContinuePlaybackPrompt
 
-internal fun isVolumeDecreaseShortcut(keyCode: ShortcutKeyCode): Boolean =
+private fun isZoomInShortcut(keyCode: ShortcutKeyCode): Boolean =
+    keyCodeMatches(keyCode, Key.Equals, AwtKeyEvent.VK_EQUALS) ||
+        keyCodeMatches(keyCode, Key.Plus, AwtKeyEvent.VK_PLUS) ||
+        keyCodeMatches(keyCode, Key.NumPadAdd, AwtKeyEvent.VK_ADD)
+
+private fun isMinusShortcut(keyCode: ShortcutKeyCode): Boolean =
     keyCodeMatches(keyCode, Key.Minus, AwtKeyEvent.VK_MINUS) ||
         keyCodeMatches(keyCode, Key.NumPadSubtract, AwtKeyEvent.VK_SUBTRACT)
 
@@ -1008,6 +1060,7 @@ internal class ShortcutPressTracker {
                 AwtKeyEvent.VK_UP,
                 AwtKeyEvent.VK_DOWN,
                 AwtKeyEvent.VK_EQUALS,
+                AwtKeyEvent.VK_PLUS,
                 AwtKeyEvent.VK_ADD,
                 AwtKeyEvent.VK_MINUS,
                 AwtKeyEvent.VK_SUBTRACT,
