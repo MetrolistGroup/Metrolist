@@ -27,6 +27,7 @@ import com.metrolist.shared.generated.resources.crash_updates_no_updates
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.openUrl
+import com.metrolist.shared.utils.runCatchingCancellable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -272,8 +273,9 @@ object DesktopCrashRecovery {
         if (WaylandScale.isNativeWaylandActive()) {
             // Swing is headless under native Wayland, so save through the file portal.
             shareScope.launch {
-                val _ =
-                    runCatching { saveDesktopFile(crashLabel(Res.string.crash_share_title), "metrolist-crash", "txt")?.writeText(report) }
+                runCatchingCancellable {
+                    saveDesktopFile(crashLabel(Res.string.crash_share_title), "metrolist-crash", "txt").getOrThrow()?.writeText(report)
+                }.onFailure { Toolkit.getDefaultToolkit().beep() }
             }
             return
         }

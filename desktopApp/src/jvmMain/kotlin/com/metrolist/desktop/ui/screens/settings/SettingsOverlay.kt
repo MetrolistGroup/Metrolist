@@ -58,6 +58,7 @@ import com.metrolist.desktop.ui.components.rememberMetroEqProfilePicker
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.SentryManager
+import com.metrolist.desktop.utils.filePickerError
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.window.supportsHyprlandMiniplayerPin
 import com.metrolist.shared.generated.resources.Res
@@ -124,6 +125,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.util.Locale
@@ -203,7 +205,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
     var downloadingFont by remember { mutableStateOf<FontOption?>(null) }
     var failedFontDownload by remember { mutableStateOf<FontOption?>(null) }
     var customFontName by remember { mutableStateOf<String?>(null) }
-    var failedFontImport by remember { mutableStateOf(false) }
+    var fontImportError by remember { mutableStateOf<String?>(null) }
     val chooseFontTitle = stringResource(Res.string.app_font_choose)
     val fontLabels =
         mapOf(
@@ -235,24 +237,22 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                 SettingsHostAction(
                     id = "chooseCustomFont",
                     title = chooseFontTitle,
-                    description =
-                        if (failedFontImport) {
-                            stringResource(Res.string.app_font_invalid)
-                        } else {
-                            stringResource(Res.string.app_font_import_custom)
-                        },
+                    description = fontImportError ?: stringResource(Res.string.app_font_import_custom),
                     enabled = installedFontOptions != null && downloadingFont == null,
                     onClick = {
                         downloadingFont = FontOption.CUSTOM
-                        failedFontImport = false
+                        fontImportError = null
                         scope.launch {
                             try {
-                                pickDesktopFile(chooseFontTitle, listOf("ttf", "otf"))?.let { file ->
-                                    DesktopFontManager.importCustom(file).fold(
-                                        onSuccess = { customFontName = it },
-                                        onFailure = { failedFontImport = true },
-                                    )
-                                }
+                                val file =
+                                    pickDesktopFile(chooseFontTitle, listOf("ttf", "otf")).getOrElse {
+                                        fontImportError = filePickerError(it)
+                                        return@launch
+                                    } ?: return@launch
+                                DesktopFontManager.importCustom(file).fold(
+                                    onSuccess = { customFontName = it },
+                                    onFailure = { fontImportError = getString(Res.string.app_font_invalid) },
+                                )
                             } finally {
                                 downloadingFont = null
                             }

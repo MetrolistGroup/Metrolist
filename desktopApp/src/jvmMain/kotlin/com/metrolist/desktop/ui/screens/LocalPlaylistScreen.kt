@@ -359,7 +359,7 @@ private fun UploadedPlaylistScreen() {
         headerAction = {
             val upload =
                 rememberUploadAction({ AppState.snackbarHostState.showSnackbar(it) }) { account ->
-                    val files = pickDesktopFiles(fileFilterLabel, YouTubeRepository.SUPPORTED_UPLOAD_EXTENSIONS.toList())
+                    val files = pickDesktopFiles(fileFilterLabel, YouTubeRepository.SUPPORTED_UPLOAD_EXTENSIONS.toList()).getOrThrow()
                     SongUploadQueue.enqueue(
                         account,
                         database,

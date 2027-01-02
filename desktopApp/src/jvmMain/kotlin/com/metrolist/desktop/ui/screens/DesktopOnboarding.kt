@@ -97,7 +97,6 @@ import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isCrashReportingAvailable
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -142,10 +141,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
             try {
                 error = null
                 val selected =
-                    runCatching {
-                        pickDesktopFile(restorePickerTitle, listOf("zip", "backup"))
-                    }.getOrElse {
-                        if (it is CancellationException) throw it
+                    pickDesktopFile(restorePickerTitle, listOf("zip", "backup")).getOrElse {
                         error = getString(Res.string.onboarding_backup_picker_error, it.message ?: "")
                         return@launch
                     } ?: return@launch

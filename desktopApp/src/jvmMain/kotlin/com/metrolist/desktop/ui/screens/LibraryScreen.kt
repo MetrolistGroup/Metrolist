@@ -205,7 +205,7 @@ fun LibraryScreen(
                 loadDescription = LibraryContentState::loadPlaylistDescription,
                 canEditRemote = { GlobalYouTubeRepository.instance.canManagePlaylists() },
                 pickCover = {
-                    pickDesktopFile(coverPickerTitle, playlistCoverExtensions.toList())?.let { file ->
+                    pickDesktopFile(coverPickerTitle, playlistCoverExtensions.toList()).getOrThrow()?.let { file ->
                         withContext(Dispatchers.IO) { readPlaylistCover(file) }
                     }
                 },

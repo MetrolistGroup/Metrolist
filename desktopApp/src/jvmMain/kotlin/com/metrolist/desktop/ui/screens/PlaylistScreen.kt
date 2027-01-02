@@ -144,7 +144,6 @@ import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.utils.XdgUtils
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -439,11 +438,7 @@ fun PlaylistScreen(
         // Cancelling or reopening the editor bumps the generation, so a picker left open must not stage its file.
         val session = coverReadGeneration
         val picked =
-            try {
-                pickDesktopFile(editCoverLabel, playlistCoverExtensions.toList())
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
+            pickDesktopFile(editCoverLabel, playlistCoverExtensions.toList()).getOrElse {
                 if (session == coverReadGeneration) coverError = true
                 return
             }

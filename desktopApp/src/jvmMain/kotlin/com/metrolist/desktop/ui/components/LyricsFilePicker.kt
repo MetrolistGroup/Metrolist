@@ -26,7 +26,7 @@ internal fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Uni
     return {
         scope.launch {
             try {
-                val file = pickDesktopFile(title, lyricsFileExtensions) ?: return@launch
+                val file = pickDesktopFile(title, lyricsFileExtensions).getOrThrow() ?: return@launch
                 val bytes = withContext(Dispatchers.IO) { file.inputStream().use { it.readNBytes(MAX_LYRICS_FILE_BYTES + 1) } }
                 onPicked(bytes.takeIf { it.size <= MAX_LYRICS_FILE_BYTES })
             } catch (error: CancellationException) {

@@ -1,6 +1,10 @@
 package com.metrolist.desktop.utils
 
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.could_not_open_file_picker
+import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.runCatchingCancellable
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
@@ -15,16 +19,20 @@ import kotlinx.coroutines.withContext
 import org.freedesktop.dbus.connections.impl.DBusConnectionBuilder
 import org.freedesktop.dbus.interfaces.Properties
 import org.freedesktop.dbus.types.UInt32
+import org.jetbrains.compose.resources.getString
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import javax.swing.JFileChooser
 import javax.swing.filechooser.FileNameExtensionFilter
 
+internal suspend fun filePickerError(error: Throwable): String =
+    getString(Res.string.could_not_open_file_picker, error.message ?: getString(Res.string.error_unknown))
+
 internal suspend fun pickDesktopFile(
     title: String,
     extensions: List<String> = emptyList(),
-): File? =
+): Result<File?> =
     desktopFileDialog(
         fileKitDialog = {
             if (extensions.isEmpty()) {
@@ -50,7 +58,7 @@ internal suspend fun pickDesktopFile(
 internal suspend fun pickDesktopFiles(
     title: String,
     extensions: List<String>,
-): List<File> =
+): Result<List<File>> =
     desktopFileDialog(
         fileKitDialog = {
             FileKit
@@ -76,7 +84,7 @@ internal suspend fun saveDesktopFile(
     title: String,
     suggestedName: String,
     extension: String,
-): File? =
+): Result<File?> =
     desktopFileDialog(
         fileKitDialog = {
             FileKit
@@ -103,7 +111,7 @@ internal suspend fun saveDesktopFile(
 internal suspend fun pickDesktopDirectory(
     title: String,
     initialDirectory: File? = null,
-): File? =
+): Result<File?> =
     desktopFileDialog(
         fileKitDialog = {
             FileKit
@@ -131,12 +139,14 @@ internal suspend fun <T> desktopFileDialog(
     portalAvailable: () -> Boolean = ::isFileChooserPortalAvailable,
     fileKitDialog: suspend () -> T,
     nativeDialog: () -> T,
-): T {
-    if (!isLinux || WaylandScale.isNativeWaylandActive() || withContext(Dispatchers.IO) { portalAvailable() }) {
-        return fileKitDialog()
+): Result<T> =
+    runCatchingCancellable {
+        if (!isLinux || WaylandScale.isNativeWaylandActive() || withContext(Dispatchers.IO) { portalAvailable() }) {
+            fileKitDialog()
+        } else {
+            withContext(Dispatchers.Swing) { nativeDialog() }
+        }
     }
-    return withContext(Dispatchers.Swing) { nativeDialog() }
-}
 
 private fun isFileChooserPortalAvailable(): Boolean =
     try {
