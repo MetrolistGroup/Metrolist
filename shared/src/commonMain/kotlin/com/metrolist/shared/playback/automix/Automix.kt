@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.playback.MixTempo
+import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +20,20 @@ import kotlinx.coroutines.flow.filter
 expect object Automix {
     val isSupported: Boolean
 }
+
+/** Auto checks both songs on the same clock as preview and playback. */
+internal expect class Timing {
+    val fadeStart: Double
+    val fadeEnd: Double
+
+    fun incomingSeconds(seconds: Double): Double
+}
+
+internal expect fun timingOf(
+    spec: MixingTransitionSpec,
+    outgoingTempo: MixTempo?,
+    incomingTempo: MixTempo?,
+): Timing
 
 // Temporary audio for the playing pair and the editor pair can take up to 512 MiB.
 internal const val MAX_MIX_SOURCE_BYTES = 128L * 1024 * 1024

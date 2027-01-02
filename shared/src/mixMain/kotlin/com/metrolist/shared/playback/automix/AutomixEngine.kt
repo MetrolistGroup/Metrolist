@@ -132,15 +132,16 @@ class AutomixEngine {
  * The blend's place in both songs, in seconds: it runs from [fadeStart] to [fadeEnd] on the outgoing song's clock, the
  * incoming song follows [plan] from [incomingStart], and the outgoing one is gone after [handoff].
  */
-internal class Timing(
-    val fadeStart: Double,
-    val fadeEnd: Double,
+internal actual class Timing(
+    actual val fadeStart: Double,
+    actual val fadeEnd: Double,
     val handoff: Double,
     val incomingStart: Double,
     val plan: MixPlan?,
     val bar: Double,
 ) {
-    fun incomingSeconds(seconds: Double) = plan?.secondSourceTime(seconds) ?: crossfadeNextStartSeconds(fadeStart, incomingStart, seconds)
+    actual fun incomingSeconds(seconds: Double) =
+        plan?.secondSourceTime(seconds) ?: crossfadeNextStartSeconds(fadeStart, incomingStart, seconds)
 
     fun incomingFrame(
         offset: Long,
@@ -148,7 +149,7 @@ internal class Timing(
     ): Long = (incomingSeconds(fadeStart + offset.toDouble() / rate) * rate).roundToLong()
 }
 
-internal fun timingOf(
+internal actual fun timingOf(
     spec: MixingTransitionSpec,
     outgoingTempo: MixTempo?,
     incomingTempo: MixTempo?,
