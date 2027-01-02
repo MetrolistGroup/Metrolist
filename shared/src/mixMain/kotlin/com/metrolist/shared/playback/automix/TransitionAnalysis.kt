@@ -28,6 +28,37 @@ internal data class TransitionPulse(
 internal const val CHUNK = 1500
 internal const val BORDER = 6
 
+private fun BeatThisFrontend.window(
+    mono: MonoPcm,
+    start: Int,
+    checkCancelled: () -> Unit,
+): FloatArray {
+    val hop = BeatThisFrontend.HOP
+    val frames = 1 + mono.size / hop
+    val from = (start - 2).coerceAtLeast(0)
+    val to = minOf(mono.size, (start + CHUNK + 2) * hop)
+    val mel = transform(mono.read(from * hop, to), checkCancelled)
+    val input = FloatArray(CHUNK * BINS)
+    val skip = (start - from).coerceAtLeast(0) * BINS
+    val offset = (-start).coerceAtLeast(0) * BINS
+    val count = minOf(frames, start + CHUNK) - start.coerceAtLeast(0)
+    mel.values.copyInto(input, offset, skip, skip + count * BINS)
+    checkCancelled()
+    return input
+}
+
+// A saved beat grid only needs the two outer spectrograms to fill in missing vocals.
+internal fun MixVocalModel.analyzeVocals(
+    mono: MonoPcm,
+    checkCancelled: () -> Unit,
+): ByteArray {
+    val frontend = BeatThisFrontend()
+    val frames = 1 + mono.size / BeatThisFrontend.HOP
+    val head = frontend.window(mono, -BORDER, checkCancelled)
+    val last = if (frames > CHUNK - 2 * BORDER) frontend.window(mono, frames - CHUNK + BORDER, checkCancelled) else null
+    return envelope(head, last, mono.size, checkCancelled)
+}
+
 internal suspend fun BeatThisBackend.transitionPulse(
     mono: MonoPcm,
     checkCancelled: () -> Unit,
@@ -48,15 +79,7 @@ internal suspend fun BeatThisBackend.transitionPulse(
     ): Pair<List<Double>, List<Double>> {
         val shift = if (inner) CHUNK - 2 * BORDER else 0
         val start = if (tail) frames - CHUNK + BORDER - shift else shift - BORDER
-        val from = (start - 2).coerceAtLeast(0)
-        val to = minOf(mono.size, (start + CHUNK + 2) * hop)
-        val mel = frontend.transform(mono.read(from * hop, to), checkCancelled)
-        val input = FloatArray(CHUNK * BINS)
-        val skip = (start - from).coerceAtLeast(0) * BINS
-        val offset = (-start).coerceAtLeast(0) * BINS
-        val count = minOf(frames, start + CHUNK) - start.coerceAtLeast(0)
-        mel.values.copyInto(input, offset, skip, skip + count * BINS)
-        checkCancelled()
+        val input = frontend.window(mono, start, checkCancelled)
         val backend = if (inner) this else windows
         val (beats, bars) = BeatThisAnalyzer.postprocess(backend.infer(input, CHUNK))
         checkCancelled()

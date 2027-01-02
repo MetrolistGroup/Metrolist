@@ -82,7 +82,9 @@ internal class IosMix(
     }
 
     private val analysis by lazy {
-        Automix.analysisQueue(scope, dao, player.queueState) { song, _ -> source(song)?.let { MixFile(it.path) } }
+        Automix.analysisQueue(scope, dao, player.queueState) { song, urgent ->
+            source(song, localOnly = !urgent)?.let { MixFile(it.path) }
+        }
     }
 
     fun preview(
@@ -140,6 +142,7 @@ internal class IosMix(
     private suspend fun source(
         song: SongItem,
         known: PlaybackResource? = null,
+        localOnly: Boolean = false,
     ): MixPreviewSource? {
         val owner = currentCoroutineContext().job
         return withContext(Dispatchers.Main) {
@@ -147,11 +150,12 @@ internal class IosMix(
             source.lock.withLock {
                 val files = NSFileManager.defaultManager
                 source.copy?.takeIf { files.fileExistsAtPath(it.path) }?.let { return@withLock it.preview() }
-                val resource = known ?: player.mixResource(song.id) ?: resolve(song) ?: return@withLock null
+                val cached = known ?: player.mixResource(song.id)
+                val resource = cached ?: if (localOnly) return@withLock null else resolve(song) ?: return@withLock null
                 NSURL.URLWithString(resource.url)?.takeIf { it.isFileURL() }?.path?.let {
                     return@withLock MixPreviewSource(it, resource.normalizationGain())
                 }
-                if (!automixCanDownload()) return@withLock null
+                if (localOnly || !automixCanDownload()) return@withLock null
                 val cache = player.playbackCache ?: return@withLock null
                 val capture = cache.acquireForMix(resource) ?: return@withLock null
                 val path = newIosCrossfadeBridgePath(iosAudioFileExtension(if (capture.isRemuxed) "audio/mp4" else resource.mimeType))

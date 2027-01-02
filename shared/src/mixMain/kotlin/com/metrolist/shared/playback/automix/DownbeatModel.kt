@@ -4,7 +4,10 @@ import com.metrolist.shared.api.lyrics.romanizer.createGlyphmindDictionaries
 import com.metrolist.shared.api.lyrics.romanizer.glyphmindStorageDirectory
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.playback.AnalysisDeferredException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import meow.nyx.glyphmind.DictionaryPack
@@ -26,7 +29,13 @@ internal class DownbeatModel(
         return automixDownloadPermission()
             .mapLatest { allowed ->
                 if (!allowed) throw AnalysisDeferredException()
-                models.install(pack)
+                try {
+                    models.install(pack)
+                } catch (error: CancellationException) {
+                    // mapLatest would silently wait for a network change if only the request was cancelled.
+                    currentCoroutineContext().ensureActive()
+                    throw IllegalStateException("Model download interrupted", error)
+                }
             }.first()
     }
 }

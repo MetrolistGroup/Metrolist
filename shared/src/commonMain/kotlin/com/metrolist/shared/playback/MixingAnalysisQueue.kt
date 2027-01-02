@@ -50,7 +50,7 @@ class UnsupportedMixSongException : Exception()
  */
 class MixingAnalysisQueue(
     scope: CoroutineScope,
-    private val isAnalyzed: suspend (String) -> Boolean,
+    private val fullAnalysisHasVocals: suspend (String) -> Boolean?,
     private val analyze: suspend (
         song: SongItem,
         urgent: Boolean,
@@ -99,7 +99,7 @@ class MixingAnalysisQueue(
         }
     }
 
-    private enum class Outcome { DONE, PARTIAL, DEFERRED, FAILED, UNSUPPORTED }
+    private enum class Outcome { DONE, PARTIAL, VOCALS_PENDING, DEFERRED, FAILED, UNSUPPORTED }
 
     // Only the worker mutates the queue, even while the decoder runs or a download waits.
     private val requests = Channel<() -> Unit>(Channel.UNLIMITED)
@@ -189,8 +189,9 @@ class MixingAnalysisQueue(
                         if (entry.partial && id in focused) MixingTransitionChanges.notifyAnalyzed(id)
                     }
 
-                    Outcome.PARTIAL -> {
+                    Outcome.PARTIAL, Outcome.VOCALS_PENDING -> {
                         entry.partial = true
+                        entry.deferred = outcome == Outcome.VOCALS_PENDING && generation == entry.retryGeneration
                         entry.failures = 0
                     }
 
@@ -220,7 +221,7 @@ class MixingAnalysisQueue(
                         onFailed(entry.song)
                     }
                 }
-                if (outcome != Outcome.PARTIAL) pending.remove(id)
+                if (outcome != Outcome.PARTIAL && outcome != Outcome.VOCALS_PENDING) pending.remove(id)
                 entry.complete()
                 entry.waiters.clear()
             }
@@ -232,24 +233,33 @@ class MixingAnalysisQueue(
         full: Boolean,
     ): Outcome {
         val song = entry.song
+        var vocalsOnly = false
         try {
-            if (isAnalyzed(song.id)) return Outcome.DONE
+            val hasVocals = fullAnalysisHasVocals(song.id)
+            if (hasVocals == true) return Outcome.DONE
+            // A null result means the song still needs a full beat grid.
+            vocalsOnly = hasVocals == false
+            if (vocalsOnly && !entry.partial) return Outcome.PARTIAL
             val analysis =
-                analyze(song, urgent, full, { entry.playlists.any(isWanted) }) { pulse ->
+                analyze(song, urgent && !vocalsOnly, full, { entry.playlists.any(isWanted) }) { pulse ->
                     store(pulse)
                     // Let playback render as soon as both grids exist, even if key detection is still running.
                     requests.send { entry.complete() }
-                } ?: return Outcome.FAILED
+                } ?: return if (vocalsOnly) Outcome.DEFERRED else Outcome.FAILED
             store(analysis)
-            return if (!full && analysis.isPartial) Outcome.PARTIAL else Outcome.DONE
+            return when {
+                !full && analysis.isPartial -> Outcome.PARTIAL
+                analysis.vocals == null -> Outcome.VOCALS_PENDING
+                else -> Outcome.DONE
+            }
         } catch (_: AnalysisDeferredException) {
             return Outcome.DEFERRED
         } catch (_: UnsupportedMixSongException) {
-            return Outcome.UNSUPPORTED
+            return if (vocalsOnly) Outcome.DEFERRED else Outcome.UNSUPPORTED
         } catch (error: Exception) {
             currentCoroutineContext().ensureActive()
             onError(song, error)
-            return Outcome.FAILED
+            return if (vocalsOnly) Outcome.DEFERRED else Outcome.FAILED
         }
     }
 
