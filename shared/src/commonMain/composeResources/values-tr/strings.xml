@@ -1044,10 +1044,8 @@
     <string name="remove_dislike">Beğenmemeyi kaldır</string>
     <string name="remove_from_device">Cihazdan kaldır</string>
     <string name="remove_from_favorites">Favorilerden kaldır</string>
-    <string name="remove_from_recent_question">Son çalınanlardan kaldırılsın mı?</string>
     <string name="remove_from_saved_episodes">Kayıtlı bölümlerden kaldır</string>
     <string name="remove_recent_search_description">"%1$s" son aramalardan kaldırılsın mı?</string>
-    <string name="remove_recent_search_item_description">%1$s son aramalardan kaldırılsın mı?</string>
     <string name="remove_recent_search_question">Son arama kaldırılsın mı?</string>
     <string name="remove_recent_search_action">Son aramayı kaldır</string>
     <string name="remove_recent_search_item_action">Son aramalardan kaldır</string>
