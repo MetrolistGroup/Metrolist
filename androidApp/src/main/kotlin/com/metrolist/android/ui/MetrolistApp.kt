@@ -669,13 +669,19 @@ fun MetrolistApp(
             // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
             val pending =
                 when (val state = AppUpdateManager.state.value) {
+                    is AppUpdateState.Available -> state.release
                     is AppUpdateState.Downloading -> state.release
                     is AppUpdateState.Downloaded -> state.release
                     else -> null
                 }
             if (pending != null && AppUpdateManager.isBackgroundUpdate(pending)) {
                 updateScope.launch {
-                    AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
+                    AppUpdateManager.autoInstall(
+                        context,
+                        pending,
+                        playbackViewModel.playerConnection.playbackActive(),
+                        onlyIfBackground = true,
+                    )
                 }
             }
             // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
@@ -720,7 +726,7 @@ fun MetrolistApp(
                         onClick = {
                             updatePrompt = null
                             navigator.navigate(Screen.UpdateDetails)
-                            updateScope.launch { AppUpdateManager.download(context, release) }
+                            AppUpdateManager.startDownload(context, release)
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {

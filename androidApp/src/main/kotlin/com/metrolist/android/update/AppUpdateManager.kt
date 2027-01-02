@@ -31,12 +31,23 @@ import com.metrolist.shared.update.NIGHTLY_TAG
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -52,6 +63,7 @@ import java.lang.ref.WeakReference
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 @Serializable
 data class GitHubRelease(
@@ -164,9 +176,10 @@ object AppUpdateManager {
     private val mutableState = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     private val mutableReleases = MutableStateFlow<List<GitHubRelease>>(emptyList())
     private val operationMutex = Mutex()
+    private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile private var activeDownload: Call? = null
-    private val autoInstallRunning = AtomicBoolean(false)
+    private val autoInstallJob = AtomicReference<Job?>(null)
 
     @Volatile private var autoInstallFailed = false
 
@@ -198,7 +211,7 @@ object AppUpdateManager {
         attemptToken: String? = null,
     ) {
         val detail = errorMessage.trim().takeIf { it.isNotEmpty() } ?: return
-        if (autoInstallRunning.get()) return
+        if (autoInstallJob.get() != null) return
         val current = mutableState.value
         if (current is AppUpdateState.Downloading || current is AppUpdateState.Downloaded) return
         val activeToken = currentAttemptToken
@@ -224,7 +237,8 @@ object AppUpdateManager {
     }
 
     /** True for a release an automatic update downloaded. Screens must not install it on their own; only the Install button may. */
-    fun isBackgroundUpdate(release: GitHubRelease): Boolean = autoInstallRunning.get() || release.updateKey == backgroundUpdateKey
+    fun isBackgroundUpdate(release: GitHubRelease): Boolean =
+        autoInstallJob.get() != null || release.updateKey == backgroundUpdateKey
 
     val state: StateFlow<AppUpdateState> = mutableState.asStateFlow()
     val releases: StateFlow<List<GitHubRelease>> = mutableReleases.asStateFlow()
@@ -363,6 +377,19 @@ object AppUpdateManager {
             }
         }
 
+    fun startDownload(
+        context: Context,
+        release: GitHubRelease,
+        crashRecovery: Boolean = false,
+        skipVerification: Boolean = false,
+    ) {
+        if (!BuildConfig.UPDATER_ENABLED) return
+        val appContext = context.applicationContext
+        downloadScope.launch {
+            download(appContext, release, crashRecovery, skipVerification)
+        }
+    }
+
     suspend fun download(
         context: Context,
         release: GitHubRelease,
@@ -419,12 +446,12 @@ object AppUpdateManager {
                 mutableState.value = AppUpdateState.Error(UpdateFailure.NO_APK, release)
                 return@withLock
             }
-            runCatching {
+            val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
+            val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
+            val output = File(updateDir, "Metrolist-${release.version}.apk")
+            try {
                 check(asset.size in 1..MAX_APK_BYTES) { "Invalid update size" }
-                val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updateDir.listFiles()?.forEach(File::delete)
-                val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
-                val output = File(updateDir, "Metrolist-${release.version}.apk")
                 val request =
                     Request
                         .Builder()
@@ -433,64 +460,102 @@ object AppUpdateManager {
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
-                call.execute().use { response ->
-                    check(response.isSuccessful) { "Download returned ${response.code}" }
-                    val body = checkNotNull(response.body)
-                    val responseLength = body.contentLength()
-                    if (responseLength >= 0 && responseLength != asset.size) {
-                        packageMismatch = true
-                        error("Update response size mismatch")
-                    }
-                    check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                    val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
-                    body.byteStream().use { input ->
-                        partial.outputStream().buffered().use { target ->
-                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                if (downloaded + count > asset.size) packageMismatch = true
-                                check(downloaded + count <= asset.size && downloaded + count <= MAX_APK_BYTES) {
-                                    "Update exceeded the expected size"
-                                }
-                                check(updateDir.usableSpace > count + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                                target.write(buffer, 0, count)
-                                downloaded += count
-                                val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
-                                mutableState.value = AppUpdateState.Downloading(release, progress)
+                val stopCancelWatcher = AtomicBoolean(false)
+                coroutineScope {
+                    val cancelJob =
+                        launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                            try {
+                                awaitCancellation()
+                            } finally {
+                                if (!stopCancelWatcher.get()) call.cancel()
                             }
                         }
+                    try {
+                        call.execute().use { response ->
+                            check(response.isSuccessful) { "Download returned ${response.code}" }
+                            val body = checkNotNull(response.body)
+                            val responseLength = body.contentLength()
+                            if (responseLength >= 0 && responseLength != asset.size) {
+                                packageMismatch = true
+                                error("Update response size mismatch")
+                            }
+                            check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
+                            val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
+                            body.byteStream().use { input ->
+                                partial.outputStream().buffered().use { target ->
+                                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                    while (true) {
+                                        currentCoroutineContext().ensureActive()
+                                        val count = input.read(buffer)
+                                        if (count < 0) break
+                                        if (downloaded + count > asset.size) packageMismatch = true
+                                        check(downloaded + count <= asset.size && downloaded + count <= MAX_APK_BYTES) {
+                                            "Update exceeded the expected size"
+                                        }
+                                        check(updateDir.usableSpace > count + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
+                                        target.write(buffer, 0, count)
+                                        downloaded += count
+                                        val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
+                                        mutableState.value = AppUpdateState.Downloading(release, progress)
+                                    }
+                                }
+                            }
+                        }
+                    } finally {
+                        stopCancelWatcher.set(true)
+                        cancelJob.cancel()
                     }
                 }
                 if (downloaded != asset.size || (!skipVerification && !verifyDigest(partial, asset.digest))) {
                     packageMismatch = true
                     partial.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
-                    return@runCatching
+                    return@withLock
+                }
+                if (call.isCanceled()) {
+                    partial.delete()
+                    mutableState.value = AppUpdateState.Available(release)
+                    return@withLock
                 }
                 check(partial.renameTo(output)) { "Could not finalize update" }
                 // Android's installer still rejects an update signed by a different key.
                 if (!skipVerification && !verifyApkIdentity(context, output)) {
                     output.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
-                    return@runCatching
+                    return@withLock
+                }
+                if (call.isCanceled()) {
+                    output.delete()
+                    mutableState.value = AppUpdateState.Available(release)
+                    return@withLock
                 }
                 if (!crashRecovery) Settings.shared.pendingUpdateReleaseJson = json.encodeToString(release)
                 mutableState.value = AppUpdateState.Downloaded(release, output, verified = !skipVerification)
-            }.onFailure {
+            } catch (e: CancellationException) {
+                partial.delete()
+                mutableState.value = AppUpdateState.Available(release)
+                throw e
+            } catch (_: Throwable) {
+                partial.delete()
+                if (!currentCoroutineContext().isActive) {
+                    mutableState.value = AppUpdateState.Available(release)
+                    currentCoroutineContext().ensureActive()
+                }
                 mutableState.value =
                     if (activeDownload?.isCanceled() == true) {
                         AppUpdateState.Available(release)
                     } else {
                         AppUpdateState.Error(UpdateFailure.DOWNLOAD, release)
                     }
+            } finally {
+                activeDownload = null
             }
-            activeDownload = null
         }
         packageMismatch
     }
 
     fun cancelDownload() {
+        backgroundUpdateKey = null
         activeDownload?.cancel()
     }
 
@@ -558,12 +623,23 @@ object AppUpdateManager {
         context: Context,
         release: GitHubRelease,
         playbackActive: Flow<Boolean>,
+        onlyIfBackground: Boolean = false,
     ) {
         if (!BuildConfig.UPDATER_ENABLED) return
         // After a failed install (root revoked, Shizuku stopped) wait for the next launch instead of retrying hourly.
         if (autoInstallFailed || !Settings.shared.autoInstallUpdates || !canInstallWithoutPrompt(context)) return
-        if (!autoInstallRunning.compareAndSet(false, true)) return
+        val currentJob = currentCoroutineContext()[Job] ?: return
+        while (true) {
+            val previous = autoInstallJob.get()
+            if (previous == null) {
+                if (autoInstallJob.compareAndSet(null, currentJob)) break
+                continue
+            }
+            if (!previous.isCancelled) return
+            previous.join()
+        }
         try {
+            if (onlyIfBackground && backgroundUpdateKey == null) return
             backgroundUpdateKey = release.updateKey
             try {
                 download(context, release)
@@ -573,13 +649,14 @@ object AppUpdateManager {
                     ?.takeIf { it.release.version == release.version }
                     ?.let { backgroundUpdateKey = it.release.updateKey }
             }
+            if (mutableState.value !is AppUpdateState.Downloaded) return
             playbackActive.first { !it }
             val downloaded = mutableState.value as? AppUpdateState.Downloaded ?: return
             if (downloaded.installing || playbackActive.first()) return
             if (!Settings.shared.autoInstallUpdates || !canInstallWithoutPrompt(context)) return
             if (!install(context, downloaded)) autoInstallFailed = true
         } finally {
-            autoInstallRunning.set(false)
+            autoInstallJob.compareAndSet(currentJob, null)
         }
     }
 
