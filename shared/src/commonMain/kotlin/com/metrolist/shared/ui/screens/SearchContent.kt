@@ -2221,6 +2221,7 @@ private fun searchItemSubtitle(
                 item.author?.displayName,
                 item.publishDateText,
                 item.duration?.let { formatDuration(it * 1000) },
+                item.viewCountText,
             ).joinToString(" ·\u00a0")
         }
 

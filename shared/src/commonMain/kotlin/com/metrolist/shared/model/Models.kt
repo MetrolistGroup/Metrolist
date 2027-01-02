@@ -246,6 +246,7 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem {
         artists = listOfNotNull(resolvedAuthor),
         album = resolvedPodcastId?.let { AlbumTiny(it, podcastTitle ?: resolvedAuthor?.name.orEmpty()) },
         duration = duration,
+        playCountText = viewCountText,
         musicVideoType = "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
         playlistSetVideoId = playlistSetVideoId,
         podcastId = resolvedPodcastId,

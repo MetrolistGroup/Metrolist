@@ -352,7 +352,7 @@ internal object YouTubeItemParser {
                 metadata.type,
                 isExplicit = flags.explicit,
                 isNew = flags.newRelease,
-                countText = subtitleRuns.collectionCountText(),
+                countText = subtitleRuns.collectionCountText(requirePriorContent = isPodcastShow),
                 duration = metadata.duration,
                 isUnavailable = isUnavailable(item, title, metadata.duration),
                 podcastId = metadata.podcastId,
@@ -418,7 +418,7 @@ internal object YouTubeItemParser {
                 metadata.type,
                 isExplicit = flags.explicit,
                 isNew = flags.newRelease,
-                countText = subtitleRuns.collectionCountText(),
+                countText = subtitleRuns.collectionCountText(requirePriorContent = isPodcastShow),
                 duration = metadata.duration,
                 isUnavailable = isUnavailable(item, title, metadata.duration),
                 podcastId = metadata.podcastId,
@@ -885,18 +885,31 @@ internal object YouTubeItemParser {
             ?.replace(" · ", " ·\u00a0")
             ?.takeIf(String::isNotEmpty)
 
-    private fun JsonArray?.collectionCountText(): String? {
-        val last = this?.lastOrNull()?.jsonObject ?: return null
+    private fun JsonArray?.collectionCountText(requirePriorContent: Boolean = false): String? {
+        val runs = this ?: return null
+        val last = runs.lastOrNull()?.jsonObject ?: return null
         if (last["navigationEndpoint"] != null) return null
-        return last
-            .string("text")
-            ?.substringAfterLast(" • ")
-            ?.substringAfterLast(" · ")
-            ?.trim()
-            ?.takeIf { text ->
-                text.firstOrNull()?.isDigit() == true && text.any(Char::isWhitespace) && text.any(Char::isLetter) &&
-                    !text.contains(audienceRegex)
-            }
+        val lastText = last.string("text") ?: return null
+        val text =
+            lastText
+                .substringAfterLast(" • ")
+                .substringAfterLast(" · ")
+                .trim()
+        // A sole subtitle run is the creator, even when it starts with a number.
+        if (requirePriorContent && text == lastText.trim()) {
+            val hasPriorRun =
+                runs.dropLast(1).any { run ->
+                    run.jsonObject
+                        .string("text")
+                        ?.trim()
+                        ?.let { prior -> !prior.isMetadataSeparator() && prior != "·" && prior != "|" } == true
+                }
+            if (!hasPriorRun) return null
+        }
+        return text.takeIf {
+            text.firstOrNull()?.isDigit() == true && text.any(Char::isWhitespace) && text.any(Char::isLetter) &&
+                !text.contains(audienceRegex)
+        }
     }
 
     private fun JsonArray?.extractYear(): String? =

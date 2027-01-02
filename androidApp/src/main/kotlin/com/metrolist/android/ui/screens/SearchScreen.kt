@@ -90,6 +90,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.artist_link
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.playlist_link
@@ -163,6 +164,7 @@ fun SearchScreen(
     val artistLinkText = stringResource(Res.string.artist_link)
     val playlistLinkText = stringResource(Res.string.playlist_link)
     val youtubeMusicLabel = stringResource(Res.string.youtube_music)
+    val appName = stringResource(Res.string.app_name)
 
     val searchUiState by searchViewModel.shared.uiState.collectAsState()
     val query = searchUiState.query
@@ -712,7 +714,7 @@ fun SearchScreen(
                 context.shareText(episodeShareUrl, shareSongText)
             },
             onAltShare = {
-                context.copyToClipboard("Metrolist", episodeShareUrl)
+                context.copyToClipboard(appName, episodeShareUrl)
             },
             onGoToAlbum = song.podcastId?.let { podcastId -> { navigator.navigate(Screen.Podcast(podcastId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },

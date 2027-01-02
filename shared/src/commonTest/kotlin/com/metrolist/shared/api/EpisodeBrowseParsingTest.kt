@@ -319,6 +319,20 @@ class EpisodeBrowseParsingTest {
         assertEquals("MPSPshow", parsedWithAuthor.id)
         assertEquals("Unlinked Creator", parsedWithAuthor.author)
 
+        val numericAuthorCard =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "title": {"runs": [{"text": "Show Title", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]},
+                      "subtitle": {"runs": [{"text": "24 Hours"}]}
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedNumericAuthor = assertIs<PodcastItem>(YouTubeSearchParser.parseCardShelfItem(numericAuthorCard))
+        assertEquals("24 Hours", parsedNumericAuthor.author)
+        assertNull(parsedNumericAuthor.episodeCount)
+
         val typeOnlyCard =
             Json
                 .parseToJsonElement(
