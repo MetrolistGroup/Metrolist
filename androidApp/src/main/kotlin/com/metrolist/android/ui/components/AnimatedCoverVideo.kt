@@ -310,8 +310,8 @@ fun AnimatedCoverVideo(
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && surface != null && surface.isValid) {
                                             inFlightGeneration = requestGeneration
                                             val wantsFrame = callback != null
-                                            // Dispatch PixelCopy.request on the worker thread so its readback stays off Main.
-                                            CanvasPixelCopyThread.handler.post {
+                                            // Surface.release must not run between isValid and PixelCopy acquiring the native window.
+                                            ArtworkVideoThread.handler.post {
                                                 if (!surface.isValid) {
                                                     mainHandler.post {
                                                         if (inFlightGeneration == requestGeneration) inFlightGeneration = -1
