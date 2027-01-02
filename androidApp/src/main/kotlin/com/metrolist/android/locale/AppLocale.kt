@@ -8,7 +8,7 @@ import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import androidx.core.content.edit
-import com.metrolist.android.BuildConfig
+import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.canonicalAppLanguageTag
 import com.metrolist.shared.utils.SystemLocale

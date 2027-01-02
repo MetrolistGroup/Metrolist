@@ -6,12 +6,6 @@ import com.metrolist.shared.utils.SystemLocale
 import com.metrolist.shared.utils.desktopSystemLocale
 import java.util.Locale
 
-data class DesktopLanguage(
-    val tag: String,
-    val displayName: String? = null,
-    val isSystem: Boolean = false,
-)
-
 object DesktopLocaleManager {
     const val SYSTEM = "SYSTEM"
     private val bundledTags: List<String> by lazy {
@@ -34,22 +28,6 @@ object DesktopLocaleManager {
         SystemLocale.current = systemLocale
         val selectedTag = selectionTag(value)
         Locale.setDefault(if (selectedTag == SYSTEM) systemLocale else Locale.forLanguageTag(selectedTag))
-    }
-
-    fun languages(): List<DesktopLanguage> =
-        listOf(DesktopLanguage(SYSTEM, isSystem = true)) +
-            bundledTags.map { tag ->
-                val locale = Locale.forLanguageTag(tag)
-                DesktopLanguage(tag, locale.getDisplayName(locale))
-            }
-
-    fun displayName(
-        value: String?,
-        system: Locale = Locale.getDefault(),
-    ): String {
-        val selected = selectionTag(value)
-        require(selected != SYSTEM) { "System locale labels must come from localized UI resources" }
-        return Locale.forLanguageTag(selected).getDisplayName(system).ifBlank { selected }
     }
 
     fun selectionTag(value: String?): String {
