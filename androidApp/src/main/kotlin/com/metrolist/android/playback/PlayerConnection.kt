@@ -888,11 +888,13 @@ class PlayerConnection(
         startPositionMs: Long = 0L,
         startVideo: Boolean = false,
     ) {
+        val startPlaying = localSongChangeStartsPlayback()
+        if (startPlaying) musicService?.sleepTimerController?.unlockMediaButtons()
         if (url.isBlank() && song.startsRadio) {
             musicService?.playSongRadio(
                 song,
                 startPositionMs = startPositionMs,
-                startPlaying = localSongChangeStartsPlayback(),
+                startPlaying = startPlaying,
                 startVideo = startVideo,
             )
         } else if (url.isBlank()) {
@@ -900,11 +902,11 @@ class PlayerConnection(
                 listOf(song),
                 finite = true,
                 startPositionMs = startPositionMs,
-                startPlaying = localSongChangeStartsPlayback(),
+                startPlaying = startPlaying,
                 startVideo = startVideo,
             )
         } else {
-            musicService?.player?.play(song, url, startPlaying = localSongChangeStartsPlayback())
+            musicService?.player?.play(song, url, startPlaying = startPlaying)
         }
     }
 
@@ -1693,7 +1695,9 @@ class PlayerConnection(
             if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
                 listenTogetherPlaybackRequestsState.tryEmit(ListenTogetherPlaybackRequest(song = song))
             } else {
-                musicService?.playMix(song, startPlaying = localSongChangeStartsPlayback())
+                val startPlaying = localSongChangeStartsPlayback()
+                if (startPlaying) musicService?.sleepTimerController?.unlockMediaButtons()
+                musicService?.playMix(song, startPlaying = startPlaying)
             }
         }
     }
