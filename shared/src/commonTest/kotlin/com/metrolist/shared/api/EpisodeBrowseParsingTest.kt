@@ -304,6 +304,37 @@ class EpisodeBrowseParsingTest {
     }
 
     @Test
+    fun podcastCardShelfPreservesAuthorOnlySubtitle() {
+        val authorOnlyCard =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "title": {"runs": [{"text": "Show Title", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]},
+                      "subtitle": {"runs": [{"text": "Unlinked Creator"}]}
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedWithAuthor = assertIs<PodcastItem>(YouTubeSearchParser.parseCardShelfItem(authorOnlyCard))
+        assertEquals("MPSPshow", parsedWithAuthor.id)
+        assertEquals("Unlinked Creator", parsedWithAuthor.author)
+
+        val typeOnlyCard =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "title": {"runs": [{"text": "Show Title", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}]},
+                      "subtitle": {"runs": [{"text": "Podcast"}]}
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedTypeOnly = assertIs<PodcastItem>(YouTubeSearchParser.parseCardShelfItem(typeOnlyCard))
+        assertEquals("MPSPshow", parsedTypeOnly.id)
+        assertNull(parsedTypeOnly.author)
+    }
+
+    @Test
     fun topResultPodcastCardEnrichesRelatedEpisodesWithoutExposingPodcastIdAsArtist() =
         runTest {
             val previousSettings = Settings.sharedOverrideForTest()

@@ -32,26 +32,45 @@ internal object YouTubeSearchParser {
                             ?.jsonObject
                 if (nav != null) put("navigationEndpoint", nav)
                 cardShelf["thumbnail"]?.jsonObject?.let { put("thumbnail", it) }
-                cardShelf["subtitle"]?.jsonObject?.let {
-                    put("subtitle", if (nav.shouldStripCardTypeLabel()) it.withoutCardTypeLabel() else it)
+                cardShelf["subtitle"]?.jsonObject?.let { subtitle ->
+                    val labels = nav.cardTypeLabels()
+                    put("subtitle", if (labels != null) subtitle.withoutCardTypeLabel(labels) else subtitle)
                 }
                 cardShelf["badges"]?.let { put("badges", it) }
                 cardShelf["subtitleBadges"]?.let { put("subtitleBadges", it) }
             },
         )
 
-    private fun JsonObject?.shouldStripCardTypeLabel(): Boolean {
-        val nav = this ?: return false
-        if (nav.findFirstObject("watchEndpoint") != null) return true
-        val browseId = nav.browseId() ?: return false
+    private fun JsonObject?.cardTypeLabels(): Set<String>? {
+        val nav = this ?: return null
+        val browseId = nav.browseId()
         val pageType = nav.browsePageType()
-        return browseId.startsWith("MPED") ||
-            browseId.startsWith("MPSP") ||
+        if (browseId?.startsWith("MPED") == true ||
             pageType == "MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE" ||
-            pageType?.contains("PODCAST") == true
+            pageType?.contains("PODCAST_EPISODE") == true
+        ) {
+            return setOf("episode")
+        }
+        if (browseId?.startsWith("MPSP") == true || pageType?.contains("PODCAST") == true) {
+            return setOf("podcast")
+        }
+        if (nav.findFirstObject("watchEndpoint") != null) {
+            val musicVideoType =
+                nav
+                    .findFirstObject("watchEndpointMusicConfig")
+                    ?.get("musicVideoType")
+                    ?.jsonPrimitive
+                    ?.contentOrNull
+            return if (musicVideoType == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE") {
+                setOf("episode")
+            } else {
+                setOf("song", "video")
+            }
+        }
+        return null
     }
 
-    private fun JsonObject.withoutCardTypeLabel(): JsonObject {
+    private fun JsonObject.withoutCardTypeLabel(typeLabels: Set<String>): JsonObject {
         val runs = get("runs")?.jsonArray ?: return this
         val separator =
             runs.indexOfFirst {
@@ -62,7 +81,22 @@ internal object YouTubeSearchParser {
             }
         val typeRuns = if (separator < 0) runs else runs.take(separator + 1)
         if (typeRuns.any { it.jsonObject["navigationEndpoint"] != null }) return this
-        if (separator < 0) return JsonObject(this + ("runs" to JsonArray(emptyList())))
+        if (separator < 0) {
+            val soleText =
+                runs
+                    .joinToString("") {
+                        it.jsonObject["text"]
+                            ?.jsonPrimitive
+                            ?.contentOrNull
+                            .orEmpty()
+                    }.trim()
+                    .lowercase()
+            return if (soleText in typeLabels) {
+                JsonObject(this + ("runs" to JsonArray(emptyList())))
+            } else {
+                this
+            }
+        }
         // Card subtitles start with a localized row type before the first bullet.
         val boundary = runs[separator].jsonObject
         val rawBoundaryText =
