@@ -15,6 +15,13 @@ object YouTubeSyncState {
     private val pending = MutableStateFlow<Map<String, Failure>>(emptyMap())
     val failures = pending.asStateFlow()
 
+    private val appForeground = MutableStateFlow(true)
+    val isAppForeground = appForeground.asStateFlow()
+
+    fun setAppForeground(foreground: Boolean) {
+        appForeground.value = foreground
+    }
+
     fun failed(
         operation: String,
         replaceExisting: Boolean = false,

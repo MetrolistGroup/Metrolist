@@ -8,6 +8,7 @@ import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.auth.storedDelegatedSessionId
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.ArtistFilter
+import com.metrolist.shared.db.MembershipRepairDeferral
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.SongSearchRow
@@ -742,17 +743,43 @@ class LibraryViewModel(
                                 } else {
                                     emptySet()
                                 }
-                            db.repairRemotePlaylistMembership(
-                                repository,
-                                savedPlaylists,
-                                currentRemotePlaylistIds,
-                                remotePlaylistIdsComplete = canReconcile && musicResult.complete,
-                                retryCurrentSession = {
-                                    if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
-                                        refresh(force = true)
+                            var transportRetryAttempt = 0
+                            while (isCurrentRefresh()) {
+                                val deferral =
+                                    db.repairRemotePlaylistMembership(
+                                        repository,
+                                        savedPlaylists,
+                                        currentRemotePlaylistIds,
+                                        remotePlaylistIdsComplete = canReconcile && musicResult.complete,
+                                        prioritizeTransportDeferred = transportRetryAttempt > 0,
+                                        retryCurrentSession = {
+                                            if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
+                                                refresh(force = true)
+                                            }
+                                        },
+                                    ) { isCurrentRefresh() }
+                                if (!isCurrentRefresh()) break
+                                when (deferral) {
+                                    MembershipRepairDeferral.NONE -> break
+                                    MembershipRepairDeferral.BACKGROUNDED,
+                                    MembershipRepairDeferral.OFFLINE,
+                                    -> Unit
+                                    MembershipRepairDeferral.TRANSPORT -> {
+                                        val retryDelay = syncRetryDelays.getOrNull(transportRetryAttempt++) ?: break
+                                        delay(retryDelay)
                                     }
-                                },
-                            ) { isCurrentRefresh() }
+                                }
+                                while (
+                                    isCurrentRefresh() &&
+                                    (!YouTubeSyncState.isAppForeground.value || !PlaybackNetworkStateStore.current.connected)
+                                ) {
+                                    if (!YouTubeSyncState.isAppForeground.value) {
+                                        YouTubeSyncState.isAppForeground.first { it }
+                                    } else {
+                                        PlaybackNetworkStateStore.state.first { it.connected }
+                                    }
+                                }
+                            }
                         }
                     }
             } catch (e: CancellationException) {
