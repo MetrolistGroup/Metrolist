@@ -1232,10 +1232,8 @@
     <string name="remove_dislike">싫어요 취소</string>
     <string name="remove_from_device">기기에서 삭제</string>
     <string name="remove_from_favorites">즐겨찾기에서 삭제</string>
-    <string name="remove_from_recent_question">최근 항목에서 삭제할까요?</string>
     <string name="remove_from_saved_episodes">저장한 에피소드에서 삭제</string>
     <string name="remove_recent_search_description">“%1$s” 검색어를 최근 검색에서 삭제할까요?</string>
-    <string name="remove_recent_search_item_description">최근 검색에서 “%1$s” 항목을 삭제할까요?</string>
     <string name="remove_recent_search_question">최근 검색어를 삭제할까요?</string>
     <string name="remove_recent_search_action">최근 검색어 삭제</string>
     <string name="remove_recent_search_item_action">최근 검색에서 삭제</string>
