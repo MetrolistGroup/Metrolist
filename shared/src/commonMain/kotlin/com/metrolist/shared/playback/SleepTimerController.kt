@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -99,9 +100,16 @@ open class SleepTimerController(
         get() = _state.value.isMediaButtonsLocked
 
     fun unlockMediaButtons() {
-        if (!_state.value.isMediaButtonsLocked) return
-        _state.value = _state.value.copy(isMediaButtonsLocked = false)
-        onMediaButtonsLockedChanged(false)
+        var changed = false
+        _state.update { current ->
+            if (!current.isMediaButtonsLocked) {
+                current
+            } else {
+                changed = true
+                current.copy(isMediaButtonsLocked = false)
+            }
+        }
+        if (changed) onMediaButtonsLockedChanged(false)
     }
 
     fun setFadeOutAvailable(available: Boolean) {

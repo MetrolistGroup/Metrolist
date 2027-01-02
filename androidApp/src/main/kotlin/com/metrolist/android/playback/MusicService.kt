@@ -3397,7 +3397,12 @@ class MusicService :
         if (intent?.getStringExtra(EXTRA_WIDGET_COMMAND_TOKEN) == WIDGET_COMMAND_TOKEN) {
             when (intent.action) {
                 MusicWidgetReceiver.ACTION_PLAY_PAUSE -> {
-                    if (media3Player?.playWhenReady == true) media3Player?.pause() else media3Player?.play()
+                    if (media3Player?.playWhenReady == true) {
+                        media3Player?.pause()
+                    } else {
+                        sleepTimerController.unlockMediaButtons()
+                        media3Player?.play()
+                    }
                 }
 
                 MusicWidgetReceiver.ACTION_LIKE -> {
@@ -3405,10 +3410,12 @@ class MusicService :
                 }
 
                 MusicWidgetReceiver.ACTION_NEXT -> {
+                    sleepTimerController.unlockMediaButtons()
                     media3Player?.seekToNext()
                 }
 
                 MusicWidgetReceiver.ACTION_PREVIOUS -> {
+                    sleepTimerController.unlockMediaButtons()
                     media3Player?.seekToPrevious()
                 }
             }
@@ -4260,11 +4267,12 @@ class MusicService :
                 (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
                 return true
             }
-            if (sleepTimerController.isMediaButtonsLocked &&
-                !session.isMediaNotificationController(controllerInfo) &&
-                isLockedMediaButtonIntent(intent)
-            ) {
-                return true
+            if (sleepTimerController.isMediaButtonsLocked && isLockedMediaButtonIntent(intent)) {
+                if (session.isMediaNotificationController(controllerInfo)) {
+                    sleepTimerController.unlockMediaButtons()
+                } else {
+                    return true
+                }
             }
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
@@ -4365,6 +4373,13 @@ class MusicService :
         ): Int {
             if (AndroidListenTogetherManager.isGuestPlaybackLocked && isGuestRestrictedPlayerCommand(playerCommand)) {
                 return SessionError.ERROR_PERMISSION_DENIED
+            }
+            if (sleepTimerController.isMediaButtonsLocked && isLockedPlayerCommand(playerCommand, player.wantsPlayback)) {
+                if (session.isMediaNotificationController(controller)) {
+                    sleepTimerController.unlockMediaButtons()
+                } else {
+                    return SessionError.ERROR_PERMISSION_DENIED
+                }
             }
             if (playerCommand in
                 setOf(Player.COMMAND_PLAY_PAUSE, Player.COMMAND_STOP, Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
@@ -4674,6 +4689,9 @@ class MusicService :
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            if (sleepTimerController.isMediaButtonsLocked && !session.isMediaNotificationController(controller)) {
+                return Futures.immediateCancelledFuture()
+            }
             // Reserve arrival order now. Untrusted controllers must pass queue validation before taking over.
             val requestGeneration = PlaybackSelections.reserve()
             return serviceScope.future {
