@@ -90,6 +90,7 @@ internal class LinuxWebViewCanvas(
                 updateBounds(id)
                 return
             }
+            if (DesktopWebViewAvailability.shared.loadWry().isFailure) return onFailure()
             webViewId =
                 createWebview(
                     parentHandle = Native.getComponentID(this).toULong(),
