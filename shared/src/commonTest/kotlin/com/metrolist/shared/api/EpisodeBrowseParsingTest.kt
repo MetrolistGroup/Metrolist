@@ -274,6 +274,33 @@ class EpisodeBrowseParsingTest {
         val episodeWithViews = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(withViews))
         assertEquals("Creator", episodeWithViews.author?.name)
         assertEquals("1K views", episodeWithViews.viewCountText)
+
+        val multiRowMped =
+            Json
+                .parseToJsonElement(
+                    """
+                    {
+                      "musicMultiRowListItemRenderer": {
+                        "title": {"runs": [{"text": "Multi-row episode"}]},
+                        "onTap": {"watchEndpoint": {"videoId": "ep-multi-mped"}},
+                        "navigationEndpoint": {"browseEndpoint": {"browseId": "MPEDep-multi-mped"}},
+                        "secondSubtitle": {"runs": [
+                          {"text": "Creator"},
+                          {"text": " • "},
+                          {"text": "1K views"},
+                          {"text": " • "},
+                          {"text": "Show", "navigationEndpoint": {"browseEndpoint": {"browseId": "MPSPshow"}}}
+                        ]}
+                      }
+                    }
+                    """.trimIndent(),
+                ).jsonObject
+        val parsedMultiRow = assertIs<EpisodeItem>(YouTubeItemParser.parseItem(multiRowMped))
+        assertEquals("ep-multi-mped", parsedMultiRow.id)
+        assertEquals("Creator", parsedMultiRow.author?.name)
+        assertNull(parsedMultiRow.author?.id)
+        assertEquals("1K views", parsedMultiRow.viewCountText)
+        assertEquals("MPSPshow", parsedMultiRow.podcastId)
     }
 
     @Test
